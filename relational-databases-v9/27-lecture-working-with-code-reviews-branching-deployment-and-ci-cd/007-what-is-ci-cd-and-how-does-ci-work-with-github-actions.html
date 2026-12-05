@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é CI/CD e como o CI funciona com o GitHub Actions?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with code reviews branching deployment and ci cd <span class="mut">(58 de 65)</span></div><h1>O que é CI/CD e como o CI funciona com o GitHub Actions?</h1><div class="lic"><h3>O que é CI/CD?</h3>
+<p>CI significa Integração Contínua e CD significa Entrega Contínua ou Implantação Contínua. Juntos, esses processos permitem que você implante automaticamente as alterações na sua aplicação após garantir que essas alterações estejam funcionais.</p>
+<p>Em um pipeline de CI, você pode executar seu linter e testes contra o código. Pipelines de CI normalmente são executados em pull requests para garantir que as alterações feitas não estejam quebrando o app e também na branch <code>main</code> para garantir que ela esteja pronta para deploy.</p>
+<p>Um pipeline de CD também pode ser executado em pull requests, se você configurar um ambiente de preview para poder ver as mudanças ao vivo. Mas você também o executará na sua branch <code>main</code> para implantar continuamente as mudanças conforme elas são aceitas e mescladas.</p>
+<h3>O que são GitHub Actions?</h3>
+<p>Mas como esses realmente funcionam com o GitHub Actions? Primeiro, precisamos entender o que o GitHub Actions realmente é. O GitHub Actions fornece runners efêmeros (pense como um computador temporário) que permitem executar comandos específicos.</p>
+<p>As ações são configuradas com um arquivo YAML. Você pode ter vários arquivos para especificar diferentes ações a serem executadas. Por exemplo, você pode ter um arquivo para seu CI e outro para seu CD.</p>
+<h3>Um exemplo de arquivo de configuração do GitHub Actions</h3>
+<p>Vamos dar uma olhada em um exemplo básico de CI:</p>
+<pre><code>name: Node.js CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint:
+    name: Lint and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Files
+        uses: actions/checkout@v4
+
+      - name: Use Node.js v22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10
+
+      - name: Install Dependencies
+        run: pnpm install
+
+      - name: Lint Source Files
+        run: pnpm run lint
+
+      - name: Verify Build
+        run: pnpm run build
+
+      - name: Run Tests
+        run: pnpm run test</code></pre>
+<h3>Partes do arquivo de configuração</h3>
+<p>Isso é muito, então vamos dividir. Olhando para a primeira seção:</p>
+<pre><code>name: Node.js CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main</code></pre>
+<p>O <code>name</code> define o nome da própria ação. Isso aparece em áreas como a seção de verificações de status de um PR. As propriedades <code>on</code> definem o que é chamado de &quot;workflow triggers&quot; - esses são os eventos que irão acionar sua ação para ser executada.</p>
+<p>Neste exemplo, executamos a ação quando commits são enviados para <code>main</code> e quando um pull request tem como alvo <code>main</code>. Isso significa que o CI é executado quando alguém cria um pull request e novamente quando o mesclamos.</p>
+<p>A seção <code>jobs</code> é onde você define o que sua action realmente faz. A chave <code>lint:</code> é uma chave arbitrária que define o nome interno para esse job. A propriedade <code>name</code> define o nome externo para este job em particular. E a propriedade <code>runs-on</code> define em que tipo de ambiente sua action deve ser executada - neste caso, estamos executando na versão mais recente suportada do Ubuntu.</p>
+<p>A propriedade <code>steps</code> é onde a mágica acontece. Este bloco define os passos reais que sua ação deve executar. Vamos dar uma olhada no primeiro bloco ali:</p>
+<pre><code>      - name: Checkout Source Files
+        uses: actions/checkout@v4</code></pre>
+<p>Esta etapa tem duas propriedades, o <code>name</code> que a etapa deve ter, e uma propriedade <code>uses</code>. Esta propriedade <code>uses</code> é especial, pois ela instrui o executor de ações a buscar uma ação pública do GitHub e executá-la, em vez de executar um comando. A ação <code>actions/checkout</code> lida com o clone e a configuração do repositório dentro do seu executor.</p>
+<pre><code>      - name: Use Node.js v22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10</code></pre>
+<p>Os próximos dois blocos também usam ações de terceiros. Essas etapas configuram o Node e o gerenciador de pacotes pnpm. Ambos têm uma chave <code>with</code>, que você pode usar para passar argumentos para essas ações de terceiros. Pense nisso como passar argumentos para uma função.</p>
+<p>Os quatro blocos finais são onde a mágica realmente acontece.</p>
+<pre><code>      - name: Install Dependencies
+        run: pnpm install
+
+      - name: Lint Source Files
+        run: pnpm run lint
+
+      - name: Verify Build
+        run: pnpm run build
+
+      - name: Run Tests
+        run: pnpm run test</code></pre>
+<p>Temos um bloco <code>Install Dependencies</code>, que instala os pacotes npm. Nosso bloco <code>Lint Source Files</code> executa o linter, o bloco <code>Verify Build</code> garante que o código TypeScript possa ser compilado e o bloco <code>Run Tests</code> executa os testes unitários.</p>
+<h3>Comportamento padrão do GitHub Actions</h3>
+<p>O importante a saber sobre ações é que, por padrão, se uma dessas etapas falhar as restantes serão ignoradas e toda a execução será marcada como uma falha.</p>
+<h3>Localização do arquivo de configuração do GitHub Actions</h3>
+<p>Onde você coloca seus arquivos YAML para poder executar essas ações? Eles precisam estar em um diretório <code>.github/workflows</code> no seu repositório para que o GitHub os encontre e utilize.</p>
+<h3>Próximo passo</h3>
+<p>Existem muitas outras coisas que as actions podem fazer e eu incentivo você a ler a documentação e explorar actions existentes em projetos como o repositório freeCodeCamp. Mas por enquanto, você deve ter uma boa compreensão dos conceitos básicos de GitHub Actions e CI/CD!</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/007-what-is-ci-cd-and-how-does-ci-work-with-github-actions.md">
+<fieldset class="q"><legend>1.</legend><p>O que a propriedade on define em um arquivo de workflow do GitHub Actions?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>O nome da ação.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Os eventos que disparam o workflow para ser executado.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>O sistema operacional para executar.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Os passos para executar.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Onde os arquivos YAML do fluxo de trabalho do GitHub Actions devem ser colocados em um repositório?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>No diretório raiz.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Em um diretório <code>.github/actions</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Em um diretório <code>.github/workflows</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Em um diretório <code>workflows</code>.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que acontece por padrão quando uma etapa falha em um workflow do GitHub Actions?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>O fluxo de trabalho continua com um aviso.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Apenas essa etapa específica está marcada como falhada.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>O fluxo de trabalho reinicia desde o início.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>As etapas restantes são puladas e a execução é marcada como uma falha.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-code-reviews-branching-deployment-and-ci-cd/what-is-ci-cd-and-how-does-ci-work-with-github-actions" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/006-what-are-merge-conflicts-and-how-can-you-resolve-them.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/007-what-is-ci-cd-and-how-does-ci-work-with-github-actions.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/007-what-is-ci-cd-and-how-does-ci-work-with-github-actions.md" data-next="../28-workshop-sql-reference-object/001-build-an-sql-reference-object.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

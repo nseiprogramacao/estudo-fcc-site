@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.setPrototypeOf()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.setPrototypeOf()</h1><div class="lic"><p>O método <strong><code>Object.setPrototypeOf()</code></strong> configura o &#x27;prototype&#x27; (i.e., a propriedade interna <code>[[Prototype]]</code>) de um objeto específico para outro objeto ou <code>null</code>.</p>
+<blockquote>[!WARNING]</blockquote>
+<blockquote><strong>Atenção:</strong> Mudar o <code>[[Prototype]]</code> de um objeto é, pela natureza de como os modernos mecanismos JavaScript otimizam os acessos de propriedade, uma operação muito lenta, em <strong>_todos_</strong> navegadores e mecanismos JavaScript. O efeito sobre o desempenho de alterar a herança são sutis e vastas e não se limitam simplesmente ao tempo gasto em <code>obj.__proto__ = ...</code> statement, mas pode estender a <strong>_qualquer_</strong> código que tem acesso a <strong>_qualquer_</strong> objeto cujo <code>[[Prototype]]</code> foi alterado. Se você se preocupa com desempenho, você deveria evitar configurar o <code>[[Prototype]]</code> de um objeto. Em vez disso, crie um novo objeto com o <code>[[Prototype]] desejado usando</code> <code>Object.create()</code>.</blockquote>
+<h3>Sintaxe</h3>
+<pre><code>Object.setPrototypeOf(obj, prototype);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O objeto que deve ter seu &#x27;prototype&#x27; definido.</li>
+<li><code>prototype</code> — O novo &#x27;prototype&#x27; do objeto (um objeto ou <code>null</code>).</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>O objeto especificado.</p>
+<h3>Descrição</h3>
+<p>Gera uma exceção <code>TypeError</code> se o objeto cujo <code>[[Prototype]]</code> é para ser modificado não for extensível de acordo com <code>Object.isExtensible()</code>. Não faz nada se o parâmetro &#x27;<code>prototype&#x27;</code> não for um objeto ou <code>null</code> (ex., número, texto, boleano, ou <code>undefined</code>). Caso contrário, este método muda o <code>[[Prototype]]</code> do <code>obj</code> para um novo valor.</p>
+<p><code>Object.setPrototypeOf() é uma especificação</code> ECMAScript 2015. É geralmente considerada a maneira correta de definir o &#x27;prototype&#x27; de um objeto, em relação à propriedade mais controversa <a href="../javascript/reference-global_objects-object-proto.html"><code>Object.prototype.__proto__</code></a>.</p>
+<h3>Exemplos</h3>
+<pre><code>var dict = Object.setPrototypeOf({}, null);</code></pre>
+<h3>Polyfill</h3>
+<p>Usando a propriedade mais antiga <a href="../javascript/reference-global_objects-object-proto.html"><code>Object.prototype.__proto__</code></a>, nós podemos facilmente definir <code>Object.setPrototypeOf</code> se já não estiver disponível:</p>
+<pre><code>// Funciona somente no Chrome e FireFox, não funciona no IE:
+Object.setPrototypeOf =
+  Object.setPrototypeOf ||
+  function (obj, proto) {
+    obj.__proto__ = proto;
+    return obj;
+  };</code></pre>
+<h3>Adicionando &#x27;Prototype&#x27; em cadeia</h3>
+<p>Uma combinação de <code>Object.getPrototypeOf()</code> e <a href="../javascript/reference-global_objects-object-proto.html"><code>Object.prototype.__proto__</code></a> permite anexar toda uma cadeia de &#x27;prototype&#x27; a um novo objeto &#x27;prototype&#x27;:</p>
+<pre><code>/**
+ *** Object.appendChain(@object, @prototype)
+ *
+ * Acrescente o primeiro 'prototype' não nativo de uma cadeia a um novo 'prototype'.
+ * Retorna @object (se for um valor primitivo, será transformado em um objeto).
+ *
+ *** Object.appendChain(@object [, "@arg_name_1", "@arg_name_2", "@arg_name_3", "..."], "@function_body")
+ *** Object.appendChain(@object [, "@arg_name_1, @arg_name_2, @arg_name_3, ..."], "@function_body")
+ *
+ * Adicione o primeiro 'prototype' não nativo de uma cadeia ao objeto nativo Function.prototype, então anexar a nova função
+ * Function(["@arg"(s)], "@function_body") àquela cadeia.
+ * Retorna a função.
+ *
+ **/
+
+Object.appendChain = function (oChain, oProto) {
+  if (arguments.length &lt; 2) {
+    throw new TypeError("Object.appendChain - Argumentos insuficientes");
+  }
+  if (typeof oProto !== "object" &amp;&amp; typeof oProto !== "string") {
+    throw new TypeError(
+      "segundo argumento de Object.appendChain deve ser um objeto ou uma string",
+    );
+  }
+
+  var oNewProto = oProto,
+    oReturn =
+      (o2nd =
+      oLast =
+        oChain instanceof this ? oChain : new oChain.constructor(oChain));
+
+  for (
+    var o1st = this.getPrototypeOf(o2nd);
+    o1st !== Object.prototype &amp;&amp; o1st !== Function.prototype;
+    o1st = this.getPrototypeOf(o2nd)
+  ) {
+    o2nd = o1st;
+  }
+
+  if (oProto.constructor === String) {
+    oNewProto = Function.prototype;
+    oReturn = Function.apply(null, Array.prototype.slice.call(arguments, 1));
+    this.setPrototypeOf(oReturn, oLast);
+  }
+
+  this.setPrototypeOf(o2nd, oNewProto);
+  return oReturn;
+};</code></pre>
+<h4>Exemplos</h4>
+<h5>Primeiro exemplo: Adicionar uma cadeia a um &#x27;prototype&#x27;</h5>
+<pre><code>function Mammal() {
+  this.isMammal = "yes";
+}
+
+function MammalSpecies(sMammalSpecies) {
+  this.species = sMammalSpecies;
+}
+
+MammalSpecies.prototype = new Mammal();
+MammalSpecies.prototype.constructor = MammalSpecies;
+
+var oCat = new MammalSpecies("Felis");
+
+console.log(oCat.isMammal); // 'yes'
+
+function Animal() {
+  this.breathing = "yes";
+}
+
+Object.appendChain(oCat, new Animal());
+
+console.log(oCat.breathing); // 'yes'</code></pre>
+<h5>Segundo exemplo: Transformar um valor primitivo em uma instância de seu construtor e anexar sua cadeia a um &#x27;prototype&#x27;</h5>
+<pre><code>function MySymbol() {
+  this.isSymbol = "yes";
+}
+
+var nPrime = 17;
+
+console.log(typeof nPrime); // 'number'
+
+var oPrime = Object.appendChain(nPrime, new MySymbol());
+
+console.log(oPrime); // '17'
+console.log(oPrime.isSymbol); // 'yes'
+console.log(typeof oPrime); // 'object'</code></pre>
+<h5>Terceiro exemplo: Anexar uma cadeia ao objeto Function.prototype e anexar uma nova função a essa cadeia</h5>
+<pre><code>function Person(sName) {
+  this.identity = sName;
+}
+
+var george = Object.appendChain(
+  new Person("George"),
+  'console.log("Hello guys!!");',
+);
+
+console.log(george.identity); // 'George'
+george(); // 'Hello guys!!'</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Reflect.setPrototypeOf()</code></li>
+<li><code>Object.prototype.isPrototypeOf()</code></li>
+<li><code>Object.getPrototypeOf()</code></li>
+<li><a href="../javascript/reference-global_objects-object-proto.html"><code>Object.prototype.__proto__</code></a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complexidade de tempo de operações em tipos embutidos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="time-complexity-of-operations-on-built-in-types">
+<span id="time-complexity"></span><h1 class="translated">Complexidade de tempo de operações em tipos embutidos</h1>
+<p class="translated">Esta página documenta a complexidade de tempo de várias operações em tipos nativos no CPython. Outras implementações do Python podem apresentar características de desempenho diferentes. Além disso, os custos listados pressupõem os tipos nativos exatos, uma vez que instâncias de subclasses podem ter custos diferentes.</p>
+<p class="translated">Utilizamos a <a class="reference external" href="https://en.wikipedia.org/wiki/Big_O_notation" rel="noopener" target="_blank">Big <em>O</em> notation</a> para descrever como o tempo de execução de uma operação cresce em função do tamanho de suas entradas. A menos que indicado de outra forma, <em>n</em> representa o número de elementos atualmente no contêiner, e <em>k</em> é o valor de um parâmetro numérico, como um índice ou uma contagem de repetições.</p>
+<section id="list">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></h2>
+<p class="translated">Listas são sequências mutáveis; para mais detalhes sobre a implementação, consulte <a class="reference internal" href="https://docs.python.org/pt-br/3/faq/design.html#how-are-lists-implemented"><span class="std std-ref">Como as listas são implementadas no CPython?</span></a>. Os custos mais elevados ocorrem ao expandir a lista além do tamanho de alocação atual (pois todos os elementos precisam ser movidos) ou ao inserir ou remover itens próximos ao início (pois todos os elementos subsequentes precisam ser movidos). Se você precisar adicionar ou remover itens em ambas as extremidades, considere usar um <a class="reference internal" href="library-collections.html#collections.deque" title="collections.deque"><code class="xref py py-class docutils literal notranslate"><span class="pre">collections.deque</span></code></a> em vez disso.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated">Cópia (<code class="docutils literal notranslate"><span class="pre">l.copy()</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Anexação ao final (<code class="docutils literal notranslate"><span class="pre">l.append(x)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Pop (<code class="docutils literal notranslate"><span class="pre">l.pop(k)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id55" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em> - <em>k</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Inserção (<code class="docutils literal notranslate"><span class="pre">l.insert(k,</span> <span class="pre">x)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id55" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em> - <em>k</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de item (<code class="docutils literal notranslate"><span class="pre">l[k]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Definição de item (<code class="docutils literal notranslate"><span class="pre">l[k]</span> <span class="pre">=</span> <span class="pre">x</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Exclusão de item (<code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">l[k]</span></code>) <a class="footnote-reference brackets" href="#id55" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em> - <em>k</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Iteração</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de fatia (<code class="docutils literal notranslate"><span class="pre">l[i:j]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>j</em> - <em>i</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Definição de fatia (<code class="docutils literal notranslate"><span class="pre">l[i:j]</span> <span class="pre">=</span> <span class="pre">t</span></code>) <a class="footnote-reference brackets" href="#id54" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>j</em> - <em>i</em>) if len(<em>t</em>) == <em>j</em> - <em>i</em>, do contrário <em>O</em>(<em>n</em> - <em>i</em> + len(<em>t</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Exclusão de fatia (<code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">l[i:j]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em> - <em>i</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Estensão (<code class="docutils literal notranslate"><span class="pre">l.extend(t)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id56" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>t</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Ordenação (<code class="docutils literal notranslate"><span class="pre">l.sort()</span></code>) <a class="footnote-reference brackets" href="#id57" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em> log <em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Concatenação (<code class="docutils literal notranslate"><span class="pre">l1</span> <span class="pre">+</span> <span class="pre">l2</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(len(<em>l1</em>) + len(<em>l2</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Multiplicação (<code class="docutils literal notranslate"><span class="pre">l</span> <span class="pre">*</span> <span class="pre">k</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>nk</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">in</span> <span class="pre">l</span></code></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">min(l)</span></code>, <code class="docutils literal notranslate"><span class="pre">max(l)</span></code></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(l)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tuple">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></h2>
+<p class="translated">Uma <a class="reference internal" href="builtins-stdtypes.html#tuple" title="tuple"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> é uma sequência <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-immutable"><span class="xref std std-term">imutável</span></a>. Como uma tupla nunca pode ser alterada, não há custos de inserção ou remoção, e criar uma cópia simplesmente retorna o mesmo objeto; portanto, a operação ocorre em tempo constante (<em>O</em>(1)).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated">Cópia (<code class="docutils literal notranslate"><span class="pre">tuple(t)</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Obtenção de item (<code class="docutils literal notranslate"><span class="pre">t[k]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de fatia (<code class="docutils literal notranslate"><span class="pre">t[i:j]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>j</em> - <em>i</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Concatenação (<code class="docutils literal notranslate"><span class="pre">t1</span> <span class="pre">+</span> <span class="pre">t2</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(len(<em>t1</em>) + len(<em>t2</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Multiplicação (<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">*</span> <span class="pre">k</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>nk</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Iteração</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">in</span> <span class="pre">t</span></code></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">min(t)</span></code>, <code class="docutils literal notranslate"><span class="pre">max(t)</span></code></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(t)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="dict-frozendict">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">frozendict</span></code></h2>
+<p class="translated">Os tempos listados para objetos do tipo <em>dict</em> referem-se a casos médios, pois pressupõem que a função de <em>hash</em> utilizada seja suficientemente robusta para tornar incomuns as colisões. Também pressupõem que as chaves estejam bem distribuídas no conjunto de chaves possíveis. No pior caso — quando todas as chaves resultam no mesmo valor de <em>hash</em> —, cada uma das operações <em>O</em>(1) listadas abaixo passa a exigir tempo <em>O</em>(<em>n</em>). Além disso, eles pressupõem que as operações de <em>hashing</em> e comparação de chaves ocorrem em tempo <em>O</em>(1). Para mais detalhes sobre a implementação, consulte <a class="reference internal" href="https://docs.python.org/pt-br/3/faq/design.html#how-are-dictionaries-implemented"><span class="std std-ref">Como são os dicionários implementados no CPython?</span></a>.</p>
+<p class="translated">Um <a class="reference internal" href="builtins-stdtypes.html#frozendict" title="frozendict"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozendict</span></code></a> é imutável; portanto, não oferece suporte à definição, exclusão ou a atualização de itens. As outras operações listadas abaixo aplicam-se a ele com os mesmos custos.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">in</span> <span class="pre">d</span></code></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Cópia (<code class="docutils literal notranslate"><span class="pre">d.copy()</span></code>) <a class="footnote-reference brackets" href="#id59" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de item (<code class="docutils literal notranslate"><span class="pre">d[key]</span></code>, <code class="docutils literal notranslate"><span class="pre">d.get(key)</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Definição de item (<code class="docutils literal notranslate"><span class="pre">d[key]</span> <span class="pre">=</span> <span class="pre">value</span></code>) <a class="footnote-reference brackets" href="#id54" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Exclusão de item (<code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">d[key]</span></code>, <code class="docutils literal notranslate"><span class="pre">d.pop(key)</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Atualização (<code class="docutils literal notranslate"><span class="pre">d.update(t)</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">|=</span> <span class="pre">t</span></code>) <a class="footnote-reference brackets" href="#id54" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id56" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id18" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>t</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Iteração <a class="footnote-reference brackets" href="#id60" id="id19" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(d)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id20" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="set-frozenset">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">set</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code></h2>
+<p class="translated">Consulte <a class="reference internal" href="builtins-stdtypes.html#dict" title="dict"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>, pois as implementações de <a class="reference internal" href="builtins-stdtypes.html#set" title="set"><code class="xref py py-class docutils literal notranslate"><span class="pre">set</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#frozenset" title="frozenset"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code></a> são semelhantes e as mesmas ressalvas se aplicam. No pior caso, operações de <em>O</em>(1) passam a levar tempo <em>O</em>(<em>n</em>), e operações que percorrem todos os elementos sofrem uma degradação de desempenho correspondente.</p>
+<p class="translated">Um <a class="reference internal" href="builtins-stdtypes.html#frozenset" title="frozenset"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code></a> é <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-immutable"><span class="xref std std-term">imutável</span></a>, portanto, não oferece suporte a operações de adição, descarte ou atualização local (<em>in-place</em>). As demais operações listadas abaixo aplicam-se a ele com os mesmos custos.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">in</span> <span class="pre">s</span></code></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Cópia (<code class="docutils literal notranslate"><span class="pre">s.copy()</span></code>) <a class="footnote-reference brackets" href="#id59" id="id21" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id22" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Adição (<code class="docutils literal notranslate"><span class="pre">s.add(x)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id23" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Descarte (<code class="docutils literal notranslate"><span class="pre">s.discard(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">s.remove(x)</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">União (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">|</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.union(s2)</span></code>) <a class="footnote-reference brackets" href="#id60" id="id24" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>s1</em>) + len(<em>s2</em>))</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Atualização (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">|=</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.update(s2)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id25" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id26" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>s2</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Interseção (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">&amp;</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.intersection(s2)</span></code>) <a class="footnote-reference brackets" href="#id60" id="id27" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id61" id="id28" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(min(len(<em>s1</em>), len(<em>s2</em>)))</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Atualização de interseção (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">&amp;=</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.intersection_update(s2)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id29" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id30" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id61" id="id31" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(min(len(<em>s1</em>), len(<em>s2</em>)))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Diferença (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">-</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.difference(s2)</span></code>) <a class="footnote-reference brackets" href="#id60" id="id32" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id62" id="id33" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>s1</em>))</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Atualização de diferença (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">-=</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.difference_update(s2)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id34" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id35" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id61" id="id36" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(min(len(<em>s1</em>), len(<em>s2</em>)))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Diferença simétrica (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">^</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.symmetric_difference(s2)</span></code>) <a class="footnote-reference brackets" href="#id60" id="id37" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>s1</em>) + len(<em>s2</em>))</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Atualização de diferença simétrica (<code class="docutils literal notranslate"><span class="pre">s1</span> <span class="pre">^=</span> <span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">s1.symmetric_difference_update(s2)</span></code>) <a class="footnote-reference brackets" href="#id54" id="id38" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id60" id="id39" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>s2</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(s)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id40" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="str-bytes-bytearray">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></h2>
+<p class="translated">Objetos <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> são sequências imutáveis de caracteres e bytes, respectivamente. Assim como ocorre com as tuplas, copiar um deles retorna o objeto original. Um <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a> é mutável e, além disso, oferece suporte às operações de modificação de <a class="reference internal" href="builtins-stdtypes.html#list" title="list"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a> (exceto <code class="xref py py-meth docutils literal notranslate"><span class="pre">sort()</span></code>), com os mesmos custos. No entanto, a exclusão no início utilizando <code class="docutils literal notranslate"><span class="pre">del</span></code> (<code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">b[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">b[:k]</span></code>) apenas avança o início do buffer, em vez de mover os bytes restantes, resultando em uma complexidade amortizada <em>O</em>(1).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated">Obtenção de item (<code class="docutils literal notranslate"><span class="pre">s[k]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Obtenção de fatia (<code class="docutils literal notranslate"><span class="pre">s[i:j]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>j</em> - <em>i</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Concatenação (<code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">+</span> <span class="pre">t</span></code>) <a class="footnote-reference brackets" href="#id63" id="id41" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(len(<em>s</em>) + len(<em>t</em>))</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Multiplicação (<code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">*</span> <span class="pre">k</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>nk</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Busca por substring (<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">in</span> <span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">s.find(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">s.index(x)</span></code>) <a class="footnote-reference brackets" href="#id64" id="id42" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Busca inversa por substring (<code class="docutils literal notranslate"><span class="pre">s.rfind(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">s.rindex(x)</span></code>) <a class="footnote-reference brackets" href="#id64" id="id43" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id65" id="id44" role="doc-noteref"><span class="fn-bracket">[</span>12<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em> × len(<em>x</em>))</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Codificação e decodificação <a class="footnote-reference brackets" href="#id66" id="id45" role="doc-noteref"><span class="fn-bracket">[</span>13<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Iteração</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(s)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id46" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="memoryview">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">memoryview</span></code></h2>
+<p class="translated">Objetos <a class="reference internal" href="builtins-stdtypes.html#memoryview" title="memoryview"><code class="xref py py-class docutils literal notranslate"><span class="pre">memoryview</span></code></a> permitem que código Python acesse os dados internos de um objeto que implemente o <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/buffer.html#bufferobjects"><span class="std std-ref">protocolo buffer</span></a> sem copiá-lo. Em especial, o fatiamento de uma view de memória retorna uma nova view para o mesmo buffer.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated">Criação (<code class="docutils literal notranslate"><span class="pre">memoryview(obj)</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Obtenção de item (<code class="docutils literal notranslate"><span class="pre">v[k]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de fatia (<code class="docutils literal notranslate"><span class="pre">v[i:j]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Índice (<code class="docutils literal notranslate"><span class="pre">v.index(x)</span></code>) <a class="footnote-reference brackets" href="#id64" id="id47" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id67" id="id48" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Contagem (<code class="docutils literal notranslate"><span class="pre">v.count(x)</span></code>) <a class="footnote-reference brackets" href="#id67" id="id49" role="doc-noteref"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Conversão para bytes (<code class="docutils literal notranslate"><span class="pre">v.tobytes()</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes(v)</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(v)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id50" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="range">
+<h2 class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">range</span></code></h2>
+<p class="translated">Um objeto <a class="reference internal" href="builtins-stdtypes.html#range" title="range"><code class="xref py py-class docutils literal notranslate"><span class="pre">range</span></code></a> calcula seus itens sob demanda a partir de seus valores de <em>start</em>, <em>stop</em> e <em>step</em>; portanto, a maioria das operações não depende do comprimento do intervalo.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Operação</p></th>
+<th class="head"><p class="translated">Complexidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated">Obtenção de item (<code class="docutils literal notranslate"><span class="pre">r[k]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Obtenção de fatia (<code class="docutils literal notranslate"><span class="pre">r[i:j]</span></code>)</p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">in</span> <span class="pre">r</span></code> <a class="footnote-reference brackets" href="#id68" id="id51" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">Índice e contagem (<code class="docutils literal notranslate"><span class="pre">r.index(x)</span></code>, <code class="docutils literal notranslate"><span class="pre">r.count(x)</span></code>) <a class="footnote-reference brackets" href="#id68" id="id52" role="doc-noteref"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Iteração</p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">min(r)</span></code>, <code class="docutils literal notranslate"><span class="pre">max(r)</span></code></p></td>
+<td><p class="translated"><em>O</em>(<em>n</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">Obtenção de comprimento (<code class="docutils literal notranslate"><span class="pre">len(r)</span></code>) <a class="footnote-reference brackets" href="#id58" id="id53" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><em>O</em>(1)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="notes">
+<h2 class="translated">Notas</h2>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id54" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id1" role="doc-backlink">1</a>,<a href="#id2" role="doc-backlink">2</a>,<a href="#id4" role="doc-backlink">3</a>,<a href="#id7" role="doc-backlink">4</a>,<a href="#id8" role="doc-backlink">5</a>,<a href="#id15" role="doc-backlink">6</a>,<a href="#id16" role="doc-backlink">7</a>,<a href="#id23" role="doc-backlink">8</a>,<a href="#id25" role="doc-backlink">9</a>,<a href="#id29" role="doc-backlink">10</a>,<a href="#id34" role="doc-backlink">11</a>,<a href="#id38" role="doc-backlink">12</a>)</span>
+<p class="translated">Amortizado. Uma operação individual pode, ocasionalmente, ser <em>O*(*n</em>) quando o armazenamento subjacente é redimensionado, mas esse custo é distribuído por muitas operações, dependendo do histórico do contêiner.</p>
+</aside>
+<aside class="footnote brackets" id="id55" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id3" role="doc-backlink">1</a>,<a href="#id5" role="doc-backlink">2</a>,<a href="#id6" role="doc-backlink">3</a>)</span>
+<p class="translated">Retirar (<em>pop</em>) ou excluir o elemento no índice <em>k</em> de uma lista de tamanho <em>n</em> desloca todos os elementos após <em>k</em> uma posição para a esquerda, movimentando <em>n</em> - <em>k</em> - 1 elementos; inserir no índice <em>k</em> desloca os elementos a partir de <em>k</em> uma posição para a direita, movimentando <em>n</em> - <em>k</em> elementos. O pior caso ocorre no índice 0, onde todo o restante da lista precisa ser deslocado; o caso médio — um índice no meio da lista — requer <em>O</em>(<em>n</em>/2) = <em>O</em>(<em>n</em>) operações; e realizar a operação no final da lista não exige movimentação, sendo uma operação <em>O</em>(1).</p>
+</aside>
+<aside class="footnote brackets" id="id56" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id9" role="doc-backlink">1</a>,<a href="#id17" role="doc-backlink">2</a>)</span>
+<p class="translated">Além do custo de iterar sobre <em>t</em>, que pode ser elevado para um iterável arbitrário.</p>
+</aside>
+<aside class="footnote brackets" id="id57" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id10" role="doc-backlink">4</a><span class="fn-bracket">]</span></span>
+<p class="translated">Este é o pior cenário possível. A ordenação é adaptativa, e entradas já ordenadas ou ordenadas em ordem inversa requerem apenas <em>O*(*n</em>) comparações. Consulte <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Objects/listsort.txt" rel="noopener" target="_blank">Objects/listsort.txt</a> para mais informações.</p>
+</aside>
+<aside class="footnote brackets" id="id58" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id11" role="doc-backlink">1</a>,<a href="#id12" role="doc-backlink">2</a>,<a href="#id20" role="doc-backlink">3</a>,<a href="#id40" role="doc-backlink">4</a>,<a href="#id46" role="doc-backlink">5</a>,<a href="#id50" role="doc-backlink">6</a>,<a href="#id53" role="doc-backlink">7</a>)</span>
+<p class="translated">O número de elementos é armazenado no objeto, portanto, <code class="docutils literal notranslate"><span class="pre">len()</span></code> não precisa contá-los.</p>
+</aside>
+<aside class="footnote brackets" id="id59" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id13" role="doc-backlink">1</a>,<a href="#id21" role="doc-backlink">2</a>)</span>
+<p class="translated">A cópia de um <a class="reference internal" href="builtins-stdtypes.html#frozendict" title="frozendict"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozendict</span></code></a> ou um <a class="reference internal" href="builtins-stdtypes.html#frozenset" title="frozenset"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code></a> é <em>O</em>(1), pois retorna o objeto original.</p>
+</aside>
+<aside class="footnote brackets" id="id60" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id14" role="doc-backlink">1</a>,<a href="#id18" role="doc-backlink">2</a>,<a href="#id19" role="doc-backlink">3</a>,<a href="#id22" role="doc-backlink">4</a>,<a href="#id24" role="doc-backlink">5</a>,<a href="#id26" role="doc-backlink">6</a>,<a href="#id27" role="doc-backlink">7</a>,<a href="#id30" role="doc-backlink">8</a>,<a href="#id32" role="doc-backlink">9</a>,<a href="#id35" role="doc-backlink">10</a>,<a href="#id37" role="doc-backlink">11</a>,<a href="#id39" role="doc-backlink">12</a>)</span>
+<p class="translated">Essas operações percorrem a tabela de hash interna do contêiner, a qual não é reduzida quando elementos são removidos. Mesmo após a remoção da maioria dos elementos, elas continuam levando um tempo proporcional ao tamanho anterior do contêiner, até que uma inserção posterior acione um redimensionamento.</p>
+</aside>
+<aside class="footnote brackets" id="id61" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id28" role="doc-backlink">1</a>,<a href="#id31" role="doc-backlink">2</a>,<a href="#id36" role="doc-backlink">3</a>)</span>
+<p class="translated"><em>O</em>(len(<em>t</em>)) se <em>t</em> não é um conjunto.</p>
+</aside>
+<aside class="footnote brackets" id="id62" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id33" role="doc-backlink">9</a><span class="fn-bracket">]</span></span>
+<p class="translated"><em>O</em>(len(<em>s</em>) + len(<em>t</em>)) se <em>t</em> não é um conjunto.</p>
+</aside>
+<aside class="footnote brackets" id="id63" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id41" role="doc-backlink">10</a><span class="fn-bracket">]</span></span>
+<p class="translated">Cada concatenação cria um novo objeto; portanto, construir uma string concatenando muitas partes em um laço tem complexidade quadrática em relação ao comprimento total. Consulte a <a class="reference internal" href="builtins-stdtypes.html#typesseq-repeated-concatenation"><span class="std std-ref">nota sobre a concatenação de sequências imutáveis</span></a> para ver alternativas.</p>
+</aside>
+<aside class="footnote brackets" id="id64" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id42" role="doc-backlink">1</a>,<a href="#id43" role="doc-backlink">2</a>,<a href="#id47" role="doc-backlink">3</a>)</span>
+<p class="translated">Com os argumentos <em>start</em> e <em>end</em>, <em>n</em> é o comprimento da região pesquisada, e não de <em>s</em>, e, ao contrário do fatiamento, nada é copiado.</p>
+</aside>
+<aside class="footnote brackets" id="id65" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id44" role="doc-backlink">12</a><span class="fn-bracket">]</span></span>
+<p class="translated">Este é o pior caso. As buscas inversas são <em>O*(*n</em>) para entradas típicas. Já as buscas diretas utilizam um algoritmo mais elaborado com complexidade linear no pior caso, descrito em <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Objects/stringlib/stringlib_find_two_way_notes.txt" rel="noopener" target="_blank">Objects/stringlib/stringlib_find_two_way_notes.txt</a>.</p>
+</aside>
+<aside class="footnote brackets" id="id66" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id45" role="doc-backlink">13</a><span class="fn-bracket">]</span></span>
+<p class="translated">Isso presume um codec que realiza uma quantidade constante de trabalho por caractere.</p>
+</aside>
+<aside class="footnote brackets" id="id67" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>14<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id48" role="doc-backlink">1</a>,<a href="#id49" role="doc-backlink">2</a>)</span>
+<p class="translated">Eles desempacotam e comparam cada elemento individualmente; portanto, são muito mais lentos do que os métodos equivalentes de <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>.</p>
+</aside>
+<aside class="footnote brackets" id="id68" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>15<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id51" role="doc-backlink">1</a>,<a href="#id52" role="doc-backlink">2</a>)</span>
+<p class="translated">Presumindo os argumentos como sendo do tipo <a class="reference internal" href="builtins-functions.html#int" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> ou <a class="reference internal" href="builtins-functions.html#bool" title="bool"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>. Para outros tipos, o intervalo é pesquisado como qualquer outra sequência, em tempo <em>O</em>(<em>n</em>).</p>
+</aside>
+</aside>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

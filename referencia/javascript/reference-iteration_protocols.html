@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iteration protocols</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Iteration protocols</h1><div class="lic"><p>Algumas adições do ECMAScript 2015 não são novos _built-ins_ ou uma nova sintaxe, mas protocolos. Estes protocolos podem ser implementados por qualquer objeto desde que respeitando algumas convenções.Existem dois protocolos: O _protocolo iterável_ (iterable protocol) e o _protocolo iterador_ (iterator protocol).</p>
+<h3>O protocolo iterável (iterable protocol)</h3>
+<p>O protocolo <strong>iterável</strong> permite que objetos JavaScript definam ou personalizem seu comportamento de iteração, como valores em um loop do construtor <code>for..of</code>. Alguns tipos _built-in_ são _built-in iterables_ com um comportamento de iteração padrão, tal como <code>Array</code> ou <code>Map</code>, enquanto outros tipos (como <code>Object</code>) não são assim.</p>
+<p>Para ser <strong>iterável</strong>, um objeto deve implementar o método <strong>@@iterator</strong>, o que significa que o objeto (ou um dos objetos acima de sua <a href="../javascript/guide-inheritance_and_the_prototype_chain.html">cadeia de protótipos</a>) deve ter uma propriedade com uma chave <strong>@@iterator</strong> que está disponível via constante `<code>Symbol.iterator</code>`:</p>
+<table><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody><tr><td><code>[Symbol.iterator]</code></td><td>Uma função de zero argumentos que retorna um objeto, em conformidade com o <a href="../javascript/reference-iteration_protocols.html">protocolo iterador</a>.</td></tr></tbody></table>
+<p>Sempre que um objeto precisa ser iterado (como no início de um loop <code>for..of</code>), o método <code>@@iterator</code> é chamado sem argumentos e o retorno do <strong>iterador</strong> é usado para obter os valores a serem iterados.</p>
+<h3>O protocolo iterador (iterator protocol)</h3>
+<p>O protocolo <strong>iterador</strong> define uma maneira padrão de produzir uma sequência de valores (finito ou infinito).</p>
+<p>Um objeto é um iterador quando implementa um método <strong><code>next()</code></strong> com a semântica adiante:</p>
+<p>&lt;table class=&quot;standard-table&quot;&gt; &lt;tbody&gt; &lt;tr&gt; &lt;th scope=&quot;col&quot;&gt;Propriedade&lt;/th&gt; &lt;th scope=&quot;col&quot;&gt;Valor&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;next&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Uma função sem argumentos que retorna um objeto com duas propriedades: &lt;/p&gt; &lt;ul&gt; &lt;li&gt; &lt;code&gt;done&lt;/code&gt; (boolean) &lt;ul&gt; &lt;li&gt; Tem o valor &lt;code&gt;true&lt;/code&gt; se o iterador ultrapassar o final da sequência iterada. Nesse caso &lt;code&gt;value&lt;/code&gt; opcionalmente especifica o valor de retorno do iterador. &lt;/li&gt; &lt;li&gt; Tem o valor &lt;code&gt;false&lt;/code&gt; se o iterador foi capaz de produzir o próximo valor na sequência. Isso é equivalente a não especificar a propriedade &lt;code&gt;done&lt;/code&gt;. &lt;/li&gt; &lt;/ul&gt; &lt;/li&gt; &lt;li&gt; &lt;code&gt;value&lt;/code&gt; - qualquer valor JavaScript retornado pelo iterador. Pode ser omitido quando &lt;code&gt;done&lt;/code&gt; é &lt;code&gt;true&lt;/code&gt;. &lt;/li&gt; &lt;/ul&gt; &lt;p&gt; O método &lt;code&gt;next&lt;/code&gt; sempre retorna um objeto com propriedades apropriadas, incluindo &lt;code&gt;done&lt;/code&gt; e &lt;code&gt;value&lt;/code&gt;. Se um valor não-objeto é retornado (tal como &lt;code&gt;false&lt;/code&gt; ou &lt;code&gt;undefined&lt;/code&gt;), será lançado um <code>TypeError</code> (&quot;iterator.next() retorna o valor de um não-objeto&quot;). &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Não é possível saber de forma reflexiva se um determinado objeto implementa o protocolo do iterador, no entanto, é fácil criar um objeto que satisfaça tanto o iterador quanto os protocolos iteráveis (como mostrado no exemplo abaixo). Fazer isso permite que um iterador seja consumido pelas várias sintaxes que iteráveis esperam. Assim, raramente é desejável implementar o protocolo do iterador sem também implementar iteráveis.</blockquote>
+<blockquote></blockquote>
+<blockquote>```js</blockquote>
+<blockquote>var myIterator = {</blockquote>
+<blockquote>  next: function () {</blockquote>
+<blockquote>    // ...</blockquote>
+<blockquote>  },</blockquote>
+<blockquote>  [Symbol.iterator]: function () {</blockquote>
+<blockquote>    return this;</blockquote>
+<blockquote>  },</blockquote>
+<blockquote>};</blockquote>
+<blockquote>```</blockquote>
+<h3>Exemplos de uso do protocolo de iteração</h3>
+<p>Uma <code>String</code> é um exemplo de um objeto iterable built-in:</p>
+<pre><code>var someString = "hi";
+typeof someString[Symbol.iterator]; // "function"</code></pre>
+<p><a href="../javascript/reference-global_objects-string-symbol.iterator.html">O iterador padrão</a> de uma string retorna as posições dos caracteres de uma string um por um:</p>
+<pre><code>var iterator = someString[Symbol.iterator]();
+iterator + ""; // "[object String Iterator]"
+
+iterator.next(); // { value: "h", done: false }
+iterator.next(); // { value: "i", done: false }
+iterator.next(); // { value: undefined, done: true }</code></pre>
+<p>Alguns construtores built-in, como _<a href="../javascript/reference-operators-spread_syntax.html">spread syntax</a>_, usam o mesmo protocolo de iteração interiormente:</p>
+<pre><code>[...someString]; // ["h", "i"]</code></pre>
+<p>Podemos redefinir o comportamento de iteração fornecendo nosso próprio <code>@@iterator</code>:</p>
+<pre><code>var someString = new String('hi');           // need to construct a String object explicitly to avoid auto-boxing
+
+someString[Symbol.iterator] = function() {
+  return { // this is the iterator object, returning a single element, the string "bye"
+    next: function() {
+      if (this._first) {
+        this._first = false;
+        return { value: 'bye', done: false };
+      } else {
+        return { done: true };
+      }
+    },
+    _first: true
+  };
+};</code></pre>
+<p>Observe como redefinir <code>@@iterator</code> afeta o comportamento built-in que faz uso do protocolo de iteração:</p>
+<pre><code>[...someString]; // ["bye"]
+someString + ""; // "hi"</code></pre>
+<h3>Exemplos de Iteráveis</h3>
+<h4>Iteráveis Built-in</h4>
+<p><code>String</code>, <code>Array</code>, <code>TypedArray</code>, <code>Map</code> and <code>Set</code> são todos iteráveis internos, porque cada um dos seus objetos protótipos implementa um método <code>@@iterator</code>.</p>
+<h4>Iteráveis definidos pelo usuário</h4>
+<p>Nós podemos fazer nossos próprios iterables assim:</p>
+<pre><code>var myIterable = {};
+myIterable[Symbol.iterator] = function* () {
+    yield 1;
+    yield 2;
+    yield 3;
+};
+[...myIterable]; // [1, 2, 3]</code></pre>
+<h4>Built-in APIs que aceitam iteráveis</h4>
+<p>Existem muitas APIs que aceitam iteráveis, por exemplo: <code>Map([iterable])</code>, <code>WeakMap([iterable])</code>, <code>Set([iterable])</code> e <code>WeakSet([iterable])</code>:</p>
+<pre><code>var myObj = {};
+new Map([[1, 'a'], [2, 'b'], [3, 'c']]).get(2);               // "b"
+new WeakMap([[{}, 'a'], [myObj, 'b'], [{}, 'c']]).get(myObj); // "b"
+new Set([1, 2, 3]).has(3);                               // true
+new Set('123').has('2');                                 // true
+new WeakSet(function* () {
+    yield {};
+    yield myObj;
+    yield {};
+}()).has(myObj);                                         // true</code></pre>
+<p>Veja também <code>Promise.all(iterable)</code>, <code>Promise.race(iterable)</code> e <code>Array.from()</code>.</p>
+<h4>Sintaxe que espera iteráveis</h4>
+<p>Some statements and expressions expect iterables, for example the <a href="../javascript/reference-statements-for...of.html"><code>for-of</code></a> loops, <a href="../javascript/reference-operators-spread_syntax.html">spread operator</a>, <a href="../javascript/reference-operators-yield_star_.html"><code>yield*</code></a>, and <a href="../javascript/reference-operators-destructuring.html">destructuring assignment</a>:</p>
+<pre><code>for(let value of ['a', 'b', 'c']){
+    console.log(value);
+}
+// "a"
+// "b"
+// "c"
+
+[...'abc']; // ["a", "b", "c"]
+
+function* gen() {
+  yield* ['a', 'b', 'c'];
+}
+
+gen().next(); // { value:"a", done:false }
+
+[a, b, c] = new Set(['a', 'b', 'c']);
+a // "a"</code></pre>
+<h4>Iteráveis não bem formados</h4>
+<p>If an iterable&#x27;s <code>@@iterator</code> method doesn&#x27;t return an iterator object, then it&#x27;s a non-well-formed iterable. Using it as such is likely to result in runtime exceptions or buggy behavior:</p>
+<pre><code>var nonWellFormedIterable = {}
+nonWellFormedIterable[Symbol.iterator] = () =&gt; 1
+[...nonWellFormedIterable] // TypeError: [] is not a function</code></pre>
+<h3>Iterator examples</h3>
+<h4>Simple iterator</h4>
+<pre><code>function makeIterator(array) {
+    var nextIndex = 0;
+
+    return {
+       next: function() {
+           return nextIndex &lt; array.length ?
+               {value: array[nextIndex++], done: false} :
+               {done: true};
+       }
+    };
+}
+
+var it = makeIterator(['yo', 'ya']);
+
+console.log(it.next().value); // 'yo'
+console.log(it.next().value); // 'ya'
+console.log(it.next().done);  // true</code></pre>
+<h4>Infinite iterator</h4>
+<pre><code>function idMaker() {
+    var index = 0;
+
+    return {
+       next: function(){
+           return {value: index++, done: false};
+       }
+    };
+}
+
+var it = idMaker();
+
+console.log(it.next().value); // '0'
+console.log(it.next().value); // '1'
+console.log(it.next().value); // '2'
+// ...</code></pre>
+<h4>Com um gerador</h4>
+<pre><code>function* makeSimpleGenerator(array) {
+    var nextIndex = 0;
+
+    while (nextIndex &lt; array.length) {
+        yield array[nextIndex++];
+    }
+}
+
+var gen = makeSimpleGenerator(['yo', 'ya']);
+
+console.log(gen.next().value); // 'yo'
+console.log(gen.next().value); // 'ya'
+console.log(gen.next().done);  // true
+
+function* idMaker() {
+    var index = 0;
+    while (true)
+        yield index++;
+}
+
+var gen = idMaker();
+
+console.log(gen.next().value); // '0'
+console.log(gen.next().value); // '1'
+console.log(gen.next().value); // '2'
+// ...</code></pre>
+<h4>Com uma classe ES2015</h4>
+<pre><code>class SimpleClass {
+  constructor(data) {
+    this.index = 0;
+    this.data = data;
+  }
+
+  [Symbol.iterator]() {
+    return {
+      next: () =&gt; {
+        if (this.index &lt; this.data.length) {
+          return {value: this.data[this.index++], done: false};
+        } else {
+          this.index = 0; //If we would like to iterate over this again without forcing manual update of the index
+          return {done: true};
+        }
+      }
+    };
+  }
+}
+
+const simple = new SimpleClass([1,2,3,4,5]);
+
+for (const val of simple) {
+  console.log(val);  //'0' '1' '2' '3' '4' '5'
+}</code></pre>
+<h3>Um objeto gerador um iterador ou iterável?</h3>
+<p>Um objeto gerador é tanto iterador quanto iterável:</p>
+<pre><code>var aGeneratorObject = function* () {
+    yield 1;
+    yield 2;
+    yield 3;
+}();
+typeof aGeneratorObject.next;
+// "function", because it has a next method, so it's an iterator
+typeof aGeneratorObject[Symbol.iterator];
+// "function", because it has an @@iterator method, so it's an iterable
+aGeneratorObject[Symbol.iterator]() === aGeneratorObject;
+// true, because its @@iterator method returns itself (an iterator), so it's an well-formed iterable
+[...aGeneratorObject];
+// [1, 2, 3]</code></pre>
+<h3>Especificações</h3>
+<h3>Veja também</h3>
+<ul>
+<li>Para mais informações sobre _generators_ ES2015, consulte <a href="../javascript/reference-statements-function_star_.html">a documentação de function\*.</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

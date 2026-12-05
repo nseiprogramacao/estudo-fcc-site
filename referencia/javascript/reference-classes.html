@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Classes</h1><div class="lic"><p>Classes em JavaScript são introduzidas no ECMAScript 2015 e são simplificações da linguagem para as heranças baseadas nos protótipos. A sintaxe para classes <strong>não</strong> introduz um novo modelo de herança de orientação a objetos em JavaScript. Classes em JavaScript provêm uma maneira mais simples e clara de criar objetos e lidar com herança.</p>
+<h3>Definindo classes</h3>
+<p>As Classes são, de fato, &quot;funções especiais&quot;, e, assim como você pode definir <a href="../javascript/reference-operators-function.html">&quot;function expressions&quot;</a> e <a href="../javascript/reference-statements-function.html">&quot;function declarations&quot;</a>, a sintaxe de uma classe possui dois componentes: <a href="../javascript/reference-operators-class.html">&quot;class expressions</a>&quot; e <a href="../javascript/reference-statements-class.html">&quot;class declarations&quot;</a>.</p>
+<h4>Declarando classes</h4>
+<p>Uma maneira de definir uma classe é usando uma declaração de classe. Para declarar uma classe, você deve usar a palavra-chave <code>class</code> seguida pelo nome da classe (aqui &quot;Retangulo&quot;).</p>
+<pre><code>class Retangulo {
+  constructor(altura, largura) {
+    this.altura = altura;
+    this.largura = largura;
+  }
+}</code></pre>
+<h5>Uso antes da declaração (Hoisting - Tradução Literal: Lançamento)</h5>
+<p>Uma diferença importante entre <strong>declarações de funções</strong> das <strong>declarações de classes</strong>, é que declararações de funções são hoisted e declarações de classes não são. Primeiramente deve declarar sua classe para só então acessá-la, pois do contrário o código a seguir irá lançar uma exceção: <code>ReferenceError</code>:</p>
+<pre><code>const p = new Retangulo(); // Erro de referência (ReferenceError)
+
+class Retangulo {}</code></pre>
+<h4>Expressões de Classes</h4>
+<p>Uma <strong>Expressão de Classe</strong> (class expression) é outra forma para definir classes. Expressões de Classes podem possuir nomes ou não (anônimas). O nome dado para uma expressão de classe é local ao corpo da classe.</p>
+<pre><code>// sem nome
+let Retangulo = class {
+  constructor(altura, largura) {
+    this.altura = altura;
+    this.largura = largura;
+  }
+};
+
+// nomeada
+let Retangulo = class Retangulo {
+  constructor(altura, largura) {
+    this.altura = altura;
+    this.largura = largura;
+  }
+};</code></pre>
+<p><strong>Nota:</strong> As <strong>expressões de classe</strong> também sofrem com o mesmo problema de hoisted mencionados em <strong>declarações</strong> de classe.</p>
+<h3>Corpo de uma classe e definições de métodos</h3>
+<p>O corpo de uma classe é a parte que está entre chaves <code>{}</code>. É aí onde você define os membros da classe, como os métodos, ou os construtores.</p>
+<h4>Modo Estrito (strict mode)</h4>
+<p>Os corpos das Declarações de Classes e das Expressões de Classes são executados em <a href="../javascript/reference-strict_mode.html">modo estrito</a>.</p>
+<h4>Construtor</h4>
+<p>O método <a href="../javascript/reference-classes-constructor.html"><code>constructor</code></a> é um tipo especial de método para criar e iniciar um objeto criado pela classe. Só pode existir um método especial com o nome &quot;constructor&quot; dentro da classe. Um erro de sintaxe <code>SyntaxError</code> será lançado se a classe possui mais do que uma ocorrência do método <code>constructor</code>.</p>
+<p>Um construtor pode usar a palavra-chave <code>super</code> para chamar o construtor de uma classe pai.</p>
+<h4>Métodos Protótipos</h4>
+<p>Veja também <a href="../javascript/reference-functions-method_definitions.html">definições de métodos (method definitions)</a>.</p>
+<pre><code>class Retangulo {
+  constructor(altura, largura) {
+    this.altura = altura;
+    this.largura = largura;
+  }
+  //Getter
+  get area() {
+    return this.calculaArea();
+  }
+
+  calculaArea() {
+    return this.altura * this.largura;
+  }
+}
+
+const quadrado = new Retangulo(10, 10);
+
+console.log(quadrado.area);</code></pre>
+<h4>Métodos estáticos</h4>
+<p>A palavra-chave <a href="../javascript/reference-classes-static.html"><code>static</code></a> define um método estático de uma classe. Métodos estáticos são chamados sem a instanciação da sua classe e não podem ser chamados quando a classe é instanciada. Métodos estáticos são geralmente usados para criar funções de utilidades por uma aplicação.</p>
+<pre><code>class Ponto {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+
+  static distancia(a, b) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+
+    return Math.hypot(dx, dy);
+  }
+}
+
+const p1 = new Ponto(5, 5);
+const p2 = new Ponto(10, 10);
+
+p1.distancia; //undefined
+p2.distancia; //undefined
+
+console.log(Ponto.distancia(p1, p2));</code></pre>
+<h4>Empacotando com protótipos e métodos estáticos</h4>
+<p>Quando um método estático ou protótipo é chamado sem um objeto &quot;this&quot; configurado (ou com &quot;this&quot; como boolean, string, number, undefined ou null), então o valor &quot;this&quot; será <strong><code>undefined</code></strong> dentro da função chamada. Autoboxing não vai acontecer. O comportamento será o mesmo se escrevemos o código no modo não-estrito.</p>
+<pre><code>class Animal {
+  falar() {
+    return this;
+  }
+  static comer() {
+    return this;
+  }
+}
+
+let obj = new Animal();
+obj.falar(); // Animal {}
+let falar = obj.falar;
+falar(); // undefined
+
+Animal.comer(); // class Animal
+let comer = Animal.comer;
+comer(); // undefined</code></pre>
+<p>Se escrevemos o código acima usando classes baseadas em função tradicional, então o autoboxing acontecerá com base no valor de &quot;this&quot; para o qual a função foi chamada.</p>
+<pre><code>function Animal() {}
+
+Animal.prototype.falar = function () {
+  return this;
+};
+
+Animal.comer = function () {
+  return this;
+};
+
+let obj = new Animal();
+let falar = obj.falar;
+falar(); // objeto global
+
+let comer = Animal.comer;
+comer(); // objeto global</code></pre>
+<h4>Propriedades de instância</h4>
+<p>Propriedades de instâncias devem ser definidas dentro dos métodos da classe:</p>
+<pre><code>class Retangulo {
+  constructor(altura, largura) {
+    this.altura = altura;
+    this.largura = largura;
+  }
+}</code></pre>
+<p>Propriedades de dados estáticos e propriedades de dados prototipados (prototype) devem ser definidos fora da declaração do corpo da classe.</p>
+<pre><code>Retangulo.larguraEstatico = 20;
+Retangulo.prototype.larguraPrototipagem = 25;</code></pre>
+<h3>Sub classes com o <code>extends</code></h3>
+<p>A palavra-chave <a href="../javascript/reference-classes-extends.html"><code>extends</code></a> é usada em uma _declaração de classe_, ou em uma _expressão de classe_ para criar uma classe como filha de uma outra classe.</p>
+<pre><code>class Animal {
+  constructor(nome) {
+    this.nome = nome;
+  }
+
+  falar() {
+    console.log(this.nome + " emite um barulho.");
+  }
+}
+
+class Cachorro extends Animal {
+  falar() {
+    console.log(this.nome + " latidos.");
+  }
+}
+
+let cachorro = new Cachorro("Mat");
+cachorro.falar();</code></pre>
+<p>Se existir um contrutor nas subclasses, é necessário primeiro chamar super() antes de usar a keyword &quot;this&quot;.</p>
+<p>Também é possivel ampliar (extends) &quot;classes&quot; baseadas em funções tradicionais.</p>
+<pre><code>function Animal(nome) {
+  this.nome = nome;
+}
+
+Animal.prototype.falar = function () {
+  console.log(this.nome + " faça barulho.");
+};
+
+class Cachorro extends Animal {
+  falar() {
+    console.log(this.nome + " lati.");
+  }
+}
+
+let cachorro = new Cachorro("Mitzie");
+cachorro.falar(); // Mitzie lati.</code></pre>
+<p>Note que classes não extendem objetos normais (não construíveis). Se você quer herdar de um objeto, é necessário utilizar <code>Object.setPrototypeOf()</code>:</p>
+<pre><code>let Animal = {
+  falar() {
+    console.log(this.nome + " faça barulho.");
+  },
+};
+
+class Cachorro {
+  constructor(nome) {
+    this.nome = nome;
+  }
+}
+
+Object.setPrototypeOf(Cachorro.prototype, Animal);
+
+let cachorro = new Cachorro("Mitzie");
+cachorro.falar(); //Mitzie faça barulho.</code></pre>
+<h3>Species</h3>
+<p>Você pode querer retornar um objeto <code>Array</code> na sua classe <code>MinhaArray</code> derivada de array. O padrão Species permite a sobrescrita do construtor padrão.</p>
+<p>Por exemplo, quando utilizando um método como <code>map()</code> que retorna o construtor padrão, você pode querer que esse método retorne um objeto <code>Array</code> ao invés do objeto <code>MinhaArray</code>. O <code>Symbol.species</code> te permite fazer isso:</p>
+<pre><code>class MinhaArray extends Array {
+  // Sobrescreve species para o construtor da classe pai Array
+  static get [Symbol.species]() {
+    return Array;
+  }
+}
+
+let a = new MinhaArray(1, 2, 3);
+let mapped = a.map((x) =&gt; x * x);
+
+console.log(mapped instanceof MyArray); // false
+console.log(mapped instanceof Array); // true</code></pre>
+<h3>Chamada da classe pai com <code>super</code></h3>
+<p>A palavra-chave (keyword) <code>super</code> é utilizada para chamar funções que pertencem ao pai do objeto.</p>
+<pre><code>class Gato {
+  constructor(nome) {
+    this.nome = nome;
+  }
+
+  falar() {
+    console.log(this.nome + " faça barulho.");
+  }
+}
+
+class Leao extends Gato {
+  falar() {
+    super.falar();
+    console.log(this.nome + " roars.");
+  }
+}
+
+let leao = new Leao("Fuzzy");
+leao.falar();
+
+// Fuzzy faça barulho.
+// Fuzzy roars.</code></pre>
+<h3>Mix-ins</h3>
+<p>Subclasses abstratas ou _mix-ins_ são templates para classes. Uma classe do ECMAScript pode apenas ter uma classe pai, assim sendo, não é possível a classe ter herança múltipla.</p>
+<p>Para se ter um comportamento similar ao de herança múltipla no ECMAScript usa-se mix-ins, uma forma de implementar mix-ins é usar um template de subclasse que é uma função que instancia uma classe base e retorna uma subclasse extendida desta classe base:</p>
+<pre><code>class Humano {
+  constructor(nome) {
+    this.nome = nome;
+  }
+  andar() {
+    return this.nome + " andou um passo";
+  }
+}
+
+const HumanoFalante = (Base) =&gt;
+  class extends Base {
+    falar() {
+      return this.nome + " diz: olá mundo!";
+    }
+  };
+
+const HumanoFalanteMixado = (Base) =&gt; class extends Base {};
+
+const HumanoFinal = HumanoFalanteMixado(HumanoFalante(Humano));
+
+const humano = new HumanoFinal("Bill Gates");
+
+console.log(humano.andar());
+console.log(humano.falar());</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Rodando com Scratchpad</h3>
+<p>Uma classe não pode ser redefinida. Se você estiver rodando código com Scratchpad (Menu do Firefox Ferramentas &gt; Web Developer &gt; Scratchpad) e você acionar &#x27;Run&#x27; a uma definição de uma classe com o mesmo nome duas vezes, você verá um confuso SyntaxError: redeclaration of let \&lt;class-name&gt; (Erro de Sintaxe: redeclaração de let \&lt;nome-da-classe&gt;).</p>
+<p>Para reacionar (re-run) uma definição, use o menu do Scratchpad em Execute &gt; Reload and Run (Executar &gt; Atualizar e Rodar). Por favor, vote no bug <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1428672" target="_blank" rel="noopener">#1428672</a>.</p>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-functions.html">Funções</a></li>
+<li><a href="../javascript/reference-statements-class.html">Declaração de <code>classes</code> (class declaration</a>)</li>
+<li><a href="../javascript/reference-operators-class.html">Expressão de <code>classes</code> (class expression</a>)</li>
+<li><code>super</code></li>
+<li><a href="https://hacks.mozilla.org/2015/07/es6-in-depth-classes/" target="_blank" rel="noopener">Blog post: &quot;ES6 In Depth: Classes&quot;</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

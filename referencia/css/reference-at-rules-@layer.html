@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@layer</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; CSS</div><h1>@layer</h1><div class="lic"><p>A <a href="../css/guides-syntax-at-rules.html">regra at (at-rule)</a> <strong><code>@layer</code></strong> é utilizada para definir uma _camada de cascata_, também definindo a ordem de prioridade quando temos mais de uma camada.</p>
+<pre><code>@layer module, state;
+
+@layer state {
+  .alert {
+    background-color: brown;
+  }
+  p {
+    border: medium solid limegreen;
+  }
+}
+
+@layer module {
+  .alert {
+    border: medium solid violet;
+    background-color: yellow;
+    color: white;
+  }
+}</code></pre>
+<pre><code>&lt;p class="alert"&gt;Beware of the zombies&lt;/p&gt;</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>@layer nome-da-camada {regras}
+@layer nome-da-camada;
+@layer nome-da-camada, nome-da-camada, nome-da-camada;
+@layer {regras}</code></pre>
+<p>Sendo que:</p>
+<ul>
+<li>_nome-da-camada_ — Define o nome da sua camada de cascata.</li>
+<li>_regras_ — São as regras CSS utilizadas dentro da camada.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Adicionar regras CSS numa _camada de cascata_ possibilita aos desenvolvedores web um controle maior sobre a cascata. Qualquer estilo fora de uma camada são agrupados numa camada anônima posicionada após todas as camadas declaradas, nomeadas ou anônimas. Isso significa que quaisquer estilos declarados fora de uma camada vão sobrescrever os estilos declarados em camadas, seja qual for seu grau de especificidade.</p>
+<p>Podemos criar uma camada de cascata com a regra at <code>@layer</code> de três maneiras.</p>
+<p>A primeira é criando uma camada de cascata nomeada, inserindo as regras CSS dentro deste bloco.</p>
+<pre><code>@layer utilitarios {
+  .padding-sm {
+    padding: 0.5rem;
+  }
+
+  .padding-lg {
+    padding: 0.8rem;
+  }
+}</code></pre>
+<p>A segunda maneira é criando uma camada de cascata nomeada sem inserir nenhuma regra CSS, como no exemplo abaixo:</p>
+<pre><code>@layer utilitarios;</code></pre>
+<p>Múltiplas camadas podem ser definidas de uma só vez; como, por exemplo:</p>
+<pre><code>@layer temas, layout, utilitarios;</code></pre>
+<p>Isto pode ser útil pois a ordem inicial na qual as camadas são declaradas definem qual camada tem preferência. Assim como declarações, a última camada a ser definida terá preferência se declarações concorrentes forem encontradas em múltiplas camadas. Aplicando ao exemplo anterior, se uma regra conflitante estiver nas camadas <code>temas</code> e <code>utilitarios</code>, a regra encontrada no <code>utilitarios</code> é a vencedora e será aplicada.</p>
+<p>A regra definida no <code>utilitarios</code> será aplicada _mesmo se tiver especificidade mais baixa_ que a regra em <code>tema</code>. Isso ocorre, pois uma vez que a ordem das camadas é estabelecida, especificidade e ordem de aparição das regras são ignoradas. Isso nos permite criar seletores CSS mais simples, já que você não precisa se preocupar tanto se um seletor CSS terá especificidade alta o suficiente para sobrescrever regras concorrentes, você só precisa verificar se a sua regra está localizada em uma camada definida posteriormente.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Ao declarar o nome de suas camadas e sua ordem, você pode adicionar regras CSS para a camada re-declarando seu nome. Os estilos serão incluídos na camada e a ordenação das camadas não será modificada.</blockquote>
+<p>A terceira opção de criação de camada são as camadas anônimas, como no exemplo abaixo:</p>
+<pre><code>@layer {
+  p {
+    margin-block: 1rem;
+  }
+}</code></pre>
+<p>Esta camada funciona da mesma maneira que as camadas nomeadas; porém, não poderão ser atribuídas novas regras a esta camada depois. O seu grau de preferência segue a ordem de declaração das camadas, anônimas ou não, sendo menor do que as regras definidas fora de camada.</p>
+<p>Outra maneira de criar uma camada de cascata é utilizando o @import. Neste caso, as regras serão as da folha de estilo importada. Lembre-se que a regra at @import deve vir antes dos outros tipos de regras, com exceção das regras @charset e @layer.</p>
+<pre><code>@import "tema.css" layer(utilitarios);</code></pre>
+<h4>Aninhando camadas</h4>
+<p>Camadas podem ser aninhadas (nested), como no exemplo abaixo:</p>
+<pre><code>@layer framework {
+  @layer layout {
+  }
+}</code></pre>
+<p>Para juntas as regras da camada <code>layout</code> dentro de <code>framework</code>, junte os dois nomes com um <code>.</code>.</p>
+<pre><code>@layer framework.layout {
+  p {
+    margin-block: 1rem;
+  }
+}</code></pre>
+<h3>Sintaxe formal</h3>
+<h3>Exemplos</h3>
+<h4>Exemplo simples</h4>
+<p>No exemplo seguinte, duas regras CSS são criadas. Uma para o elemento <code>&lt;p&gt;</code> fora de qualquer layer, e outra em uma camada chamada <code>tipo</code> com o seletor <code>.caixa p</code>.</p>
+<p>Sem camadas, o seletor <code>.caixa p</code> teria a maior especificidade, então o texto &#x27;Olá, mundo!&#x27; seria mostrado em verde. Mas como a camada <code>tipo</code> vem antes da camada anônima criada para agrupar todos as regras sem camada definida, o texto será mostrado roxo.</p>
+<p>Perceba também a ordem. Mesmo se declararmos um estilo sem camada primeiro, ele ainda é aplicado _depois_ dos estilos com camada.</p>
+<h5>HTML</h5>
+<pre><code>&lt;div class="caixa"&gt;
+  &lt;p&gt;Olá, mundo!&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+<h5>CSS</h5>
+<pre><code>p {
+  color: rebeccapurple;
+}
+
+@layer tipo {
+  .caixa p {
+    font-weight: bold;
+    font-size: 1.3em;
+    color: green;
+  }
+}</code></pre>
+<h5>Resultado</h5>
+<h4>Declarando regras para camadas pré-existentes</h4>
+<p>No exemplo seguinte, duas camadas são criadas sem regras definidas, e depois são aplicadas regras CSS para as duas camadas. A camada <code>base</code> define as propriedades <code>color</code>, <code>border</code>, <code>font-size</code> e <code>padding</code>. A camada <code>especial</code> define um valor de <code>color</code> diferente. Como o <code>especial</code> vem depois na definição das camadas, a cor que ele carrega é utilizada e o texto será mostrado com a cor <code>rebeccapurple</code>. Todas as outras regras da camada <code>base</code> ainda são aplicadas.</p>
+<h5>HTML</h5>
+<pre><code>&lt;div class="item"&gt;
+  Eu estou sendo mostrado com &lt;code&gt;color: rebeccapurple&lt;/code&gt; pois a camada
+  &lt;code&gt;especial&lt;/code&gt; vem depois da camada &lt;code&gt;base&lt;/code&gt;. Minha borda
+  verde, font-size, e padding vem da camada &lt;code&gt;base&lt;/code&gt;.
+&lt;/div&gt;</code></pre>
+<h5>CSS</h5>
+<pre><code>@layer base, especial;
+
+@layer especial {
+  .item {
+    color: rebeccapurple;
+  }
+}
+
+@layer base {
+  .item {
+    color: green;
+    border: 5px solid green;
+    font-size: 1.3em;
+    padding: 0.5em;
+  }
+}</code></pre>
+<h5>Resultado</h5>
+<h3>Especificações</h3>
+<h3>Compatibilidade de Navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../css/reference-at-rules-@import.html"><code>@import</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts" target="_blank" rel="noopener">Cascata, especificidade e herança</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/CSSLayerBlockRule" target="_blank" rel="noopener"><code>CSSLayerBlockRule</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/CSSLayerStatementRule" target="_blank" rel="noopener"><code>CSSLayerStatementRule</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS/important" target="_blank" rel="noopener"><code>!important</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS/revert-layer" target="_blank" rel="noopener"><code>revert-layer</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS/Cascade" target="_blank" rel="noopener">Introducing the CSS cascade</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Learn/CSS/Building_blocks/Cascade_layers" target="_blank" rel="noopener">Cascade layers</a></li>
+<li><a href="https://www.bram.us/2021/09/15/the-future-of-css-cascade-layers-css-at-layer/" target="_blank" rel="noopener">The future of CSS: Cascade layers</a> em bram.us (2021)</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

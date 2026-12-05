@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como verificar se um objeto possui uma propriedade?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: introduction to javascript objects and their properties <span class="mut">(230 de 1406)</span></div><h1>Como verificar se um objeto possui uma propriedade?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Como verificar se um objeto possui uma propriedade?</h2>
+<p>Em JavaScript, existem várias maneiras de verificar se um objeto possui uma propriedade específica. Entender esses métodos é importante para trabalhar de forma eficaz com objetos, especialmente quando você está lidando com dados de fontes externas ou quando precisa garantir que certas propriedades existam antes de usá-las.</p>
+<p>Exploraremos algumas abordagens comuns: o <code>hasOwnProperty()</code> método, o <code>Object.hasOwn()</code> método, o operador <code>in</code> e a verificação contra <code>undefined</code>.</p>
+<p>Vamos começar com o método <code>hasOwnProperty()</code>. Este método retorna um booleano indicando se o objeto possui a propriedade especificada como sua própria propriedade. Aqui está um exemplo:</p>
+<pre><code>const person = {
+  name: "Alice",
+  age: 30
+};
+
+console.log(person.hasOwnProperty("name")); // true
+console.log(person.hasOwnProperty("job")); // false</code></pre>
+<p>Neste exemplo, temos um objeto chamado <code>person</code> com duas propriedades: <code>name</code> e <code>age</code>. Para verificar se <code>name</code> é uma propriedade do objeto <code>person</code>, usamos o método <code>hasOwnProperty()</code>. Como <code>name</code> é uma propriedade, ele retornará <code>true</code>. Mas quando usamos o <code>hasOwnProperty()</code> para verificar se <code>job</code> é uma propriedade, ele retornará <code>false</code> porque não existe no objeto.</p>
+<p><code>Object.hasOwn()</code> é a forma moderna e recomendada de verificar se um objeto possui uma propriedade como sua própria (não herdada). Pense nisso como uma versão atualizada e mais segura de <code>hasOwnProperty()</code>. A sintaxe é <code>Object.hasOwn(object, propertyName)</code> — você passa o objeto como o primeiro argumento e o nome da propriedade como o segundo.</p>
+<p>Aqui está um exemplo básico:</p>
+<pre><code>const person = {
+  name: "Alice",
+  age: 30
+};
+
+console.log(Object.hasOwn(person, "name")); // true
+console.log(Object.hasOwn(person, "job")); // false</code></pre>
+<p>Neste exemplo, <code>Object.hasOwn(person, &quot;name&quot;)</code> retorna <code>true</code> porque <code>name</code> existe diretamente no <code>person</code> objeto. <code>Object.hasOwn(person, &quot;job&quot;)</code> retorna <code>false</code> porque <code>job</code> nunca foi adicionado ao objeto.</p>
+<p>Uma coisa muito importante para entender é que <code>Object.hasOwn()</code> apenas verifica se a propriedade <strong>existe</strong> — ele não se importa com o valor da propriedade. Isso significa que ele ainda retorna <code>true</code> mesmo quando o valor é <code>0</code>, <code>false</code>, <code>null</code> ou <code>undefined</code>:</p>
+<pre><code>const user = {
+  username: "coder123",
+  score: 0,
+  isActive: false,
+  nickname: null
+};
+
+// Object.hasOwn() correctly reports these all exist
+console.log(Object.hasOwn(user, "score"));    // true  (value is 0, but property exists)
+console.log(Object.hasOwn(user, "isActive")); // true  (value is false, but property exists)
+console.log(Object.hasOwn(user, "nickname")); // true  (value is null, but property exists)
+console.log(Object.hasOwn(user, "email"));   // false (property was never added)
+
+// Danger! Using if() directly gives wrong results for falsy values
+if (user.score) {
+  console.log("Has score"); // This will NOT print even though score exists!
+}
+
+// Safe! Object.hasOwn() gives correct result
+if (Object.hasOwn(user, "score")) {
+  console.log("Has score:", user.score); // Has score: 0
+}</code></pre>
+<p>Outra forma de verificar a existência de uma propriedade em um objeto é usar o operador <code>in</code>. Como <code>hasOwnProperty()</code>, o operador <code>in</code> retornará <code>true</code> se a propriedade existir no objeto. Aqui está como você pode usá-lo:</p>
+<pre><code>const person = {
+  name: "Bob",
+  age: 25
+};
+console.log("name" in person);  // true</code></pre>
+<p>Neste exemplo, <code>&quot;name&quot; in person</code> retorna <code>true</code> porque <code>name</code> é uma propriedade de <code>person</code>.</p>
+<p>O terceiro método envolve verificar se uma propriedade é <code>undefined</code>. Esta abordagem pode ser útil, mas tem algumas limitações. Aqui está um exemplo:</p>
+<pre><code>const car = {
+  brand: "Toyota",
+  model: "Corolla",
+  year: 2020
+};
+
+console.log(car.brand !== undefined); // true
+console.log(car.color !== undefined); // false</code></pre>
+<p>Neste código, verificamos se <code>car.brand</code> e <code>car.color</code> não são <code>undefined</code>. Isso funciona porque acessar uma propriedade inexistente em um objeto retorna <code>undefined</code>. No entanto, este método pode gerar falsos negativos se uma propriedade explicitamente tiver o valor <code>undefined</code>.</p>
+<p>Na prática, a escolha entre esses métodos geralmente depende dos requisitos específicos do seu código. Entender as diferenças entre eles ajudará você a fazer a escolha certa em diferentes cenários.</p>
+<h3>Perguntas</h3>
+<p>Como será a saída do seguinte código?</p>
+<pre><code>let obj = {x: 0, y: null};
+console.log(obj.hasOwnProperty("y"));</code></pre>
+<p><code>true</code></p>
+<p><code>false</code></p>
+<p><code>null</code></p>
+<p><code>undefined</code></p>
+<p>Como será a saída do seguinte código?</p>
+<pre><code>let person = {
+    name: "Alice",
+    age: 30
+};
+
+console.log("name" in person);</code></pre>
+<p><code>true</code></p>
+<p><code>false</code></p>
+<p><code>&quot;Alice&quot;</code></p>
+<p><code>undefined</code></p>
+<p>Como será a saída do seguinte código?</p>
+<pre><code>let obj = {a: undefined};
+console.log(obj.a !== undefined);</code></pre>
+<p><code>true</code></p>
+<p><code>false</code></p>
+<p><code>undefined</code></p>
+<p>Isso gerará um erro.</p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-introduction-to-javascript-objects-and-their-properties/how-to-check-if-an-object-has-a-property" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../56-lecture-introduction-to-javascript-objects-and-their-properties/002-how-can-you-remove-properties-from-an-object.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/56-lecture-introduction-to-javascript-objects-and-their-properties/003-how-to-check-if-an-object-has-a-property.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/56-lecture-introduction-to-javascript-objects-and-their-properties/003-how-to-check-if-an-object-has-a-property.md" data-next="../56-lecture-introduction-to-javascript-objects-and-their-properties/004-how-do-you-work-with-accessing-properties-from-nested-object.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

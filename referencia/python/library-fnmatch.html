@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fnmatch — Correspondência de padrões de nome de arquivo Unix</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-fnmatch">
+<span id="fnmatch-unix-filename-pattern-matching"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fnmatch</span></code> — Correspondência de padrões de nome de arquivo Unix</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/fnmatch.py" rel="noopener" target="_blank">Lib/fnmatch.py</a></p>
+<span id="index-0"></span><hr class="docutils" id="index-1"/>
+<p class="translated">Este módulo fornece suporte para curingas no estilo shell do Unix, que <em>não</em> são iguais às expressões regulares (documentadas no módulo <a class="reference internal" href="library-re.html#module-re" title="re: Regular expression operations."><code class="xref py py-mod docutils literal notranslate"><span class="pre">re</span></code></a>). Os caracteres especiais usados nos curingas no estilo de shell são:</p>
+<table class="docutils align-default" id="index-2">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Padrão</p></th>
+<th class="head"><p class="translated">Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">*</span></code></p></td>
+<td><p class="translated">corresponde a tudo</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">?</span></code></p></td>
+<td><p class="translated">Corresponde a qualquer caractere único</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[seq]</span></code></p></td>
+<td><p class="translated">corresponde a qualquer caractere em <em>seq</em></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[!seq]</span></code></p></td>
+<td><p class="translated">corresponde a qualquer caractere ausente em <em>seq</em></p></td>
+</tr>
+</tbody>
+</table>
+<p class="translated">Para uma correspondência literal, coloque os metacaracteres entre colchetes. Por exemplo, <code class="docutils literal notranslate"><span class="pre">'[?]'</span></code> corresponde ao caractere <code class="docutils literal notranslate"><span class="pre">'?'</span></code>.</p>
+<p class="translated" id="index-3">Note que o separador de nome de arquivo (<code class="docutils literal notranslate"><span class="pre">'/'</span></code> no Unix) <em>não</em> é especial para este módulo. Veja o módulo <a class="reference internal" href="library-glob.html#module-glob" title="glob: Unix shell style pathname pattern expansion."><code class="xref py py-mod docutils literal notranslate"><span class="pre">glob</span></code></a> para expansão do nome do caminho (<code class="xref py py-mod docutils literal notranslate"><span class="pre">glob</span></code> usa <a class="reference internal" href="#fnmatch.filter" title="fnmatch.filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter()</span></code></a> para corresponder aos segmentos do nome do caminho). Da mesma forma, os nomes de arquivos que começam com um ponto final não são especiais para este módulo e são correspondidos pelos padrões <code class="docutils literal notranslate"><span class="pre">*</span></code> e <code class="docutils literal notranslate"><span class="pre">?</span></code>.</p>
+<p class="translated">A menos que indicado de outra forma, “string de nome de arquivo” e “string de padrão” referem-se a objetos <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> ou <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> codificados em <code class="docutils literal notranslate"><span class="pre">ISO-8859-1</span></code>. Observe que as funções documentadas abaixo não permitem misturar um padrão <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code> com um nome de arquivo <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> e vice-versa.</p>
+<p class="untranslated">Finally, note that <a class="reference internal" href="https://docs.python.org/pt-br/3/library/functools.html#functools.lru_cache" title="functools.lru_cache"><code class="xref py py-deco docutils literal notranslate"><span class="pre">@functools.lru_cache</span></code></a> with a <em>maxsize</em> of 32768
+is used to cache the (typed) compiled regex patterns in the following
+functions: <a class="reference internal" href="#fnmatch.fnmatch" title="fnmatch.fnmatch"><code class="xref py py-func docutils literal notranslate"><span class="pre">fnmatch()</span></code></a>, <a class="reference internal" href="#fnmatch.fnmatchcase" title="fnmatch.fnmatchcase"><code class="xref py py-func docutils literal notranslate"><span class="pre">fnmatchcase()</span></code></a>, <a class="reference internal" href="#fnmatch.filter" title="fnmatch.filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter()</span></code></a>,
+<a class="reference internal" href="#fnmatch.filterfalse" title="fnmatch.filterfalse"><code class="xref py py-func docutils literal notranslate"><span class="pre">filterfalse()</span></code></a>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="fnmatch.fnmatch">
+<span class="sig-prename descclassname"><span class="pre">fnmatch.</span></span><span class="sig-name descname"><span class="pre">fnmatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pat</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Testa se a string do nome de arquivo <em>name</em> corresponde à string de padrão <em>pat</em>, retornando <code class="docutils literal notranslate"><span class="pre">True</span></code> ou <code class="docutils literal notranslate"><span class="pre">False</span></code>. Ambos os parâmetros são normalizados em maiúsculas e minúsculas usando <a class="reference internal" href="library-os.path.html#os.path.normcase" title="os.path.normcase"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.path.normcase()</span></code></a>. <a class="reference internal" href="#fnmatch.fnmatchcase" title="fnmatch.fnmatchcase"><code class="xref py py-func docutils literal notranslate"><span class="pre">fnmatchcase()</span></code></a> pode ser usado para realizar uma comparação com distinção entre maiúsculas e minúsculas, independentemente de ser padrão para o sistema operacional.</p>
+<p class="translated">Este exemplo vai exibir todos os nomes de arquivos no diretório atual com a extensão <code class="docutils literal notranslate"><span class="pre">.txt</span></code>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">fnmatch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="k">for</span> <span class="n">arquivo</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="s1">'.'</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">fnmatch</span><span class="o">.</span><span class="n">fnmatch</span><span class="p">(</span><span class="n">arquivo</span><span class="p">,</span> <span class="s1">'*.txt'</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">arquivo</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="fnmatch.fnmatchcase">
+<span class="sig-prename descclassname"><span class="pre">fnmatch.</span></span><span class="sig-name descname"><span class="pre">fnmatchcase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pat</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Testa se a string do nome de arquivo <em>name</em> corresponde à string de padrão <em>pat</em>, retornando <code class="docutils literal notranslate"><span class="pre">True</span></code> ou <code class="docutils literal notranslate"><span class="pre">False</span></code>; a comparação diferencia maiúsculas de minúsculas e não se aplica a <a class="reference internal" href="library-os.path.html#os.path.normcase" title="os.path.normcase"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.path.normcase()</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="fnmatch.filter">
+<span class="sig-prename descclassname"><span class="pre">fnmatch.</span></span><span class="sig-name descname"><span class="pre">filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pat</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Constrói uma lista a partir daqueles elementos do <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterable"><span class="xref std std-term">iterável</span></a> de strings de nome de arquivo <em>names</em> que correspondem à string de padrão <em>pat</em>. É o mesmo que <code class="docutils literal notranslate"><span class="pre">[n</span> <span class="pre">for</span> <span class="pre">n</span> <span class="pre">in</span> <span class="pre">names</span> <span class="pre">if</span> <span class="pre">fnmatch(n,</span> <span class="pre">pat)]</span></code>, mas implementado com mais eficiência.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="fnmatch.filterfalse">
+<span class="sig-prename descclassname"><span class="pre">fnmatch.</span></span><span class="sig-name descname"><span class="pre">filterfalse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pat</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Constrói uma lista a partir daqueles elementos do <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterable"><span class="xref std std-term">iterável</span></a> de strings de nome de arquivo <em>names</em> que não correspondem à string de padrão <em>pat</em>. É o mesmo que <code class="docutils literal notranslate"><span class="pre">[n</span> <span class="pre">for</span> <span class="pre">n</span> <span class="pre">in</span> <span class="pre">names</span> <span class="pre">if</span> <span class="pre">not</span> <span class="pre">fnmatch(n,</span> <span class="pre">pat)]</span></code>, mas implementado com mais eficiência.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="fnmatch.translate">
+<span class="sig-prename descclassname"><span class="pre">fnmatch.</span></span><span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pat</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o padrão <em>pat</em> no estilo shell convertido em uma expressão regular para usar com <a class="reference internal" href="library-re.html#re.prefixmatch" title="re.prefixmatch"><code class="xref py py-func docutils literal notranslate"><span class="pre">re.prefixmatch()</span></code></a>. O padrão é esperado ser um <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>.</p>
+<p class="translated">Exemplo:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">fnmatch</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span>
+<span class="gp">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">regex</span> <span class="o">=</span> <span class="n">fnmatch</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="s1">'*.txt'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">regex</span>
+<span class="go">'(?s:.*\\.txt)\\z'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reobj</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">regex</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reobj</span><span class="o">.</span><span class="n">prefixmatch</span><span class="p">(</span><span class="s1">'foobar.txt'</span><span class="p">)</span>
+<span class="go">&lt;re.Match object; span=(0, 10), match='foobar.txt'&gt;</span>
+</pre></div>
+</div>
+</dd></dl>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="library-glob.html#module-glob" title="glob: Unix shell style pathname pattern expansion."><code class="xref py py-mod docutils literal notranslate"><span class="pre">glob</span></code></a></dt><dd><p class="translated">Expansão de caminho no estilo shell do Unix.</p>
+</dd>
+</dl>
+</div>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

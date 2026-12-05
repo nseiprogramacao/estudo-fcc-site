@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>email.charset: Representando conjuntos de caracteres</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-email.charset">
+<span id="email-charset-representing-character-sets"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">email.charset</span></code>: Representando conjuntos de caracteres</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/email/charset.py" rel="noopener" target="_blank">Lib/email/charset.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Este módulo faz parte da API de e-mail legada (<code class="docutils literal notranslate"><span class="pre">Compat32</span></code>). Na nova API, apenas a tabela de apelidos é usada.</p>
+<p class="translated">O texto restante nesta seção é a documentação original do módulo.</p>
+<p class="translated">Este módulo fornece uma classe <a class="reference internal" href="#email.charset.Charset" title="email.charset.Charset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code></a> para representar conjuntos de caracteres e conversões de conjuntos de caracteres em mensagens de e-mail, bem como um registro de conjuntos de caracteres e vários métodos práticos para manipular esse registro. Instâncias de <code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code> são usadas em vários outros módulos do pacote <a class="reference internal" href="https://docs.python.org/pt-br/3/library/email.html#module-email" title="email: Package supporting the parsing, manipulating, and generating email messages."><code class="xref py py-mod docutils literal notranslate"><span class="pre">email</span></code></a>.</p>
+<p class="translated">Importa esta classe do módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">email.charset</span></code>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="email.charset.Charset">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">email.charset.</span></span><span class="sig-name descname"><span class="pre">Charset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_charset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DEFAULT_CHARSET</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Mapeia conjuntos de caracteres para suas propriedades de e-mail.</p>
+<p class="translated">Esta classe fornece informações sobre os requisitos impostos ao e-mail para um conjunto de caracteres específico. Também fornece rotinas práticas para conversão entre conjuntos de caracteres, considerando a disponibilidade dos codecs aplicáveis. Dado um conjunto de caracteres, ela fará o possível para fornecer informações sobre como usá-lo em uma mensagem de e-mail de forma compatível com RFC.</p>
+<p class="translated">Certos conjuntos de caracteres devem ser codificados com quoted-printable ou base64 quando usados em cabeçalhos ou corpos de e-mail. Certos conjuntos de caracteres devem ser convertidos diretamente e não são permitidos em e-mails.</p>
+<p class="translated">O <em>input_charset</em> opcional é descrito abaixo; ele é sempre convertido para letras minúsculas. Após ser normalizado por apelido, ele também é usado como uma consulta no registro de conjuntos de caracteres para descobrir a codificação do cabeçalho, a codificação do corpo e o codec de conversão de saída a serem usados para o conjunto de caracteres. Por exemplo, se <em>input_charset</em> for <code class="docutils literal notranslate"><span class="pre">iso-8859-1</span></code>, os cabeçalhos e corpos serão codificados usando quoted-printable e nenhum codec de conversão de saída será necessário. Se <em>input_charset</em> for <code class="docutils literal notranslate"><span class="pre">euc-jp</span></code>, os cabeçalhos serão codificados em base64, os corpos não serão codificados, mas o texto de saída será convertido do conjunto de caracteres <code class="docutils literal notranslate"><span class="pre">euc-jp</span></code> para o conjunto de caracteres <code class="docutils literal notranslate"><span class="pre">iso-2022-jp</span></code>.</p>
+<p class="translated">Instâncias <a class="reference internal" href="#email.charset.Charset" title="email.charset.Charset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code></a> têm os seguintes atributos de dados:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="email.charset.Charset.input_charset">
+<span class="sig-name descname"><span class="pre">input_charset</span></span></dt>
+<dd><p class="translated">O conjunto de caracteres inicial especificado. Apelidos comuns são convertidos em seus nomes de e-mail <em>oficiais</em> (por exemplo, <code class="docutils literal notranslate"><span class="pre">latin_1</span></code> é convertido para <code class="docutils literal notranslate"><span class="pre">iso-8859-1</span></code>). O padrão é <code class="docutils literal notranslate"><span class="pre">us-ascii</span></code> de 7 bits.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="email.charset.Charset.header_encoding">
+<span class="sig-name descname"><span class="pre">header_encoding</span></span></dt>
+<dd><p class="translated">Se o conjunto de caracteres precisar ser codificado antes de ser usado em um cabeçalho de e-mail, este atributo será definido como <code class="docutils literal notranslate"><span class="pre">charset.QP</span></code> (para quoted-printable), <code class="docutils literal notranslate"><span class="pre">charset.BASE64</span></code> (para codificação base64) ou <code class="docutils literal notranslate"><span class="pre">charset.SHORTEST</span></code> para a codificação mais curta entre QP ou BASE64. Caso contrário, será <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="email.charset.Charset.body_encoding">
+<span class="sig-name descname"><span class="pre">body_encoding</span></span></dt>
+<dd><p class="translated">O mesmo que <em>header_encoding</em>, mas descreve a codificação do corpo da mensagem de e-mail, que pode ser diferente da codificação do cabeçalho. <code class="docutils literal notranslate"><span class="pre">charset.SHORTEST</span></code> não é permitido para <em>body_encoding</em>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="email.charset.Charset.output_charset">
+<span class="sig-name descname"><span class="pre">output_charset</span></span></dt>
+<dd><p class="translated">Alguns conjuntos de caracteres precisam ser convertidos antes de serem usados em cabeçalhos ou corpos de e-mail. Se <em>input_charset</em> for um deles, este atributo conterá o nome do conjunto de caracteres para o qual a saída será convertida. Caso contrário, será <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="email.charset.Charset.input_codec">
+<span class="sig-name descname"><span class="pre">input_codec</span></span></dt>
+<dd><p class="translated">O nome do codec Python usado para converter o <em>input_charset</em> para Unicode. Se nenhum codec de conversão for necessário, este atributo será <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="email.charset.Charset.output_codec">
+<span class="sig-name descname"><span class="pre">output_codec</span></span></dt>
+<dd><p class="translated">O nome do codec Python usado para converter Unicode para o <em>output_charset</em>. Se nenhum codec de conversão for necessário, este atributo terá o mesmo valor que o <em>input_codec</em>.</p>
+</dd></dl>
+<p class="translated">Instâncias <a class="reference internal" href="#email.charset.Charset" title="email.charset.Charset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code></a> também têm os seguintes métodos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.get_body_encoding">
+<span class="sig-name descname"><span class="pre">get_body_encoding</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna a codificação de transferência de conteúdo usada para codificação do corpo.</p>
+<p class="translated">Esta é a string <code class="docutils literal notranslate"><span class="pre">quoted-printable</span></code> ou <code class="docutils literal notranslate"><span class="pre">base64</span></code>, dependendo da codificação usada, ou é uma função, caso em que você deve chamar a função com um único argumento, sendo o objeto Message codificado. A função deve então definir o próprio cabeçalho <em class="mailheader">Content-Transfer-Encoding</em> com o valor apropriado.</p>
+<p class="translated">Retorna a string <code class="docutils literal notranslate"><span class="pre">quoted-printable</span></code> se <em>body_encoding</em> for <code class="docutils literal notranslate"><span class="pre">QP</span></code>, retorna a string <code class="docutils literal notranslate"><span class="pre">base64</span></code> se <em>body_encoding</em> for <code class="docutils literal notranslate"><span class="pre">BASE64</span></code> e retorna a string <code class="docutils literal notranslate"><span class="pre">7bit</span></code> caso contrário.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.get_output_charset">
+<span class="sig-name descname"><span class="pre">get_output_charset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o conjunto de caracteres de saída.</p>
+<p class="translated">Este é o atributo <em>output_charset</em> se não for <code class="docutils literal notranslate"><span class="pre">None</span></code>, caso contrário, é <em>input_charset</em>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.header_encode">
+<span class="sig-name descname"><span class="pre">header_encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Codifica o cabeçalho com a string <em>string</em>.</p>
+<p class="translated">O tipo de codificação (base64 ou quoted-printable) será baseado no atributo <em>header_encoding</em>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.header_encode_lines">
+<span class="sig-name descname"><span class="pre">header_encode_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlengths</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Codifica um cabeçalho de uma <em>string</em> convertendo-a primeiro em bytes.</p>
+<p class="translated">Isso é semelhante a <a class="reference internal" href="#email.charset.Charset.header_encode" title="email.charset.Charset.header_encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">header_encode()</span></code></a>, exceto que a string é ajustada aos comprimentos máximos de linha, conforme fornecido pelo argumento <em>maxlengths</em>, que deve ser um iterador: cada elemento retornado deste iterador fornecerá o próximo comprimento máximo de linha.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.body_encode">
+<span class="sig-name descname"><span class="pre">body_encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Codifica o corpo com a string <em>string</em>.</p>
+<p class="translated">O tipo de codificação (base64 ou quoted-printable) será baseado no atributo <em>body_encoding</em>.</p>
+</dd></dl>
+<p class="translated">A classe <a class="reference internal" href="#email.charset.Charset" title="email.charset.Charset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code></a> também fornece vários métodos para dar suporte a operações padrão e funções embutidas.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.__str__">
+<span class="sig-name descname"><span class="pre">__str__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna <em>input_charset</em> como uma string convertida para minúsculas. <code class="xref py py-meth docutils literal notranslate"><span class="pre">__repr__()</span></code> é um apelido para <code class="xref py py-meth docutils literal notranslate"><span class="pre">__str__()</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.__eq__">
+<span class="sig-name descname"><span class="pre">__eq__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método permite que você compare duas instâncias <a class="reference internal" href="#email.charset.Charset" title="email.charset.Charset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code></a> para verificar a igualdade.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="email.charset.Charset.__ne__">
+<span class="sig-name descname"><span class="pre">__ne__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método permite que você compare duas instâncias <a class="reference internal" href="#email.charset.Charset" title="email.charset.Charset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Charset</span></code></a> para verificar a desigualdade.</p>
+</dd></dl>
+</dd></dl>
+<p class="translated">O módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">email.charset</span></code> também fornece as seguintes funções para adicionar novas entradas ao conjunto global de caracteres, alias e registros de codec.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.charset.add_charset">
+<span class="sig-prename descclassname"><span class="pre">email.charset.</span></span><span class="sig-name descname"><span class="pre">add_charset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">charset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header_enc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body_enc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_charset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Adiciona propriedades de caracteres ao registro global.</p>
+<p class="translated"><em>charset</em> é o conjunto de caracteres de entrada e deve ser o nome canônico de um conjunto de caracteres.</p>
+<p class="translated"><em>header_enc</em> e <em>body_enc</em> opcionais são <code class="docutils literal notranslate"><span class="pre">charset.QP</span></code> para quoted-printable, <code class="docutils literal notranslate"><span class="pre">charset.BASE64</span></code> para codificação base64, <code class="docutils literal notranslate"><span class="pre">charset.SHORTEST</span></code> para a codificação mais curta entre quoted-printable ou base64, ou <code class="docutils literal notranslate"><span class="pre">None</span></code> para nenhuma codificação. <code class="docutils literal notranslate"><span class="pre">SHORTEST</span></code> é válido apenas para <em>header_enc</em>. O padrão é <code class="docutils literal notranslate"><span class="pre">None</span></code> para nenhuma codificação.</p>
+<p class="translated"><em>output_charset</em> opcional é o conjunto de caracteres que a saída deve conter. As conversões prosseguirão do conjunto de caracteres de entrada para Unicode e para o conjunto de caracteres de saída quando o método <a class="reference internal" href="#email.charset.Charset.body_encode" title="email.charset.Charset.body_encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Charset.body_encode()</span></code></a> for chamado. O padrão é gerar a saída no mesmo conjunto de caracteres da entrada.</p>
+<p class="translated">Tanto <em>input_charset</em> quanto <em>output_charset</em> devem ter entradas de codec Unicode no mapeamento de conjunto de caracteres para codec do módulo; use <a class="reference internal" href="#email.charset.add_codec" title="email.charset.add_codec"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_codec()</span></code></a> para adicionar codecs que o módulo não conhece. Consulte a documentação do módulo <a class="reference internal" href="library-codecs.html#module-codecs" title="codecs: Encode and decode data and streams."><code class="xref py py-mod docutils literal notranslate"><span class="pre">codecs</span></code></a> para obter mais informações.</p>
+<p class="translated">O registro do conjunto de caracteres global é mantido no dicionário global do módulo <code class="docutils literal notranslate"><span class="pre">CHARSETS</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.charset.add_alias">
+<span class="sig-prename descclassname"><span class="pre">email.charset.</span></span><span class="sig-name descname"><span class="pre">add_alias</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alias</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">canonical</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Adicione um apelido para o conjunto de caracteres. <em>alias</em> é o nome do alias, por exemplo, <code class="docutils literal notranslate"><span class="pre">latin-1</span></code>. <em>canonical</em> é o nome canônico do conjunto de caracteres, por exemplo, <code class="docutils literal notranslate"><span class="pre">iso-8859-1</span></code>.</p>
+<p class="translated">O registro global de apelido de conjunto de caracteres é mantido no dicionário global do módulo <code class="docutils literal notranslate"><span class="pre">ALIASES</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.charset.add_codec">
+<span class="sig-prename descclassname"><span class="pre">email.charset.</span></span><span class="sig-name descname"><span class="pre">add_codec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">charset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">codecname</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Adiciona um codec que mapeia caracteres no conjunto de caracteres fornecido para e a partir do Unicode.</p>
+<p class="translated"><em>charset</em> é o nome canônico de um conjunto de caracteres. <em>codecname</em> é o nome de um codec Python, conforme apropriado para o segundo argumento do método <a class="reference internal" href="builtins-stdtypes.html#str.encode" title="str.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code></a> do <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>.</p>
+</dd></dl>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trailing commas</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Trailing commas</h1><div class="lic"><p><strong>Trailing commas</strong> (por vezes chamadas &quot;final commas&quot;) podem ser úteis quando adicionar novos elementos, parâmetros, ou propriedades ao código JavaScript. Se desejar adicionar um nova propriedade, pode adicionar uma nova linha sem modificar a última linha anterior, se isso A linha já usa uma vírgula de trailing. Isto torna as diffs de controle de versão mais limpas e editadas, assim o controle de versão do código pode ser menos problemático.</p>
+<p>O JavaScript tem permitido o uso de trailing commas em arrays literais desde o início, e posteriormente adicionou-as aos objetos literais, e mais recentemente, a parâmetros da função e a importações nomeadas e exportações nomeadas.</p>
+<p><a href="https://developer.mozilla.org/pt-BR/docs/Glossary/JSON" target="_blank" rel="noopener">JSON</a>, no entanto, não permitem o uso de trailing comma.</p>
+<h3>Syntax</h3>
+<pre><code>,</code></pre>
+<h3>Exemplos</h3>
+<h4>Trailing commas em literais</h4>
+<h5>Arrays</h5>
+<p>JavaScript ignora trailing commas em arrays:</p>
+<pre><code>const arr = [1, 2, 3];
+arr; // [1, 2, 3]
+arr.length; // 3</code></pre>
+<p>Se for utilizada mais do que uma trailing comma, é produzida uma elisão (ou buraco). Uma elisão com buracos é chamado de _sparse_ (uma matriz _densa_ não tem sparse). Quando arrays iteráveis por exemplo com <code>Array.prototype.forEach()</code> ou <code>Array.prototype.map()</code>, os buracos da matriz são saltados.</p>
+<pre><code>const arr = [1, 2, 3, , ,];
+arr.length; // 5</code></pre>
+<h5>Objetos</h5>
+<p>Trailing commas em objetos literais também são úteis:</p>
+<pre><code>const objeto = {
+  foo: "bar",
+  teclado: "qwerty",
+  idade: 42,
+};</code></pre>
+<h4>Trailing commas em funções</h4>
+<p>Trailing commas também são permitidas nas listas de parâmetros de funções</p>
+<h5>Definição de parâmetros</h5>
+<p>Os seguintes pares de definição de funções são válidos e equivalentes um ao outro. As trailing commas não afetam a propriedade <code>length</code> das declarações de função ou o objeto <code>arguments</code></p>
+<pre><code>function f(p) {}
+function f(p) {}
+(p) =&gt; {};
+(p) =&gt; {};</code></pre>
+<p>As trailing commas também funcionam como <a href="../javascript/reference-functions-method_definitions.html">definições de métodos</a> para classes ou objetos:</p>
+<pre><code>class C {
+  um(a) {}
+  dois(a, b) {}
+}
+const objeto = {
+  um(a) {},
+  dois(a, b) {},
+};</code></pre>
+<h5>Chamadas de função</h5>
+<p>Os seguintes pares de invocação de funções são válidos e equivalentes um ao outro.</p>
+<pre><code>f(p);
+f(p);
+Math.max(10, 20);
+Math.max(10, 20);</code></pre>
+<h5>Trailing commas inválidas</h5>
+<p>Definições de parâmetros de funções ou invocações de funções que contenham apenas uma vírgula lançam um <code>SyntaxError</code>. Além disso, ao utilizar um <a href="../javascript/reference-functions-rest_parameters.html">parâmetros rest</a>, não são permitidas trailling commas:</p>
+<pre><code>function f(,) {} // SyntaxError: parâmetro formal em falta
+(,) =&gt; {};       // SyntaxError: expressão esperada, contém ','
+f(,)             // SyntaxError: expressão esperada, contém ','
+function f(...p,) {} // SyntaxError: parâmetro após parâmetro de repouso
+(...p,) =&gt; {}        // SyntaxError: parênteses de fecho esperados, contém ','</code></pre>
+<h4>Trailing commas em desestruturação</h4>
+<p>Também é permitida uma vírgula no lado esquerdo quando se usa <a href="../javascript/reference-operators-destructuring.html">atribuição de desestruturação</a>:</p>
+<pre><code>// desestruturação de array com trailing comma
+[a, b] = [1, 2];
+// desestruturação de objeto com trailing comma
+const o = {
+  p: 42,
+  q: true,
+};
+const { p, q } = o;</code></pre>
+<p>Mais uma vez, ao utilizar um elemento de rest, um <code>SyntaxError</code> será lançado:</p>
+<pre><code>const [a, ...b] = [1, 2, 3];
+// SyntaxError: elemento rest pode nao ter um trailing comma</code></pre>
+<h4>Trailing commas em JSON</h4>
+<p>Como o JSON se baseia num subconjunto muito restrito de sintaxe JavaScript, <strong>não são permitidas trailing commas no JSON\</strong>*.</p>
+<p>Ambas as linhas irão lançar um <code>SyntaxError</code>:</p>
+<pre><code>JSON.parse("[1, 2, 3, 4, ]");
+JSON.parse('{"foo" : 1, }');
+// SyntaxError JSON.parse: carácter inesperado
+// na linha 1 coluna 14 dos dados do JSON</code></pre>
+<p>Omitir trailing commas para analisar correctamente o JSON:</p>
+<pre><code>JSON.parse("[1, 2, 3, 4 ]");
+JSON.parse('{"foo" : 1 }');</code></pre>
+<h4>Trailling commas em importações nomeadas e exportações nomeadas</h4>
+<p>Trailing commas são válidas em importações nomeadas e exportações nomeadas.</p>
+<h5>importações nomeadas</h5>
+<pre><code>import { A, B, C } from "D";
+import { X, Y, Z } from "W";
+import { A as B, C as D, E as F } from "Z"; //Renomeando as importações</code></pre>
+<h5>exportações nomeadas</h5>
+<pre><code>export { A, B, C };
+export { A, B, C };
+export { A as B, C as D, E as F }; // Renomeando as importações</code></pre>
+<h4>Prefixo do quantificador</h4>
+<pre><code>  //{ DecimalDigits[~Sep], DecimalDigits[~Sep] }
+  x{n,}
+  x{n,m}
+  x{n,m}?</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade</h3>
+<h3>Veja também</h3>
+<ul>
+<li>Proposta inicial do ECMAScript: <a href="https://github.com/tc39/proposal-trailing-function-commas" target="_blank" rel="noopener">trailing function commas</a> por Jeff Morrison</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.prototype.propertyIsEnumerable()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.prototype.propertyIsEnumerable()</h1><div class="lic"><p>O método <strong><code>propertyIsEnumerable()</code></strong> retorna um booleano indicando quando a propriedade especificada é enumerável e é a propriedade do próprio objeto</p>
+<pre><code>const object1 = {};
+const array1 = [];
+object1.property1 = 42;
+array1[0] = 42;
+
+console.log(object1.propertyIsEnumerable("property1"));
+// Expected output: true
+
+console.log(array1.propertyIsEnumerable(0));
+// Expected output: true
+
+console.log(array1.propertyIsEnumerable("length"));
+// Expected output: false</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>obj.propertyIsEnumerable(prop)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>prop</code> — O nome da propriedade para teste</li>
+</ul>
+<h4>Valor de Retorno</h4>
+<p>O <code>Boolean</code> indicando se a propriedade especificada é enumeravel e é a propriedade do objeto</p>
+<h3>Descrição</h3>
+<p>Every object has a <code>propertyIsEnumerable</code> method. This method can determine whether the specified property in an object can be enumerated by a <code>for...in</code> loop, with the exception of properties inherited through the prototype chain. If the object does not have the specified property, this method returns <code>false</code>.</p>
+<h3>Exemplos</h3>
+<h4>O uso basico de <code>propertyIsEnumerable</code></h4>
+<p>O exemplos a seguir mostram o uso de <code>propertyIsEnumerable</code> em um objeto e um array:</p>
+<pre><code>var o = {};
+var a = [];
+o.prop = "is enumerable";
+a[0] = "is enumerable";
+
+o.propertyIsEnumerable("prop"); // returns true
+a.propertyIsEnumerable(0); // returns true</code></pre>
+<h4>Objetos User-defined vs. built-in</h4>
+<p>Os exemplos a seguir demostram a enumerabilidade da propriedade user-defined vs. built-in :</p>
+<pre><code>var a = ["is enumerable"];
+
+a.propertyIsEnumerable(0); // returns true
+a.propertyIsEnumerable("length"); // returns false
+
+Math.propertyIsEnumerable("random"); // returns false
+this.propertyIsEnumerable("Math"); // returns false</code></pre>
+<h4>Propriedade Direct vs. inherited</h4>
+<pre><code>var a = [];
+a.propertyIsEnumerable("constructor"); // returns false
+
+function firstConstructor() {
+  this.property = "is not enumerable";
+}
+
+firstConstructor.prototype.firstMethod = function () {};
+
+function secondConstructor() {
+  this.method = function () {
+    return "is enumerable";
+  };
+}
+
+secondConstructor.prototype = new firstConstructor();
+secondConstructor.prototype.constructor = secondConstructor;
+
+var o = new secondConstructor();
+o.arbitraryProperty = "is enumerable";
+
+o.propertyIsEnumerable("arbitraryProperty"); // returns true
+o.propertyIsEnumerable("method"); // returns true
+o.propertyIsEnumerable("property"); // returns false
+
+o.property = "is enumerable";
+
+o.propertyIsEnumerable("property"); // returns true
+
+// These return false as they are on the prototype which
+// propertyIsEnumerable does not consider (even though the last two
+// are iteratable with for-in)
+o.propertyIsEnumerable("prototype"); // returns false (as of JS 1.8.1/FF3.6)
+o.propertyIsEnumerable("constructor"); // returns false
+o.propertyIsEnumerable("firstMethod"); // returns false</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerability and ownership of properties</a></li>
+<li><code>for...in</code></li>
+<li><code>Object.keys()</code></li>
+<li><code>Object.defineProperty()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

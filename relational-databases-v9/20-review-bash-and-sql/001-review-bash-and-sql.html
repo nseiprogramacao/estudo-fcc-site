@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de bash e SQL</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Revisão: bash and sql <span class="mut">(37 de 65)</span></div><h1>Revisão de bash e SQL</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de bash e SQL</h2>
+<h3>Normalização de Banco de Dados</h3>
+<p>Este é o processo de organizar um banco de dados relacional para reduzir a redundância de dados e melhorar a integridade.</p>
+<p>Seus benefícios incluem:</p>
+<ul>
+<li>Minimizar dados duplicados, o que economiza armazenamento e reduz inconsistências.</li>
+<li>Garantindo a integridade dos dados por meio do uso de chaves primárias e estrangeiras.</li>
+<li>Tornando bancos de dados mais fáceis de manter e entender.</li>
+</ul>
+<h4>Formas Normais</h4>
+<ul>
+<li><strong>1NF (Primeira Forma Normal)</strong></li>
+</ul>
+<ul>
+<li>Cada célula contém um único valor (atômico).</li>
+<li>Cada registro é único (garantido por uma chave primária).</li>
+<li>A ordem das linhas/colunas é irrelevante.</li>
+<li>Exemplo: Mova vários números de telefone da tabela <code>students</code> para uma tabela separada <code>student_phones</code>.</li>
+<li><strong>2NF (Segunda Forma Normal)</strong></li>
+</ul>
+<ul>
+<li>Atende aos requisitos da 1NF.</li>
+<li>Sem <strong>partial dependencies</strong>: todo atributo não-chave deve depender da chave primária composta inteira.</li>
+<li>Exemplo: Divida a tabela <code>orders</code> em <code>order_header</code> e <code>order_items</code> para evitar atributos que dependam de apenas parte da chave.</li>
+<li><strong>3NF (Terceira Forma Normal)</strong></li>
+</ul>
+<ul>
+<li>Atende aos requisitos da 2NF.</li>
+<li>Sem <strong>dependências transitivas</strong>: atributos não-chave não podem depender de outros atributos não-chave.</li>
+<li>Exemplo: Mova <code>city_postal_code</code> para uma tabela <code>cities</code> em vez de armazená-lo com cada pedido.</li>
+<li><strong>BCNF (Boyce-Codd Normal Form)</strong></li>
+</ul>
+<ul>
+<li>Atende aos requisitos da 3NF.</li>
+<li>Todo determinante (lado esquerdo de uma dependência funcional) deve ser uma superchave.</li>
+</ul>
+<p><strong>Dica</strong>: Busque a 3NF na maioria dos designs para um bom equilíbrio entre integridade e desempenho.</p>
+<h3>Conceitos-chave de SQL</h3>
+<ul>
+<li>SQL significa Structured Query Language, uma linguagem para comunicação com bancos de dados relacionais.</li>
+<li><strong>Comandos básicos</strong> → <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE TABLE</code>, <code>ALTER TABLE</code>, etc.</li>
+<li><strong>Joins</strong> → Combina dados de múltiplas tabelas (<code>INNER JOIN</code>, <code>LEFT JOIN</code>, <code>RIGHT JOIN</code>, <code>FULL JOIN</code>).</li>
+</ul>
+<h3>Executando Comandos SQL no Bash</h3>
+<p>Você pode executar comandos SQL diretamente da linha de comando usando o cliente de linha de comando <code>psql</code> para PostgreSQL ou ferramentas similares para outros bancos de dados.</p>
+<p>Por exemplo, para executar um arquivo SQL no PostgreSQL:</p>
+<pre><code>psql -U username -d database_name -c "SELECT * FROM students;"</code></pre>
+<p>Você também pode executar comandos MySQL diretamente:</p>
+<pre><code>mysql -u username -p database_name -e "SELECT * FROM students;"</code></pre>
+<h4>Executar SQL a partir de um Arquivo</h4>
+<pre><code># PostgreSQL
+psql -U username -d database_name -f script.sql
+
+# MySQL
+mysql -u username -p database_name &lt; script.sql</code></pre>
+<h4>Incorporar SQL em um Script Bash</h4>
+<pre><code>#!/bin/bash
+DB_USER="school_admin"
+DB_NAME="school"
+
+# Insert student data
+psql -U "$DB_USER" -d "$DB_NAME" -c \
+"INSERT INTO students (name, age, major) VALUES ('Alice', 20, 'CS');"</code></pre>
+<h4>Uso de Variáveis em SQL</h4>
+<pre><code>#!/bin/bash
+DB_USER="school_admin"
+DB_NAME="school"
+STUDENT_NAME="Bob"
+AGE=21
+
+psql -U "$DB_USER" -d "$DB_NAME" -c \
+"INSERT INTO students (name, age) VALUES ('$STUDENT_NAME', $AGE);"</code></pre>
+<p><strong>Dica</strong>: Sanitizar variáveis para evitar SQL injection.</p>
+<h3>Recuperando e Usando Resultados de Consultas SQL no Bash</h3>
+<p>Quando você executa consultas SQL via <code>psql</code>, você pode <strong>capturar</strong> e <strong>processar</strong> os valores retornados em seus scripts Bash.</p>
+<h4>Capturando um Valor Único</h4>
+<pre><code>#!/bin/bash
+DB_USER="school_admin"
+DB_NAME="school"
+
+# Get total student count
+STUDENT_COUNT=$(psql -U "$DB_USER" -d "$DB_NAME" -t -A -c \
+"SELECT COUNT(*) FROM students;")
+
+echo "Total students: $STUDENT_COUNT"</code></pre>
+<p>Saída → 42</p>
+<h4>Recuperando Múltiplas Colunas</h4>
+<pre><code>#!/bin/bash
+DB_USER="school_admin"
+DB_NAME="school"
+
+# Get top 3 students' names and ages
+RESULTS=$(psql -U "$DB_USER" -d "$DB_NAME" -t -A -F"," -c \
+"SELECT name, age FROM students LIMIT 3;")
+
+echo "Top 3 students:"
+echo "$RESULTS"</code></pre>
+<p>Saída</p>
+<pre><code>Alice,20
+Bob,21
+Charlie,22</code></pre>
+<h4>Iterando pelos Resultados da Consulta</h4>
+<pre><code>#!/bin/bash
+DB_USER="school_admin"
+DB_NAME="school"
+
+# Get student names and majors
+psql -U "$DB_USER" -d "$DB_NAME" -t -A -F"," -c \
+"SELECT name, major FROM students;" | while IFS="," read -r name major
+do
+    echo "Student: $name | Major: $major"
+done</code></pre>
+<p>Formato da Saída</p>
+<pre><code>Student: Alice | Major: CS
+Student: Bob   | Major: Math
+Student: Carol | Major: Physics</code></pre>
+<h3>Injeção de SQL</h3>
+<p>É uma vulnerabilidade de segurança web onde atacantes inserem código SQL malicioso em campos de entrada para manipular o banco de dados.</p>
+<p>Isso pode levar a ações arriscadas como:</p>
+<ul>
+<li>Ignorando a autenticação.</li>
+<li>Roubando dados sensíveis.</li>
+<li>Modificando ou excluindo registros.</li>
+</ul>
+<p>Um exemplo de ataque de injeção SQL:</p>
+<pre><code>SELECT * FROM users WHERE username = '' OR '1'='1' --' AND password = 'anything';</code></pre>
+<p>Essa consulta retornaria todos os usuários porque a condição <code>OR &#x27;1&#x27;=&#x27;1&#x27;</code> é sempre verdadeira, permitindo que invasores contornem as verificações de login.</p>
+<h4>Prevenção de SQL Injection</h4>
+<ol>
+<li><strong>Use Prepared Statements</strong>: Eles separam o código SQL dos dados, prevenindo injeções. Aqui está um exemplo (Node.js com pg):</li>
+</ol>
+<pre><code>   client.query('SELECT * FROM users WHERE username = $1 AND password = $2', [username, password]);</code></pre>
+<ol>
+<li><strong>Validação de Entrada</strong>: Sanitizar e validar todas as entradas do usuário para garantir que elas estejam em conformidade com os formatos esperados.</li>
+<li><strong>Privilégio Mínimo</strong>: Use contas de banco de dados com as permissões mínimas necessárias para a aplicação.</li>
+</ol>
+<p><strong>Nota</strong>: Nunca conceda direitos de administrador a contas de aplicação.</p>
+<h3>Problema N+1</h3>
+<p>O problema N+1 ocorre quando uma aplicação faz uma consulta para recuperar uma lista de itens (N) e depois faz uma consulta adicional para cada item para recuperar dados relacionados, resultando em N+1 consultas.</p>
+<p><strong>Por que é ruim</strong></p>
+<ul>
+<li>Cada consulta adiciona sobrecarga de rede e processamento.</li>
+<li>Múltiplas pequenas consultas são mais lentas do que uma consulta otimizada.</li>
+</ul>
+<h4>Exemplo do Padrão N+1</h4>
+<pre><code>-- 1: Get list of orders
+SELECT * FROM orders LIMIT 50;
+
+-- N: For each order, get customer
+SELECT * FROM customers WHERE customer_id = ...;</code></pre>
+<p><strong>Solução</strong>: Use <code>JOINs</code> ou outras operações baseadas em conjuntos.</p>
+<pre><code>SELECT 
+  orders.order_id,
+  orders.product,
+  orders.quantity,
+  customers.customer_id,
+  customers.name,
+  customers.email,
+  customers.address
+FROM orders
+JOIN customers 
+  ON orders.customer_id = customers.customer_id
+WHERE orders.order_id IN (SELECT order_id FROM orders LIMIT 50);</code></pre>
+<p>Sempre procure oportunidades para combinar dados relacionados em uma única consulta.</p>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de Bash e SQL.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/review-bash-and-sql/review-bash-and-sql" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../19-workshop-bike-rental-shop/001-build-a-bike-rental-shop.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/20-review-bash-and-sql/001-review-bash-and-sql.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/20-review-bash-and-sql/001-review-bash-and-sql.md" data-next="../21-quiz-bash-and-sql/001-quiz-bash-and-sql.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

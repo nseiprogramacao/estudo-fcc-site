@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o evento Submit funciona com formulários?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding form validation <span class="mut">(740 de 1406)</span></div><h1>Como o evento Submit funciona com formulários?</h1><div class="lic"><p>Vamos aprender como o evento <code>submit</code> funciona com formulários HTML. Primeiro, precisamos entender como enviar um formulário. Existem três maneiras de um formulário ser enviado.</p>
+<p>O primeiro é quando o usuário clica em um botão no formulário que tem o atributo <code>type</code> definido como <code>submit</code>.</p>
+<p>O segundo é quando o usuário pressiona a tecla <code>Enter</code> em qualquer campo de entrada editável no formulário.</p>
+<p>O terceiro é por meio de uma chamada JavaScript aos métodos <code>requestSubmit()</code> ou <code>submit()</code> do elemento form.</p>
+<p>Mas o que acontece quando um formulário é enviado? Algumas coisas acontecem, e o comportamento do formulário depende dos seus atributos.</p>
+<h3>O atributo <code>action</code></h3>
+<p>O primeiro atributo que precisamos analisar é o atributo <code>action</code>. O atributo <code>action</code> deve conter uma URL ou um caminho relativo para o domínio atual. Este valor determina para onde o formulário tenta enviar os dados. Se você não definir um atributo <code>action</code>, o formulário enviará os dados para a URL da página atual. Aqui está um exemplo de um formulário com um atributo <code>action</code> definido para uma URL específica:</p>
+<pre><code>&lt;form action="https://freecodecamp.org"&gt;
+  &lt;input type="number" id="input" placeholder="Enter a number" name="number" /&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p>Quando este formulário for enviado, ele enviará dados para a homepage do freeCodeCamp, que provavelmente não fará nada.</p>
+<p>Aqui está outro formulário, que envia para um caminho relativo:</p>
+<pre><code>&lt;form action="/data"&gt;
+  &lt;input type="number" id="input" placeholder="Enter a number" name="number" /&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p>Este envia para o caminho <code>/data</code> no domínio atual. No nosso caso, ele enviaria para <code>http://127.0.0.1:5500/data</code>.</p>
+<h3>O atributo <code>method</code></h3>
+<p>O segundo atributo para controlar como uma submissão se comporta é o atributo <code>method</code>. Este atributo aceita um método HTTP padrão, como <code>GET</code> ou <code>POST</code>, e usa esse método ao fazer a requisição para a URL <code>action</code>.</p>
+<p>HTTP significa Hypertext Transfer Protocol e é usado para transferir dados pela web.</p>
+<p>Os métodos HTTP são usados para definir as ações que podem ser realizadas em recursos, como <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code> e assim por diante. Você aprenderá mais sobre esses métodos em lições futuras.</p>
+<p>Quando um método não é definido, o formulário usará por padrão uma requisição <code>GET</code>. Uma requisição <code>GET</code> é usada para recuperar dados de um recurso especificado sem fazer nenhuma alteração nele e os parâmetros são tipicamente adicionados à URL na forma de uma string de consulta.</p>
+<p>Os dados no formulário serão codificados em URL como pares <code>name=value</code> e anexados à URL <code>action</code> como parâmetros de consulta. Por exemplo, ao enviar o formulário do nosso exemplo anterior com o valor <code>3342</code> para o campo <code>input</code>, o formulário tentaria <code>GET</code> a URL <code>http://127.0.0.1:5500/data?number=3342</code>.</p>
+<h3>Enviando dados com <code>POST</code></h3>
+<p>Isso é ótimo para algo como um formulário de busca, onde seu usuário está consultando dados. Mas se você quiser que seu usuário envie novos dados, como em um formulário de registro, o método idiomático a ser usado seria o método <code>POST</code>. O método <code>POST</code> é usado para enviar dados ao servidor para criar ou atualizar um recurso.</p>
+<p>Vamos definir o atributo <code>method</code> com o valor <code>POST</code>:</p>
+<pre><code>&lt;form action="/data" method="POST"&gt;
+  &lt;input type="number" id="input" placeholder="Enter a number" name="number" /&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p>Quando você envia uma requisição <code>POST</code>, um corpo pode ser incluído que contém os dados para sua requisição. Então, ao contrário de um <code>GET</code>, os dados não são anexados à URL e nosso formulário envia a requisição <code>POST</code> para <code>http://127.0.0.1:5500/data</code>. Os dados, em vez disso, podem ser encontrados no corpo da requisição, ainda como dados de formulário codificados em URL.</p>
+<p>Dados de formulário codificados em URL são quando os dados do formulário são convertidos em uma string de pares chave-valor, como <code>name=John+Doe&amp;email=john%40example.com</code>, onde caracteres especiais são substituídos por versões codificadas para enviar os dados com segurança pela web. Você aprenderá mais sobre isso em lições futuras.</p>
+<h3>O atributo <code>enctype</code></h3>
+<p>Mas talvez você não queira enviar os dados como um payload de formulário codificado em URL?</p>
+<p>O elemento <code>form</code> aceita um atributo <code>enctype</code>, que representa o tipo de codificação a ser usado para os dados.</p>
+<p>Este atributo aceita apenas três valores: <code>application/x-www-form-urlencoded</code> (que é o padrão, enviando os dados como um corpo de formulário codificado em URL), <code>text/plain</code> (que envia os dados em formato de texto simples, em pares <code>name=value</code> separados por quebras de linha) ou <code>multipart/form-data</code>, que é especificamente para lidar com formulários com upload de arquivo.</p>
+<p>Nesta lição, você aprendeu o básico sobre envios de formulário. Em lições futuras, vamos nos aprofundar no trabalho com formulários e como eles interagem com o servidor.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/159-lecture-understanding-form-validation/003-how-does-the-submit-event-work-with-forms.md">
+<fieldset class="q"><legend>1.</legend><p>Qual das seguintes opções NÃO é uma forma de enviar um formulário HTML?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Clicar em um botão com <code>type=&quot;submit&quot;</code>.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Pressionar <code>Enter</code> em um campo de entrada editável.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Chamando o método <code>requestSubmit()</code> do formulário.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Clicar duas vezes em qualquer lugar dentro do formulário.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>O que acontece quando o atributo <code>action</code> de um formulário não está definido?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>O envio do formulário é impedido.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Os dados do formulário são enviados para a URL da página atual.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Um erro é lançado.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Os dados do formulário são enviados para um servidor padrão.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual valor de <code>enctype</code> deve ser usado quando um formulário inclui upload de arquivos?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>application/x-www-form-urlencoded</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>text/plain</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>multipart/form-data</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>application/json</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-form-validation/how-does-the-submit-event-work-with-forms" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../159-lecture-understanding-form-validation/002-what-is-the-purpose-of-e-preventdefault.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/159-lecture-understanding-form-validation/003-how-does-the-submit-event-work-with-forms.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/159-lecture-understanding-form-validation/003-how-does-the-submit-event-work-with-forms.md" data-next="../160-workshop-envelope-budget-app/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 1, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

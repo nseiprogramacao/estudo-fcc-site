@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sched — Agendador de eventos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-sched">
+<span id="sched-event-scheduler"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">sched</span></code> — Agendador de eventos</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/sched.py" rel="noopener" target="_blank">Lib/sched.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">O módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">sched</span></code> define uma classe que implementa um agendador de eventos de uso geral:</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="sched.scheduler">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">sched.</span></span><span class="sig-name descname"><span class="pre">scheduler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timefunc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">time.monotonic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delayfunc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">time.sleep</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">A classe <a class="reference internal" href="#sched.scheduler" title="sched.scheduler"><code class="xref py py-class docutils literal notranslate"><span class="pre">scheduler</span></code></a> define uma interface genérica para agendar eventos. Ela precisa de duas funções para lidar com o “mundo externo” — <em>timefunc</em> deve ser chamável sem argumentos e retornar um número (o “tempo”, em quaisquer unidades). A função <em>delayfunc</em> deve ser chamável com um argumento, compatível com a saída de <em>timefunc</em>, e deve atrasar a mesma quantidade de unidades de tempo. <em>delayfunc</em> também será chamada com o argumento <code class="docutils literal notranslate"><span class="pre">0</span></code> após a execução de cada evento para permitir que outras threads executem em aplicações multithread.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Os parâmetros <em>timefunc</em> e <em>delayfunc</em> são opcionais.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>A classe <a class="reference internal" href="#sched.scheduler" title="sched.scheduler"><code class="xref py py-class docutils literal notranslate"><span class="pre">scheduler</span></code></a> pode ser usada com segurança em ambientes multithread.</p>
+</div>
+</dd></dl>
+<p class="translated">Exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">sched</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="n">sched</span><span class="o">.</span><span class="n">scheduler</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">print_time</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="s1">'default'</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"From print_time"</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(),</span> <span class="n">a</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">print_some_times</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="n">s</span><span class="o">.</span><span class="n">enter</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">print_time</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">s</span><span class="o">.</span><span class="n">enter</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">print_time</span><span class="p">,</span> <span class="n">argument</span><span class="o">=</span><span class="p">(</span><span class="s1">'positional'</span><span class="p">,))</span>
+<span class="gp">... </span>    <span class="c1"># apesar de ter prioridade mais alta, 'keyword' é executado depois de 'positional', pois enter() é relativo</span>
+<span class="gp">... </span>    <span class="n">s</span><span class="o">.</span><span class="n">enter</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">print_time</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="s1">'keyword'</span><span class="p">})</span>
+<span class="gp">... </span>    <span class="n">s</span><span class="o">.</span><span class="n">enterabs</span><span class="p">(</span><span class="mi">1_650_000_000</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">print_time</span><span class="p">,</span> <span class="n">argument</span><span class="o">=</span><span class="p">(</span><span class="s2">"first enterabs"</span><span class="p">,))</span>
+<span class="gp">... </span>    <span class="n">s</span><span class="o">.</span><span class="n">enterabs</span><span class="p">(</span><span class="mi">1_650_000_000</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">print_time</span><span class="p">,</span> <span class="n">argument</span><span class="o">=</span><span class="p">(</span><span class="s2">"second enterabs"</span><span class="p">,))</span>
+<span class="gp">... </span>    <span class="n">s</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">print_some_times</span><span class="p">()</span>
+<span class="go">1652342830.3640375</span>
+<span class="go">From print_time 1652342830.3642538 second enterabs</span>
+<span class="go">From print_time 1652342830.3643398 first enterabs</span>
+<span class="go">From print_time 1652342835.3694863 positional</span>
+<span class="go">From print_time 1652342835.3696074 keyword</span>
+<span class="go">From print_time 1652342840.369612 default</span>
+<span class="go">1652342840.3697174</span>
+</pre></div>
+</div>
+<section id="scheduler-objects">
+<span id="id1"></span><h2 class="translated">Objetos Scheduler</h2>
+<p class="translated">As instâncias <a class="reference internal" href="#sched.scheduler" title="sched.scheduler"><code class="xref py py-class docutils literal notranslate"><span class="pre">scheduler</span></code></a> têm os seguintes métodos e atributos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="sched.scheduler.enterabs">
+<span class="sig-prename descclassname"><span class="pre">scheduler.</span></span><span class="sig-name descname"><span class="pre">enterabs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Agenda um novo evento. O argumento <em>time</em> deve ser um tipo numérico compatível com o valor de retorno da função <em>timefunc</em> passada ao construtor. Eventos agendados para o mesmo <em>time</em> serão executados na ordem de sua prioridade <em>priority</em>. Um número menor representa uma prioridade maior.</p>
+<p class="translated">Executa o evento significa executar <code class="docutils literal notranslate"><span class="pre">action(*argument,</span> <span class="pre">**kwargs)</span></code>. <em>argument</em> é uma sequência que contém os argumentos posicionais para <em>action</em>. <em>kwargs</em> é um dicionário que contém os argumentos nomeados para <em>action</em>.</p>
+<p class="translated">O valor de retorno é um evento que pode ser usado para cancelamento posterior do evento (veja <a class="reference internal" href="#sched.scheduler.cancel" title="sched.scheduler.cancel"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cancel()</span></code></a>).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>o parâmetro <em>argument</em> é opcional.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>o parâmetro <em>kwargs</em> foi adicionado.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="sched.scheduler.enter">
+<span class="sig-prename descclassname"><span class="pre">scheduler.</span></span><span class="sig-name descname"><span class="pre">enter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delay</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">argument</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Agenda um evento para atrasar <em>delay</em> mais unidades de tempo. Além do tempo relativo, os outros argumentos, o efeito e o valor de retorno são os mesmos de <a class="reference internal" href="#sched.scheduler.enterabs" title="sched.scheduler.enterabs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">enterabs()</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>o parâmetro <em>argument</em> é opcional.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>o parâmetro <em>kwargs</em> foi adicionado.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="sched.scheduler.cancel">
+<span class="sig-prename descclassname"><span class="pre">scheduler.</span></span><span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Remove o evento da fila. Se <em>event</em> não for um evento atualmente na fila, este método levantará uma <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="sched.scheduler.empty">
+<span class="sig-prename descclassname"><span class="pre">scheduler.</span></span><span class="sig-name descname"><span class="pre">empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna <code class="docutils literal notranslate"><span class="pre">True</span></code> se a fila de eventos estiver vazia.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="sched.scheduler.run">
+<span class="sig-prename descclassname"><span class="pre">scheduler.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocking</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Executa todos os eventos agendados. Este método aguardará (usando a função <em>delayfunc</em> passada ao construtor) o próximo evento, depois o executará e assim por diante até que não haja mais eventos agendados.</p>
+<p class="translated">Se <em>blocking</em> for falso, executa imediatamente todos os eventos na fila que tenham um valor de tempo menor ou igual ao valor atual de <em>timefunc</em> (se houver) e retorna a diferença entre o valor atual de <em>timefunc</em> e o valor de tempo do próximo evento agendado na fila de eventos do agendador. Se a fila estiver vazia, retorna <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p class="translated">Tanto <em>action</em> quanto <em>delayfunc</em> podem levantar uma exceção. Em ambos os casos, o agendador manterá um estado consistente e propagará a exceção. Se uma exceção for gerada por <em>action</em>, o evento não será tentado em chamadas futuras para <a class="reference internal" href="#sched.scheduler.run" title="sched.scheduler.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>.</p>
+<p class="translated">Se uma sequência de eventos demorar mais para ser executada do que o tempo disponível antes do próximo evento, o agendador simplesmente ficará para trás. Nenhum evento será descartado; o código de chamada é responsável por cancelar eventos que não são mais pertinentes.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>O argumento <em>blocking</em> foi adicionado.</p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="sched.scheduler.queue">
+<span class="sig-prename descclassname"><span class="pre">scheduler.</span></span><span class="sig-name descname"><span class="pre">queue</span></span></dt>
+<dd><p class="translated">Atributo somente leitura que retorna uma lista de eventos futuros na ordem em que serão executados. Cada evento é exibido como uma <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-named-tuple"><span class="xref std std-term">tupla nomeada</span></a> com os seguintes campos: time, priority, action, argument, kwargs.</p>
+</dd></dl>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

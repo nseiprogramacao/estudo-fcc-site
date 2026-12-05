@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de TypeScript</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Revisão: typescript <span class="mut">(524 de 529)</span></div><h1>Revisão de TypeScript</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de TypeScript</h2>
+<h3>O que é TypeScript</h3>
+<ul>
+<li><strong>JavaScript</strong>: JavaScript é uma linguagem de tipagem dinâmica. Isso significa que variáveis podem receber quaisquer valores em tempo de execução. O desafio de uma linguagem de tipagem dinâmica é que a falta de segurança de tipo pode introduzir erros.</li>
+</ul>
+<p>Por exemplo, mesmo que sua função JavaScript espere um array, você ainda pode chamá-la com um número:</p>
+<pre><code>const getRandomValue = (array) =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+console.log(getRandomValue(10));</code></pre>
+<p>A saída do <code>console</code> para o exemplo acima será <code>undefined</code>.</p>
+<ul>
+<li><strong>TypeScript</strong>: TypeScript estende a linguagem JavaScript para incluir tipagem estática, o que ajuda a detectar erros causados por incompatibilidades de tipo antes de você executar seu código.</li>
+</ul>
+<p>Por exemplo, você pode definir um tipo para o parâmetro <code>array</code> da seguinte forma:</p>
+<pre><code>const getRandomValue = (array: string[]) =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}</code></pre>
+<p>Esta definição de tipo informa ao TypeScript que o parâmetro <code>array</code> deve ser um array de strings. Então, quando você chama <code>getRandomValue</code> e passa um número, você recebe um erro chamado erro de compilador.</p>
+<ul>
+<li><strong>Compilador</strong>: Você primeiro precisa compilar o código TypeScript em JavaScript comum. Quando você executar o compilador, o TypeScript avaliará seu código e gerará um erro para quaisquer problemas onde os tipos não correspondem.</li>
+</ul>
+<h3>Tipos de Dados em TypeScript</h3>
+<ul>
+<li><strong>Tipos de Dados Primitivos em TypeScript</strong>: Para os tipos de dados primitivos <code>string</code>, <code>null</code>, <code>undefined</code>, <code>number</code>, <code>boolean</code> e <code>bigint</code>, o TypeScript oferece palavras-chave de tipo correspondentes.</li>
+</ul>
+<pre><code>let str: string = "Naomi";
+let num: number = 42;
+let bool: boolean = true;
+let nope: null = null;
+let nada: undefined = undefined;</code></pre>
+<ul>
+<li><strong>Array</strong>: Você pode definir um array de tipo específico com duas sintaxes diferentes.</li>
+</ul>
+<pre><code>const arrOne: string[] = ["Naomi"];
+const arrTwo: Array&lt;string&gt; = ["Camperchan"];</code></pre>
+<ul>
+<li><strong>Objetos</strong>: Você pode definir a estrutura exata de um objeto.</li>
+</ul>
+<pre><code>const obj: { a: string, b: number } = { a: "Naomi", b: 42 };</code></pre>
+<p>Se você quer um objeto com quaisquer chaves, mas onde todos os valores devem ser strings, existem duas maneiras de defini-lo:</p>
+<pre><code>const objOne: Record&lt;string, string&gt; = {};
+const objTwo: { [key: string]: string } = {};</code></pre>
+<ul>
+<li><strong>Outros Tipos Úteis no TypeScript</strong>:</li>
+</ul>
+<ul>
+<li><strong><code>any</code></strong>: <code>any</code> indica que um valor pode ter qualquer tipo. Isso informa ao compilador para parar de se preocupar com o tipo dessa variável.</li>
+<li><strong><code>unknown</code></strong>: <code>unknown</code> diz ao TypeScript que você <em>se importa</em> com o tipo do valor, mas na verdade não sabe qual é. <code>unknown</code> é geralmente preferido em vez de <code>any</code>.</li>
+<li><strong><code>void</code></strong>: Este é um tipo especial que você normalmente usará apenas ao definir funções. Funções que não têm um valor de retorno usam um tipo de retorno <code>void</code>.</li>
+<li><strong><code>never</code></strong>: Representa um tipo que nunca existirá.</li>
+<li><strong>Palavra-chave <code>type</code></strong>: Esta palavra-chave é como <code>const</code>, mas em vez de declarar uma variável, você pode declarar um tipo.</li>
+</ul>
+<p>É útil para declarar tipos personalizados como tipos união ou tipos que incluem apenas valores específicos:</p>
+<pre><code>type stringOrNumber = string | number;
+type bot = "camperchan" | "camperbot" | "naomi";</code></pre>
+<ul>
+<li><strong><code>interface</code></strong>: Interfaces são como classes para tipos. Elas podem implementar ou estender outras interfaces, são especificamente tipos de objeto e geralmente são preferidas a menos que você precise de um recurso específico oferecido por uma declaração <code>type</code>.</li>
+</ul>
+<pre><code>interface wowie {
+  zowie: boolean;
+  method: () =&gt; void;
+}</code></pre>
+<ul>
+<li><strong>Definindo o Tipo de Retorno</strong>: Você também pode definir o <em>return type</em> da função.</li>
+</ul>
+<p>O exemplo abaixo define o valor de retorno como uma string. Se você tentar retornar qualquer outra coisa, o TypeScript gerará um erro de compilação.</p>
+<pre><code>const getRandomValue = (array: string[]): string =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}</code></pre>
+<h3>Genéricos</h3>
+<ul>
+<li><strong>Definindo Tipo Genérico</strong>: Você pode definir um tipo genérico e referenciá-lo na sua função. Ele pode ser pensado como um parâmetro especial que você fornece para uma função para controlar o comportamento da definição de tipo da função.</li>
+</ul>
+<p>Aqui está um exemplo de definição de um tipo genérico para uma função:</p>
+<pre><code>const getRandomValue = &lt;T&gt;(array: T[]): T =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}
+const val = getRandomValue([1, 2, 4])</code></pre>
+<p>A sintaxe <code>&lt;T&gt;</code> informa ao TypeScript que você está definindo um tipo genérico <code>T</code> para a função. <code>T</code> é um nome comum para tipos genéricos mas você pode usar qualquer nome.</p>
+<p>Então, você informa ao TypeScript que o parâmetro <code>array</code> é um array de valores que correspondem ao tipo genérico, e que o valor retornado é um único elemento desse mesmo tipo.</p>
+<ul>
+<li><strong>Especificando Argumento de Tipo na Chamada de Função</strong>: Você pode passar um argumento de tipo para uma chamada de função usando colchetes angulares entre o nome da função e seus parâmetros.</li>
+</ul>
+<p>Aqui está um exemplo de passagem de um argumento de tipo para uma chamada de função:</p>
+<pre><code>const email = document.querySelector&lt;HTMLInputElement&gt;("#email");
+console.log(email.value);</code></pre>
+<p>Isso informa ao TypeScript que o elemento que você espera encontrar será um elemento input.</p>
+<h3>Refinamento de Tipo</h3>
+<ul>
+<li><strong>Refinamento por Veracidade</strong>: No exemplo abaixo, você recebe um erro do compilador ao tentar acessar a propriedade <code>value</code> de <code>email</code> porque <code>email</code> <em>pode</em> ser <code>null</code>.</li>
+</ul>
+<pre><code>const email = document.querySelector&lt;HTMLInputElement&gt;("#email");
+console.log(email.value);</code></pre>
+<p>Você pode usar uma declaração condicional para confirmar que <code>email</code> é <em>truthy</em> antes de acessar a propriedade:</p>
+<pre><code>const email = document.querySelector&lt;HTMLInputElement&gt;("#email");
+if (email) {
+  console.log(email.value);
+}</code></pre>
+<p>Verificações de veracidade também podem funcionar na direção oposta:</p>
+<pre><code>const email = document.querySelector&lt;HTMLInputElement&gt;("#email");
+if (!email) {
+  throw new ReferenceError("Could not find email element!")
+}
+console.log(email.value);</code></pre>
+<p>Lançar um erro termina a execução lógica deste código, o que significa que quando você chega à chamada <code>console.log()</code>, o TypeScript sabe que <code>email</code> <em>não pode</em> ser <code>null</code>.</p>
+<ul>
+<li><strong>Encadeamento Opcional</strong>: O encadeamento opcional <code>?.</code> também é uma forma de restrição de tipo, sob a mesma premissa de que o acesso à propriedade não pode acontecer se o valor de <code>email</code> for <code>null</code>.</li>
+</ul>
+<pre><code>const email = document.querySelector&lt;HTMLInputElement&gt;("#email");
+console.log(email?.value);</code></pre>
+<ul>
+<li><strong>Operador <code>typeof</code></strong>: Você pode usar uma condicional para verificar o tipo da variável usando o operador <code>typeof</code>.</li>
+</ul>
+<pre><code>const myVal = Math.random() &gt; 0.5 ? 222 : "222";
+if (typeof myVal === "number") {
+  console.log(myVal / 10);
+}</code></pre>
+<ul>
+<li><strong>Palavra-chave <code>instanceof</code></strong>: Se o objeto vem de uma classe, você pode usar a palavra-chave <code>instanceof</code> para restringir o tipo.</li>
+</ul>
+<pre><code>const email = document.querySelector("#email");
+
+if (email instanceof HTMLInputElement) {
+    console.log(email.value);
+}</code></pre>
+<ul>
+<li><strong>Casting</strong>: Quando o TypeScript não consegue determinar automaticamente o tipo de um valor, como o resultado do método <code>request.json()</code> no exemplo abaixo, você receberá um erro do compilador. Uma forma de resolver isso é fazendo o casting do tipo, mas isso enfraquece a capacidade do TypeScript de detectar erros potenciais.</li>
+</ul>
+<pre><code>interface User {
+    name: string;
+    age: number;
+}
+
+const printAge = (user: User) =&gt; 
+  console.log(`${user.name} is ${user.age} years old!`)
+
+const request = await fetch("url")
+const myUser = await request.json() as User;
+printAge(myUser);</code></pre>
+<ul>
+<li><strong>Type Guard</strong>: Em vez de fazer o cast do tipo, você pode escrever um type guard:</li>
+</ul>
+<pre><code>interface User {
+    name: string;
+    age: number;
+}
+
+const isValidUser = (user: unknown): user is User =&gt; {
+  return !!user &amp;&amp; 
+    typeof user === "object" &amp;&amp;
+    "name" in user &amp;&amp;
+    "age" in user;
+}</code></pre>
+<p>A sintaxe <code>user is User</code> indica que sua função retorna um valor booleano, que quando verdadeiro significa que o valor <code>user</code> satisfaz a interface <code>User</code>.</p>
+<h3>Arquivo <code>tsconfig</code></h3>
+<ul>
+<li><strong><code>tsconfig.json</code></strong>: As configurações do compilador do TypeScript ficam em um arquivo <code>tsconfig.json</code> no diretório raiz do seu projeto.</li>
+</ul>
+<pre><code>{
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./prod",
+    "lib": ["ES2023"],
+    "target": "ES2023",
+    "module": "ES2022",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true
+  },
+  "exclude": ["test/"]
+}</code></pre>
+<p>Aqui estão as descrições das opções do compilador usadas no exemplo acima:</p>
+<ul>
+<li><strong><code>compilerOptions</code></strong>: A propriedade <code>compilerOptions</code> é onde você controla como o compilador TypeScript se comporta.</li>
+<li><strong><code>rootDir</code> e <code>outDir</code></strong>: O <code>rootDir</code> e o <code>outDir</code> informam ao TypeScript qual diretório contém seus arquivos fonte e qual diretório deve conter o código JavaScript transpilado.</li>
+<li><strong><code>lib</code></strong>: A propriedade <code>lib</code> determina quais definições de tipo o compilador usa e permite que você inclua suporte para versões específicas do ES, o DOM e mais.</li>
+<li><strong><code>module</code> e <code>moduleResolution</code></strong>: O <code>module</code> e o <code>moduleResolution</code> trabalham em conjunto para gerenciar como seu pacote usa módulos - seja CommonJS ou ECMAScript.</li>
+<li><strong><code>esModuleInterop</code></strong>: O <code>esModuleInterop</code> permite uma interoperabilidade mais suave entre CommonJS e módulos ES ao criar automaticamente objetos de namespace para importações.</li>
+<li><strong><code>skipLibCheck</code></strong>: A opção <code>skipLibCheck</code> pula a validação dos arquivos <code>.d.ts</code> que não são referenciados por imports no seu código.</li>
+<li><strong><code>strict</code></strong>: A flag <code>strict</code> habilita várias verificações, como garantir o tratamento adequado de tipos anuláveis e avisar quando o TypeScript recorre a <code>any</code>.</li>
+<li><strong><code>exclude</code></strong>: A propriedade de nível superior <code>exclude</code> indica ao compilador para ignorar esses arquivos TypeScript durante a compilação.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de TypeScript.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/review-typescript/review-typescript" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../53-workshop-build-a-football-player-card-builder/071-step-71.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/54-review-typescript/001-review-typescript.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/54-review-typescript/001-review-typescript.md" data-next="../55-quiz-typescript/001-quiz-typescript.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

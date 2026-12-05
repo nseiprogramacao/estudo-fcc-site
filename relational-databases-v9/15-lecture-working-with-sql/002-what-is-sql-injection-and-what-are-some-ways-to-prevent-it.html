@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é SQL Injection e quais são algumas formas de preveni-lo?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with sql <span class="mut">(31 de 65)</span></div><h1>O que é SQL Injection e quais são algumas formas de preveni-lo?</h1><div class="lic"><h3>O que é SQL injection?</h3>
+<p>SQL injection é uma vulnerabilidade de segurança web na qual atacantes alteram ou aproveitam as consultas que a aplicação web faz ao banco de dados. Por exemplo, atacantes podem inserir código SQL malicioso na consulta para executar o código malicioso no back-end.</p>
+<p>Isso pode acontecer quando você dá aos usuários a opção de inserir dados por meio de formulários de login, barras de pesquisa ou parâmetros de URL e então usa essa entrada do usuário em interpolação ou concatenação de strings para gerar o comando SQL final.</p>
+<p>Dependendo do objetivo do atacante, o código SQL malicioso pode causar interrupções significativas no seu banco de dados e aplicação web, como burlar a autenticação, roubar dados do banco de dados ou modificar e remover registros do banco de dados. Portanto, você deve levar essa ameaça muito a sério.</p>
+<h3>Bypass da autenticação com SQL injection</h3>
+<p>Por exemplo, digamos que sua aplicação web use uma consulta SQL como esta para autenticar usuários, incorporando diretamente o nome de usuário e a senha inseridos pelo usuário:</p>
+<pre><code>'SELECT * FROM users WHERE username = ' + username_input + ' AND password = ' + password_input + ';'</code></pre>
+<p>Se um atacante inserir algo assim no campo <code>username</code>:</p>
+<pre><code>'" " OR "1"="1" --'</code></pre>
+<p>E qualquer outra coisa no campo <code>password</code>, já que <code>&quot;1&quot;=&quot;1&quot;</code> é sempre <code>true</code> e <code>--</code> comenta o restante da consulta, a cláusula <code>WHERE</code> se torna:</p>
+<pre><code>WHERE username = " " OR TRUE</code></pre>
+<p>Que é sempre <code>true</code>.</p>
+<p>Dependendo da implementação do banco de dados, isso pode retornar os dados do primeiro usuário ou de qualquer usuário no banco de dados e permitir que o invasor faça login sem credenciais válidas.</p>
+<h3>Prevenção contra SQL injection</h3>
+<p>Então, como você pode evitar isso? Existem duas maneiras principais de prevenir a injeção de SQL:</p>
+<ul>
+<li>Não escreva consultas dinâmicas com concatenação de strings.</li>
+<li>E evite que entradas SQL maliciosas sejam incluídas em consultas que serão executadas no back-end.</li>
+</ul>
+<p>Na prática, você pode usar declarações parametrizadas, também conhecidas como consultas parametrizadas. Eles separam a estrutura SQL dos dados inseridos pelo usuário, o que impede que o banco de dados interprete os dados de entrada como código executável.</p>
+<p>Outra técnica importante é a validação de entrada. Isto é recomendado como uma medida de segurança secundária em todos os casos, mas é especialmente importante para partes de consultas SQL relacionadas a nomes de tabelas, nomes de colunas e ordem de classificação. Se possível, é recomendado atribuir nomes de tabelas e nomes de colunas diretamente dentro do seu código, não a partir da entrada do usuário.</p>
+<h3>Limitando permissões no banco de dados</h3>
+<p>Se, apesar de todas as medidas preventivas, você sofrer um ataque de SQL injection, pode minimizar seu impacto no banco de dados limitando as permissões de cada conta do banco de dados. Conceda a cada usuário do banco de dados apenas as permissões necessárias para suas tarefas, mas nada mais. Se uma conta precisa apenas ler dados do banco de dados, conceda a ela acesso somente de leitura. E como medida preventiva, nunca atribua permissões de administrador às suas contas de aplicação. É muito perigoso fazer isso porque um atacante poderia obter acesso completo e controle total sobre o banco de dados.</p>
+<p>SQL injection é um ataque muito comum que você, como desenvolvedor, deve estar ciente e prevenir na implementação da sua aplicação web. Com essas técnicas, você pode proteger seu banco de dados e manter os dados do seu usuário seguros.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/15-lecture-working-with-sql/002-what-is-sql-injection-and-what-are-some-ways-to-prevent-it.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o objetivo principal de um ataque de injeção SQL?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para melhorar o desempenho do banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para interferir nas consultas ao banco de dados executadas por uma aplicação.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para criptografar dados sensíveis do usuário.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para melhorar a aparência visual de um site.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual dos seguintes é um dos métodos mais eficazes para prevenir vulnerabilidades de SQL injection?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Alterar regularmente as senhas do banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Limitando o tamanho dos campos de entrada do usuário.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Usando declarações ou consultas parametrizadas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Exibindo mensagens detalhadas de erro de banco de dados para desenvolvedores.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Se o formulário de login de um site for vulnerável a SQL injection, o que um atacante poderia potencialmente conseguir?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Faça backup automático de todo o banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Ignorar o processo de login sem credenciais válidas.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Melhore o ranking do mecanismo de busca do site.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Altere o design e o layout do website.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-sql/what-is-sql-injection-and-what-are-some-ways-to-prevent-it" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../15-lecture-working-with-sql/001-what-is-normalization-in-sql.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/15-lecture-working-with-sql/002-what-is-sql-injection-and-what-are-some-ways-to-prevent-it.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/15-lecture-working-with-sql/002-what-is-sql-injection-and-what-are-some-ways-to-prevent-it.md" data-next="../15-lecture-working-with-sql/003-what-is-the-n-plus-1-problem.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

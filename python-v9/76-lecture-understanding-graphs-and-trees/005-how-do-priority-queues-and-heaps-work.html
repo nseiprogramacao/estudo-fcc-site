@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Funcionam as Filas de Prioridade e Heaps?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding graphs and trees <span class="mut">(539 de 591)</span></div><h1>Como Funcionam as Filas de Prioridade e Heaps?</h1><div class="lic"><p>Uma <strong>fila de prioridade</strong> é um tipo abstrato de dado (ADT) que funciona de maneira semelhante a uma fila ou pilha, mas com uma diferença fundamental.</p>
+<p>Como você já deve saber, filas padrão seguem uma abordagem FIFO (First-in, First-out), onde o primeiro elemento adicionado à fila é o primeiro a ser removido da fila.</p>
+<p>Pilhas seguem uma abordagem LIFO (Last-in, First-out), onde o último elemento adicionado à pilha é o primeiro a ser removido da pilha.</p>
+<p>Filas e pilhas consideram apenas a ordem de inserção dos elementos.</p>
+<p>No entanto, filas de prioridade levam em conta a &quot;prioridade&quot; dos elementos. A prioridade é usada para determinar qual elemento deve ser removido em seguida.</p>
+<p>Normalmente, o elemento com a maior prioridade é removido primeiro, mas algumas implementações também podem escolher remover o elemento com a menor prioridade primeiro. Isso dependerá dos requisitos do seu programa.</p>
+<p>Filas de prioridade são muito úteis para aplicações práticas como encontrar o caminho mais curto entre dois locais, agendar tarefas em sistemas operacionais, simular tráfego, comprimir dados e gerenciar redes.</p>
+<p>Na prática, filas de prioridade são comumente implementadas usando uma estrutura de dados heap.</p>
+<h3>O que é um heap?</h3>
+<p>Uma <strong>heap</strong> é uma estrutura de dados em árvore com uma propriedade muito específica chamada <strong>heap property</strong>. Essa propriedade determina a relação entre cada nó e seus filhos, com base no tipo de heap.</p>
+<p>Existem dois tipos principais de heaps:</p>
+<ul>
+<li>Heap máximo</li>
+<li>Min-heap</li>
+</ul>
+<h3>Max-heaps</h3>
+<p>Em uma <strong>max-heap</strong>, o valor de cada nó é maior ou igual ao valor de seus filhos.</p>
+<p>Neste exemplo, você pode ver uma estrutura de árvore com os nós 8, 7, 5, 2 e 1. Note que o nó 7 é maior que o nó 2 e o nó 1, seguindo a propriedade heap. Isso é verdade para todos os outros nós também.</p>
+<p><img alt="A max-heap tree structure showing nodes with values 8 at the root, 7 and 5 as children of 8, and 2 and 1 as children of 7, demonstrating that each parent node is greater than its children." src="https://cdn.freecodecamp.org/curriculum/lecture-transcripts/how-do-priority-queues-and-heaps-work-1.png" loading="lazy"></p>
+<h3>Min-heaps</h3>
+<p>Em contraste, em uma <strong>min-heap</strong>, o valor de cada nó é menor ou igual ao valor de seus filhos.</p>
+<p>Neste exemplo, temos nós com valores 4, 7, 9, 12 e 15. Por exemplo, o nó 7 é menor que o nó 12 e o nó 15, seguindo a propriedade do heap. Isso também é verdade para todos os outros nós.</p>
+<p><img alt="A min-heap tree structure showing nodes with values 4 at the root, 7 and 9 as children of 4, and 12 and 15 as children of 7, demonstrating that each parent node is less than its children." src="https://cdn.freecodecamp.org/curriculum/lecture-transcripts/how-do-priority-queues-and-heaps-work-2.png" loading="lazy"></p>
+<p>A propriedade heap é fundamental porque garante que o elemento máximo (ou mínimo) (dependendo do tipo de heap) esteja sempre no topo, o que facilita muito a remoção.</p>
+<h3>Implementando heaps como arrays</h3>
+<p>Na prática, heaps são tipicamente implementados como arrays para acessar nós pai e filhos de forma eficiente.</p>
+<p>Usar arrays simplifica a lógica para acessar esses valores ou &quot;nós&quot; porque nos bastidores, se o heap mantém a estrutura de uma árvore binária completa, a implementação em array requer apenas operações matemáticas simples baseadas em seus índices para encontrar onde os elementos estão localizados na memória.</p>
+<h3>Usando o módulo <code>heapq</code> do Python</h3>
+<p>Python tem um módulo <code>heapq</code> em sua biblioteca padrão que você pode usar para trabalhar com uma implementação de min-heap.</p>
+<p>Funciona operando diretamente em listas Python, seguindo etapas específicas que trabalham com os elementos como se a lista fosse um heap, preservando a propriedade do heap.</p>
+<p>Para usar este módulo, você só precisa importá-lo:</p>
+<pre><code>import heapq</code></pre>
+<p>Então, você precisa definir uma lista vazia. Esta será a estrutura de dados subjacente para o heap:</p>
+<pre><code>my_heap = []</code></pre>
+<p>Para adicionar elementos ao heap, você deve chamar <code>heappush()</code>, passando o nome do heap e o elemento que deseja adicionar como argumentos. Isso adicionará automaticamente o elemento à lista onde ele deve estar, para preservar a propriedade do heap:</p>
+<pre><code>heapq.heappush(my_heap, 9)</code></pre>
+<p>Para obter o elemento com a maior prioridade (neste caso, o menor valor), você faria uma chamada a <code>heappop()</code>:</p>
+<pre><code>heapq.heappop(my_heap)</code></pre>
+<p><code>heappushpop()</code> combina ambas as operações em uma única chamada.</p>
+<p>Isto é mais eficiente do que chamá-los em sequência separadamente, especialmente quando o heap é grande, pois ele realiza apenas uma operação de &quot;heapify&quot; para reordenar a lista como um heap:</p>
+<pre><code>heapq.heappushpop(my_heap, 15)</code></pre>
+<p>Se você já tem uma lista e quer transformá-la em um heap, você pode chamar <code>heapify()</code>, passando a lista como argumento:</p>
+<pre><code>heapq.heapify(my_heap)</code></pre>
+<h3>Ordenando por prioridade</h3>
+<p>Mas atualmente, estamos ordenando os elementos pelos seus valores, certo?</p>
+<p>E se quisermos ordená-los pela sua &quot;prioridade&quot; em vez disso?</p>
+<p>Você pode fazer isso armazenando tuplas com esta estrutura: <code>(priority, element)</code>.</p>
+<p>Como as tuplas são comparadas elemento por elemento da esquerda para a direita, as prioridades serão comparadas primeiro e as decisões serão tomadas com base nelas.</p>
+<p>Observe que, neste caso, valores menores representarão prioridades maiores. Isso significa que uma tupla com prioridade 1 terá uma prioridade <strong>maior</strong> do que uma tupla com prioridade 3:</p>
+<pre><code>my_heap = []
+
+heapq.heappush(my_heap, (3, "A"))
+heapq.heappush(my_heap, (2, "B"))
+heapq.heappush(my_heap, (1, "C"))</code></pre>
+<p>Se você precisar que elementos com a mesma prioridade sejam removidos na ordem em que foram inseridos, pode considerar incluir um contador único como o segundo elemento da sua tupla para desempatar, assim: <code>(priority, counter, element)</code>.</p>
+<h3>Complexidade de tempo e espaço</h3>
+<p>Agora vamos falar sobre a eficiência dos heaps.</p>
+<p>As complexidades de tempo média e no pior caso para inserir e extrair o valor mínimo ou máximo de um heap (dependendo do tipo de heap) são logarítmicas, <code>O(log n)</code>, porque o número de trocas necessárias geralmente é proporcional à altura do heap, que é <code>log(n)</code>.</p>
+<p>A complexidade de tempo média e no pior caso para a operação de &quot;peek&quot; é constante, <code>O(1)</code>. O peek envolve obter o valor mínimo ou máximo (dependendo do tipo de heap) sem removê-lo.</p>
+<p>A operação de &quot;heapify&quot;, onde o heap é construído a partir de uma lista não ordenada, tem complexidade de tempo linear, <code>O(n)</code>, nos casos médio e pior.</p>
+<p>Da mesma forma, tanto a busca quanto a exclusão de um elemento arbitrário têm complexidades de tempo lineares nos casos médio e pior de <code>O(n)</code>, já que potencialmente exigem percorrer todo o heap.</p>
+<p>E quanto espaço eles requerem?</p>
+<p>A complexidade de espaço do heap é linear, <code>O(n)</code>, onde <code>n</code> é o número de elementos que ele contém. Ele só precisa armazenar os elementos e uma pequena sobrecarga adicional para o próprio objeto lista.</p>
+<p>Filas de prioridade e heaps são muito importantes em ciência da computação. Eles permitem que você encontre e use rapidamente os elementos mais importantes de uma lista. Essa eficiência é crucial para muitos programas de computador que executam tarefas críticas do mundo real, como encontrar a rota mais rápida em um mapa.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/76-lecture-understanding-graphs-and-trees/005-how-do-priority-queues-and-heaps-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é a característica principal que distingue uma fila de prioridade de uma fila padrão ou pilha?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ele permite que elementos sejam acessados pelo seu índice.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Ele sempre processa os elementos na ordem em que foram inseridos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ele recupera elementos com base em uma prioridade atribuída.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele armazena apenas elementos do mesmo tipo de dado.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual das seguintes é uma aplicação comum no mundo real onde uma fila de prioridade seria útil?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Agendamento de tarefas em um sistema operacional onde algumas tarefas são mais urgentes.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Gerenciando uma playlist onde as músicas tocam em uma ordem fixa.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Armazenando uma lista de itens de supermercado.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Acompanhar os nomes dos clientes em ordem alfabética.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é a principal razão pela qual heaps são tipicamente implementados como arrays na prática, apesar de serem conceitualizados como árvores?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Arrays são sempre mais rápidos do que qualquer outra estrutura de dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Arrays simplificam a lógica para acessar nós pai e filhos usando fórmulas matemáticas.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Arrays permitem acesso aleatório direto a qualquer elemento, que é uma operação central de heap.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Arrays são a única estrutura de dados que pode garantir a propriedade heap.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-graphs-and-trees/how-do-priority-queues-and-heaps-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../76-lecture-understanding-graphs-and-trees/004-what-are-trees-and-tries-and-how-do-they-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/76-lecture-understanding-graphs-and-trees/005-how-do-priority-queues-and-heaps-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/76-lecture-understanding-graphs-and-trees/005-how-do-priority-queues-and-heaps-work.md" data-next="../77-workshop-shortest-path-algorithm/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

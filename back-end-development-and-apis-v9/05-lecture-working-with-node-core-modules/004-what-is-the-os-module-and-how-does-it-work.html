@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o módulo os e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: working with node core modules <span class="mut">(10 de 112)</span></div><h1>O que é o módulo os e como ele funciona?</h1><div class="lic"><p>O módulo OS é outro módulo padrão que vem incorporado no Node.js.</p>
+<p>Ele permite que você interaja com o sistema operacional atual em que o Node está sendo executado para que você possa acessar informações vitais como o tipo de SO, detalhes da CPU, memória disponível, memória total, interfaces de rede e mais.</p>
+<p>Para usar o módulo OS, você o importa desta forma:</p>
+<pre><code>const os = require("os");</code></pre>
+<p>O módulo OS fornece vários métodos que você pode usar para tornar sua aplicação mais consciente do sistema. Vamos ver alguns dos mais comuns.</p>
+<p>O método <code>platform()</code> recupera o sistema operacional no qual o Node está atualmente em execução:</p>
+<pre><code>const os = require("os");
+console.log(os.platform()); // darwin</code></pre>
+<p>Pode ser útil para implementar scripts multiplataforma:</p>
+<pre><code>if (os.platform() === 'win32') {
+ // Windows specific code
+} else {
+ // Non-Windows specific code
+}</code></pre>
+<p>O método <code>arch()</code> mostra uma string que representa a arquitetura da CPU para a qual o Node.js foi compilado:</p>
+<pre><code>const os = require("os");
+console.log(os.arch()); // arm64</code></pre>
+<p>Isso pode ser útil se você quiser que os usuários baixem os binários e dependências corretos para uma determinada arquitetura.</p>
+<p>Outros valores possíveis são <code>&#x27;x64&#x27;</code>, <code>&#x27;arm&#x27;</code>, <code>&#x27;arm64&#x27;</code>, <code>&#x27;ia32&#x27;</code>, <code>&#x27;mips&#x27;</code>, <code>&#x27;ppc&#x27;</code> e outros.</p>
+<p><code>type()</code> obtém o nome oficial do SO, para que você possa identificar programaticamente os sistemas operacionais:</p>
+<pre><code>const os = require("os");
+console.log(os.type()); // Darwin (the core OS for macOS, iOS, and other Apple products)</code></pre>
+<p><code>release()</code> mostra a versão do kernel do sistema operacional, a parte central do sistema operacional que gerencia os recursos do sistema e a comunicação entre os componentes de hardware e software. Este método pode ser útil para acompanhar a compatibilidade entre as versões do kernel do sistema operacional e os requisitos do servidor.</p>
+<p>Ele retorna isso como uma string como <code>&#x27;20.6.0&#x27;</code>:</p>
+<pre><code>const os = require("os");
+console.log(os.release()); // 25.0.0</code></pre>
+<p><code>version()</code> retorna a versão específica do sistema operacional com mais detalhes do que o método <code>release()</code>:</p>
+<pre><code>const os = require("os");
+console.log(os.version());
+// Darwin Kernel Version 25.0.0: Wed Sep 17 21:41:39 PDT 2025;
+// root:xnu-12377.1.9~141/RELEASE_ARM64_T8103</code></pre>
+<p><code>cpus()</code> retorna um array de objetos com detalhes sobre cada núcleo lógico da CPU. Isso pode ajudar a monitorar a carga da CPU:</p>
+<pre><code>const os = require("os");
+console.log(os.cpus());
+
+/*
+[
+ {
+   model: 'Apple M1',
+   speed: 2400,
+   times: { user: 2184260, nice: 0, sys: 1767340, idle: 8344200, irq: 0 }
+ },
+ {
+   model: 'Apple M1',
+   speed: 2400,
+   times: { user: 2049430, nice: 0, sys: 1641050, idle: 8612980, irq: 0 }
+ },
+ {
+   model: 'Apple M1',
+   speed: 2400,
+   times: { user: 1162300, nice: 0, sys: 1193390, idle: 9986140, irq: 0 }
+ },
+ ...
+]
+*/</code></pre>
+<p><code>uptime()</code> mostra o tempo desde que o sistema foi iniciado. Ele pode ajudar a determinar há quanto tempo os servidores estão em execução:</p>
+<pre><code>const os = require("os");
+console.log(os.uptime()); // 23047</code></pre>
+<p><code>totalmem()</code> e <code>freemem()</code> mostram a quantidade total de memória do sistema em bytes e a memória livre do sistema em bytes, respectivamente:</p>
+<pre><code>const os = require("os");
+console.log(os.totalmem()); // 8589934592 (8 GB)
+console.log(os.freemem()); // 93585408 (87 MB)</code></pre>
+<p><code>userInfo()</code> retorna um objeto contendo informações sobre o usuário atual do sistema:</p>
+<pre><code>const os = require("os");
+console.log(os.userInfo());
+
+/*
+[Object: null prototype] {
+ uid: 502,
+ gid: 20,
+ username: 'user',
+ homedir: '/Users/user',
+ shell: '/bin/zsh'
+}
+*/</code></pre>
+<p>Por fim, <code>networkInterfaces()</code> retorna um objeto contendo apenas as interfaces de rede que receberam um endereço de rede.</p>
+<pre><code>console.log(os.networkInterfaces());
+
+/*
+{
+  lo0: [
+    {
+      address: '127.0.0.1',
+      netmask: '255.0.0.0',
+      family: 'IPv4',
+      mac: '00:00:00:00:00:00',
+      internal: true,
+      cidr: '127.0.0.1/8'
+    },
+    {
+      address: '::1',
+      netmask: 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
+      family: 'IPv6',
+      mac: '00:00:00:00:00:00',
+      internal: true,
+      cidr: '::1/128',
+      scopeid: 0
+    }
+  ],
+  en0: [
+    {
+      address: '192.168.1.10',
+      netmask: '255.255.255.0',
+      family: 'IPv4',
+      mac: 'aa:bb:cc:dd:ee:ff',
+      internal: false,
+      cidr: '192.168.1.10/24'
+    },
+    {
+      address: 'fe80::abcd:1234:5678:9abc',
+      netmask: 'ffff:ffff:ffff:ffff::',
+      family: 'IPv6',
+      mac: 'aa:bb:cc:dd:ee:ff',
+      internal: false,
+      cidr: 'fe80::abcd:1234:5678:9abc/64',
+      scopeid: 2
+    }
+  ],
+  // ...more network interfaces
+};
+*/</code></pre>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/004-what-is-the-os-module-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>O que os métodos <code>os.totalmem()</code> e <code>os.freemem()</code> no Node.js exibem?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>A memória total e livre usada apenas pelo Node.js.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>A memória total e livre de um processo específico.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>O espaço total e livre de armazenamento em disco.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>A memória total e livre do sistema em bytes.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual destes é um valor possível retornado pelo método <code>os.arch()</code> no Node.js?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>&#x27;Windows&#x27;</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>&#x27;x64&#x27;</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>&#x27;intel&#x27;</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>&#x27;CPU1&#x27;</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que o módulo OS do Node.js permite que você faça?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Interaja com o sistema operacional atual para acessar detalhes como CPU, memória e informações de rede.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Interaja com bancos de dados e execute consultas SQL.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Manipule requisições e respostas HTTP entre o cliente e o servidor.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Gerencie uploads de arquivos e leia dados de streams.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-working-with-node-core-modules/what-is-the-os-module-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../05-lecture-working-with-node-core-modules/003-what-is-the-crypto-module-and-how-does-it-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/004-what-is-the-os-module-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/004-what-is-the-os-module-and-how-does-it-work.md" data-next="../05-lecture-working-with-node-core-modules/005-what-is-the-path-module-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 1, 0], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

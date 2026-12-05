@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o problema N+1?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with sql <span class="mut">(32 de 65)</span></div><h1>O que é o problema N+1?</h1><div class="lic"><p>O problema N+1 é um gargalo comum de desempenho em aplicações baseadas em banco de dados. Se você já experimentou um tempo de carregamento muito longo ao usar um aplicativo, é muito provável que esteja relacionado ao problema N+1. Esse problema ocorre quando muitas pequenas consultas estão sendo realizadas em sequência para obter os dados que você solicitou.</p>
+<h3>Por que evitar realizar consultas em sequência</h3>
+<p>Mas por que você faria muitas consultas em sequência? Você pode fazer isso para consultar uma lista de registros e informações adicionais sobre esses registros. Você realizaria uma consulta inicial para obter a lista de registros e depois realizaria uma consulta adicional para cada um desses registros, para obter informações adicionais sobre eles.</p>
+<p>Mesmo que você intuitivamente ache que realizar muitas consultas pequenas e simples será mais eficiente do que realizar apenas uma consulta grande e complexa, geralmente não é o caso. Quanto mais consultas você realizar, mais longo será todo o processo porque você precisa enviar cada consulta para o servidor, encontrar os dados no banco de dados e então receber os dados enviados pelo servidor para essa consulta. Isso pode ter um impacto de desempenho muito significativo na sua aplicação.</p>
+<h3>Problema N+1 na prática</h3>
+<p>Para mostrar um exemplo prático, digamos que você está desenvolvendo um aplicativo para um serviço de entrega de comida e executa uma consulta para obter os primeiros 50 pedidos no banco de dados. Primeiro, você obterá uma lista com esses pedidos de uma tabela <code>orders</code>, como esta:</p>
+<pre><code>order_id | product   | quantity | customer_id
+1        | pizza     | 2        | 3422
+2        | salad     | 1        | 1255
+3        | ice cream | 4        | 2344
+4        | donuts    | 10       | 3455
+.        | .         | .        | .
+.        | .         | .        | .
+.        | .         | .        | .</code></pre>
+<p>Mas e se você também precisar obter os dados dos clientes que enviaram esses pedidos? Estas informações seriam armazenadas em uma tabela <code>customers</code> diferente.</p>
+<p>Uma forma de abordar isso seria obter a lista de pedidos primeiro e depois executar uma consulta por pedido para obter as informações dos clientes. Para obter a lista de pedidos, você pode executar uma consulta como esta, para obter os primeiros 50 registros da tabela <code>orders</code>:</p>
+<pre><code>SELECT * FROM orders LIMIT 50;</code></pre>
+<p>É aqui que vem o 1 em N+1. É a consulta inicial que fornece a lista de registros. Então, você precisará realizar outra consulta para cada um desses registros para obter as informações do cliente que enviou o pedido. Para isso, você pode escrever um loop em uma função assíncrona para processar tanto orders e customers. A função <code>getCustomerData()</code> executará uma consulta SQL para obter os dados do cliente que fez um pedido específico. Ele fará isso em sequência para cada pedido que foi realizado:</p>
+<pre><code>for (const order of orders) {
+  const customerId = order.customer_id;
+  const customerData = await getCustomerData(customerId);
+  // Process the customer's data.
+}</code></pre>
+<p>É daí que vem o N em N+1. N representa o número de consultas que serão realizadas para obter dados adicionais para cada um dos registros.</p>
+<p>Essa abordagem pode parecer simples e intuitiva, mas você pode se surpreender ao saber que é exatamente isso que você não deve fazer. Você deve evitar fazer consultas em um loop porque fazer várias consultas pequenas levará muito mais tempo do que executar uma única consulta maior para obter todos os dados.</p>
+<h3>Reduzindo o número de consultas</h3>
+<p>Você deve tentar usar as ferramentas que o SQL oferece para reduzir o número de consultas o máximo possível. Neste caso, poderíamos usar uma operação <code>JOIN</code> para unir as tabelas <code>orders</code> e <code>customers</code>.</p>
+<pre><code>SELECT 
+  orders.order_id,
+  orders.product,
+  orders.quantity,
+  customers.customer_id,
+  customers.name AS customer_name,
+  customers.email AS customer_email,
+  customers.address AS customer_address
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+WHERE orders.order_id IN (SELECT order_id FROM orders LIMIT 50)</code></pre>
+<p>Com a operação <code>JOIN</code>, podemos recuperar os dados dos primeiros 50 pedidos no banco de dados, incluindo os dados dos clientes, seus nomes, e-mails e endereços, com apenas uma consulta. Pode parecer mais complexo, mas na verdade é mais eficiente dessa forma.</p>
+<p>Agora você sabe do que o problema N+1 envolve, para que possa identificá-lo e preveni-lo, a fim de interagir com seu banco de dados de forma eficiente.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/15-lecture-working-with-sql/003-what-is-the-n-plus-1-problem.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é a característica principal do problema N+1 no contexto de SQL?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Dados excessivos sendo retornados em uma única consulta.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Executando uma consulta inicial seguida por N consultas adicionais para dados relacionados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Uso ineficiente de índices de banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Conflitos decorrentes de transações concorrentes no banco de dados.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a principal implicação de desempenho do problema N+1?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Uso aumentado de CPU no servidor de banco de dados devido a joins complexos.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Integridade de dados reduzida devido a inconsistências em dados relacionados.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Maior consumo de memória no servidor de aplicação devido a grandes conjuntos de resultados.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Número aumentado de viagens de ida e volta ao banco de dados, levando a um tempo de carregamento maior.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Uma estratégia para reduzir o número de consultas ao banco de dados ao recuperar dados relacionados e evitar o problema N+1 envolve:</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Aumentando o tamanho do pool de conexões do banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Otimização de consultas SQL individuais para velocidade.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Buscando dados relacionados dentro da consulta inicial usando cláusulas JOIN.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Implementando filtragem e ordenação de dados no lado do cliente.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-sql/what-is-the-n-plus-1-problem" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../15-lecture-working-with-sql/002-what-is-sql-injection-and-what-are-some-ways-to-prevent-it.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/15-lecture-working-with-sql/003-what-is-the-n-plus-1-problem.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/15-lecture-working-with-sql/003-what-is-the-n-plus-1-problem.md" data-next="../16-workshop-sql-student-database-part-1/001-build-a-student-database-part-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 3, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

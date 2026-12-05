@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pdb — O depurador do Python</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-pdb">
+<span id="pdb-the-python-debugger"></span><span id="debugger"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pdb</span></code> — O depurador do Python</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/pdb.py" rel="noopener" target="_blank">Lib/pdb.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">O módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">pdb</span></code> define um depurador de código-fonte interativo para programas Python. Ele possui suporte a definição de pontos de interrupção (condicionais) e passo único no nível da linha de origem, inspeção de quadros de pilha, listagem de código-fonte e avaliação de código Python arbitrário no contexto de qualquer quadro de pilha. Ele também tem suporte a depuração <em>post-mortem</em> e pode ser chamado sob controle do programa.</p>
+<p class="translated" id="index-1">O depurador é extensível – na verdade, ele é definido como a classe <a class="reference internal" href="#pdb.Pdb" title="pdb.Pdb"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pdb</span></code></a>. Atualmente, isso não está documentado, mas é facilmente compreendido pela leitura do código-fonte. A interface de extensão usa os módulos <a class="reference internal" href="library-bdb.html#module-bdb" title="bdb: Debugger framework."><code class="xref py py-mod docutils literal notranslate"><span class="pre">bdb</span></code></a> e <a class="reference internal" href="library-cmd.html#module-cmd" title="cmd: Build line-oriented command interpreters."><code class="xref py py-mod docutils literal notranslate"><span class="pre">cmd</span></code></a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/faulthandler.html#module-faulthandler" title="faulthandler: Dump the Python traceback."><code class="xref py py-mod docutils literal notranslate"><span class="pre">faulthandler</span></code></a></dt><dd><p class="translated">Usado para despejar tracebacks (situação da pilha de execução) do Python explicitamente, em uma falha, após um tempo limite ou em um sinal do usuário.</p>
+</dd>
+<dt class="translated">Módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/traceback.html#module-traceback" title="traceback: Print or retrieve a stack traceback."><code class="xref py py-mod docutils literal notranslate"><span class="pre">traceback</span></code></a></dt><dd><p class="translated">Interface padrão para extrair, formatar e imprimir rastreamentos de pilha de programas Python.</p>
+</dd>
+</dl>
+</div>
+<p class="translated">O uso típico para entrar no depurador é inserir:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pdb</span><span class="p">;</span> <span class="n">pdb</span><span class="o">.</span><span class="n">set_trace</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">ou:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="nb">breakpoint</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">no local que você deseja entrar o depurador e, em seguida, executar o programa. Você pode percorrer o código seguindo esta instrução e continuar executando sem o depurador usando o comando <a class="reference internal" href="#pdbcommand-continue"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">continue</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>A função embutida <a class="reference internal" href="builtins-functions.html#breakpoint" title="breakpoint"><code class="xref py py-func docutils literal notranslate"><span class="pre">breakpoint()</span></code></a>, quando chamada com valores padrão, pode ser usada em vez de <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pdb;</span> <span class="pre">pdb.set_trace()</span></code>.</p>
+</div>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">double</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+   <span class="nb">breakpoint</span><span class="p">()</span>
+   <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="n">val</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s2"> * 2 is </span><span class="si">{</span><span class="n">double</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">O prompt do depurador é <code class="docutils literal notranslate"><span class="pre">(Pdb)</span></code>, que é o indicador de que você está no modo de depuração:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;</span> <span class="o">...</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="n">double</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="nb">breakpoint</span><span class="p">()</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">p</span> <span class="n">x</span>
+<span class="mi">3</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="k">continue</span>
+<span class="mi">3</span> <span class="o">*</span> <span class="mi">2</span> <span class="ow">is</span> <span class="mi">6</span>
+</pre></div>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>O preenchimento por tabulação através do módulo <a class="reference internal" href="library-readline.html#module-readline" title="readline: GNU readline support for Python."><code class="xref py py-mod docutils literal notranslate"><span class="pre">readline</span></code></a> está disponível para comandos e argumentos de comando, por exemplo os nomes globais e locais atuais são oferecidos como argumentos do comando <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p>
+</div>
+<section id="command-line-interface">
+<span id="pdb-cli"></span><h2 class="translated">Interface de linha de comando</h2>
+<p class="translated">Você também pode invocar <code class="xref py py-mod docutils literal notranslate"><span class="pre">pdb</span></code> na linha de comando para depurar outros scripts. Por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">pdb</span> <span class="p">[</span><span class="o">-</span><span class="n">c</span> <span class="n">comando</span><span class="p">]</span> <span class="p">(</span><span class="o">-</span><span class="n">m</span> <span class="n">módulo</span> <span class="o">|</span> <span class="o">-</span><span class="n">p</span> <span class="n">pid</span> <span class="o">|</span> <span class="n">arquivo_python</span><span class="p">)</span> <span class="p">[</span><span class="n">argumentos</span> <span class="o">...</span><span class="p">]</span>
+</pre></div>
+</div>
+<p class="translated">Quando invocado como um módulo, o pdb entra automaticamente na depuração <em>post-mortem</em> se o programa que está sendo depurado for encerrado de forma anormal. Após a depuração <em>post-mortem</em> (ou após a saída normal do programa), o pdb reiniciará o programa. A reinicialização automática preserva o estado do pdb (p.ex., pontos de interrupção) e, na maioria dos casos, é mais útil do que encerrar o depurador na saída do programa.</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pdb-c">
+<span id="cmdoption-pdb-command"></span><span class="sig-name descname"><span class="pre">-c</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--command</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;command&gt;</span></span></dt>
+<dd><p class="translated">Para executar comandos como se fossem dados em um arquivo <code class="file docutils literal notranslate"><span class="pre">.pdbrc</span></code>. Veja <a class="reference internal" href="#debugger-commands"><span class="std std-ref">Comandos de depuração</span></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionada a opção <code class="docutils literal notranslate"><span class="pre">-c</span></code>.</p>
+</div>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pdb-m">
+<span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;module&gt;</span></span></dt>
+<dd><p class="translated">Para executar módulos de maneira similar ao <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span></code>. Assim como em um script, o depurador pausará a execução logo antes da primeira linha do módulo.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>Adicionada a opção <code class="docutils literal notranslate"><span class="pre">-m</span></code>.</p>
+</div>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pdb-p">
+<span id="cmdoption-pdb-pid"></span><span class="sig-name descname"><span class="pre">-p</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--pid</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;pid&gt;</span></span></dt>
+<dd><p class="translated">Anexa ao processo com o PID especificado.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14.</span></p>
+</div>
+</dd></dl>
+<p class="translated">Para anexar a um processo Python em execução para depuração remota, use a opção <code class="docutils literal notranslate"><span class="pre">-p</span></code> ou <code class="docutils literal notranslate"><span class="pre">--pid</span></code> com o PID do processo de destino:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">pdb</span> <span class="o">-</span><span class="n">p</span> <span class="mi">1234</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Anexar a um processo remoto bloqueado em uma chamada de sistema ou aguardando E/S só funcionará quando a próxima instrução de bytecode for executada ou quando o processo receber um sinal.</p>
+</div>
+<p class="translated">O uso típico para executar uma instrução sob o controle do depurador é:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pdb</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">x</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pdb</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"f(2)"</span><span class="p">)</span>
+<span class="go">&gt; &lt;string&gt;(1)&lt;module&gt;()</span>
+<span class="go">(Pdb) continue</span>
+<span class="go">0.5</span>
+<span class="gp">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p class="translated">O uso típico para inspecionar um programa com falha é:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pdb</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">x</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">f</span>
+<span class="gr">ZeroDivisionError</span>: <span class="n">division by zero</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pdb</span><span class="o">.</span><span class="n">pm</span><span class="p">()</span>
+<span class="go">&gt; &lt;stdin&gt;(2)f()</span>
+<span class="go">(Pdb) p x</span>
+<span class="go">0</span>
+<span class="go">(Pdb)</span>
+</pre></div>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>A implementação da <span class="target" id="index-5"></span><a class="pep reference external" href="https://peps.python.org/pep-0667/" rel="noopener" target="_blank"><strong>PEP 667</strong></a> significa que atribuições de nomes feitas via <code class="docutils literal notranslate"><span class="pre">pdb</span></code> afetarão imediatamente o escopo ativo, mesmo quando executado dentro de um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-optimized-scope"><span class="xref std std-term">escopo otimizado</span></a>.</p>
+</div>
+<p class="translated">O módulo define as seguintes funções; cada uma entra no depurador de uma maneira ligeiramente diferente:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.run">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statement</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">globals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Executa a instrução <em>statement</em> (fornecida como uma string ou um objeto código) sob controle do depurador. O prompt do depurador aparece antes de qualquer código ser executado; você pode definir pontos de interrupção e digitar <a class="reference internal" href="#pdbcommand-continue"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">continue</span></code></a> ou pode percorrer a instrução usando <a class="reference internal" href="#pdbcommand-step"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">step</span></code></a> ou <a class="reference internal" href="#pdbcommand-next"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">next</span></code></a> (todos esses comandos são explicados abaixo). Os argumentos opcionais <em>globals</em> e <em>locals</em> especificam o ambiente em que o código é executado; por padrão, o dicionário do módulo <a class="reference internal" href="library-__main__.html#module-__main__" title="__main__: The environment where top-level code is run. Covers command-line interfaces, import-time behavior, and ``__name__ == '__main__'``."><code class="xref py py-mod docutils literal notranslate"><span class="pre">__main__</span></code></a> é usado. (Veja a explicação das funções embutidas <a class="reference internal" href="builtins-functions.html#exec" title="exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">exec()</span></code></a> ou <a class="reference internal" href="builtins-functions.html#eval" title="eval"><code class="xref py py-func docutils literal notranslate"><span class="pre">eval()</span></code></a>.)</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.runeval">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">runeval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">globals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Avalia a expressão <em>expression</em> (fornecida como uma string ou um objeto código) sob controle do depurador. Quando <a class="reference internal" href="#pdb.runeval" title="pdb.runeval"><code class="xref py py-func docutils literal notranslate"><span class="pre">runeval()</span></code></a> retorna, ele retorna o valor de <em>expression</em>. Caso contrário, esta função é semelhante a <a class="reference internal" href="#pdb.run" title="pdb.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.runcall">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">runcall</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">function</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Chama a função <em>function</em> (um objeto função ou método, não uma string) com os argumentos fornecidos. Quando <a class="reference internal" href="#pdb.runcall" title="pdb.runcall"><code class="xref py py-func docutils literal notranslate"><span class="pre">runcall()</span></code></a> retorna, ele retorna qualquer que seja a chamada de função retornada. O prompt do depurador aparece assim que a função é inserida.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.set_trace">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">set_trace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">commands</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Entra no depurador no quadro da pilha de chamada. Isso é útil para codificar um ponto de interrupção em um determinado ponto de um programa, mesmo que o código não esteja sendo depurado de outra forma (por exemplo, quando uma asserção falha). Se fornecido, <em>header</em> é impresso no console imediatamente antes do início da depuração. O argumento <em>commands</em>, se fornecido, é uma lista de comandos para executar quando o depurador é iniciado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>O argumento somente-nomeado <em>header</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span><a class="reference internal" href="#pdb.set_trace" title="pdb.set_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_trace()</span></code></a> entrará no depurador imediatamente, em vez da próxima linha de código a ser executada.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14: </span>O argumento <em>commands</em>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.set_trace_async">
+<span class="property"><span class="pre">awaitable</span> </span><span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">set_trace_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">commands</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Asynchronous version of <a class="reference internal" href="#pdb.set_trace" title="pdb.set_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_trace()</span></code></a>. This function should be used inside
+a <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-coroutine-function"><span class="xref std std-term">coroutine function</span></a> with <a class="reference internal" href="reference-expressions.html#await"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">await</span></code></a>. For instance:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">():</span>
+    <span class="k">await</span> <span class="n">pdb</span><span class="o">.</span><span class="n">set_trace_async</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">As instruções <a class="reference internal" href="reference-expressions.html#await"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">await</span></code></a> são suportadas se o depurador for invocado por esta função.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.post_mortem">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">post_mortem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Entra em depuração post-mortem da exceção fornecida ou <a class="reference internal" href="reference-datamodel.html#traceback-objects"><span class="std std-ref">objeto traceback</span></a>. Se nenhum valor for fornecido, usa a exceção que está sendo tratada no momento ou levanta <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> se não houver nenhuma.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Adiciona suporte a objetos exceção.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.pm">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">pm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Entra a depuração post-mortem da exceção encontrada em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.last_exc" title="sys.last_exc"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.last_exc</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.set_default_backend">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">set_default_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Há dois backends suportados para pdb: <code class="docutils literal notranslate"><span class="pre">'settrace'</span></code> e <code class="docutils literal notranslate"><span class="pre">'monitoring'</span></code>. Consulte <a class="reference internal" href="library-bdb.html#bdb.Bdb" title="bdb.Bdb"><code class="xref py py-class docutils literal notranslate"><span class="pre">bdb.Bdb</span></code></a> para obter detalhes. O usuário pode definir o backend padrão a ser usado caso nenhum seja especificado ao instanciar <a class="reference internal" href="#pdb.Pdb" title="pdb.Pdb"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pdb</span></code></a>. Se nenhum backend for especificado, o padrão será <code class="docutils literal notranslate"><span class="pre">'settrace'</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated"><a class="reference internal" href="builtins-functions.html#breakpoint" title="breakpoint"><code class="xref py py-func docutils literal notranslate"><span class="pre">breakpoint()</span></code></a> e <a class="reference internal" href="#pdb.set_trace" title="pdb.set_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_trace()</span></code></a> não serão afetados por esta função. Eles sempre usam o backend <code class="docutils literal notranslate"><span class="pre">'monitoring'</span></code>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdb.get_default_backend">
+<span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">get_default_backend</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o backend padrão para pdb.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14.</span></p>
+</div>
+</dd></dl>
+<p class="translated">As funções <code class="docutils literal notranslate"><span class="pre">run*</span></code> e a <a class="reference internal" href="#pdb.set_trace" title="pdb.set_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_trace()</span></code></a> são aliases, ou apelidos, para instanciar a classe <a class="reference internal" href="#pdb.Pdb" title="pdb.Pdb"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pdb</span></code></a> e chamar o método com o mesmo nome. Se você deseja acessar outros recursos, faça você mesmo:</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="pdb.Pdb">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pdb.</span></span><span class="sig-name descname"><span class="pre">Pdb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">completekey</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'tab'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nosigint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">readrc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated"><a class="reference internal" href="#pdb.Pdb" title="pdb.Pdb"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pdb</span></code></a> é a classe do depurador.</p>
+<p class="translated">Os argumentos <em>completekey</em>, <em>stdin</em> e <em>stdout</em> são passados para a classe subjacente <a class="reference internal" href="library-cmd.html#cmd.Cmd" title="cmd.Cmd"><code class="xref py py-class docutils literal notranslate"><span class="pre">cmd.Cmd</span></code></a>; veja a descrição lá.</p>
+<p class="translated">O argumento <em>skip</em>, se fornecido, deve ser um iterável de padrões de nome de módulo no estilo glob. O depurador não entrará nos quadros que se originam em um módulo que corresponde a um desses padrões. <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p>
+<p class="translated">Por padrão, o Pdb define um manipulador para o sinal SIGINT (que é enviado quando o usuário pressiona <kbd class="kbd docutils literal notranslate">Ctrl</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd> no console) quando você dá um comando <a class="reference internal" href="#pdbcommand-continue"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">continue</span></code></a>. Isso permite que você entre no depurador novamente pressionando <kbd class="kbd docutils literal notranslate">Ctrl</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd>. Se você deseja que o Pdb não toque no manipulador SIGINT, defina <em>nosigint</em> como verdadeiro.</p>
+<p class="translated">O argumento <em>readrc</em> é padronizado como verdadeiro e controla se o Pdb carregará arquivos .pdbrc do sistema de arquivos.</p>
+<p class="translated">O argumento <em>mode</em> especifica como o depurador foi invocado. Ele afeta o funcionamento de alguns comandos do depurador. Os valores válidos são <code class="docutils literal notranslate"><span class="pre">'inline'</span></code> (usado pelo comando embutido breakpoint()), <code class="docutils literal notranslate"><span class="pre">'cli'</span></code> (usado pela invocação da linha de comando) ou <code class="docutils literal notranslate"><span class="pre">None</span></code> (para comportamento retrocompatível, como antes da adição do argumento <em>mode</em>).</p>
+<p class="translated">O argumento <em>backend</em> especifica o backend a ser usado pelo depurador. Se <code class="docutils literal notranslate"><span class="pre">None</span></code> for passado, o backend padrão será usado. Consulte <a class="reference internal" href="#pdb.set_default_backend" title="pdb.set_default_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_backend()</span></code></a>. Caso contrário, os backends implementados são <code class="docutils literal notranslate"><span class="pre">'settrace'</span></code> e <code class="docutils literal notranslate"><span class="pre">'monitoring'</span></code>.</p>
+<p class="translated">O argumento <em>colorize</em>, se definido como <code class="docutils literal notranslate"><span class="pre">True</span></code>, habilitará a saída colorida no depurador, se houver suporte para cores. Isso destacará o código-fonte exibido no pdb.</p>
+<p class="translated">Exemplo de chamada para habilitar rastreamento com <em>skip</em>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pdb</span><span class="p">;</span> <span class="n">pdb</span><span class="o">.</span><span class="n">Pdb</span><span class="p">(</span><span class="n">skip</span><span class="o">=</span><span class="p">[</span><span class="s1">'django.*'</span><span class="p">])</span><span class="o">.</span><span class="n">set_trace</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">pdb.Pdb</span></code> sem argumentos.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.1: </span>Adicionado o parâmetro <em>skip</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado o parâmetro <em>nosigint</em>. Anteriormente, um manipulador de SIGINT nunca era definido por Pdb.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>O argumento <em>readrc</em>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14: </span>Adicionado o argumento <em>mode</em>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14: </span>Adicionado o argumento <em>backend</em>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14: </span>Adicionado o argumento <em>colorize</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span>Pontos de interrupção em linha como <a class="reference internal" href="builtins-functions.html#breakpoint" title="breakpoint"><code class="xref py py-func docutils literal notranslate"><span class="pre">breakpoint()</span></code></a> ou <a class="reference internal" href="#pdb.set_trace" title="pdb.set_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">pdb.set_trace()</span></code></a> sempre interromperão o programa ao chamar o quadro, ignorando o padrão <em>skip</em> (se houver).</p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="pdb.Pdb.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statement</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">globals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py" id="pdb.Pdb.runeval">
+<span class="sig-name descname"><span class="pre">runeval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">globals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py" id="pdb.Pdb.runcall">
+<span class="sig-name descname"><span class="pre">runcall</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">function</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py" id="pdb.Pdb.set_trace">
+<span class="sig-name descname"><span class="pre">set_trace</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Consulte a documentação para as funções explicadas acima.</p>
+</dd></dl>
+</dd></dl>
+</section>
+<section id="debugger-commands">
+<span id="id2"></span><h2 class="translated">Comandos de depuração</h2>
+<p class="translated">Os comandos reconhecidos pelo depurador estão listados abaixo. A maioria dos comandos pode ser abreviada para uma ou duas letras, conforme indicado; por exemplo, <code class="docutils literal notranslate"><span class="pre">h(elp)</span></code> significa que <code class="docutils literal notranslate"><span class="pre">h</span></code> ou <code class="docutils literal notranslate"><span class="pre">help</span></code> podem ser usados para inserir o comando de ajuda (mas não <code class="docutils literal notranslate"><span class="pre">he</span></code> ou <code class="docutils literal notranslate"><span class="pre">hel</span></code>, nem <code class="docutils literal notranslate"><span class="pre">H</span></code> ou <code class="docutils literal notranslate"><span class="pre">Help</span></code> ou <code class="docutils literal notranslate"><span class="pre">HELP</span></code>). Os argumentos para os comandos devem ser separados por espaços em branco (espaços ou tabulações). Os argumentos opcionais estão entre colchetes (<code class="docutils literal notranslate"><span class="pre">[]</span></code>) na sintaxe do comando; os colchetes não devem ser digitados. As alternativas na sintaxe de comando são separadas por uma barra vertical (<code class="docutils literal notranslate"><span class="pre">|</span></code>).</p>
+<p class="translated">Digitar uma linha em branco repete o último comando digitado. Exceção: se o último comando foi um comando <a class="reference internal" href="#pdbcommand-list"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">list</span></code></a>, as próximas 11 linhas serão listadas.</p>
+<p class="translated">Os comandos que o depurador não reconhece são presumidos como instruções Python e são executados no contexto do programa que está sendo depurado. As instruções Python também podem ser prefixadas com um ponto de exclamação (<code class="docutils literal notranslate"><span class="pre">!</span></code>). Essa é uma maneira poderosa de inspecionar o programa que está sendo depurado; é até possível alterar uma variável ou chamar uma função. Quando ocorre uma exceção em uma instrução, o nome da exceção é impresso, mas o estado do depurador não é alterado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Expressões/instruções, cujo prefixo é um comando pdb, agora são identificadas e executadas corretamente.</p>
+</div>
+<p class="translated">O depurador possui suporte a <a class="reference internal" href="#debugger-aliases"><span class="std std-ref">aliases</span></a>. Os aliases podem ter parâmetros que permitem um certo nível de adaptabilidade ao contexto em exame.</p>
+<p class="translated">Vários comandos podem ser inseridos em uma única linha, separados por <code class="docutils literal notranslate"><span class="pre">;;</span></code>. (Um único <code class="docutils literal notranslate"><span class="pre">;</span></code> não é usado, pois é o separador para vários comandos em uma linha que é passada para o analisador Python.) Nenhuma inteligência é aplicada para separar os comandos; a entrada é dividida no primeiro par <code class="docutils literal notranslate"><span class="pre">;;</span></code>, mesmo que esteja no meio de uma string entre aspas. Uma solução alternativa para strings com caractere de ponto e vírgula duplo é usar a concatenação de string implícita <code class="docutils literal notranslate"><span class="pre">';'';'</span></code> ou <code class="docutils literal notranslate"><span class="pre">";"";"</span></code>.</p>
+<p class="translated">Para definir uma variável global temporária, use uma <em>variável de conveniência</em>. Uma <em>variável de conveniência</em> é uma variável cujo nome começa com <code class="docutils literal notranslate"><span class="pre">$</span></code>. Por exemplo, <code class="docutils literal notranslate"><span class="pre">$foo</span> <span class="pre">=</span> <span class="pre">1</span></code> define uma variável global <code class="docutils literal notranslate"><span class="pre">$foo</span></code> que você pode usar na sessão do depurador. As <em>variáveis de conveniência</em> são limpas quando o programa retoma a execução, portanto é menos provável que interfira em seu programa em comparação ao uso de variáveis normais como <code class="docutils literal notranslate"><span class="pre">foo</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p>
+<p class="translated">Existem quatro <em>variáveis de conveniência</em> predefinidas:</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">$_frame</span></code>: o quadro atual que você está depurando</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">$_retval</span></code>: o valor de retorno se o quadro estiver retornando</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">$_exception</span></code>: a exceção se o quadro estiver levantando uma exceção</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">$_asynctask</span></code>: a tarefa asyncio se o pdb parar em uma função assíncrona</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.12: </span>Adicionado o recurso de <em>variável de conveniência</em>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14: </span>Adicionada a variável de conveniência <code class="docutils literal notranslate"><span class="pre">$_asynctask</span></code>.</p>
+</div>
+<p class="translated" id="index-3">Se um arquivo <code class="file docutils literal notranslate"><span class="pre">.pdbrc</span></code> existe no diretório inicial do usuário ou no diretório atual, ele é lido com a codificação <code class="docutils literal notranslate"><span class="pre">'utf-8'</span></code> e executado como se tivesse sido digitado no prompt do depurador, com a exceção de que linhas vazias e linhas iniciando com <code class="docutils literal notranslate"><span class="pre">#</span></code> são ignoradas. Isso é particularmente útil para aliases. Se ambos os arquivos existirem, aquele no diretório inicial será lido primeiro e os aliases definidos poderão ser substituídos pelo arquivo local.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span><code class="file docutils literal notranslate"><span class="pre">.pdbrc</span></code> agora pode conter comandos que continuam a depuração, como <a class="reference internal" href="#pdbcommand-continue"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">continue</span></code></a> ou <a class="reference internal" href="#pdbcommand-next"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">next</span></code></a>. Anteriormente, esses comandos não tinham efeito.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span><code class="file docutils literal notranslate"><span class="pre">.pdbrc</span></code> agora é lido com a codificação <code class="docutils literal notranslate"><span class="pre">'utf-8'</span></code>. Anteriormente, ele era lido com a codificação da localidade do sistema.</p>
+</div>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-help">
+<span class="sig-name descname"><span class="pre">h(elp)</span></span><span class="sig-prename descclassname"> <span class="pre">[command]</span></span></dt>
+<dd><p class="translated">Sem argumento, imprime a lista de comandos disponíveis. Com um <em>command</em> como argumento, imprime ajuda sobre esse comando. <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">pdb</span></code> exibe a documentação completa (a docstring do módulo <a class="reference internal" href="#module-pdb" title="pdb: The Python debugger for interactive interpreters."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pdb</span></code></a>). Como o argumento <em>command</em> deve ser um identificador, <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">exec</span></code> deve ser inserido para obter ajuda sobre o comando <code class="docutils literal notranslate"><span class="pre">!</span></code>.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-where">
+<span class="sig-name descname"><span class="pre">w(here)</span></span><span class="sig-prename descclassname"> <span class="pre">[count]</span></span></dt>
+<dd><p class="translated">Exibe um stack trace (situação da pilha de execução), com o quadro mais recente na parte inferior. Se <em>count</em> for 0, exibe a entrada do quadro atual. Se <em>count</em> for negativo, exibe os quadros menos recentes - <em>count</em>. Se <em>count</em> for positivo, exibe os quadros <em>count</em> mais recentes. Uma seta (<code class="docutils literal notranslate"><span class="pre">&gt;</span></code>) indica o quadro atual, que determina o contexto da maioria dos comandos.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span>o argumento <em>count</em> foi adicionado</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-down">
+<span class="sig-name descname"><span class="pre">d(own)</span></span><span class="sig-prename descclassname"> <span class="pre">[count]</span></span></dt>
+<dd><p class="translated">Move os níveis do quadro atual <em>count</em> (padrão 1) para baixo no stack trace (para um quadro mais recente).</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-up">
+<span class="sig-name descname"><span class="pre">u(p)</span></span><span class="sig-prename descclassname"> <span class="pre">[count]</span></span></dt>
+<dd><p class="translated">Move os níveis do quadro atual na <em>count</em> (padrão 1) para cima no stack trace (para um quadro mais antigo).</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-break">
+<span class="sig-name descname"><span class="pre">b(reak)</span></span><span class="sig-prename descclassname"> <span class="pre">[([filename:]lineno</span> <span class="pre">|</span> <span class="pre">function)</span> <span class="pre">[,</span> <span class="pre">condition]]</span></span></dt>
+<dd><p class="translated">Com um argumento <em>lineno</em>, define uma quebra na linha <em>lineno</em> no arquivo atual. O número da linha pode ser prefixado com <em>filename</em> e dois pontos, para especificar um ponto de interrupção em outro arquivo (possivelmente um que ainda não tenha sido carregado). O arquivo é pesquisado em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.path" title="sys.path"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.path</span></code></a>. Formas aceitáveis de <em>filename</em> são <code class="docutils literal notranslate"><span class="pre">/caminhoabsoluto/para/arquivo.py</span></code>, <code class="docutils literal notranslate"><span class="pre">caminhorelativo/do/arquivo.py</span></code>, <code class="docutils literal notranslate"><span class="pre">módulo</span></code> e <code class="docutils literal notranslate"><span class="pre">pacote.módulo</span></code>.</p>
+<p class="translated">Com um argumento <em>function</em>, define uma interrupção na primeira instrução executável dentro dessa função. <em>function</em> pode ser qualquer expressão avaliada como uma função no espaço de nomes atual.</p>
+<p class="translated">Se um segundo argumento estiver presente, é uma expressão que deve ser avaliada como verdadeira antes que o ponto de interrupção seja respeitado.</p>
+<p class="translated">Sem argumento, lista todas as quebras, inclusive para cada ponto de interrupção, o número de vezes que o ponto de interrupção foi atingido, a contagem atual de ignorados e a condição associada, se houver.</p>
+<p class="translated">Cada ponto de interrupção recebe um número ao qual todos os outros comandos de ponto de interrupção se referem.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-tbreak">
+<span class="sig-name descname"><span class="pre">tbreak</span></span><span class="sig-prename descclassname"> <span class="pre">[([filename:]lineno</span> <span class="pre">|</span> <span class="pre">function)</span> <span class="pre">[,</span> <span class="pre">condition]]</span></span></dt>
+<dd><p class="translated">Ponto de interrupção temporário, que é removido automaticamente quando é atingido pela primeira vez. Os argumentos são os mesmos que para <a class="reference internal" href="#pdbcommand-break"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">break</span></code></a>.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-clear">
+<span class="sig-name descname"><span class="pre">cl(ear)</span></span><span class="sig-prename descclassname"> <span class="pre">[filename:lineno</span> <span class="pre">|</span> <span class="pre">bpnumber</span> <span class="pre">...]</span></span></dt>
+<dd><p class="translated">Com um argumento <em>filename:lineno</em>, limpa todos os pontos de interrupção nessa linha. Com uma lista separada por espaços de números de ponto de interrupção, limpa esses pontos de interrupção. Sem argumento, limpa todas as quebras (mas primeiro pede a confirmação).</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-disable">
+<span class="sig-name descname"><span class="pre">disable</span></span><span class="sig-prename descclassname"> <span class="pre">bpnumber</span> <span class="pre">[bpnumber</span> <span class="pre">...]</span></span></dt>
+<dd><p class="translated">Desativa os pontos de interrupção fornecidos como uma lista separada por espaços de números de pontos de interrupção. Desabilitar um ponto de interrupção significa que ele não pode interromper a execução do programa, mas, ao contrário de limpar um ponto de interrupção, ele permanece na lista de pontos de interrupção e pode ser (re)ativado.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-enable">
+<span class="sig-name descname"><span class="pre">enable</span></span><span class="sig-prename descclassname"> <span class="pre">bpnumber</span> <span class="pre">[bpnumber</span> <span class="pre">...]</span></span></dt>
+<dd><p class="translated">Ativa o ponto de interrupção especificado.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-ignore">
+<span class="sig-name descname"><span class="pre">ignore</span></span><span class="sig-prename descclassname"> <span class="pre">bpnumber</span> <span class="pre">[count]</span></span></dt>
+<dd><p class="translated">Define a contagem de ignorados para o número do ponto de interrupção especificado. Se <em>count</em> for omitida, a contagem de ignorados será definida como 0. Um ponto de interrupção se torna ativo quando a contagem de ignorados é zero. Quando diferente de zero, a contagem é decrementada cada vez que o ponto de interrupção é atingido e o ponto de interrupção não é desativado e qualquer condição associada é avaliada como verdadeira.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-condition">
+<span class="sig-name descname"><span class="pre">condition</span></span><span class="sig-prename descclassname"> <span class="pre">bpnumber</span> <span class="pre">[condition]</span></span></dt>
+<dd><p class="translated">Define uma nova <em>condition</em> para o ponto de interrupção, uma expressão que deve ser avaliada como verdadeira antes que o ponto de interrupção seja respeitado. Se <em>condition</em> for omitida, qualquer condição existente será removida; isto é, o ponto de interrupção é tornado incondicional.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-commands">
+<span class="sig-name descname"><span class="pre">commands</span></span><span class="sig-prename descclassname"> <span class="pre">[bpnumber]</span></span></dt>
+<dd><p class="translated">Especifica uma lista de comandos para o número do ponto de interrupção <em>bpnumber</em>. Os próprios comandos aparecem nas linhas seguintes. Digite em uma linha contendo apenas <code class="docutils literal notranslate"><span class="pre">end</span></code> para finalizar os comandos. Um exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">commands</span> <span class="mi">1</span>
+<span class="p">(</span><span class="n">com</span><span class="p">)</span> <span class="n">p</span> <span class="n">alguma_variável</span>
+<span class="p">(</span><span class="n">com</span><span class="p">)</span> <span class="n">end</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Para remover todos os comandos de um ponto de interrupção, digite <code class="docutils literal notranslate"><span class="pre">commands</span></code> e siga-o imediatamente com <code class="docutils literal notranslate"><span class="pre">end</span></code>; isto é, não dê comandos.</p>
+<p class="translated">Sem o argumento <em>bpnumber</em>, <code class="docutils literal notranslate"><span class="pre">commands</span></code> refere-se ao ponto de interrupção definido mais recentemente que ainda existe.</p>
+<p class="translated">Você pode usar comandos de ponto de interrupção para iniciar seu programa novamente. Simplesmente use o comando <a class="reference internal" href="#pdbcommand-continue"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">continue</span></code></a>, ou <a class="reference internal" href="#pdbcommand-step"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">step</span></code></a>, ou qualquer outro comando que reinicie a execução.</p>
+<p class="translated">Especificar qualquer comando que retome a execução (atualmente <a class="reference internal" href="#pdbcommand-continue"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">continue</span></code></a>, <a class="reference internal" href="#pdbcommand-step"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">step</span></code></a>, <a class="reference internal" href="#pdbcommand-next"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">next</span></code></a>, <a class="reference internal" href="#pdbcommand-return"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">return</span></code></a>, <a class="reference internal" href="#pdbcommand-until"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">until</span></code></a>, <a class="reference internal" href="#pdbcommand-jump"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">jump</span></code></a>, <a class="reference internal" href="#pdbcommand-quit"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">quit</span></code></a> e suas abreviações) finaliza a lista de comandos (como se esse comando fosse imediatamente seguido pelo end). Isso ocorre porque sempre que você retoma a execução (mesmo com um simples next ou step), você pode encontrar outro ponto de interrupção — que pode ter sua própria lista de comandos, levando a ambiguidades sobre qual lista executar.</p>
+<p class="translated">Se a lista de comandos contiver o comando <code class="docutils literal notranslate"><span class="pre">silent</span></code> ou um comando que retome a execução, a mensagem de ponto de interrupção contendo informações sobre o quadro não será exibida.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span>As informações do quadro não serão exibidas se um comando que retome a execução estiver presente na lista de comandos.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-step">
+<span class="sig-name descname"><span class="pre">s(tep)</span></span></dt>
+<dd><p class="translated">Executa a linha atual, interrompe na primeira ocasião possível (em uma função chamada ou na próxima linha na função atual).</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-next">
+<span class="sig-name descname"><span class="pre">n(ext)</span></span></dt>
+<dd><p class="translated">Continua a execução até que a próxima linha na função atual seja atingida ou ela retorne. (A diferença entre <a class="reference internal" href="#pdbcommand-next"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">next</span></code></a> e <a class="reference internal" href="#pdbcommand-step"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">step</span></code></a> é que <code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">step</span></code> para dentro de uma função chamada, enquanto <code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">next</span></code> executa funções chamadas em (quase) velocidade máxima, parando apenas na próxima linha da função atual.)</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-until">
+<span class="sig-name descname"><span class="pre">unt(il)</span></span><span class="sig-prename descclassname"> <span class="pre">[lineno]</span></span></dt>
+<dd><p class="translated">Sem argumento, continua a execução até que a linha com um número maior que o atual seja atingida.</p>
+<p class="translated">Com <em>lineno</em>, continua a execução até que uma linha com um número maior ou igual a <em>lineno</em> ser alcançada. Nos dois casos, também interrompe quando o quadro atual retornar.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Permite fornecer um número de linha explícito.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-return">
+<span class="sig-name descname"><span class="pre">r(eturn)</span></span></dt>
+<dd><p class="translated">Continua a execução até que a função atual retorne.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-continue">
+<span class="sig-name descname"><span class="pre">c(ont(inue))</span></span></dt>
+<dd><p class="translated">Continua a execução, interrompe apenas quando um ponto de interrupção for encontrado.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-jump">
+<span class="sig-name descname"><span class="pre">j(ump)</span></span><span class="sig-prename descclassname"> <span class="pre">lineno</span></span></dt>
+<dd><p class="translated">Define a próxima linha que será executada. Disponível apenas no quadro mais inferior. Isso permite voltar e executar o código novamente ou avançar para pular o código que você não deseja executar.</p>
+<p class="translated">Deve-se notar que nem todos os saltos são permitidos – por exemplo, não é possível pular para o meio de um loop de <a class="reference internal" href="reference-compound_stmts.html#for"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">for</span></code></a> ou sair de uma cláusula <a class="reference internal" href="reference-compound_stmts.html#finally"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code></a>.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-list">
+<span class="sig-name descname"><span class="pre">l(ist)</span></span><span class="sig-prename descclassname"> <span class="pre">[first[,</span> <span class="pre">last]]</span></span></dt>
+<dd><p class="translated">Lista o código-fonte do arquivo atual. Sem argumentos, lista 11 linhas ao redor da linha atual ou continue a listagem anterior. Com <code class="docutils literal notranslate"><span class="pre">.</span></code> como argumento, lista 11 linhas ao redor da linha atual. Com um argumento, lista 11 linhas nessa linha. Com dois argumentos, lista o intervalo especificado; se o segundo argumento for menor que o primeiro, ele será interpretado como uma contagem.</p>
+<p class="translated">A linha atual no quadro atual é indicada por <code class="docutils literal notranslate"><span class="pre">-&gt;</span></code>. Se uma exceção estiver sendo depurada, a linha em que a exceção foi originalmente gerada ou propagada é indicada por <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code>, se for diferente da linha atual.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado o marcador <code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code>.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-ll">
+<span class="sig-name descname"><span class="pre">ll</span></span><span class="sig-prename descclassname"> <span class="pre">|</span> <span class="pre">longlist</span></span></dt>
+<dd><p class="translated">Lista todo o código-fonte da função ou quadro atual. As linhas interessantes estão marcadas como para <a class="reference internal" href="#pdbcommand-list"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">list</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-args">
+<span class="sig-name descname"><span class="pre">a(rgs)</span></span></dt>
+<dd><p class="translated">Imprime os argumentos da função atual e seus valores atuais.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-p">
+<span class="sig-name descname"><span class="pre">p</span></span><span class="sig-prename descclassname"> <span class="pre">expression</span></span></dt>
+<dd><p class="translated">Avalia <em>expression</em> no contexto atual e imprima seu valor.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">print()</span></code> também pode ser usado, mas não é um comando de depuração — isso executa a função Python <a class="reference internal" href="builtins-functions.html#print" title="print"><code class="xref py py-func docutils literal notranslate"><span class="pre">print()</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-pp">
+<span class="sig-name descname"><span class="pre">pp</span></span><span class="sig-prename descclassname"> <span class="pre">expression</span></span></dt>
+<dd><p class="translated">Como o comando <a class="reference internal" href="#pdbcommand-p"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">p</span></code></a>, exceto que o valor de <em>expression</em> é bastante impresso usando o módulo <a class="reference internal" href="library-pprint.html#module-pprint" title="pprint: Data pretty printer."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pprint</span></code></a>.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-whatis">
+<span class="sig-name descname"><span class="pre">whatis</span></span><span class="sig-prename descclassname"> <span class="pre">expression</span></span></dt>
+<dd><p class="translated">Exibe o tipo de <em>expression</em>.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-source">
+<span class="sig-name descname"><span class="pre">source</span></span><span class="sig-prename descclassname"> <span class="pre">expression</span></span></dt>
+<dd><p class="translated">Tenta obter o código-fonte de <em>expression</em> e exibe-o.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-display">
+<span class="sig-name descname"><span class="pre">display</span></span><span class="sig-prename descclassname"> <span class="pre">[expression]</span></span></dt>
+<dd><p class="translated">Exibe o valor de <em>expression</em> caso ela tenha sido alterada, sempre que a execução for interrompida no quadro atual.</p>
+<p class="translated">Sem <em>expression</em>, lista todas as expressões de exibição para o quadro atual.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Display avalia <em>expression</em> e compara com o resultado da avaliação anterior de <em>expression</em>, portanto, quando o resultado é mutável, display pode não ser capaz de captar as alterações.</p>
+</div>
+<p class="translated">Exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">lst</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="nb">breakpoint</span><span class="p">()</span>
+<span class="k">pass</span>
+<span class="n">lst</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lst</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Display não perceberá que <code class="docutils literal notranslate"><span class="pre">lst</span></code> foi alterado porque o resultado da avaliação foi modificado internamente por <code class="docutils literal notranslate"><span class="pre">lst.append(1)</span></code> antes de ser comparado:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="k">pass</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">display</span> <span class="n">lst</span>
+<span class="n">display</span> <span class="n">lst</span><span class="p">:</span> <span class="p">[]</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">n</span>
+<span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="n">lst</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">n</span>
+<span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">lst</span><span class="p">)</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Você pode fazer alguns truques com o mecanismo de cópia para fazê-lo funcionar:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="k">pass</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">display</span> <span class="n">lst</span><span class="p">[:]</span>
+<span class="n">display</span> <span class="n">lst</span><span class="p">[:]:</span> <span class="p">[]</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">n</span>
+<span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="n">lst</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">n</span>
+<span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">lst</span><span class="p">)</span>
+<span class="n">display</span> <span class="n">lst</span><span class="p">[:]:</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="p">[</span><span class="n">old</span><span class="p">:</span> <span class="p">[]]</span>
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-undisplay">
+<span class="sig-name descname"><span class="pre">undisplay</span></span><span class="sig-prename descclassname"> <span class="pre">[expression]</span></span></dt>
+<dd><p class="translated">Não exibe mais <em>expression</em> no quadro atual. Sem expressão, limpa todas as expressões de exibição para o quadro atual.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-interact">
+<span class="sig-name descname"><span class="pre">interact</span></span></dt>
+<dd><p class="translated">Inicia um interpretador interativo (usando o módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/code.html#module-code" title="code: Facilities to implement read-eval-print loops."><code class="xref py py-mod docutils literal notranslate"><span class="pre">code</span></code></a>) em um novo espaço de nomes global inicializado a partir dos espaços de nomes locais e globais para o escopo atual. Use <code class="docutils literal notranslate"><span class="pre">exit()</span></code> ou <code class="docutils literal notranslate"><span class="pre">quit()</span></code> para sair do interpretador e retornar ao depurador.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Como <code class="docutils literal notranslate"><span class="pre">interact</span></code> cria um novo espaço de nomes dedicado para execução de código, atribuições a variáveis não afetarão os espaços de nomes originais. No entanto, as modificações em quaisquer objetos mutáveis referenciados serão refletidas nos espaços de nomes originais, como de costume.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span><code class="docutils literal notranslate"><span class="pre">exit()</span></code> e <code class="docutils literal notranslate"><span class="pre">quit()</span></code> podem ser usados para sair do comando <a class="reference internal" href="#pdbcommand-interact"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">interact</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span><a class="reference internal" href="#pdbcommand-interact"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">interact</span></code></a> direciona sua saída para o canal de saída do depurador em vez de <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.stderr" title="sys.stderr"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.stderr</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand" id="debugger-aliases">
+<dt class="sig sig-object std" id="pdbcommand-alias">
+<span class="sig-name descname"><span class="pre">alias</span></span><span class="sig-prename descclassname"> <span class="pre">[name</span> <span class="pre">[command]]</span></span></dt>
+<dd><p class="translated">Cria um apelido chamado <em>name</em> que executa <em>command</em>. O comando <em>command</em> <em>não</em> deve ser colocado entre aspas. Parâmetros substituíveis podem ser indicados por <code class="docutils literal notranslate"><span class="pre">%1</span></code>, <code class="docutils literal notranslate"><span class="pre">%2</span></code>, … e <code class="docutils literal notranslate"><span class="pre">%9</span></code>, enquanto <code class="docutils literal notranslate"><span class="pre">%*</span></code> é substituído por todos os parâmetros. Se <em>command</em> for omitido, o apelido atual para <em>name</em> será mostrado. Se nenhum argumento for fornecido, todos os apelidos serão listados.</p>
+<p class="translated">Os aliases podem ser aninhados e podem conter qualquer coisa que possa ser digitada legalmente no prompt do pdb. Observe que os comandos internos do pdb <em>podem</em> ser substituídos por aliases. Esse comando é oculto até que o alias seja removido. O alias é aplicado recursivamente à primeira palavra da linha de comando; todas as outras palavras da linha são deixadas em paz.</p>
+<p class="translated">Como exemplo, aqui estão dois aliases úteis (especialmente quando colocados no arquivo <code class="file docutils literal notranslate"><span class="pre">.pdbrc</span></code>):</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Exibe variáveis de instância (use em "pi classInst")</span>
+<span class="n">alias</span> <span class="n">pi</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="o">%</span><span class="mf">1.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"%1.</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="o">%</span><span class="mf">1.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Exibe variáveis de instância em self</span>
+<span class="n">alias</span> <span class="n">ps</span> <span class="n">pi</span> <span class="bp">self</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-unalias">
+<span class="sig-name descname"><span class="pre">unalias</span></span><span class="sig-prename descclassname"> <span class="pre">name</span></span></dt>
+<dd><p class="translated">Executa o alias <em>name</em> especificado.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-0">
+<span class="sig-name descname"><span class="pre">!</span></span><span class="sig-prename descclassname"> <span class="pre">statement</span></span></dt>
+<dd><p class="translated">Executa a instrução <em>statement</em> (de uma só linha) no contexto do quadro de pilha atual. O ponto de exclamação pode ser omitido, a menos que a primeira palavra da instrução seja semelhante a um comando de depuração, por exemplo:</p>
+<div class="translated highlight-none notranslate"><div class="highlight"><pre><span></span>(Pdb) ! n=42
+(Pdb)
+</pre></div>
+</div>
+<p class="translated">Para definir uma variável global, você pode prefixar o comando de atribuição com uma instrução <a class="reference internal" href="reference-simple_stmts.html#global"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">global</span></code></a> na mesma linha, por exemplo:</p>
+<div class="translated highlight-none notranslate"><div class="highlight"><pre><span></span>(Pdb) global list_options; list_options = ['-l']
+(Pdb)
+</pre></div>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-prename descclassname"> <span class="pre">[args</span> <span class="pre">...]</span></span></dt>
+<dt class="sig sig-object std" id="pdbcommand-restart">
+<span class="sig-name descname"><span class="pre">restart</span></span><span class="sig-prename descclassname"> <span class="pre">[args</span> <span class="pre">...]</span></span></dt>
+<dd><p class="translated">Reinicia o programa Python depurado. Se <em>args</em> for fornecido, ele é dividido com <a class="reference internal" href="library-shlex.html#module-shlex" title="shlex: Simple lexical analysis for Unix shell-like languages."><code class="xref py py-mod docutils literal notranslate"><span class="pre">shlex</span></code></a> e o resultado é usado como o novo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.argv" title="sys.argv"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.argv</span></code></a>. Histórico, pontos de interrupção, ações e opções do depurador são preservados. <a class="reference internal" href="#pdbcommand-restart"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">restart</span></code></a> é um apelido para <a class="reference internal" href="#pdbcommand-run"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">run</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span>Os comandos <a class="reference internal" href="#pdbcommand-run"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">run</span></code></a> e <a class="reference internal" href="#pdbcommand-restart"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">restart</span></code></a> são desabilitados quando o depurador é invocado no modo <code class="docutils literal notranslate"><span class="pre">'inline'</span></code>.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-quit">
+<span class="sig-name descname"><span class="pre">q(uit)</span></span></dt>
+<dd><p class="translated">Sai do depurador. O programa que está sendo executado é abortado. Uma entrada com fim de arquivo equivale a <a class="reference internal" href="#pdbcommand-quit"><code class="xref std std-pdbcmd docutils literal notranslate"><span class="pre">quit</span></code></a>.</p>
+<p class="translated">Um prompt de confirmação será exibido se o depurador for invocado no modo <code class="docutils literal notranslate"><span class="pre">'inline'</span></code>. <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;Enter&gt;</span></code> ou <code class="docutils literal notranslate"><span class="pre">EOF</span></code> confirmarão o encerramento.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span>Um prompt de confirmação será exibido se o depurador for invocado no modo <code class="docutils literal notranslate"><span class="pre">'inline'</span></code>. Após a confirmação, o depurador chamará <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a> imediatamente, em vez de levantar <a class="reference internal" href="library-bdb.html#bdb.BdbQuit" title="bdb.BdbQuit"><code class="xref py py-exc docutils literal notranslate"><span class="pre">bdb.BdbQuit</span></code></a> no próximo evento de rastreamento.</p>
+</div>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-debug">
+<span class="sig-name descname"><span class="pre">debug</span></span><span class="sig-prename descclassname"> <span class="pre">code</span></span></dt>
+<dd><p class="translated">Entra em um depurador recursivo que percorre <em>code</em> (que é uma expressão ou instrução arbitrária a ser executada no ambiente atual).</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-retval">
+<span class="sig-name descname"><span class="pre">retval</span></span></dt>
+<dd><p class="translated">Exibe o valor de retorno para o último retorno de a função atual.</p>
+</dd></dl>
+<dl class="std pdbcommand">
+<dt class="sig sig-object std" id="pdbcommand-exceptions">
+<span class="sig-name descname"><span class="pre">exceptions</span></span><span class="sig-prename descclassname"> <span class="pre">[excnumber]</span></span></dt>
+<dd><p class="translated">Lista ou salta entre exceções encadeadas.</p>
+<p class="untranslated">When using <code class="docutils literal notranslate"><span class="pre">pdb.pm()</span></code>  or <code class="docutils literal notranslate"><span class="pre">pdb.post_mortem(...)</span></code> with a chained exception
+instead of a traceback, it allows the user to move between the
+chained exceptions using <code class="docutils literal notranslate"><span class="pre">exceptions</span></code> command to list exceptions, and
+<code class="docutils literal notranslate"><span class="pre">exceptions</span> <span class="pre">&lt;number&gt;</span></code> to switch to that exception.</p>
+<p class="translated">Exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">out</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">middle</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"reraise middle() error"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">middle</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">inner</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Middle fail"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">inner</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="mi">1</span> <span class="o">/</span> <span class="n">x</span>
+
+<span class="n">out</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">chamar <code class="docutils literal notranslate"><span class="pre">pdb.pm()</span></code> permitirá mover entre exceções:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="n">out</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"reraise middle() error"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">exceptions</span>
+  <span class="mi">0</span> <span class="ne">ZeroDivisionError</span><span class="p">(</span><span class="s1">'division by zero'</span><span class="p">)</span>
+  <span class="mi">1</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Middle fail'</span><span class="p">)</span>
+<span class="o">&gt;</span> <span class="mi">2</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'reraise middle() error'</span><span class="p">)</span>
+
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">exceptions</span> <span class="mi">0</span>
+<span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span><span class="n">inner</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">x</span>
+
+<span class="p">(</span><span class="n">Pdb</span><span class="p">)</span> <span class="n">up</span>
+<span class="o">&gt;</span> <span class="n">example</span><span class="o">.</span><span class="n">py</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="n">middle</span><span class="p">()</span>
+<span class="o">-&gt;</span> <span class="k">return</span> <span class="n">inner</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<p class="translated rubric">Notas de rodapé</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id3" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id1" role="doc-backlink">1</a><span class="fn-bracket">]</span></span>
+<p class="translated">Se um quadro é considerado originário de um determinado módulo é determinado pelo <code class="docutils literal notranslate"><span class="pre">__name__</span></code> nos globais do quadro.</p>
+</aside>
+</aside>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

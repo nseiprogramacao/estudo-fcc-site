@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é programação orientada a objetos e como funciona a encapsulação?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding object oriented programming and encapsulation <span class="mut">(318 de 591)</span></div><h1>O que é programação orientada a objetos e como funciona a encapsulação?</h1><div class="lic"><h3>o que é programação orientada a objetos?</h3>
+<p>Programação orientada a objetos, também conhecida como OOP, é um estilo de programação no qual os desenvolvedores tratam tudo no seu código como um objeto do mundo real.</p>
+<p>Uma classe é como um modelo para criar objetos. Cada objeto criado a partir de uma classe tem atributos que definem dados e métodos que definem os comportamentos dos objetos.</p>
+<h3>criando classes e objetos</h3>
+<p>Em uma lição anterior, você aprendeu como criar classes. Aqui está um lembrete da sintaxe:</p>
+<pre><code>class ClassName:
+   def __init__(self, attribute):
+       self.attribute = attribute
+
+   def method_name(self):
+       pass # method logic</code></pre>
+<p>Aqui está um exemplo de uma classe que usa o método especial <code>__init__</code> para inicializar os atributos brand e color sempre que um objeto é criado usando a classe:</p>
+<pre><code>class Car:
+   def __init__(self, brand, color):
+       self.brand = brand
+       self.color = color
+
+# create two objects from the Car class
+car1 = Car('Toyota', 'red')
+car2 = Car('Lambo', 'green')
+
+print('Car 1 Brand:', car1.brand) # Car 1 Brand: Toyota
+print('Car 1 Color:', car1.color) # Car 1 Color: red
+
+print('Car 2 Brand:', car2.brand) # Car 2 Brand: Lambo
+print('Car 2 Color:', car2.color) # Car 2 Color: green</code></pre>
+<h3>o que é encapsulamento?</h3>
+<p>A programação orientada a objetos tem quatro princípios-chave que ajudam você a organizar e gerenciar o código de forma eficaz. Eles são encapsulamento, herança, polimorfismo e abstração.</p>
+<p>O restante desta lição vai se concentrar em como a encapsulação funciona.</p>
+<p>Encapsulamento é o agrupamento dos atributos e métodos de um objeto em uma única unidade, a classe.</p>
+<p>Com encapsulamento, você pode ocultar o estado interno do objeto atrás de um conjunto simples de métodos e atributos públicos que funcionam como portas. Atrás dessas portas estão atributos e métodos privados que controlam como os dados mudam e quem pode vê-los.</p>
+<h3>usando um prefixo de sublinhado simples</h3>
+<p>Vamos supor que você queira rastrear o saldo de uma carteira. Você quer permitir que as pessoas depositem ou retirem dinheiro da carteira, mas ninguém deve ser capaz de alterar o saldo diretamente.</p>
+<p>Nesse caso, você pode tornar os métodos <code>deposit()</code> e <code>withdraw()</code> públicos e esconder o saldo no atributo <code>_balance</code>:</p>
+<pre><code>class Wallet:
+   def __init__(self, balance):
+       self._balance = balance # For internal use by convention
+
+   def deposit(self, amount):
+       if amount &gt; 0:
+           self._balance += amount # Add to the balance safely
+
+   def withdraw(self, amount):
+       if 0 &lt; amount &lt;= self._balance:
+           self._balance -= amount # Remove from the balance safely</code></pre>
+<p>Por convenção, prefixar atributos e métodos com um único underscore significa que eles são destinados ao uso interno. Ninguém deve acessá-los diretamente fora da classe, pois isso vai contra os princípios da encapsulação, o que pode causar bugs.</p>
+<h3>usando um prefixo de sublinhado duplo</h3>
+<p>Enquanto o prefixo de um único underscore é uma convenção que indica que um atributo é para uso interno, prefixar um atributo com um duplo underscore ativa um mecanismo chamado name mangling. O Python renomeia automaticamente o atributo nos bastidores (por exemplo, <code>__balance</code> vira <code>_Wallet__balance</code>). Isso não é um bloqueio de segurança rígido, mas sim uma proteção para evitar colisões acidentais de nomes, especialmente se a classe for estendida por subclasses depois. Isso dificulta o acesso externo por acidente, mas não o impede completamente.</p>
+<pre><code>class Wallet:
+   def __init__(self, balance):
+       self.__balance = balance # Private attribute
+
+   def deposit(self, amount):
+       if amount &gt; 0:
+           self.__balance += amount # Add to the balance safely
+
+   def withdraw(self, amount):
+       if 0 &lt; amount &lt;= self.__balance:
+           self.__balance -= amount # Remove from the balance safely
+
+account = Wallet(500)
+print(account.__balance) # AttributeError: 'Wallet' object has no attribute '__balance'</code></pre>
+<p>Para obter o valor atual de <code>__balance</code>, você pode definir um método <code>get_balance</code>. Por exemplo:</p>
+<pre><code>class Wallet:
+   def __init__(self, balance):
+       self.__balance = balance
+
+   def deposit(self, amount):
+       if amount &gt; 0:
+           self.__balance += amount
+
+   def withdraw(self, amount):
+       if 0 &lt; amount &lt;= self.__balance:
+           self.__balance -= amount
+  
+   def get_balance(self):
+       return self.__balance
+
+acct_one = Wallet(100)
+acct_one.deposit(50)
+print(acct_one.get_balance()) # 150
+
+acct_two = Wallet(450)
+acct_two.withdraw(28)
+print(acct_two.get_balance()) # 422
+
+acct_two.deposit(150)
+print(acct_two.get_balance()) # 572</code></pre>
+<h3>definindo métodos privados</h3>
+<p>Você também pode definir um método privado <code>__validate</code> para verificar se todo valor de depósito ou retirada é um número positivo:</p>
+<pre><code>class Wallet:
+   def __init__(self):
+       self.__balance = 0
+
+   def __validate(self, amount):
+       if amount &lt;= 0:
+           raise ValueError('Amount must be positive')
+
+   def deposit(self, amount):
+       self.__validate(amount)
+       self.__balance += amount
+
+   def withdraw(self, amount):
+       self.__validate(amount)
+       if amount &gt; self.__balance:
+           raise ValueError('Insufficient funds')
+       self.__balance -= amount
+
+   def get_balance(self):
+       return self.__balance
+
+acct_one = Wallet()
+acct_one.deposit(3)
+print(acct_one.get_balance()) # 3
+
+acct_one.deposit(50)
+print(acct_one.get_balance()) # 53
+
+acct_one.deposit(-4)  # ValueError: Amount must be positive
+acct_one.withdraw(-8) # ValueError: Amount must be positive
+acct_one.withdraw(58) # ValueError: Insufficient funds</code></pre>
+<p>Como você pode ver, o método <code>__validate</code> é privado e é executado nos bastidores nos métodos públicos <code>deposit()</code> e <code>withdraw()</code> para garantir que o valor seja sempre válido.</p>
+<p>Em uma lição futura, você vai aprender mais sobre como funcionam os atributos prefixados com duplo underscore.</p>
+<h3>Resumo</h3>
+<p>Em resumo, a encapsulação em Python organiza os dados internos por trás de interfaces públicas claras em vez de impor restrições absolutas de acesso. Centralizando a modificação dos dados dentro de métodos públicos, você estabelece uma forma confiável de validar entradas e proteger as classes contra alterações acidentais. Essa abordagem de design permite que você atualize ou estenda seu código interno livremente, confiando em convenções para garantir que o código externo interaja apenas com as interfaces que você expõe.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/45-lecture-understanding-object-oriented-programming-and-encapsulation/001-what-is-object-oriented-programming-and-how-does-encapsulati.md">
+<fieldset class="q"><legend>1.</legend><p>Quais são os quatro princípios-chave da Programação Orientada a Objetos (OOP)?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Encapsulamento, Herança, Polimorfismo e Abstração</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Variáveis, Funções, Loops e Condicionais</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Classes, Objetos, Métodos e Atributos</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Público, Privado, Protegido, Estático</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que é uma má prática acessar diretamente atributos ou métodos prefixados com um único underscore?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Porque o Python gerará um erro de sintaxe se você tentar.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Porque viola a encapsulação, permitindo acesso descontrolado aos dados.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Porque propriedades privadas são mais lentas para acessar do que públicas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Porque eles só podem ser acessados a partir de classes filhas.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é a forma de indicar atributos ou métodos privados?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Prefixar com um único underscore</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Use underscores duplos iniciais e finais</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Prefixe com um duplo underscore</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Use a palavra-chave private</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-object-oriented-programming-and-encapsulation/what-is-object-oriented-programming-and-how-does-encapsulation-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../44-lab-budget-app/001-build-a-budget-app.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/45-lecture-understanding-object-oriented-programming-and-encapsulation/001-what-is-object-oriented-programming-and-how-does-encapsulati.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/45-lecture-understanding-object-oriented-programming-and-encapsulation/001-what-is-object-oriented-programming-and-how-does-encapsulati.md" data-next="../45-lecture-understanding-object-oriented-programming-and-encapsulation/002-what-are-getters-and-setters.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 1, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

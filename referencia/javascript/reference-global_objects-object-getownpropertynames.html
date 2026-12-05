@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.getOwnPropertyNames()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.getOwnPropertyNames()</h1><div class="lic"><p>O método <strong><code>Object.getOwnPropertyNames()</code></strong> retorna um vetor com todas as propriedades (enumeráveis ou não) encontradas diretamente em um dado objeto.</p>
+<h3>Sintaxe</h3>
+<pre><code>Object.getOwnPropertyNames(obj)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O objeto, cujas suas próprias propriedades, enumeráveis ou não, serão retornadas.</li>
+</ul>
+<h3>Descrição</h3>
+<p><code>Object.getOwnPropertyNames()</code> retorna um vetor cujos elementos são strings correspondentes as propriedades enumeráveis ou não, encontradas em <code>obj</code>. A ordem das propriedades enumeráveis no vetor é consistente com a ordenação exposta por um laço <code>for...in</code> (ou por <code>Object.keys()</code>) nas propriedades do objeto. A ordenação das propriedades não-enumeráveis no vetor, e entre as propriedades enumeráveis, não está definida.</p>
+<h3>Exemplos</h3>
+<h4>Usando <code>Object.getOwnPropertyNames()</code></h4>
+<pre><code>var arr = ["a", "b", "c"];
+console.log(Object.getOwnPropertyNames(arr).sort());
+// logs ["0", "1", "2", "length"]
+
+// Array-like object
+var obj = { 0: "a", 1: "b", 2: "c" };
+console.log(Object.getOwnPropertyNames(obj).sort());
+// logs ["0", "1", "2"]
+
+// Logging property names and values using Array.forEach
+Object.getOwnPropertyNames(obj).forEach(function (val, idx, array) {
+  console.log(val + " -&gt; " + obj[val]);
+});
+// logs
+// 0 -&gt; a
+// 1 -&gt; b
+// 2 -&gt; c
+
+// non-enumerable property
+var my_obj = Object.create(
+  {},
+  {
+    getFoo: {
+      value: function () {
+        return this.foo;
+      },
+      enumerable: false,
+    },
+  },
+);
+my_obj.foo = 1;
+
+console.log(Object.getOwnPropertyNames(my_obj).sort());
+// logs ["foo", "getFoo"]</code></pre>
+<p>Se voce quer somente as propriedades enumeráveis, veja <code>Object.keys()</code> ou use um laço <code>for...in</code> (contudo, note que isto irá retornar propriedades enumeráveis não encontradas diretamente naquele objeto, mas também junto com a cadeia prototype do objeto a menos que o último seja filtrado com <code>hasOwnProperty()</code>).</p>
+<p>Ítens na cadeia prototype não são listados:</p>
+<pre><code>function ParentClass() {}
+ParentClass.prototype.inheritedMethod = function () {};
+
+function ChildClass() {
+  this.prop = 5;
+  this.method = function () {};
+}
+ChildClass.prototype = new ParentClass();
+ChildClass.prototype.prototypeMethod = function () {};
+
+console.log(
+  Object.getOwnPropertyNames(
+    new ChildClass(), // ["prop", "method"]
+  ),
+);</code></pre>
+<h4>Obtenha somente não-enumeráveis</h4>
+<p>Isto usa a função <code>Array.prototype.filter()</code> para remover as chaves enumeráveis (obtidas com <code>Object.keys()</code>) de uma lista com todas as chaves (obtidas com <code>Object.getOwnPropertyNames()</code>) deixando somente as chaves não-enumeráveis.</p>
+<pre><code>var target = myObject;
+var enum_and_nonenum = Object.getOwnPropertyNames(target);
+var enum_only = Object.keys(target);
+var nonenum_only = enum_and_nonenum.filter(function (key) {
+  var indexInEnum = enum_only.indexOf(key);
+  if (indexInEnum == -1) {
+    // not found in enum_only keys mean the key is non-enumerable,
+    // so return true so we keep this in the filter
+    return true;
+  } else {
+    return false;
+  }
+});
+
+console.log(nonenum_only);</code></pre>
+<h3>Notas</h3>
+<p>No ES5, se o argumento desse método não é um objeto (um tipo primitivo), então isso causará um <code>TypeError</code>. No ES6, um argumento diferente de objeto será transformado em um objeto.</p>
+<pre><code>Object.getOwnPropertyNames("foo");
+// TypeError: "foo" is not an object (ES5 code)
+
+Object.getOwnPropertyNames("foo");
+// ["0", "1", "2", "length"]  (ES6 code)</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Notas específicas para SpiderMonkey</h3>
+<p>Antes do SpiderMonkey 28, <code>Object.getOwnPropertyNames</code> não via propriedades não resolvidas de objetos <code>Error</code>. Isto foi resolvido em versões posteriores (<a href="https://bugzil.la/724768" target="_blank" rel="noopener">Erro do Firefox 724768</a>).</p>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerabilidade e posse de propriedades</a></li>
+<li><code>Object.prototype.hasOwnProperty()</code></li>
+<li><code>Object.prototype.propertyIsEnumerable()</code></li>
+<li><code>Object.create()</code></li>
+<li><code>Object.keys()</code></li>
+<li><code>Array.forEach()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

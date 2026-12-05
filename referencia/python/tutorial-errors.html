@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Erros e exceções</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="errors-and-exceptions">
+<span id="tut-errors"></span><h1 class="translated"><span class="section-number">8. </span>Erros e exceções</h1>
+<p class="translated">Até agora mensagens de erro foram apenas mencionadas, mas se você testou os exemplos, talvez tenha esbarrado em algumas. Existem pelo menos dois tipos distintos de erros: <em>erros de sintaxe</em> e <em>exceções</em>.</p>
+<section id="syntax-errors">
+<span id="tut-syntaxerrors"></span><h2 class="translated"><span class="section-number">8.1. </span>Erros de sintaxe</h2>
+<p class="translated">Erros de sintaxe, também conhecidos como erros de parse, são provavelmente os mais frequentes entre aqueles que ainda estão aprendendo Python:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> <span class="kc">True</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'Olá mundo'</span><span class="p">)</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>
+<span class="w">    </span><span class="k">while</span> <span class="kc">True</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'Olá mundo'</span><span class="p">)</span>
+<span class="w">               </span><span class="pm">^^^^^</span>
+<span class="gr">SyntaxError</span>: <span class="n">invalid syntax</span>
+</pre></div>
+</div>
+<p class="translated">O analisador sintático repete a linha ofensiva e exibe pequenas setas apontando para o local onde o erro foi detectado. Note que esse nem sempre é o local que precisa ser corrigido. No exemplo, o erro é detectado na função <a class="reference internal" href="builtins-functions.html#print" title="print"><code class="xref py py-func docutils literal notranslate"><span class="pre">print()</span></code></a>, já que dois pontos (<code class="docutils literal notranslate"><span class="pre">':'</span></code>) estão faltando logo antes dele.</p>
+<p class="translated">O nome do arquivo (<code class="docutils literal notranslate"><span class="pre">&lt;stdin&gt;</span></code> no nosso exemplo) e o número da linha são impressos para que você saiba onde procurar caso a entrada tenha vindo de um arquivo.</p>
+</section>
+<section id="exceptions">
+<span id="tut-exceptions"></span><h2 class="translated"><span class="section-number">8.2. </span>Exceções</h2>
+<p class="translated">Mesmo que um comando ou expressão estejam sintaticamente corretos, talvez ocorra um erro na hora de sua execução. Erros detectados durante a execução são chamados <em>exceções</em> e não são necessariamente fatais: logo veremos como tratá-las em programas Python. A maioria das exceções não são tratadas pelos programas e acabam resultando em mensagens de erro:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="mi">10</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="mi">0</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="mi">10</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="mi">0</span><span class="p">)</span>
+<span class="w">          </span><span class="pm">~^~</span>
+<span class="gr">ZeroDivisionError</span>: <span class="n">division by zero</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="mi">4</span> <span class="o">+</span> <span class="n">spam</span><span class="o">*</span><span class="mi">3</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="mi">4</span> <span class="o">+</span> <span class="n">spam</span><span class="o">*</span><span class="mi">3</span>
+<span class="w">        </span><span class="pm">^^^^</span>
+<span class="gr">NameError</span>: <span class="n">name 'spam' is not defined</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s1">'2'</span> <span class="o">+</span> <span class="mi">2</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="s1">'2'</span> <span class="o">+</span> <span class="mi">2</span>
+<span class="w">    </span><span class="pm">~~~~^~~</span>
+<span class="gr">TypeError</span>: <span class="n">can only concatenate str (not "int") to str</span>
+</pre></div>
+</div>
+<p class="translated">A última linha da mensagem de erro indica o que aconteceu. Exceções surgem com diferentes tipos, e o tipo é exibido como parte da mensagem: os tipos no exemplo são <a class="reference internal" href="builtins-exceptions.html#ZeroDivisionError" title="ZeroDivisionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code></a>, <a class="reference internal" href="builtins-exceptions.html#NameError" title="NameError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">NameError</span></code></a> e <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>. A string exibida como sendo o tipo da exceção é o nome da exceção embutida que ocorreu. Isso é verdade para todas exceções pré-definidas em Python, mas não é necessariamente verdade para exceções definidas pelo usuário (embora seja uma convenção útil). Os nomes das exceções padrões são identificadores embutidos (não palavras reservadas).</p>
+<p class="translated">O resto da linha é um detalhamento que depende do tipo da exceção ocorrida e sua causa.</p>
+<p class="translated">A parte anterior da mensagem de erro apresenta o contexto onde ocorreu a exceção. Essa informação é denominada <em>stack traceback</em> (situação da pilha de execução). Em geral, contém uma lista de linhas do código-fonte, sem apresentar, no entanto, linhas lidas da entrada padrão.</p>
+<p class="translated"><a class="reference internal" href="builtins-exceptions.html#bltin-exceptions"><span class="std std-ref">Exceções embutidas</span></a> lista as exceções pré-definidas e seus significados.</p>
+</section>
+<section id="handling-exceptions">
+<span id="tut-handling"></span><h2 class="translated"><span class="section-number">8.3. </span>Tratamento de exceções</h2>
+<p class="translated">É possível escrever programas que tratam exceções específicas. Observe o exemplo seguinte, que pede dados ao usuário até que um inteiro válido seja fornecido, ainda permitindo que o programa seja interrompido (utilizando <kbd class="kbd docutils literal notranslate">Control</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd> ou seja lá o que o sistema operacional suporte); note que uma interrupção gerada pelo usuário será sinalizada pela exceção <a class="reference internal" href="builtins-exceptions.html#KeyboardInterrupt" title="KeyboardInterrupt"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code></a>.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"Insira um número: "</span><span class="p">))</span>
+<span class="gp">... </span>        <span class="k">break</span>
+<span class="gp">... </span>    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"Ops! Esse não é um número válido. Tente novamente..."</span><span class="p">)</span>
+<span class="gp">...</span>
+</pre></div>
+</div>
+<p class="translated">A instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> funciona da seguinte maneira:</p>
+<ul class="simple">
+<li><p class="translated">Primeiramente, a <em>cláusula try</em> (o conjunto de instruções entre as palavras reservadas <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> e <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> ) é executada.</p></li>
+<li><p class="translated">Se nenhuma exceção ocorrer, a <em>cláusula except</em> é ignorada e a execução da instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> é finalizada.</p></li>
+<li><p class="translated">Se ocorrer uma exceção durante a execução de uma cláusula <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a>, as instruções remanescentes nela são ignoradas. Se o tipo da exceção ocorrida tiver sido previsto em algum <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a>, essa <em>cláusula except</em> é executada, e então depois a execução continua após o bloco try/except.</p></li>
+<li><p class="translated">Se a exceção levantada não corresponder a nenhuma exceção listada na <em>cláusula de exceção</em>, ela é encaminhada a uma instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> mais externa. Se não houver nenhum tratador previsto para essa exceção, trata-se de uma <em>exceção não tratada</em> e a execução do programa termina com uma mensagem de erro.</p></li>
+</ul>
+<p class="translated">A instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> pode ter uma ou mais <em>cláusulas de exceção</em>, para especificar múltiplos tratadores para diferentes exceções. No máximo um único tratador será executado. Tratadores só são sensíveis às exceções levantadas no interior da <em>cláusula de tentativa</em>, e não às que tenham ocorrido no interior de outro tratador numa mesma instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code>. Uma <em>cláusula de exceção</em> pode ser sensível a múltiplas exceções, por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">...</span> <span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">:</span>
+<span class="o">...</span>     <span class="k">pass</span>
+</pre></div>
+</div>
+<p class="translated">Uma classe em uma cláusula <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> corresponde a exceções que são instâncias da própria classe ou de uma de suas classes derivadas (mas o contrário não é válido — uma <em>cláusula except</em> listando uma classe derivada não corresponde a instâncias de suas classes base). Por exemplo, o seguinte código irá mostrar B, C, D nessa ordem:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">B</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C</span><span class="p">(</span><span class="n">B</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">D</span><span class="p">(</span><span class="n">C</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="p">[</span><span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">D</span><span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="bp">cls</span><span class="p">()</span>
+    <span class="k">except</span> <span class="n">D</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">C</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">B</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Se a ordem das <em>cláusulas de exceção</em> fosse invertida (<code class="docutils literal notranslate"><span class="pre">except</span> <span class="pre">B</span></code> no início), seria exibido B, B, B — somente a primeira <em>cláusula de exceção</em> compatível é ativada.</p>
+<p class="translated">Quando uma exceção ocorre, ela pode estar associada a valores chamados <em>argumentos</em> da exceção. A presença e os tipos dos argumentos dependem do tipo da exceção.</p>
+<p class="translated">A <em>cláusula except</em> pode especificar uma variável após o nome da exceção. A variável está vinculada à instância de exceção que normalmente possui um atributo <code class="docutils literal notranslate"><span class="pre">args</span></code> que armazena os argumentos. Por conveniência, os tipos de exceção embutidos definem <a class="reference internal" href="reference-datamodel.html#object.__str__" title="object.__str__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__str__()</span></code></a> para exibir todos os argumentos sem acessar explicitamente <code class="docutils literal notranslate"><span class="pre">.args</span></code>.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s1">'spam'</span><span class="p">,</span> <span class="s1">'ovos'</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">inst</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">inst</span><span class="p">))</span>    <span class="c1"># o tipo da exceção</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">inst</span><span class="o">.</span><span class="n">args</span><span class="p">)</span>     <span class="c1"># argumentos armazenados em .args</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">inst</span><span class="p">)</span>          <span class="c1"># __str__ permite imprimir args diretamente,</span>
+<span class="gp">... </span>                         <span class="c1"># mas pode ser substituído em subclasses de exceção</span>
+<span class="gp">... </span>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">inst</span><span class="o">.</span><span class="n">args</span>     <span class="c1"># desempacota args</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'x ='</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'y ='</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">&lt;class 'Exception'&gt;</span>
+<span class="go">('spam', 'ovos')</span>
+<span class="go">('spam', 'ovos')</span>
+<span class="go">x = spam</span>
+<span class="go">y = ovos</span>
+</pre></div>
+</div>
+<p class="translated">A saída <a class="reference internal" href="reference-datamodel.html#object.__str__" title="object.__str__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__str__()</span></code></a> da exceção é exibida como a última parte (“detalhe”) da mensagem para exceções não tratadas.</p>
+<p class="translated"><a class="reference internal" href="builtins-exceptions.html#BaseException" title="BaseException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseException</span></code></a> é a classe base comum de todas as exceções. Uma de suas subclasses, <a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>, é a classe base de todas as exceções não fatais. Exceções que não são subclasses de <code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code> normalmente não são tratadas, pois são usadas para indicar que o programa deve terminar. Elas incluem <a class="reference internal" href="builtins-exceptions.html#SystemExit" title="SystemExit"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SystemExit</span></code></a>, levantada por <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sys.exit()</span></code></a>, e <a class="reference internal" href="builtins-exceptions.html#KeyboardInterrupt" title="KeyboardInterrupt"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code></a>, levantada quando um usuário deseja interromper o programa.</p>
+<p class="translated"><a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> pode ser usada como um curinga que captura (quase) tudo. No entanto, é uma boa prática ser o mais específico possível quanto aos tipos de exceções que pretendemos manipular, evitando que quaisquer exceções inesperadas se propaguem.</p>
+<p class="translated">O padrão mais comum para lidar com <a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> é imprimir ou registrar a exceção e então levantá-la novamente (permitindo que um chamador lide com a exceção também):</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'meuarquivo.txt'</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Erro de E/S:"</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Não foi possível converter dados para um inteiro."</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Não esperava </span><span class="si">{</span><span class="n">err</span><span class="si">=}</span><span class="s2">, </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">err</span><span class="p">)</span><span class="si">=}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">raise</span>
+</pre></div>
+</div>
+<p class="translated">A construção <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> … <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> possui uma <em>cláusula else</em> opcional que, quando presente, deve ser colocada após todas as demais cláusulas. É útil para um código que precisa ser executado se nenhuma exceção foi levantada. Por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'não foi possível abrir'</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">arg</span><span class="p">,</span> <span class="s1">'tem'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">readlines</span><span class="p">()),</span> <span class="s1">'linhas'</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">É melhor usar a cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">else</span></code> do que colocar código adicional na cláusula <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a>, porque ela evita que, acidentalmente, seja tratada uma exceção que não foi levantada pelo código protegido pela construção com as instruções <code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code> … <code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code>.</p>
+<p class="translated">Os manipuladores de exceção não tratam apenas exceções que ocorrem imediatamente na <em>cláusula try</em>, mas também as que ocorrem dentro de funções chamadas (mesmo indiretamente) na <em>cláusula try</em>. Por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">this_fails</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mi">0</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">isso_aqui_falha</span><span class="p">()</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">ZeroDivisionError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'Tratando o erro de tempo de execução:'</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">Tratando o erro de tempo de execução: division by zero</span>
+</pre></div>
+</div>
+</section>
+<section id="raising-exceptions">
+<span id="tut-raising"></span><h2 class="translated"><span class="section-number">8.4. </span>Levantando exceções</h2>
+<p class="translated">A instrução <a class="reference internal" href="reference-simple_stmts.html#raise"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">raise</span></code></a> permite ao programador forçar a ocorrência de um determinado tipo de exceção. Por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s1">'Olá'</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s1">'Olá'</span><span class="p">)</span>
+<span class="gr">NameError</span>: <span class="n">Olá</span>
+</pre></div>
+</div>
+<p class="translated">O argumento de <a class="reference internal" href="reference-simple_stmts.html#raise"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">raise</span></code></a> indica a exceção a ser levantada. Esse argumento deve ser uma instância de exceção ou uma classe de exceção (uma classe que deriva de <a class="reference internal" href="builtins-exceptions.html#BaseException" title="BaseException"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseException</span></code></a>, tal como <a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> ou uma de suas subclasses). Se uma classe de exceção for passada, será implicitamente instanciada invocando o seu construtor sem argumentos:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">raise</span> <span class="ne">ValueError</span>  <span class="c1"># abreviação para 'raise ValueError()'</span>
+</pre></div>
+</div>
+<p class="translated">Caso você precise determinar se uma exceção foi levantada ou não, mas não quer manipular o erro, uma forma simples de instrução <a class="reference internal" href="reference-simple_stmts.html#raise"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">raise</span></code></a> permite que você levante-a novamente:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s1">'Olá'</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">NameError</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'Uma exceção passou por aqui!'</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">raise</span>
+<span class="gp">...</span>
+<span class="go">Uma exceção passou por aqui!</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s1">'Olá'</span><span class="p">)</span>
+<span class="gr">NameError</span>: <span class="n">Olá</span>
+</pre></div>
+</div>
+</section>
+<section id="exception-chaining">
+<span id="tut-exception-chaining"></span><h2 class="translated"><span class="section-number">8.5. </span>Encadeamento de exceções</h2>
+<p class="translated">Se uma exceção não tratada ocorrer dentro de uma seção <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a>, ela terá a exceção sendo tratada anexada a ela e incluída na mensagem de erro:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">open</span><span class="p">(</span><span class="s2">"database.sqlite"</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"unable to handle error"</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="nb">open</span><span class="p">(</span><span class="s2">"database.sqlite"</span><span class="p">)</span>
+<span class="w">    </span><span class="pm">~~~~^^^^^^^^^^^^^^^^^^^</span>
+<span class="gr">FileNotFoundError</span>: <span class="n">[Errno 2] No such file or directory: 'database.sqlite'</span>
+
+<span class="gt">During handling of the above exception, another exception occurred:</span>
+
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">4</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"unable to handle error"</span><span class="p">)</span>
+<span class="gr">RuntimeError</span>: <span class="n">unable to handle error</span>
+</pre></div>
+</div>
+<p class="translated">Para indicar que uma exceção é uma consequência direta de outra, a instrução <a class="reference internal" href="reference-simple_stmts.html#raise"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">raise</span></code></a> permite uma cláusula opcional <code class="xref std std-keyword docutils literal notranslate"><span class="pre">from</span></code>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># exc deve ser uma instância de exceção ou None.</span>
+<span class="k">raise</span> <span class="ne">RuntimeError</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</pre></div>
+</div>
+<p class="translated">Isso pode ser útil quando você está transformando exceções. Por exemplo:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">func</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">ConnectionError</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">func</span><span class="p">()</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">ConnectionError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Failed to open database'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+<span class="gp">...</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="n">func</span><span class="p">()</span>
+<span class="w">    </span><span class="pm">~~~~^^</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">func</span>
+<span class="gr">ConnectionError</span>
+
+<span class="gt">The above exception was the direct cause of the following exception:</span>
+
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">4</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Failed to open database'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+<span class="gr">RuntimeError</span>: <span class="n">Failed to open database</span>
+</pre></div>
+</div>
+<p class="translated">Ele também permite desabilitar o encadeamento automático de exceções usando o idioma <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">None</span></code>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">open</span><span class="p">(</span><span class="s1">'bancodedados.sqlite'</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">RuntimeError</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+<span class="gp">...</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">4</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">RuntimeError</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+<span class="gr">RuntimeError</span>
+</pre></div>
+</div>
+<p class="translated">Para mais informações sobre os mecanismos de encadeamento, veja <a class="reference internal" href="builtins-exceptions.html#bltin-exceptions"><span class="std std-ref">Exceções embutidas</span></a>.</p>
+</section>
+<section id="user-defined-exceptions">
+<span id="tut-userexceptions"></span><h2 class="translated"><span class="section-number">8.6. </span>Exceções definidas pelo usuário</h2>
+<p class="translated">Programas podem definir novos tipos de exceções, através da criação de uma nova classe (veja <a class="reference internal" href="tutorial-classes.html#tut-classes"><span class="std std-ref">Classes</span></a> para mais informações sobre classes Python). Exceções devem ser derivadas da classe <a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>, direta ou indiretamente.</p>
+<p class="translated">As classes de exceção podem ser definidas para fazer qualquer coisa que qualquer outra classe pode fazer, mas geralmente são mantidas simples, geralmente oferecendo apenas um número de atributos que permitem que informações sobre o erro sejam extraídas por manipuladores para a exceção.</p>
+<p class="translated">É comum que novas exceções sejam definidas com nomes terminando em “Error”, semelhante a muitas exceções embutidas.</p>
+<p class="translated">Muitos módulos padrão definem suas próprias exceções para relatar erros que podem ocorrer nas funções que definem.</p>
+</section>
+<section id="defining-clean-up-actions">
+<span id="tut-cleanup"></span><h2 class="translated"><span class="section-number">8.7. </span>Definindo ações de limpeza</h2>
+<p class="translated">A instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> possui outra cláusula opcional, cuja finalidade é permitir a implementação de ações de limpeza, que sempre devem ser executadas independentemente da ocorrência de exceções. Como no exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">KeyboardInterrupt</span>
+<span class="gp">... </span><span class="k">finally</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s1">'Adeus, mundo!'</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">Adeus, mundo!</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">KeyboardInterrupt</span>
+<span class="nc">KeyboardInterrupt</span>
+</pre></div>
+</div>
+<p class="translated">Se uma cláusula <a class="reference internal" href="reference-compound_stmts.html#finally"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code></a> estiver presente, a cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> será executada como a última tarefa antes da conclusão da instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a>. A cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> executa se a instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code> produz uma exceção. Os pontos a seguir discutem casos mais complexos quando ocorre uma exceção:</p>
+<ul class="simple">
+<li><p class="translated">Se ocorrer uma exceção durante a execução da cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code>, a exceção poderá ser tratada por uma cláusula <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a>. Se a exceção não for tratada por uma cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code>, a exceção será gerada novamente após a execução da cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code>.</p></li>
+<li><p class="translated">Uma exceção pode ocorrer durante a execução de uma cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code> ou <code class="xref std std-keyword docutils literal notranslate"><span class="pre">else</span></code>. Novamente, a exceção é re-levantada depois que <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> é executada.</p></li>
+<li><p class="translated">Se a cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> executar uma instrução <a class="reference internal" href="reference-simple_stmts.html#break"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">break</span></code></a>, <a class="reference internal" href="reference-simple_stmts.html#continue"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">continue</span></code></a> ou <a class="reference internal" href="reference-simple_stmts.html#return"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">return</span></code></a>, as exceções não serão levantadas novamente. Isso pode ser confuso e, portanto, não é recomendado. A partir da versão 3.14, o compilador emite um <a class="reference internal" href="builtins-exceptions.html#SyntaxWarning" title="SyntaxWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SyntaxWarning</span></code></a> para isso (consulte <span class="target" id="index-4"></span><a class="pep reference external" href="https://peps.python.org/pep-0765/" rel="noopener" target="_blank"><strong>PEP 765</strong></a>).</p></li>
+<li><p class="translated">Se a instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code> atingir uma instrução <a class="reference internal" href="reference-simple_stmts.html#break"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">break</span></code></a>, <a class="reference internal" href="reference-simple_stmts.html#continue"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">continue</span></code></a> ou <a class="reference internal" href="reference-simple_stmts.html#return"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">return</span></code></a>, a cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> será executada imediatamente antes da execução da instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">break</span></code>, <code class="xref std std-keyword docutils literal notranslate"><span class="pre">continue</span></code> ou <code class="xref std std-keyword docutils literal notranslate"><span class="pre">return</span></code>.</p></li>
+<li><p class="translated">Se uma cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> incluir uma instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">return</span></code>, o valor retornado será aquele da instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">return</span></code> da cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code>, não o valor da instrução <code class="xref std std-keyword docutils literal notranslate"><span class="pre">return</span></code> da cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code>. A partir da versão 3.14, o compilador emite um <a class="reference internal" href="builtins-exceptions.html#SyntaxWarning" title="SyntaxWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SyntaxWarning</span></code></a> para ela (veja <span class="target" id="index-5"></span><a class="pep reference external" href="https://peps.python.org/pep-0765/" rel="noopener" target="_blank"><strong>PEP 765</strong></a>).</p></li>
+</ul>
+<p class="translated">Por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">retorna_booleano</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="kc">True</span>
+<span class="gp">... </span>    <span class="k">finally</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="kc">False</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">retorna_booleano</span><span class="p">()</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+<p class="translated">Um exemplo mais complicado:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">divide</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">result</span> <span class="o">=</span> <span class="n">x</span> <span class="o">/</span> <span class="n">y</span>
+<span class="gp">... </span>    <span class="k">except</span> <span class="ne">ZeroDivisionError</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"division by zero!"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">else</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"result is"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">finally</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"executing finally clause"</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">divide</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="go">result is 2.0</span>
+<span class="go">executing finally clause</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">divide</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="go">division by zero!</span>
+<span class="go">executing finally clause</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">divide</span><span class="p">(</span><span class="s2">"2"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">)</span>
+<span class="go">executing finally clause</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">1</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="n">divide</span><span class="p">(</span><span class="s2">"2"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">)</span>
+<span class="w">    </span><span class="pm">~~~~~~^^^^^^^^^^</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">3</span>, in <span class="n">divide</span>
+<span class="w">    </span><span class="n">result</span> <span class="o">=</span> <span class="n">x</span> <span class="o">/</span> <span class="n">y</span>
+<span class="w">             </span><span class="pm">~~^~~</span>
+<span class="gr">TypeError</span>: <span class="n">unsupported operand type(s) for /: 'str' and 'str'</span>
+</pre></div>
+</div>
+<p class="translated">Como você pode ver, a cláusula <a class="reference internal" href="reference-compound_stmts.html#finally"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code></a> é executada em todos os casos. A exceção <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> levantada pela divisão de duas strings não é tratada pela cláusula <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> e portanto é re-levantada depois que a cláusula <code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code> é executada.</p>
+<p class="translated">Em aplicação do mundo real, a cláusula <a class="reference internal" href="reference-compound_stmts.html#finally"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code></a> é útil para liberar recursos externos (como arquivos ou conexões de rede), independentemente do uso do recurso ter sido bem sucedido ou não.</p>
+</section>
+<section id="predefined-clean-up-actions">
+<span id="tut-cleanup-with"></span><h2 class="translated"><span class="section-number">8.8. </span>Ações de limpeza predefinidas</h2>
+<p class="translated">Alguns objetos definem ações de limpeza padrões para serem executadas quando o objeto não é mais necessário, independentemente da operação que estava usando o objeto ter sido ou não bem sucedida. Veja o exemplo a seguir, que tenta abrir um arquivo e exibir seu conteúdo na tela.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">linha</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"meuarquivo.txt"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">linha</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">O problema com esse código é que ele deixa o arquivo aberto um período indeterminado depois que o código é executado. Isso não chega a ser problema em scripts simples, mas pode ser um problema para grandes aplicações. A palavra reservada <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a> permite que objetos como arquivos sejam utilizados com a certeza de que sempre serão prontamente e corretamente finalizados.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"meuarquivo.txt"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">linha</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">linha</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Depois que a instrução é executada, o arquivo <em>f</em> é sempre fechado, mesmo se ocorrer um problema durante o processamento das linhas. Outros objetos que, como arquivos, fornecem ações de limpeza predefinidas as indicarão em suas documentações.</p>
+</section>
+<section id="raising-and-handling-multiple-unrelated-exceptions">
+<span id="tut-exception-groups"></span><h2 class="translated"><span class="section-number">8.9. </span>Criando e tratando várias exceções não relacionadas</h2>
+<p class="translated">Existem situações em que é necessário relatar várias exceções que ocorreram. Isso geralmente ocorre em estruturas de simultaneidade, quando várias tarefas podem ter falhado em paralelo, mas também há outros casos de uso em que é desejável continuar a execução e coletar vários erros em vez de levantar a primeira exceção.</p>
+<p class="translated">O <a class="reference internal" href="builtins-exceptions.html#ExceptionGroup" title="ExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code></a> integrado envolve uma lista de instâncias de exceção para que elas possam ser levantadas juntas. É uma exceção em si, portanto, pode ser capturada como qualquer outra exceção.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="n">excs</span> <span class="o">=</span> <span class="p">[</span><span class="ne">OSError</span><span class="p">(</span><span class="s1">'error 1'</span><span class="p">),</span> <span class="ne">SystemError</span><span class="p">(</span><span class="s1">'error 2'</span><span class="p">)]</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span><span class="s1">'houve problemas'</span><span class="p">,</span> <span class="n">excs</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">()</span>
+<span class="go">  + Exception Group Traceback (most recent call last):</span>
+<span class="go">  |   File "&lt;stdin&gt;", line 1, in &lt;module&gt;</span>
+<span class="go">  |     f()</span>
+<span class="go">  |     ~^^</span>
+<span class="go">  |   File "&lt;stdin&gt;", line 3, in f</span>
+<span class="go">  | ExceptionGroup: houve problemas (2 sub-exceptions)</span>
+<span class="go">  +-+---------------- 1 ----------------</span>
+<span class="go">    | OSError: error 1</span>
+<span class="go">    +---------------- 2 ----------------</span>
+<span class="go">    | SystemError: error 2</span>
+<span class="go">    +------------------------------------</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">f</span><span class="p">()</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'capturada </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">caught &lt;class 'ExceptionGroup'&gt;: houve problemas (2 sub-exceptions)</span>
+<span class="gp">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Usando <code class="docutils literal notranslate"><span class="pre">except*</span></code> em vez de <code class="docutils literal notranslate"><span class="pre">except</span></code>, podemos manipular seletivamente apenas as exceções no grupo que correspondem a um determinado tipo. No exemplo a seguir, que mostra um grupo de exceção aninhado, cada cláusula <code class="docutils literal notranslate"><span class="pre">except*</span></code> extrai do grupo exceções de um certo tipo enquanto permite que todas as outras exceções se propaguem para outras cláusulas e eventualmente sejam levantadas novamente.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="s2">"group1"</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="p">[</span>
+<span class="gp">... </span>            <span class="ne">OSError</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="gp">... </span>            <span class="ne">SystemError</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>            <span class="n">ExceptionGroup</span><span class="p">(</span>
+<span class="gp">... </span>                <span class="s2">"group2"</span><span class="p">,</span>
+<span class="gp">... </span>                <span class="p">[</span>
+<span class="gp">... </span>                    <span class="ne">OSError</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
+<span class="gp">... </span>                    <span class="ne">RecursionError</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gp">... </span>                <span class="p">]</span>
+<span class="gp">... </span>            <span class="p">)</span>
+<span class="gp">... </span>        <span class="p">]</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">f</span><span class="p">()</span>
+<span class="gp">... </span><span class="k">except</span><span class="o">*</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Houve OSErrors"</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span><span class="o">*</span> <span class="ne">SystemError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Houve SystemErrors"</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">Houve OSErrors</span>
+<span class="go">Houve SystemErrors</span>
+<span class="go">  + Exception Group Traceback (most recent call last):</span>
+<span class="go">  |   File "&lt;stdin&gt;", line 2, in &lt;module&gt;</span>
+<span class="go">  |     f()</span>
+<span class="go">  |     ~^^</span>
+<span class="go">  |   File "&lt;stdin&gt;", line 2, in f</span>
+<span class="go">  |     raise ExceptionGroup(</span>
+<span class="go">  |     ...&lt;12 lines&gt;...</span>
+<span class="go">  |     )</span>
+<span class="go">  | ExceptionGroup: group1</span>
+<span class="go">  +-+---------------- 1 ----------------</span>
+<span class="go">    | ExceptionGroup: group2</span>
+<span class="go">    +-+---------------- 1 ----------------</span>
+<span class="go">      | RecursionError: 4</span>
+<span class="go">      +------------------------------------</span>
+<span class="gp">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Observe que as exceções aninhadas em um grupo de exceções devem ser instâncias, não tipos. Isso ocorre porque, na prática, as exceções normalmente seriam aquelas que já foram levantadas e capturadas pelo programa, seguindo o seguinte padrão:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">excs</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">test</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">excs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">excs</span><span class="p">:</span>
+<span class="gp">... </span>   <span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span><span class="s2">"Test Failures"</span><span class="p">,</span> <span class="n">excs</span><span class="p">)</span>
+<span class="gp">...</span>
+</pre></div>
+</div>
+</section>
+<section id="enriching-exceptions-with-notes">
+<span id="tut-exception-notes"></span><h2 class="translated"><span class="section-number">8.10. </span>Enriquecendo exceções com notas</h2>
+<p class="translated">Quando uma exceção é criada para ser levantada, geralmente é inicializada com informações que descrevem o erro ocorrido. Há casos em que é útil adicionar informações após a captura da exceção. Para este propósito, as exceções possuem um método <code class="docutils literal notranslate"><span class="pre">add_note(note)</span></code> que aceita uma string e a adiciona à lista de notas da exceção. A renderização de traceback padrão inclui todas as notas, na ordem em que foram adicionadas, após a exceção.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">'tipo inválido'</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">e</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span><span class="s1">'Adiciona algumas informações'</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">e</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span><span class="s1">'Adiciona mais algumas informações'</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">raise</span>
+<span class="gp">...</span>
+<span class="gt">Traceback (most recent call last):</span>
+  File <span class="nb">"&lt;stdin&gt;"</span>, line <span class="m">2</span>, in <span class="n">&lt;module&gt;</span>
+<span class="w">    </span><span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">'tipo inválido'</span><span class="p">)</span>
+<span class="gr">TypeError</span>: <span class="n">tipo inválido</span>
+<span class="x">Adiciona algumas informações</span>
+<span class="x">Adiciona mais algumas informações</span>
+<span class="gp">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Por exemplo, ao coletar exceções em um grupo de exceções, podemos querer adicionar informações de contexto para os erros individuais. A seguir, cada exceção no grupo tem uma nota indicando quando esse erro ocorreu.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span><span class="s1">'operação falhou'</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">excs</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">f</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">e</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Aconteceu na iteração </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">excs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span><span class="s1">'Nós temos alguns problemas'</span><span class="p">,</span> <span class="n">excs</span><span class="p">)</span>
+<span class="go">  + Exception Group Traceback (most recent call last):</span>
+<span class="go">  |   File "&lt;stdin&gt;", line 1, in &lt;module&gt;</span>
+<span class="go">  |     raise ExceptionGroup('Nós temos alguns problemas', excs)</span>
+<span class="go">  | ExceptionGroup: Nós temos alguns problemas (3 sub-exceptions)</span>
+<span class="go">  +-+---------------- 1 ----------------</span>
+<span class="go">    | Traceback (most recent call last):</span>
+<span class="go">    |   File "&lt;stdin&gt;", line 3, in &lt;module&gt;</span>
+<span class="go">    |     f()</span>
+<span class="go">    |     ~^^</span>
+<span class="go">    |   File "&lt;stdin&gt;", line 2, in f</span>
+<span class="go">    |     raise OSError('operação falhou')</span>
+<span class="go">    | OSError: operação falhou</span>
+<span class="go">    | Aconteceu na iteração 1</span>
+<span class="go">    +---------------- 2 ----------------</span>
+<span class="go">    | Traceback (most recent call last):</span>
+<span class="go">    |   File "&lt;stdin&gt;", line 3, in &lt;module&gt;</span>
+<span class="go">    |     f()</span>
+<span class="go">    |     ~^^</span>
+<span class="go">    |   File "&lt;stdin&gt;", line 2, in f</span>
+<span class="go">    |     raise OSError('operação falhou')</span>
+<span class="go">    | OSError: operação falhou</span>
+<span class="go">    | Aconteceu na iteração 2</span>
+<span class="go">    +---------------- 3 ----------------</span>
+<span class="go">    | Traceback (most recent call last):</span>
+<span class="go">    |   File "&lt;stdin&gt;", line 3, in &lt;module&gt;</span>
+<span class="go">    |     f()</span>
+<span class="go">    |     ~^^</span>
+<span class="go">    |   File "&lt;stdin&gt;", line 2, in f</span>
+<span class="go">    |     raise OSError('operação falhou')</span>
+<span class="go">    | OSError: operação falhou</span>
+<span class="go">    | Aconteceu na iteração 3</span>
+<span class="go">    +------------------------------------</span>
+<span class="gp">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

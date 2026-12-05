@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>email.encoders: Codificadores</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-email.encoders">
+<span id="email-encoders-encoders"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">email.encoders</span></code>: Codificadores</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/email/encoders.py" rel="noopener" target="_blank">Lib/email/encoders.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Este módulo faz parte da API legada de e-mail (<code class="docutils literal notranslate"><span class="pre">Compat32</span></code>). Na nova API, a funcionalidade é fornecida pelo parâmetro <em>cte</em> do método <a class="reference internal" href="library-email.message.html#email.message.EmailMessage.set_content" title="email.message.EmailMessage.set_content"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_content()</span></code></a>.</p>
+<p class="translated">Este módulo está descontinuado no Python 3. As funções fornecidas aqui não devem ser chamadas explicitamente, pois a classe <a class="reference internal" href="library-email.mime.html#email.mime.text.MIMEText" title="email.mime.text.MIMEText"><code class="xref py py-class docutils literal notranslate"><span class="pre">MIMEText</span></code></a> define o tipo de conteúdo e o cabeçalho CTE usando os valores <em>_subtype</em> e <em>_charset</em> passados durante a instanciação dessa classe.</p>
+<p class="translated">O texto restante nesta seção é a documentação original do módulo.</p>
+<p class="translated">Ao criar objetos <a class="reference internal" href="library-email.compat32-message.html#email.message.Message" title="email.message.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> do zero, você frequentemente precisa codificar as cargas úteis para transporte por meio de servidores de e-mail compatíveis. Isso é especialmente verdadeiro para mensagens do tipo <em class="mimetype">image/*</em> e <em class="mimetype">text/*</em> contendo dados binários.</p>
+<p class="translated">O pacote <a class="reference internal" href="https://docs.python.org/pt-br/3/library/email.html#module-email" title="email: Package supporting the parsing, manipulating, and generating email messages."><code class="xref py py-mod docutils literal notranslate"><span class="pre">email</span></code></a> fornece alguns codificadores convenientes em seu módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">encoders</span></code>. Esses codificadores são realmente usados pelos construtores de classe <a class="reference internal" href="library-email.mime.html#email.mime.audio.MIMEAudio" title="email.mime.audio.MIMEAudio"><code class="xref py py-class docutils literal notranslate"><span class="pre">MIMEAudio</span></code></a> e <a class="reference internal" href="library-email.mime.html#email.mime.image.MIMEImage" title="email.mime.image.MIMEImage"><code class="xref py py-class docutils literal notranslate"><span class="pre">MIMEImage</span></code></a> para fornecer codificações padrão. Todas as funções de codificador recebem exatamente um argumento, o objeto de mensagem a ser codificado. Eles geralmente extraem a carga útil, codificam-na e redefinem a carga útil para esse valor recém-codificado. Eles também devem definir o cabeçalho <em class="mailheader">Content-Transfer-Encoding</em> conforme apropriado.</p>
+<p class="translated">Observe que essas funções não são significativas para uma mensagem multiparte. Elas devem ser aplicadas a subpartes individuais, e levantarão um <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> se for passada uma mensagem cujo tipo seja multiparte.</p>
+<p class="translated">Aqui estão as funções de codificação fornecidas:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.encoders.encode_quopri">
+<span class="sig-prename descclassname"><span class="pre">email.encoders.</span></span><span class="sig-name descname"><span class="pre">encode_quopri</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Codifica a carga útil em formato quoted-printable e define o cabeçalho <em class="mailheader">Content-Transfer-Encoding</em> como <code class="docutils literal notranslate"><span class="pre">quoted-printable</span></code> <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Esta é uma boa codificação para usar quando a maior parte da sua carga útil é de dados imprimíveis normais, mas contém alguns caracteres não imprimíveis.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.encoders.encode_base64">
+<span class="sig-prename descclassname"><span class="pre">email.encoders.</span></span><span class="sig-name descname"><span class="pre">encode_base64</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Codifica a carga útil em formato base64 e define o cabeçalho <em class="mailheader">Content-Transfer-Encoding</em> para <code class="docutils literal notranslate"><span class="pre">base64</span></code>. Esta é uma boa codificação para usar quando a maior parte da sua carga útil é de dados não imprimíveis, pois é um formato mais compacto do que quoted-printable. A desvantagem da codificação base64 é que ela torna o texto não legível por humanos.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.encoders.encode_7or8bit">
+<span class="sig-prename descclassname"><span class="pre">email.encoders.</span></span><span class="sig-name descname"><span class="pre">encode_7or8bit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Na verdade, isso não modifica a carga útil da mensagem, mas define o cabeçalho <em class="mailheader">Content-Transfer-Encoding</em> para <code class="docutils literal notranslate"><span class="pre">7bit</span></code> ou <code class="docutils literal notranslate"><span class="pre">8bit</span></code>, conforme apropriado, com base nos dados da carga útil.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="email.encoders.encode_noop">
+<span class="sig-prename descclassname"><span class="pre">email.encoders.</span></span><span class="sig-name descname"><span class="pre">encode_noop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Isso não faz nada; nem mesmo define o cabeçalho <em class="mailheader">Content-Transfer-Encoding</em>.</p>
+</dd></dl>
+<p class="translated rubric">Notas de rodapé</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id2" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id1" role="doc-backlink">1</a><span class="fn-bracket">]</span></span>
+<p class="translated">Observe que a codificação com <a class="reference internal" href="#email.encoders.encode_quopri" title="email.encoders.encode_quopri"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode_quopri()</span></code></a> também codifica todos os caracteres de tabulação e espaço nos dados.</p>
+</aside>
+</aside>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

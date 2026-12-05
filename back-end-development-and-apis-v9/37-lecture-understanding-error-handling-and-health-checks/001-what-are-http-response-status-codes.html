@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são códigos de status de resposta HTTP?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding error handling and health checks <span class="mut">(76 de 112)</span></div><h1>O que são códigos de status de resposta HTTP?</h1><div class="lic"><p>Sempre que você visita um site ou usa uma API, seu navegador e o servidor estão constantemente se comunicando.</p>
+<p>Uma das partes mais importantes dessa conversa? Os códigos de status de resposta HTTP.</p>
+<p>São mensagens numéricas curtas — como 200, 404 ou 500 — que dizem ao cliente (o dispositivo do usuário final, como um laptop ou celular) o que aconteceu depois que uma requisição foi feita.</p>
+<p>Você já aprendeu alguns deles, mas vamos dividi-los por categoria para que você possa lembrar exatamente o que significam e quando usá-los.</p>
+<h3>1xx – respostas informativas</h3>
+<p>Códigos que começam com 1 são raramente vistos no desenvolvimento do dia a dia, mas indicam que a requisição foi recebida e o processo está continuando, como quando se faz upload de um arquivo.</p>
+<p>Exemplo comum:</p>
+<ul>
+<li>100 Continue – O servidor diz ao cliente: &quot;Ok, você pode enviar o restante da requisição.&quot;</li>
+<li>101 Switching Protocols – O cliente enviou um cabeçalho <code>Upgrade</code> então o servidor está trocando de protocolo. Você verá isso mais comumente ao usar Websockets.</li>
+</ul>
+<h3>2xx – respostas de sucesso</h3>
+<p>Significam que a requisição foi recebida, entendida e processada com sucesso.</p>
+<ul>
+<li>200 OK – A requisição teve sucesso. Essa é a resposta de sucesso mais comum.</li>
+<li>201 Created – Um novo recurso foi criado com sucesso, por exemplo, após registrar um novo usuário.</li>
+<li>204 No Content – A requisição teve sucesso, mas não há corpo de resposta para enviar. Frequentemente usado para requisições <code>DELETE</code>.</li>
+</ul>
+<h3>3xx – mensagens de redirecionamento</h3>
+<p>Elas dizem ao cliente: &quot;O recurso que você está procurando está em outro lugar.&quot;</p>
+<ul>
+<li>301 Moved Permanently – O recurso tem uma nova URL permanente.</li>
+<li>302 Found – O recurso está temporariamente em uma URL diferente.</li>
+<li>304 Not Modified – Usado para cache. Diz ao cliente que nada mudou, então ele pode usar a versão em cache.</li>
+</ul>
+<h3>4xx – erros do cliente</h3>
+<p>Acontecem quando o cliente envia uma requisição inválida.</p>
+<ul>
+<li>400 Bad Request – A requisição está malformada ou inválida.</li>
+<li>401 Unauthorized – É necessária autenticação (você precisa fazer login).</li>
+<li>403 Forbidden – A autenticação foi bem-sucedida, mas você não tem permissão.</li>
+<li>404 Not Found – O recurso solicitado não existe. E sim, esse é o erro mais icônico da web.</li>
+</ul>
+<h3>5xx – erros do servidor</h3>
+<p>Significam que algo deu errado no lado do servidor.</p>
+<ul>
+<li>500 Internal Server Error – Uma mensagem genérica de &quot;algo deu errado&quot;.</li>
+<li>502 Bad Gateway – Um servidor atuando como proxy recebeu uma resposta inválida de outro servidor.</li>
+<li>503 Service Unavailable – O servidor está temporariamente sobrecarregado ou em manutenção.</li>
+</ul>
+<p>Agora que você está familiarizado com alguns dos códigos de status HTTP mais comuns, vamos ver alguns exemplos práticos no Express.</p>
+<p>Suponha que você esteja construindo uma API. Se um usuário enviar dados inválidos, você pode responder com o código de status 400, que significa &quot;Bad Request&quot;. Você também pode enviar a string &quot;Bad Request&quot; de volta ao cliente para deixar claro o que o código 400 significa:</p>
+<pre><code>res.status(400).send("Bad Request");</code></pre>
+<p>Se tudo correr bem, você pode enviar uma resposta 200. Pode incluir uma mensagem se quiser. Aqui estamos enviando um JSON com uma mensagem simples &quot;Success&quot;:</p>
+<pre><code>res.status(200).json({ message: "Success" });</code></pre>
+<p>E se algo travar no servidor, você pode enviar o código 500, que significa que ocorreu um erro interno no servidor, junto com uma mensagem clara sobre o erro:</p>
+<pre><code>res.status(500).send("Internal Server Error");</code></pre>
+<p>Esses códigos de status não são só para máquinas. Eles ajudam desenvolvedores a depurar problemas e ajudam usuários (e outros desenvolvedores) a entender o que está acontecendo.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/37-lecture-understanding-error-handling-and-health-checks/001-what-are-http-response-status-codes.md">
+<fieldset class="q"><legend>1.</legend><p>O que significa o código de status 200?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Página não encontrada</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Sucesso</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Erro no servidor</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Recurso movido</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual a diferença entre 401 e 403?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>401 significa não encontrado, 403 significa redirecionado</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>401 significa não autorizado, 403 significa proibido</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>401 significa sucesso, 403 significa erro</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Eles são iguais</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual código de status você usaria quando um recurso foi criado com sucesso?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>200</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>201</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>404</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>301</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-error-handling-and-health-checks/what-are-http-response-status-codes" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../36-lab-timestamp-microservice/001-lab-timestamp-microservice.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/37-lecture-understanding-error-handling-and-health-checks/001-what-are-http-response-status-codes.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/37-lecture-understanding-error-handling-and-health-checks/001-what-are-http-response-status-codes.md" data-next="../37-lecture-understanding-error-handling-and-health-checks/002-how-does-error-handling-work-in-express.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

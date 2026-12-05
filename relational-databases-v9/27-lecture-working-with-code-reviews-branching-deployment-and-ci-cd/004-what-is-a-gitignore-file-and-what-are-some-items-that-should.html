@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é um arquivo .gitignore e quais são alguns itens que devem ser incluídos nele?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with code reviews branching deployment and ci cd <span class="mut">(55 de 65)</span></div><h1>O que é um arquivo .gitignore e quais são alguns itens que devem ser incluídos nele?</h1><div class="lic"><p>Já mencionamos brevemente o arquivo <code>.gitignore</code> em uma lição anterior. Mas o que exatamente é esse arquivo e o que você deve colocar nele?</p>
+<p>O arquivo <code>.gitignore</code> é um tipo especial de arquivo relacionado às operações do Git. O nome sugere que este arquivo é usado para dizer ao Git para ignorar coisas, e esse é o caso comum de uso. Mas o que ele realmente faz é dizer ao Git para parar de rastrear um arquivo. Essa distinção é importante e será esclarecida mais adiante.</p>
+<p>O que você realmente deve colocar neste arquivo? Bem, você deve listar coisas que você não quer que sejam commitadas.</p>
+<h3>Ignorando segredos</h3>
+<p>O primeiro seriam seus arquivos de segredos. Isso pode ser algo como um arquivo <code>.env</code>, onde você armazenou suas chaves de API para sua aplicação consumir. Pode ser um arquivo de chave GPG privada que seu app precisa usar para autenticação. Qualquer coisa que contenha informações sensíveis que você não queira que vazem para o público deve ser ignorada com <code>.gitignore</code>. Mesmo que seu repositório seja privado, você deve agir como se fosse público - trate-o como se qualquer pessoa pudesse vê-lo e tome cuidado para não commitar segredos.</p>
+<p>Vamos dar uma olhada em como nosso arquivo pode estar agora:</p>
+<pre><code># Secrets
+.env
+github.key</code></pre>
+<p>Dissemos ao Git para ignorar o arquivo <code>.env</code>, onde estamos guardando nossos segredos. Também dissemos ao Git para ignorar um arquivo <code>github.key</code>, que contém uma chave privada GPG.</p>
+<h3>Ignorando dependências</h3>
+<p>A próxima coisa a considerar são os pacotes, ou dependências, que seu projeto usa. Como exemplo, quando você está trabalhando com um projeto Node.js, provavelmente instala pacotes do npm. Esses pacotes vão para uma pasta <code>node_modules</code> no seu projeto, para que seu código possa importar e consumi-los.</p>
+<p>Mas a pasta <code>node_modules</code> fica proibitivamente enorme e você definitivamente não quer commitar todos esses pacotes e rastrear as mudanças toda vez que atualizar um deles. Em vez disso, você commita seu arquivo <code>package.json</code> e o arquivo de bloqueio relevante (por exemplo, <code>package-lock.json</code>, <code>pnpm-lock.yaml</code>). Esses arquivos dizem ao npm quais pacotes e versões instalar, para que um colaborador possa instalar as mesmas dependências que você está usando sem precisar commitar elas no repositório.</p>
+<p>Vamos em frente e adicionemos <code>node_modules</code> ao nosso arquivo <code>.gitignore</code>:</p>
+<pre><code># Secrets
+.env
+github.key
+
+# Packages
+node_modules</code></pre>
+<p>Agora, vamos falar sobre um ponto importante de sintaxe para arquivos <code>.gitignore</code>. Quando você adiciona uma entrada como <code>node_modules</code>, o Git vai ignorar qualquer coisa que corresponda a esse padrão. Isso significa que ele vai ignorar o diretório <code>node_modules</code> na raiz do seu projeto, mas também ignoraria o <code>node_modules</code> no diretório <code>client</code> do seu projeto.</p>
+<p>Se você quiser ignorar algo apenas na raiz, pode prefixar a linha com uma barra. <code>node_modules</code> se tornaria <code>/node_modules</code>. Isso ignoraria o diretório raiz <code>node_modules</code>, mas não o diretório <code>client/node_modules</code>. Não queremos isso, então vamos deixar nossa entrada apenas como <code>node_modules</code>.</p>
+<h3>Ignorando saídas de build</h3>
+<p>A próxima coisa que você deve considerar ignorar são os seus resultados de build. Por exemplo, compilar um projeto TypeScript pode resultar em uma pasta <code>dist</code> para a saída do JavaScript. Você não quer commitar essa saída, porque ela infla o histórico do Git. Em vez disso, você quer ignorar essa saída - os colaboradores podem reproduzi-la por conta própria executando o mesmo comando de build.</p>
+<p>Vamos em frente e ignore a pasta <code>dist</code>:</p>
+<pre><code># Secrets
+.env
+github.key
+
+# Packages
+node_modules
+
+# Outputs
+dist</code></pre>
+<p>Às vezes, um arquivo fora do lugar pode fazer com que o compilador TypeScript quebre, o que resulta na nossa saída JavaScript ficando toda desorganizada. Como estamos escrevendo exclusivamente em TypeScript, vamos usar a sintaxe glob para ignorar todos os arquivos JavaScript:</p>
+<pre><code># Secrets
+.env
+github.key
+
+# Packages
+node_modules
+
+# Outputs
+dist
+*.js</code></pre>
+<p>Algumas outras saídas comuns que você pode ignorar são o diretório <code>coverage</code>, para os resultados da cobertura de testes unitários, um diretório <code>.angular</code> se você estiver usando Angular, um diretório <code>.next</code> se você estiver usando NextJS e assim por diante.</p>
+<p>Por enquanto, podemos ficar com o que temos aqui. Se você estiver usando um framework que gera arquivos, deve confirmar na documentação deles o que precisa adicionar ao <code>.gitignore</code>.</p>
+<h3>Ignorando arquivos de IDE</h3>
+<p>O quarto grupo de coisas a serem ignoradas são arquivos de IDE. Produtos Jetbrains, por exemplo, podem usar uma pasta <code>.idea</code> para configurações específicas da IDE. Visual Studio Code usa uma pasta <code>.vscode</code>.</p>
+<p>Frequentemente é melhor ignorá-los, porque eles conterão arquivos específicos do seu ambiente local que outros colaboradores não precisarão (porque usam suas próprias configurações). Vamos adicionar o diretório do Visual Studio Code, já que é isso que estamos usando como nossa IDE.</p>
+<pre><code># Secrets
+.env
+github.key
+
+# Packages
+node_modules
+
+# Outputs
+dist
+*.js
+
+# IDE
+.vscode</code></pre>
+<h3>Usando sintaxe de negação</h3>
+<p>Mas nossa pasta <code>.vscode</code> contém um arquivo <code>settings.json</code>, que inclui algumas configurações específicas do workspace que podem ser úteis para nossos colaboradores - este arquivo permite que eles configurem suas extensões e ambiente para melhor refletir o nosso.</p>
+<p>Então vamos em frente e usar a sintaxe de negação para &quot;designorar&quot; esse arquivo:</p>
+<pre><code># Secrets
+.env
+github.key
+
+# Packages
+node_modules
+
+# Outputs
+dist
+*.js
+
+# IDE
+.vscode
+!.vscode/settings.json</code></pre>
+<h3>Ignorando arquivos do sistema</h3>
+<p>Se você estiver no MacOS, pode estar familiarizado com o arquivo <code>.DS_STORE</code>. Este arquivo contém metadados que o Finder usa para determinar coisas como como renderizar o diretório (por exemplo, com miniaturas ou como uma lista). Da mesma forma, usuários do Windows podem ver um arquivo oculto <code>Thumbs.db</code>, que armazena em cache miniaturas para o diretório.</p>
+<p>Geralmente é uma boa ideia ignorar esses arquivos, já que são uma configuração pessoal que não tem impacto no projeto. Vamos adicionar ambos:</p>
+<pre><code># Secrets
+.env
+github.key
+
+# Packages
+node_modules
+
+# Outputs
+dist
+*.js
+
+# IDE
+.vscode
+!.vscode/settings.json
+
+# System Files
+.DS_STORE
+Thumbs.db</code></pre>
+<h3>Ignorando arquivos previamente commitados</h3>
+<p>Uma nota rápida sobre ignorar arquivos previamente commitados. Suponha que você tenha acidentalmente commitado seu diretório <code>dist</code> anteriormente, mas agora quer removê-lo e ignorá-lo. Você não pode simplesmente adicioná-lo ao seu arquivo <code>.gitignore</code> - isso não faz o conteúdo previamente commitado desaparecer, apenas informa ao Git para parar de rastrear o arquivo. Então, se você ignorar um arquivo que já foi commitado, o Git não rastreará nenhuma alteração mas também não rastreará a exclusão do arquivo.</p>
+<p>Em vez disso, você precisará primeiro deletar o arquivo. Crie um commit com essa exclusão. Então você pode adicionar o item ao seu <code>.gitignore</code> e criar um segundo commit com essa atualização. Daqui para frente, quando esse arquivo for criado novamente, o Git irá ignorá-lo e ele não aparecerá nos seus commits.</p>
+<h3>Usando modelos de <code>.gitignore</code></h3>
+<p>Finalmente, se você estiver trabalhando em um projeto em uma linguagem diferente, como Python, os itens que você precisa ignorar serão diferentes do que cobrimos aqui. O GitHub mantém um repositório muito útil de templates de <code>.gitignore</code> para várias linguagens e frameworks. Você pode encontrar essa lista em &lt;https://github.com/github/gitignore&gt;.</p>
+<p>Com isso, você está pronto para evitar commitar arquivos que não deseja em seus repositórios!</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/004-what-is-a-gitignore-file-and-what-are-some-items-that-should.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito principal de um arquivo <code>.gitignore</code>?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para deletar arquivos do seu repositório.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para dizer ao Git para parar de rastrear arquivos específicos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para criptografar dados sensíveis no seu repositório.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para comprimir arquivos grandes antes de enviá-los.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Se você já comitou um arquivo no Git e depois o adiciona ao <code>.gitignore</code>, o que acontecerá?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>O arquivo será automaticamente deletado do repositório.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>O arquivo permanecerá no repositório mas alterações futuras não serão rastreadas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>O Git exibirá um erro até que você resolva o conflito.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>O arquivo ficará oculto mas ainda será rastreado pelo Git.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual sintaxe você usaria em um arquivo <code>.gitignore</code> para ignorar todos os arquivos em um diretório, mas depois fazer uma exceção para um arquivo específico?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Use curingas glob (<code>*</code>) e depois negue (<code>!</code>) o arquivo específico.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Use comentários (<code>#</code>) para especificar manualmente exceções.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Use uma barra (<code>/</code>) para indicar estruturas de diretórios.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Use colchetes (<code>[]</code>) para criar exclusões de padrão.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-code-reviews-branching-deployment-and-ci-cd/what-is-a-gitignore-file-and-what-are-some-items-that-should-be-included-inside-it" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/003-what-are-good-practices-for-remaining-in-sync-with-your-remo.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/004-what-is-a-gitignore-file-and-what-are-some-items-that-should.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/004-what-is-a-gitignore-file-and-what-are-some-items-that-should.md" data-next="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/005-what-are-some-best-practices-for-developing-a-git-branching-.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 0], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

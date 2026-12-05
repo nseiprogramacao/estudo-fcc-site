@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.localeCompare()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.localeCompare()</h1><div class="lic"><p>O método <code>localeCompare()</code> retorna um número que indica se uma string de referência vem antes ou depois, ou é a mesma que a string fornecida na ordem de classificação.</p>
+<pre><code>const a = "réservé"; // With accents, lowercase
+const b = "RESERVE"; // No accents, uppercase
+
+console.log(a.localeCompare(b));
+// Expected output: 1
+console.log(a.localeCompare(b, "en", { sensitivity: "base" }));
+// Expected output: 0</code></pre>
+<p>Os novos argumentos _<code>locales</code>_ e _<code>options</code>_ permitem que os aplicativos especifiquem o idioma cuja ordem da ordenação deve ser usada e personalizem o comportamento da função. Em implementações mais antigas, que ignoram os argumentos _<code>locales</code>_ e _<code>options</code>_, a localidade e a ordem de classificação usadas são totalmente dependentes da implementação.</p>
+<h3>Sintaxe</h3>
+<pre><code>referenceStr.localeCompare(compareString[, locales[, options]])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>compareString</code> — A string com a qual a _<code>referenceStr</code>_ é comparada.</li>
+<li><code>locales</code> _e _<code>options</code> — Esses argumentos personalizam o comportamento da função e permitem que os aplicativos especifiquem o idioma cujas convenções de formatação devem ser usadas. Em implementações que ignoram os argumentos _<code>locales</code>_ e _<code>options</code>_, a localidade usada e a forma da string retornada são inteiramente dependentes da implementação.</li>
+</ul>
+<p>Consulte o <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator/Collator" target="_blank" rel="noopener">construtor <code>Intl.Collator()</code></a> para obter detalhes sobre esses parâmetros e como usá-los.</p>
+<h4>Valor retornado</h4>
+<p>Um número <strong>negativo</strong> se _<code>referenceStr</code>_ ocorrer antes de _<code>compareString</code>_. Um número <strong>positivo</strong> se o _<code>referenceStr</code>_ ocorrer após _<code>compareString</code>_. <code>0</code> se eles forem equivalentes.</p>
+<h3>Descrição</h3>
+<p>Retorna um inteiro indicando se _<code>referenceStr</code>_ vem antes, depois ou é equivalente a _<code>compareString</code>_.</p>
+<ul>
+<li>Negativo quando o _<code>referenceStr</code>_ ocorre antes de _<code>compareString</code>_</li>
+<li>Positivo quando o _<code>referenceStr</code>_ ocorre após _<code>compareString</code>_</li>
+<li>Retorna <code>0</code> se eles forem equivalentes</li>
+</ul>
+<blockquote>[!WARNING]</blockquote>
+<blockquote><strong>NÃO confie em valores de retorno exatos de -1 ou 1!</strong></blockquote>
+<blockquote></blockquote>
+<blockquote>Os resultados de números inteiros negativos e positivos variam entre os navegadores (bem como entre as versões dos navegadores) porque a especificação W3C exige apenas valores negativos e positivos. Alguns navegadores podem retornar <code>-2</code> ou <code>2</code>, ou mesmo algum outro valor negativo ou positivo.</blockquote>
+<h3>Performance</h3>
+<p>Ao comparar um grande número de strings, como na classificação de grandes arrays, é melhor criar um objeto <code>Intl.Collator</code> e usar a função fornecida por sua propriedade <code>compare</code>.</p>
+<h3>Exemplos</h3>
+<h4>Usando <code>localeCompare()</code></h4>
+<pre><code>// A letra "a" está antes de "c" produzindo um valor negativo
+"a".localeCompare("c"); // -2 ou -1 (ou algum outro valor negativo)
+
+// Alfabeticamente, a palavra "verificar" vem depois de "contra", produzindo um valor positivo
+"verificar".localeCompare("contra"); // 2 ou 1 (ou algum outro valor positivo)
+
+// "a" e "a" são equivalentes, resultando em um valor neutro de zero
+"a".localeCompare("a"); // 0</code></pre>
+<h4>Ordenar um array</h4>
+<p><code>localeCompare()</code> permite a ordenação sem distinção entre maiúsculas e minúsculas em um array.</p>
+<pre><code>let items = ["réservé", "Premier", "Cliché", "communiqué", "café", "Adieu"];
+items.sort((a, b) =&gt; a.localeCompare(b, "fr", { ignorePunctuation: true }));
+// ['Adieu', 'café', 'Cliché', 'communiqué', 'Premier', 'réservé']</code></pre>
+<h4>Verifique o suporte do navegador para os novos argumentos</h4>
+<p>Os argumentos _<code>locales</code>_ e _<code>options</code>_ ainda não são suportados em todos os navegadores.</p>
+<p>Para verificar se uma implementação os suporta, use o argumento <code>&quot;i&quot;</code> (um requisito de rejeição das tags de linguagem ilegal) e procure uma exceção <code>RangeError</code>:</p>
+<pre><code>function localeCompareSupportsLocales() {
+  try {
+    "foo".localeCompare("bar", "i");
+  } catch (e) {
+    return e.name === "RangeError";
+  }
+  return false;
+}</code></pre>
+<h4>Usando <code>locales</code></h4>
+<p>Os resultados fornecidos por <code>localeCompare()</code> variam entre os idiomas. Para obter a ordem de classificação do idioma usado na interface do usuário de seu aplicativo, certifique-se de especificar esse idioma (e possivelmente alguns idiomas substitutos) usando o argumento _<code>locales</code>_:</p>
+<pre><code>console.log("ä".localeCompare("z", "de")); // um valor negativo: em alemão, ä é classificado antes de z
+console.log("ä".localeCompare("z", "sv")); // um valor positivo: em sueco, ä é classificado após z</code></pre>
+<h4>Usando <code>options</code></h4>
+<p>Os resultados fornecidos por <code>localeCompare()</code> podem ser personalizados usando o argumento _<code>options</code>_:</p>
+<pre><code>// em alemão, ä tem a como letra base
+console.log("ä".localeCompare("a", "de", { sensitivity: "base" })); // 0
+
+// em sueco, ä e a são letras de base separadas
+console.log("ä".localeCompare("a", "sv", { sensitivity: "base" })); // um valor positivo</code></pre>
+<h4>Ordenação numérica</h4>
+<pre><code>// por padrão, "2" &gt; "10"
+console.log("2".localeCompare("10")); // 1
+
+// numeric using options:
+console.log("2".localeCompare("10", undefined, { numeric: true })); // -1
+
+// numeric using locales tag:
+console.log("2".localeCompare("10", "en-u-kn-true")); // -1</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Intl.Collator</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>resource — Informação de uso de recursos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-resource">
+<span id="resource-resource-usage-information"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">resource</span></code> — Informação de uso de recursos</h1>
+<hr class="docutils"/>
+<p class="translated">Este módulo fornece mecanismos básicos para medir e controlar os recursos do sistema usados por um programa.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Unix, not WASI.</p>
+</div>
+<p class="translated">Constantes simbólicas são usadas para especificar recursos específicos do sistema e para solicitar informações de uso sobre o processo atual ou seus filhos.</p>
+<p class="translated">Uma exceção <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> é levantada em caso de falha de chamada de sistema.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="resource.error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">error</span></span></dt>
+<dd><p class="translated">Um apelido descontinuado de <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Seguindo a <span class="target" id="index-2"></span><a class="pep reference external" href="https://peps.python.org/pep-3151/" rel="noopener" target="_blank"><strong>PEP 3151</strong></a>, esta classe foi transformada em um apelido de <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>.</p>
+</div>
+</dd></dl>
+<section id="resource-limits">
+<h2 class="translated">Limites de recursos</h2>
+<p class="translated">O uso de recursos pode ser limitado usando a função <a class="reference internal" href="#resource.setrlimit" title="resource.setrlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">setrlimit()</span></code></a> descrita abaixo. Cada recurso é controlado por um par de limites: um limite suave e um limite rígido. O limite suave é o limite atual e pode ser reduzido ou aumentado por um processo ao longo do tempo. O limite suave nunca pode exceder o limite rígido. O limite rígido pode ser reduzido para qualquer valor maior que o limite suave, mas não aumentado. (Somente processos com o UID efetivo do superusuário podem aumentar um limite rígido.)</p>
+<p class="translated">Os recursos específicos que podem ser limitados dependem do sistema. Eles são descritos na página man <em class="manpage"><a class="manpage reference external" href="https://manpages.debian.org/getrlimit(2)" rel="noopener" target="_blank">getrlimit(2)</a></em>. Os recursos listados abaixo são suportados quando o sistema operacional subjacente os suporta; recursos que não podem ser verificados ou controlados pelo sistema operacional não são definidos neste módulo para essas plataformas.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIM_INFINITY">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIM_INFINITY</span></span></dt>
+<dd><p class="translated">Constante usada para representar o limite de um recurso ilimitado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>It is now always positive.
+Previously, it could be negative, such as -1 or -3.</p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIM_SAVED_CUR">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIM_SAVED_CUR</span></span></dt>
+<dd></dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIM_SAVED_MAX">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIM_SAVED_MAX</span></span></dt>
+<dd><p class="untranslated">Constants used to represent the soft and hard limit values if they
+cannot be represented in the <code class="docutils literal notranslate"><span class="pre">rlim_t</span></code> value in C.
+Can be equal to <a class="reference internal" href="#resource.RLIM_INFINITY" title="resource.RLIM_INFINITY"><code class="xref py py-data docutils literal notranslate"><span class="pre">RLIM_INFINITY</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="resource.getrlimit">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">getrlimit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resource</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna uma tupla <code class="docutils literal notranslate"><span class="pre">(suave,</span> <span class="pre">rígido)</span></code> com os limites soft e hard atuais de <em>resource</em>. Levanta <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se um recurso inválido for especificado, ou <a class="reference internal" href="#resource.error" title="resource.error"><code class="xref py py-exc docutils literal notranslate"><span class="pre">error</span></code></a> se a chamada do sistema subjacente falhar inesperadamente.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="resource.setrlimit">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">setrlimit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resource</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Define novos limites de consumo de <em>resource</em>. O argumento <em>limits</em> deve ser uma tupla <code class="docutils literal notranslate"><span class="pre">(suave,</span> <span class="pre">rígido)</span></code> de dois inteiros descrevendo os novos limites. Um valor de <a class="reference internal" href="#resource.RLIM_INFINITY" title="resource.RLIM_INFINITY"><code class="xref py py-const docutils literal notranslate"><span class="pre">RLIM_INFINITY</span></code></a> pode ser usado para solicitar um limite ilimitado.</p>
+<p class="translated">Levanta <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se um recurso inválido for especificado, se o novo limite suave exceder o limite rígido ou se um processo tentar aumentar seu limite rígido. Especificar um limite de <a class="reference internal" href="#resource.RLIM_INFINITY" title="resource.RLIM_INFINITY"><code class="xref py py-const docutils literal notranslate"><span class="pre">RLIM_INFINITY</span></code></a> quando o limite rígido ou do sistema para esse recurso não for ilimitado resultará em uma exceção <code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code>. Um processo com o UID efetivo de superusuário pode solicitar qualquer valor limite válido, incluindo ilimitado, mas <code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code> ainda será levantada se o limite solicitado exceder o limite imposto pelo sistema.</p>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">setrlimit</span></code> também pode levantar <a class="reference internal" href="#resource.error" title="resource.error"><code class="xref py py-exc docutils literal notranslate"><span class="pre">error</span></code></a> se a chamada do sistema subjacente falhar.</p>
+<p class="translated">VxWorks só oferece suporte a definir <a class="reference internal" href="#resource.RLIMIT_NOFILE" title="resource.RLIMIT_NOFILE"><code class="xref py py-const docutils literal notranslate"><span class="pre">RLIMIT_NOFILE</span></code></a>.</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">resource.setrlimit</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">resource</span></code>, <code class="docutils literal notranslate"><span class="pre">limits</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="resource.prlimit">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">prlimit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span></em><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Combina <a class="reference internal" href="#resource.setrlimit" title="resource.setrlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">setrlimit()</span></code></a> e <a class="reference internal" href="#resource.getrlimit" title="resource.getrlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrlimit()</span></code></a> em uma única função e permite obter e definir os limites de recursos de um processo arbitrário. Se <em>pid</em> for 0, a chamada se aplica ao processo atual. <em>resource</em> e <em>limits</em> têm o mesmo significado que em <code class="xref py py-func docutils literal notranslate"><span class="pre">setrlimit()</span></code>, exceto que <em>limits</em> é opcional.</p>
+<p class="translated">Quando <em>limits</em> não é fornecido, a função retorna o limite de <em>resource</em> do processo <em>pid</em>. Quando <em>limits</em> é fornecido, o limite de <em>resource</em> do processo é definido e o limite de recurso anterior é retornado.</p>
+<p class="translated">Levanta <a class="reference internal" href="builtins-exceptions.html#ProcessLookupError" title="ProcessLookupError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ProcessLookupError</span></code></a> quando <em>pid</em> não pode ser encontrado e <a class="reference internal" href="builtins-exceptions.html#PermissionError" title="PermissionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PermissionError</span></code></a> quando o usuário não tem <code class="docutils literal notranslate"><span class="pre">CAP_SYS_RESOURCE</span></code> para o processo.</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">resource.prlimit</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">pid</span></code>, <code class="docutils literal notranslate"><span class="pre">resource</span></code>, <code class="docutils literal notranslate"><span class="pre">limits</span></code>.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Linux &gt;= 2.6.36 with glibc &gt;= 2.13.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<p class="translated">Esses símbolos definem recursos cujo consumo pode ser controlado usando as funções <a class="reference internal" href="#resource.setrlimit" title="resource.setrlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">setrlimit()</span></code></a> e <a class="reference internal" href="#resource.getrlimit" title="resource.getrlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrlimit()</span></code></a> descritas abaixo. Os valores desses símbolos são exatamente as constantes usadas por programas em C.</p>
+<p class="translated">A página man do Unix para <em class="manpage"><a class="manpage reference external" href="https://manpages.debian.org/getrlimit(2)" rel="noopener" target="_blank">getrlimit(2)</a></em> lista os recursos disponíveis. Observe que nem todos os sistemas usam o mesmo símbolo ou o mesmo valor para denotar o mesmo recurso. Este módulo não tenta mascarar diferenças de plataforma — símbolos não definidos para uma plataforma não estarão disponíveis neste módulo para essa plataforma.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_CORE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_CORE</span></span></dt>
+<dd><p class="translated">O tamanho máximo (em bytes) de um arquivo de núcleo (core file) que o processo atual pode criar. Isso pode resultar na criação de um arquivo de núcleo parcial se um núcleo maior for necessário para conter a imagem completa do processo.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_CPU">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_CPU</span></span></dt>
+<dd><p class="translated">O tempo máximo de processador (em segundos) que um processo pode usar. Se esse limite for excedido, um sinal <a class="reference internal" href="library-signal.html#signal.SIGXCPU" title="signal.SIGXCPU"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGXCPU</span></code></a> é enviado ao processo. (Consulte a documentação do módulo <a class="reference internal" href="library-signal.html#module-signal" title="signal: Set handlers for asynchronous events."><code class="xref py py-mod docutils literal notranslate"><span class="pre">signal</span></code></a> para obter informações sobre como capturar esse sinal e fazer algo útil, por exemplo, liberar arquivos abertos no disco.)</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_FSIZE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_FSIZE</span></span></dt>
+<dd><p class="translated">O tamanho máximo de um arquivo que o processo pode criar.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_DATA">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_DATA</span></span></dt>
+<dd><p class="translated">O tamanho máximo (em bytes) da heap do processo.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_STACK">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_STACK</span></span></dt>
+<dd><p class="translated">O tamanho máximo (em bytes) da pilha de chamadas para o processo atual. Isso afeta apenas a pilha da thread principal em um processo multithread.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_RSS">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_RSS</span></span></dt>
+<dd><p class="translated">O tamanho máximo do conjunto de residentes que deve ser disponibilizado para o processo.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_NPROC">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_NPROC</span></span></dt>
+<dd><p class="translated">O número máximo de processos que o processo atual pode criar.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_NOFILE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_NOFILE</span></span></dt>
+<dd><p class="translated">O número máximo de descritores de arquivo abertos para o processo atual.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_OFILE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_OFILE</span></span></dt>
+<dd><p class="translated">O nome BSD para <a class="reference internal" href="#resource.RLIMIT_NOFILE" title="resource.RLIMIT_NOFILE"><code class="xref py py-const docutils literal notranslate"><span class="pre">RLIMIT_NOFILE</span></code></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_MEMLOCK">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_MEMLOCK</span></span></dt>
+<dd><p class="translated">O espaço máximo de endereço que pode ser travado na memória.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_VMEM">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_VMEM</span></span></dt>
+<dd><p class="translated">A maior área de memória mapeada que o processo pode ocupar. Geralmente um apelido de <a class="reference internal" href="#resource.RLIMIT_AS" title="resource.RLIMIT_AS"><code class="xref py py-const docutils literal notranslate"><span class="pre">RLIMIT_AS</span></code></a>.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Solaris, FreeBSD, NetBSD.</p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_AS">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_AS</span></span></dt>
+<dd><p class="translated">A área máxima (em bytes) de espaço de endereço que pode ser ocupada pelo processo.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_MSGQUEUE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_MSGQUEUE</span></span></dt>
+<dd><p class="translated">O número de bytes que podem ser alocados para filas de mensagens POSIX.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Linux &gt;= 2.6.8.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_NICE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_NICE</span></span></dt>
+<dd><p class="translated">O teto para o nível agradável do processo (calculado como 20 - rlim_cur).</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Linux &gt;= 2.6.12.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_RTPRIO">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_RTPRIO</span></span></dt>
+<dd><p class="translated">O teto da prioridade em tempo real.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Linux &gt;= 2.6.12.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_RTTIME">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_RTTIME</span></span></dt>
+<dd><p class="translated">O limite de tempo (em microssegundos) no tempo de CPU que um processo pode gastar sob agendamento em tempo real sem fazer uma chamada de sistema de bloqueio.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Linux &gt;= 2.6.25.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_SIGPENDING">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_SIGPENDING</span></span></dt>
+<dd><p class="translated">O número de sinais que o processo pode enfileirar.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Linux &gt;= 2.6.8.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_SBSIZE">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_SBSIZE</span></span></dt>
+<dd><p class="translated">O tamanho máximo (em bytes) de uso do buffer de soquete para este usuário. Isso limita a quantidade de memória de rede e, portanto, a quantidade de mbufs que este usuário pode armazenar a qualquer momento.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: FreeBSD, NetBSD.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_SWAP">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_SWAP</span></span></dt>
+<dd><p class="translated">O tamanho máximo (em bytes) do espaço de swap que pode ser reservado ou utilizado por todos os processos deste ID de usuário. Este limite é aplicado somente se o bit 1 do sysctl vm.overcommit estiver definido. Consulte <a class="reference external" href="https://man.freebsd.org/cgi/man.cgi?query=tuning&amp;sektion=7" rel="noopener" target="_blank">tuning(7)</a> para uma descrição completa deste sysctl.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: FreeBSD &gt;= 8.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_NPTS">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_NPTS</span></span></dt>
+<dd><p class="translated">O número máximo de pseudoterminais criados por este ID de usuário.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: FreeBSD &gt;= 8.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_KQUEUES">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_KQUEUES</span></span></dt>
+<dd><p class="translated">O número máximo de kqueues que esse ID de usuário tem permissão para criar.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: FreeBSD &gt;= 11.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.10.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_NTHR">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_NTHR</span></span></dt>
+<dd><p class="untranslated">The maximum number of threads for this user id, not counting the main
+and kernel threads.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: NetBSD &gt;= 7.0.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_PIPEBUF">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_PIPEBUF</span></span></dt>
+<dd><p class="untranslated">The maximum total size of in-kernel buffers for bi-directional pipes/fifos
+that this user id is allowed to consume.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: FreeBSD &gt;= 14.2.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_THREADS">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_THREADS</span></span></dt>
+<dd><p class="untranslated">The maximum number of threads each process can create.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: AIX.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RLIMIT_UMTXP">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RLIMIT_UMTXP</span></span></dt>
+<dd><p class="untranslated">The limit of the number of process-shared Posix thread library objects
+allocated by user id.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: FreeBSD &gt;= 11.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+</section>
+<section id="resource-usage">
+<h2 class="translated">Uso de recursos</h2>
+<p class="translated">Essas funções são usadas para recuperar informações de uso de recursos:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="resource.getrusage">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">getrusage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">who</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Esta função retorna um objeto que descreve os recursos consumidos pelo processo atual ou seus filhos, conforme especificado pelo parâmetro <em>who</em>. O parâmetro <em>who</em> deve ser especificado usando uma das constantes <code class="xref py py-const docutils literal notranslate"><span class="pre">RUSAGE_*</span></code> descritas abaixo.</p>
+<p class="translated">Um exemplo simples:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">resource</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># uma tarefa não vinculada à CPU</span>
+<span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">getrusage</span><span class="p">(</span><span class="n">RUSAGE_SELF</span><span class="p">))</span>
+
+<span class="c1"># uma tarefa vinculada à CPU</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span> <span class="o">**</span> <span class="mi">8</span><span class="p">):</span>
+   <span class="n">_</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">getrusage</span><span class="p">(</span><span class="n">RUSAGE_SELF</span><span class="p">))</span>
+</pre></div>
+</div>
+<p class="translated">Os campos do valor de retorno descrevem como um recurso específico do sistema foi utilizado, por exemplo, a quantidade de tempo gasto em execução no modo de usuário ou o número de vezes que o processo foi trocado da memória principal. Alguns valores dependem do intervalo de tique do relógio, por exemplo, a quantidade de memória que o processo está usando.</p>
+<p class="translated">Para retrocompatibilidade, o valor de retorno também pode ser acessado como uma tupla de 16 elementos.</p>
+<p class="translated">Os campos <code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_utime</span></code> e <code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_stime</span></code> do valor de retorno são valores de ponto flutuante que representam o tempo gasto na execução no modo usuário e o tempo gasto na execução no modo sistema, respectivamente. Os valores restantes são inteiros. Consulte a página man <em class="manpage"><a class="manpage reference external" href="https://manpages.debian.org/getrusage(2)" rel="noopener" target="_blank">getrusage(2)</a></em> para obter informações detalhadas sobre esses valores. Um breve resumo é apresentado aqui:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Índice</p></th>
+<th class="head"><p class="translated">Campo</p></th>
+<th class="head"><p class="translated">Recurso</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_utime</span></code></p></td>
+<td><p class="translated">tempo no modo de usuário (segundos em pontos flutuantes)</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_stime</span></code></p></td>
+<td><p class="translated">tempo no modo de sistema (segundos em pontos flutuantes)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_maxrss</span></code></p></td>
+<td><p class="translated">tamanho máximo do conjunto residente</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">3</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_ixrss</span></code></p></td>
+<td><p class="translated">tamanho da memória compartilhada</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">4</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_idrss</span></code></p></td>
+<td><p class="translated">tamanho da memória não compartilhada</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_isrss</span></code></p></td>
+<td><p class="translated">tamanho da pilha não compartilhada</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">6</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_minflt</span></code></p></td>
+<td><p class="translated">falhas de página que não requerem E/S</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">7</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_majflt</span></code></p></td>
+<td><p class="translated">falhas de página que requerem E/S</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_nswap</span></code></p></td>
+<td><p class="translated">número de trocas para a memórias de swap</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">9</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_inblock</span></code></p></td>
+<td><p class="translated">operações de entrada de bloco</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_oublock</span></code></p></td>
+<td><p class="translated">operações de saída de bloco</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">11</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_msgsnd</span></code></p></td>
+<td><p class="translated">mensagens enviadas</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">12</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_msgrcv</span></code></p></td>
+<td><p class="translated">mensagens recebidas</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">13</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_nsignals</span></code></p></td>
+<td><p class="translated">sinais recebidos</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">14</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_nvcsw</span></code></p></td>
+<td><p class="translated">trocas voluntárias de contexto</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">15</span></code></p></td>
+<td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ru_nivcsw</span></code></p></td>
+<td><p class="translated">trocas involuntárias de contexto</p></td>
+</tr>
+</tbody>
+</table>
+<p class="translated">Esta função levantará uma <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se um parâmetro <em>who</em> inválido for especificado. Também pode levantar uma exceção <a class="reference internal" href="#resource.error" title="resource.error"><code class="xref py py-exc docutils literal notranslate"><span class="pre">error</span></code></a> em circunstâncias incomuns.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="resource.getpagesize">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">getpagesize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o número de bytes em uma página do sistema. (Não precisa ser o mesmo que o tamanho da página de hardware.)</p>
+</dd></dl>
+<p class="translated">Os seguintes símbolos <code class="xref py py-const docutils literal notranslate"><span class="pre">RUSAGE_*</span></code> são passados para a função <a class="reference internal" href="#resource.getrusage" title="resource.getrusage"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrusage()</span></code></a> para especificar quais informações de processos devem ser fornecidas.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RUSAGE_SELF">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RUSAGE_SELF</span></span></dt>
+<dd><p class="translated">Passeapara <a class="reference internal" href="#resource.getrusage" title="resource.getrusage"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrusage()</span></code></a> para solicitar recursos consumidos pelo processo de chamada, que é a soma dos recursos usados por todas as threads no processo.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RUSAGE_CHILDREN">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RUSAGE_CHILDREN</span></span></dt>
+<dd><p class="translated">Passa para <a class="reference internal" href="#resource.getrusage" title="resource.getrusage"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrusage()</span></code></a> para solicitar recursos consumidos por processos filhos do processo de chamada que foram encerrados e aguardados.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RUSAGE_BOTH">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RUSAGE_BOTH</span></span></dt>
+<dd><p class="translated">Passa para <a class="reference internal" href="#resource.getrusage" title="resource.getrusage"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrusage()</span></code></a> para solicitar recursos consumidos pelo processo atual e pelos processos filhos. Pode não estar disponível em todos os sistemas.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="resource.RUSAGE_THREAD">
+<span class="sig-prename descclassname"><span class="pre">resource.</span></span><span class="sig-name descname"><span class="pre">RUSAGE_THREAD</span></span></dt>
+<dd><p class="translated">Passa para <a class="reference internal" href="#resource.getrusage" title="resource.getrusage"><code class="xref py py-func docutils literal notranslate"><span class="pre">getrusage()</span></code></a> para solicitar recursos consumidos pela thread atual. Pode não estar disponível em todos os sistemas.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o módulo Buffer e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: working with node core modules <span class="mut">(8 de 112)</span></div><h1>O que é o módulo Buffer e como ele funciona?</h1><div class="lic"><p>JavaScript foi originalmente criado para rodar em navegadores web, onde seu papel principal era tornar as páginas web interativas. Por causa disso, o JavaScript inicial focava principalmente em manipular texto em formulários e manipular o Document Object Model (DOM).</p>
+<p>No entanto, nem todos os dados na web são texto. Arquivos, imagens e vídeos são dados binários, que requerem mecanismos de tratamento diferentes. Nos navegadores, esses tipos de dados são normalmente processados por componentes especializados do navegador em vez do próprio JavaScript.</p>
+<p>Navegadores modernos usam motores de renderização e motores JavaScript para gerenciar essas tarefas — por exemplo, Blink (com V8) no Chrome, WebKit (com JavaScriptCore) no Safari e Gecko (com SpiderMonkey) no Firefox.</p>
+<p>Node.js não roda no navegador, então ele precisava de sua própria forma de lidar com dados binários, especialmente ao lidar com entrada e saída (I/O) de arquivos e streams TCP, onde os dados chegam em pedaços. É aí que entra o módulo <code>Buffer</code>.</p>
+<h3>O módulo <code>Buffer</code></h3>
+<p>O módulo Node.js <code>Buffer</code> permite que você trabalhe com dados binários como arquivos, imagens ou fluxos de rede diretamente. Com ele, você pode armazenar e manipular binários diretamente na memória.</p>
+<p>O módulo <code>node:buffer</code> já vem integrado no Node.js, então você não precisa instalá-lo separadamente.</p>
+<h3>Importando a classe <code>Buffer</code></h3>
+<p>Embora a classe <code>Buffer</code> esteja disponível globalmente, o Node.js recomenda importá-la explicitamente:</p>
+<pre><code>const { Buffer } = require("node:buffer");</code></pre>
+<h3>Criando e lendo buffers</h3>
+<p>Então chame <code>Buffer</code> com os métodos que ele fornece. Por exemplo, <code>Buffer.from()</code> permite que você crie um buffer a partir de uma string, array ou outros dados brutos.</p>
+<p>Aqui está como criar um <code>Buffer</code> a partir de uma string e um array:</p>
+<pre><code>// Create a buffer from a string
+const myStrBuffer = Buffer.from("freeCodeCamp");
+console.log(myStrBuffer); // &lt;Buffer 66 72 65 65 43 6f 64 65 43 61 6d 70&gt;
+
+// Create a buffer from an array of numbers
+const myNumBuffer = Buffer.from([
+  70, 82, 69, 69, 67, 79, 68, 69, 67, 65, 77, 80,
+]);
+
+console.log(myNumBuffer); // &lt;Buffer 46 52 45 45 43 4f 44 45 43 41 4d 50&gt;</code></pre>
+<p>Você pode acessar elementos individuais do <code>buffer</code> assim como um array:</p>
+<pre><code>console.log(myNumBuffer[0]); // 70
+console.log(myStrBuffer[0]); // 102</code></pre>
+<p>Você também pode usar o método <code>toString()</code> nos buffers para ver como eles realmente são:</p>
+<pre><code>console.log(myStrBuffer.toString()); // freeCodeCamp
+console.log(myNumBuffer.toString()); // FREECODECAMP</code></pre>
+<h3>Alocando um buffer de tamanho fixo</h3>
+<p><code>Buffer.alloc()</code> permite que você crie um novo buffer de um tamanho determinado (número de bytes). Cada byte dentro dele é automaticamente preenchido com <code>0</code>:</p>
+<pre><code>const someBuffer = Buffer.alloc(10);
+console.log(someBuffer); // &lt;Buffer 00 00 00 00 00 00 00 00 00 00&gt;</code></pre>
+<p>Você pode ver que o buffer é inicializado com zeros, com base no tamanho passado para o método <code>alloc()</code>.</p>
+<h3>Escrevendo em um buffer</h3>
+<p>Você pode usar o método <code>Buffer.write()</code> para escrever neste buffer:</p>
+<pre><code>someBuffer.write("Hello fCC");
+
+console.log(someBuffer); // &lt;Buffer 48 65 6c 6c 6f 20 66 43 43 00&gt;
+console.log(someBuffer.toString()); // Hello fCC</code></pre>
+<p>Se você escrever mais dados do que o buffer pode conter, eles serão truncados:</p>
+<pre><code>someBuffer.write("Hello freeCodeCamp");
+
+console.log(someBuffer); // &lt;Buffer 48 65 6c 6c 6f 20 66 72 65 65&gt;
+console.log(someBuffer.toString()); // Hello free</code></pre>
+<h3>Outros métodos do <code>Buffer</code></h3>
+<p>Finalmente, você pode usar <code>Buffer.byteLength()</code> para mostrar o número de bytes necessários para armazenar uma string em uma determinada codificação:</p>
+<pre><code>console.log(Buffer.byteLength("Hello freeCodeCamp")); // 18</code></pre>
+<p>Outros métodos de <code>Buffer</code> incluem:</p>
+<ul>
+<li><code>Buffer.isBuffer()</code>: verifica se um objeto dado é um buffer</li>
+<li><code>Buffer.compare()</code>: compara dois buffers e retorna a ordem de classificação deles</li>
+<li><code>Buffer.concat()</code>: junta múltiplos buffers em um só</li>
+</ul>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/002-what-is-the-buffer-module-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual destes <strong>NÃO</strong> é um método <code>Buffer</code> do Node.js?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>Buffer.from()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>Buffer.alloc()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>Buffer.concat()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>Buffer.insert()</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que o Node.js fornece o módulo <code>Buffer</code>?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para melhorar o desempenho do JavaScript nos navegadores.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para estilizar páginas web com CSS baseado em binário.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para manipular dados binários como arquivos, imagens e streams TCP.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para converter código JavaScript em código de máquina.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que acontece se você escrever mais dados do que um buffer pode armazenar?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>O buffer redimensiona automaticamente para acomodar todos os dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Os dados extras são truncados e apenas o que cabe é armazenado.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Node.js lança um erro e para a execução.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>O buffer sobrescreve dados em locais de memória próximos.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-working-with-node-core-modules/what-is-the-buffer-module-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../05-lecture-working-with-node-core-modules/001-what-is-the-fs-module-and-how-does-it-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/002-what-is-the-buffer-module-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/002-what-is-the-buffer-module-and-how-does-it-work.md" data-next="../05-lecture-working-with-node-core-modules/003-what-is-the-crypto-module-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

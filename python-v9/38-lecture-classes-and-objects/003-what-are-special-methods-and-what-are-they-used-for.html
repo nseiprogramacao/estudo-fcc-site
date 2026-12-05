@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são métodos especiais e para que servem?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: classes and objects <span class="mut">(246 de 591)</span></div><h1>O que são métodos especiais e para que servem?</h1><div class="lic"><h3>O que são métodos especiais?</h3>
+<p>Métodos especiais em Python, também conhecidos como &quot;métodos mágicos&quot; ou &quot;métodos dunder&quot;, são métodos especiais do Python que começam e terminam com dois underscores (<code>__</code>). A palavra &quot;dunder&quot; vem justamente de double underscores (<strong>d</strong> de double, <strong>under</strong> de underscores).</p>
+<p>Você provavelmente já usou métodos especiais sem saber. Toda vez que você escreve algo como <code>3 + 4</code>, o Python silenciosamente executa <code>(3).__add__(4)</code> por trás dos panos. Esse é um método especial em ação. Então, embora você <em>possa</em> chamar métodos especiais diretamente, raramente faz isso. Algo como <code>3 + 4</code> é muito mais claro e fácil de ler do que chamar <code>(3).__add__(4)</code> você mesmo.</p>
+<p>Além de <code>__add__</code>, <code>__init__()</code> é outro método especial que você verá e usará mais, pois é um inicializador de classe. Existem também outros como <code>__len__()</code> e <code>__str__()</code>.</p>
+<p>Pense nos métodos especiais como os diretores das atividades entre uma pessoa programando e o próprio interpretador da linguagem Python.</p>
+<h3>Quando o Python chama métodos especiais</h3>
+<p>Lembre-se, você não precisa chamar métodos especiais diretamente. Em vez disso, o Python os chama automaticamente quando certas ações acontecem. Essas operações incluem:</p>
+<ul>
+<li><strong>Operações aritméticas como adição, subtração, multiplicação, divisão e outras</strong>. Para adição, <code>__add__()</code> é chamado, <code>__sub__()</code> para subtração, <code>__mul__()</code> para multiplicação e <code>__truediv__()</code> para divisão.</li>
+<li><strong>Operações de string como concatenação, repetição, formatação e conversão para texto</strong>. <code>__add__()</code> é chamado para concatenação, <code>__mul__()</code> para repetição, <code>__format__()</code> para formatação, <code>__str__()</code> e <code>__repr__()</code> para conversão para texto e assim por diante.</li>
+<li><strong>Operações de comparação como igualdade, menor que, maior que e outras</strong>. <code>__eq__()</code> é chamado para verificações de igualdade, <code>__lt__()</code> para menor que, <code>__gt__()</code> para maior que e assim por diante.</li>
+<li><strong>Operações de iteração como tornar um objeto iterável e avançar pelos itens</strong>. <code>__iter__()</code> é chamado para retornar um iterador e <code>__next__()</code> para buscar o próximo item.</li>
+</ul>
+<h3>Por que classes personalizadas precisam de métodos especiais</h3>
+<p>Normalmente, os tipos de dados do Python como strings e números já sabem como somar coisas, fazer concatenação, comparar igualdade, ser usados em loops e outros.</p>
+<p>Quando você cria sua própria classe, algumas operações, como imprimir e comparações de igualdade, têm comportamento padrão. Outras operações, como chamar <code>len()</code>, exigem que você implemente o método especial correspondente.</p>
+<p>É aí que os métodos especiais entram: eles permitem que você personalize o comportamento embutido do Python.</p>
+<p>Digamos que você queira obter o número de páginas em objetos book criados com a classe abaixo, ou compará-los e obter uma string legível dos objetos. Aqui está o que acontece sem métodos especiais:</p>
+<pre><code>class Book:
+   def __init__(self, title, pages):
+       self.title = title
+       self.pages = pages
+
+book1 = Book("Built Wealth Like a Boss", 420)
+book2 = Book("Be Your Own Start", 420)
+
+try:
+    print(len(book1))
+except TypeError:
+    print("TypeError: object of type 'Book' has no len()")
+print(str(book1)) # &lt;__main__.Book object at 0x102ed2900&gt;
+print(book1 == book2) # False even though they have the same number of pages</code></pre>
+<p>No exemplo:</p>
+<ul>
+<li><code>len(book1)</code> gera um <code>TypeError</code> porque o Python não sabe como obter o comprimento do seu objeto book sem o <code>__len__()</code>. Tratar a exceção permite que o restante do código seja executado.</li>
+<li><code>str(book1)</code> imprimiu algo como <code>&lt;__main__.Book object at 0x102ed2900&gt;</code> porque essa é a representação padrão quando você não usa <code>__str__()</code></li>
+<li><code>book1 == book2</code> resultou em <code>False</code> porque o Python apenas verifica se ambos os objetos são os mesmos na memória, não pelo conteúdo.</li>
+</ul>
+<h3>Definindo seus próprios métodos especiais</h3>
+<p>Aqui está como você pode definir seus próprios métodos especiais <code>__len__()</code>, <code>__str__()</code> e <code>__eq__()</code> para facilitar o trabalho com objetos criados a partir da classe <code>Book</code>:</p>
+<pre><code>class Book:
+   def __init__(self, title, pages):
+       self.title = title
+       self.pages = pages
+
+   def __len__(self):
+       return self.pages
+
+   def __str__(self):
+       return f"'{self.title}' has {self.pages} pages"
+
+   def __eq__(self, other):
+       return self.pages == other.pages
+  
+book1 = Book("Built Wealth Like a Boss", 420)
+book2 = Book("Be Your Own Start", 420)
+
+print(len(book1)) # 420
+print(len(book2)) # 420
+print(str(book1)) # 'Built Wealth Like a Boss' has 420 pages
+print(str(book2)) # 'Be Your Own Start' has 420 pages
+print(book1 == book2) # True
+print(book1 is book2) # False</code></pre>
+<p>O método personalizado <code>__eq__()</code> faz com que <code>book1 == book2</code> retorne <code>True</code> porque ambos os livros têm o mesmo número de páginas. As duas instâncias de <code>Book</code> ainda são objetos distintos, então <code>book1 is book2</code> retorna <code>False</code>. Definir <code>__eq__()</code> muda a forma como a igualdade é verificada; não altera a identidade do objeto.</p>
+<h3>Um exemplo de carrinho de compras</h3>
+<p>Outro exemplo é um carrinho de compras onde você faz o seguinte:</p>
+<ul>
+<li>Adicione itens ao carrinho</li>
+<li>Remova itens do carrinho</li>
+<li>Obtenha o número de itens no carrinho</li>
+<li>Verifique quais itens estão no carrinho</li>
+<li>Verifique se um item específico está no carrinho</li>
+<li>Retorna ou exibe um item em um índice específico no carrinho</li>
+</ul>
+<p>Embora você possa ter um método que adiciona itens ao carrinho e remove certos itens do carrinho, você pode criar métodos especiais para toda a outra funcionalidade:</p>
+<ul>
+<li><code>__len__()</code> para obter o comprimento dos itens no carrinho</li>
+<li><code>__iter__()</code> para percorrer os itens no carrinho para que você possa vê-los</li>
+<li><code>__contains__()</code> para verificar se um item específico está no carrinho</li>
+<li><code>__getitem__()</code> para retornar ou exibir um item em um índice específico no carrinho</li>
+</ul>
+<p>Aqui está um exemplo de uma classe <code>Cart</code> com esses métodos definidos pelo usuário e métodos especiais:</p>
+<pre><code>class Cart:
+   def __init__(self):
+       self.items = []
+
+   def add(self, item):
+       self.items.append(item)
+
+   def remove(self, item):
+       if item in self.items:
+           self.items.remove(item)
+       else:
+           print(f'{item} is not in cart')
+
+   def list_items(self):
+       return self.items
+
+   def __len__(self):
+       return len(self.items)
+
+   def __getitem__(self, index):
+       return self.items[index]
+
+   def __contains__(self, item):
+       return item in self.items
+
+   def __iter__(self):
+       return iter(self.items)</code></pre>
+<p>E aqui está como você pode usá-los:</p>
+<pre><code>cart = Cart()
+cart.add('Laptop')
+cart.add('Wireless mouse')
+cart.add('Ergo keyboard')
+cart.add('Monitor')
+
+for item in cart:
+   print(item, end=' ') # Laptop Wireless mouse Ergo keyboard Monitor
+
+print(len(cart)) # 4
+print(cart[3]) # Monitor
+
+print('Monitor' in cart) # True
+print('banana' in cart) # False
+
+cart.remove('Ergo keyboard')
+
+print(cart.list_items()) # ['Laptop', 'Wireless mouse', 'Monitor']
+
+cart.remove('banana') # banana is not in cart</code></pre>
+<p>E essas são algumas formas de você usar métodos especiais em Python no mundo real.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/38-lecture-classes-and-objects/003-what-are-special-methods-and-what-are-they-used-for.md">
+<fieldset class="q"><legend>1.</legend><p>Qual destes é o método especial chamado durante uma operação de adição?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>__plus__()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>__sum__()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>__add__()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>__concat__()</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Como a palavra &quot;dunder&quot; foi derivada?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>De &quot;operações dinâmicas nos bastidores&quot;</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>De abreviar &quot;double underscore&quot; (<code>__</code>)</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Do criador do apelido do Python</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>De &quot;data under&quot; em referência a métodos ocultos</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual método especial é chamado quando você usa o operador de comparação maior que (<code>&gt;</code>)?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>__more__()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>__compare__()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>__greater__()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>__gt__()</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-classes-and-objects/what-are-special-methods-and-what-are-they-used-for" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../38-lecture-classes-and-objects/002-what-are-methods-and-attributes-and-how-do-they-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/38-lecture-classes-and-objects/003-what-are-special-methods-and-what-are-they-used-for.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/38-lecture-classes-and-objects/003-what-are-special-methods-and-what-are-they-used-for.md" data-next="../38-lecture-classes-and-objects/004-how-to-handle-object-attributes-dynamically.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

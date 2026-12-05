@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.defineProperties()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.defineProperties()</h1><div class="lic"><p>O método <strong><code>Object.defineProperties()</code></strong> define uma nova propriedade ou modifica uma existente no objeto, retornando o objeto.</p>
+<h3>Sintaxe</h3>
+<pre><code>Object.defineProperties(obj, props)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O objeto no qual se cria ou modifica suas propriedades.</li>
+<li><code>props</code> — Um objeto do qual propriedades enumeráveis constitui descritores para as propriedades serem definidas ou modificadas. Descritores de propriedade presente nos objetos provém em dois principais tipos: descritores de dados e de acesso (veja <code>Object.defineProperty()</code> para mais detalhes). Descritores têm as seguintes chaves:</li>
+<li><code>configurable</code> — <code>true</code> se e somente se o tipo deste descritor de propriedades pode ser modificada e se a propriedade pode ser apagada do objeto correspondente.</li>
+<p><strong>Valor padrão é <code>false</code>.</strong></p>
+<li><code>enumerable</code> — <code>true</code> se e somente se este propriedade aparece durante enumeração das propriedade sobre o objeto correspondente.</li>
+<p><strong>Valor padrão é <code>false</code>.</strong></p>
+<li><code>value</code> — O valor associado com a propriedade. Pode ser qualquer valor válido em JavaScript value (número, objeto, função, etc).</li>
+<p><strong>Valor padrão é <code>undefined</code>.</strong></p>
+<li><code>writable</code> — <code>true</code> se e somente se o valor associado com a propriedade pode ser modificada com um <code>assignment operator</code>.</li>
+<p><strong>Valor padrão é <code>false</code>.</strong></p>
+<li><code>get</code> — Uma função a qual serve com um getter para a propriedade, ou <code>undefined</code> se não existe getter. A retorno da função será usado como o valor da propriedade.</li>
+<p><strong>Valor padrão é <code>undefined</code>.</strong></p>
+<li><code>set</code> — Uma função a qual server com um setter para a propriedade, ou <code>undefined</code> se não existe setter. A função receberá como argumento somente o novo valor sendo atribuído à propriedade.</li>
+<p><strong>Valor padrão é <code>undefined</code>.</strong></p>
+</ul>
+<h4>Valor de retorno</h4>
+<p>O objeto que foi passado para a função.</p>
+<h3>Descrição</h3>
+<p><code>Object.defineProperties</code>, em essência, define todas as propriedades correspondentes para as propriedades próprias enumeráveis de <code>props</code> sobre o objeto <code>obj</code>.</p>
+<h3>Exemplo</h3>
+<pre><code>var obj = {};
+Object.defineProperties(obj, {
+  property1: {
+    value: true,
+    writable: true,
+  },
+  property2: {
+    value: "Hello",
+    writable: false,
+  },
+  // etc. etc.
+});</code></pre>
+<h3>Polyfill</h3>
+<p>Assumindo uma execução intocada com todos os nomes e propriedades referindo para seus valores iniciais, <code>Object.defineProperties</code> é quase completamente equivalente (note o comentário em <code>isCallable</code>) para a seguinte reimplementação em JavaScript:</p>
+<pre><code>function defineProperties(obj, properties) {
+  function convertToDescriptor(desc) {
+    function hasProperty(obj, prop) {
+      return Object.prototype.hasOwnProperty.call(obj, prop);
+    }
+
+    function isCallable(v) {
+      // NB: modify as necessary if other values than functions are callable.
+      return typeof v === "function";
+    }
+
+    if (typeof desc !== "object" || desc === null)
+      throw new TypeError("bad desc");
+
+    var d = {};
+
+    if (hasProperty(desc, "enumerable")) d.enumerable = !!desc.enumerable;
+    if (hasProperty(desc, "configurable")) d.configurable = !!desc.configurable;
+    if (hasProperty(desc, "value")) d.value = desc.value;
+    if (hasProperty(desc, "writable")) d.writable = !!desc.writable;
+    if (hasProperty(desc, "get")) {
+      var g = desc.get;
+
+      if (!isCallable(g) &amp;&amp; typeof g !== "undefined")
+        throw new TypeError("bad get");
+      d.get = g;
+    }
+    if (hasProperty(desc, "set")) {
+      var s = desc.set;
+      if (!isCallable(s) &amp;&amp; typeof s !== "undefined")
+        throw new TypeError("bad set");
+      d.set = s;
+    }
+
+    if (("get" in d || "set" in d) &amp;&amp; ("value" in d || "writable" in d))
+      throw new TypeError("identity-confused descriptor");
+
+    return d;
+  }
+
+  if (typeof obj !== "object" || obj === null) throw new TypeError("bad obj");
+
+  properties = Object(properties);
+
+  var keys = Object.keys(properties);
+  var descs = [];
+
+  for (var i = 0; i &lt; keys.length; i++)
+    descs.push([keys[i], convertToDescriptor(properties[keys[i]])]);
+
+  for (var i = 0; i &lt; descs.length; i++)
+    Object.defineProperty(obj, descs[i][0], descs[i][1]);
+
+  return obj;
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Object.defineProperty()</code></li>
+<li><code>Object.keys()</code></li>
+<li><a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerabilidade e direito de propriedades</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

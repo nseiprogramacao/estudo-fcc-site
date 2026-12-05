@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são promises e como funciona o encadeamento de promises?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding asynchronous programming <span class="mut">(1368 de 1406)</span></div><h1>O que são promises e como funciona o encadeamento de promises?</h1><div class="lic"><p>Uma <code>Promise</code> é um objeto que representa a eventual conclusão ou falha de uma operação assíncrona. Está inicialmente em um estado pendente. Ele pode então transitar para um estado fulfilled quando a operação for bem-sucedida ou um estado rejected quando a operação falhar. Aqui está um exemplo de criação de uma <code>Promise</code>:</p>
+<pre><code>const aPromise = new Promise((resolve, reject) =&gt; {
+  setTimeout(() =&gt; {
+    resolve("Operation successful!");
+  }, 1000);
+});</code></pre>
+<p>Neste exemplo, criamos uma promise que simula uma operação assíncrona usando <code>setTimeout</code>. Após um segundo, a promise é resolvida com a mensagem <code>Operation successful!</code>.</p>
+<p>Outra forma de trabalhar com promises é usar os métodos <code>.then</code> e <code>.catch</code>.</p>
+<p>O método <code>.then()</code> é usado em uma promise para especificar o que deve acontecer quando a promise é cumprida, enquanto <code>.catch()</code> é usado para tratar quaisquer erros que ocorram. Vamos ver como podemos usar <code>.then</code> e <code>.catch</code> com nossa promise:</p>
+<pre><code>aPromise.then((result) =&gt; {
+  console.log(result);  // Outputs: "Operation successful!"
+}).catch((error) =&gt; {
+  console.error(error);
+});</code></pre>
+<p>Neste código, a função passada para <code>.then()</code> será chamada com o valor resolvido da promise. Se ocorrer um erro, a função passada para <code>.catch()</code> será chamada em vez disso.</p>
+<p>Agora, vamos falar sobre encadeamento de promises. Um dos recursos poderosos das promises é que podemos encadear várias operações assíncronas juntas. Cada <code>.then()</code> pode retornar uma nova promise, permitindo que você execute uma sequência de operações assíncronas uma após a outra. Aqui está um exemplo:</p>
+<pre><code>fetch('https://api.example.com/data')
+  .then(response =&gt; response.json())
+  .then(data =&gt; {
+    console.log(data);
+    return fetch('https://api.example.com/data2');
+  })
+  .then(response =&gt; response.json())
+  .then(data2 =&gt; console.log(data2))
+  .catch(error =&gt; console.error('Error:', error));</code></pre>
+<p>Neste exemplo, estamos fazendo duas chamadas de API em sequência. O primeiro <code>.then()</code> analisa a resposta como JSON. O segundo <code>.then()</code> registra os dados e faz outra chamada de API. O terceiro <code>.then()</code> analisa a resposta da segunda chamada da API e o quarto <code>.then()</code> registra esses dados. Se ocorrer um erro em qualquer ponto dessa cadeia, ele será capturado pelo <code>.catch()</code> no final.</p>
+<p>É importante notar que <code>.catch()</code> irá capturar erros de qualquer uma das etapas anteriores na cadeia. Isso significa que você não precisa adicionar tratamento de erros a cada etapa individual, o que pode simplificar muito o seu código.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/232-lecture-understanding-asynchronous-programming/005-what-are-promises-and-how-does-promise-chaining-work.md">
+<fieldset class="q"><legend>1.</legend><p>Quais são os possíveis estados de uma Promise?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ativo, Inativo ou Encerrado.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Executando, Pausado ou Parado.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Pendente, Concluído ou Rejeitado.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Iniciado, Processando ou Finalizado.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é o propósito do método <code>.then()</code> no encadeamento de Promise?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para criar uma nova Promise.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para especificar o que acontece quando uma Promise é resolvida.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para lidar com erros na cadeia de Promise.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para cancelar uma Promise.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Em uma cadeia de Promise, onde você normalmente deve colocar o método <code>.catch()</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Após cada <code>.then()</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Antes do primeiro <code>.then()</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>No meio da cadeia.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>No final da cadeia.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-asynchronous-programming/what-are-promises-and-how-does-promise-chaining-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../232-lecture-understanding-asynchronous-programming/004-how-does-the-fetch-api-work-with-common-http-methods-and-res.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/232-lecture-understanding-asynchronous-programming/005-what-are-promises-and-how-does-promise-chaining-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/232-lecture-understanding-asynchronous-programming/005-what-are-promises-and-how-does-promise-chaining-work.md" data-next="../232-lecture-understanding-asynchronous-programming/006-what-is-async-await-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

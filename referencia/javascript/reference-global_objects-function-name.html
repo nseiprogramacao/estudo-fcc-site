@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function.name</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Function.name</h1><div class="lic"><p>A propriedade somente-leitura <strong><code>name</code></strong> de um objeto <code>Function</code> indica o nome da função como especificado quando esta foi criada, ou <code>&quot;anonymous&quot;</code> para funções criadas anonimamente.</p>
+<pre><code>const func1 = function () {};
+
+const object = {
+  func2: function () {},
+};
+
+console.log(func1.name);
+// Expected output: "func1"
+
+console.log(object.func2.name);
+// Expected output: "func2"</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Note que em implementações não-standard anteriores à ES2015 o atributo <code>configurable</code> tinha também o valor <code>false</code>.</blockquote>
+<h3>Exemplos</h3>
+<h4>Nome de declaração da função</h4>
+<p>A propriedade <code>name</code> retorna o nome de uma declaração de função.</p>
+<pre><code>function doSomething() {}
+doSomething.name; // "doSomething"</code></pre>
+<h4>Nome do construtor da função</h4>
+<p>Funções criadas com a sintaxe <code>new Function(...)</code> ou somente <code>Function(...)</code> criam objetos <code>Function</code> com o nome &quot;anonymous&quot;.</p>
+<pre><code>(new Function).name; // "anonymous"</code></pre>
+<h4>Nomes de função inferidos</h4>
+<p>Variáveis e métodos podem inferir o nome de uma função anônima a partir de sua posição sintática (novo na ECMAScript 2015).</p>
+<pre><code>var f = function () {};
+var object = {
+  someMethod: function () {},
+};
+
+console.log(f.name); // "f"
+console.log(object.someMethod.name); // "someMethod"</code></pre>
+<p>Você pode definir uma função com um nome numa <code>expressão de função</code>:</p>
+<pre><code>var object = {
+  someMethod: function object_someMethod() {},
+};
+console.log(object.someMethod.name); // grava o log "object_someMethod"
+
+try {
+  object_someMethod;
+} catch (e) {
+  console.log(e);
+}
+// ReferenceError: object_someMethod is not defined</code></pre>
+<p>Você não pode mudar o nome de uma função, pois a propriedade é somente-leitura:</p>
+<pre><code>var object = {
+  // anonymous
+  someMethod: function () {},
+};
+
+object.someMethod.name = "otherMethod";
+console.log(object.someMethod.name); // someMethod</code></pre>
+<p>Para mudá-lo, você poderia no entanto usar <code>Object.defineProperty()</code>.</p>
+<h4>Nomes curtos de métodos</h4>
+<pre><code>var o = {
+  foo() {},
+};
+o.foo.name; // "foo";</code></pre>
+<h4>Nomes de funções vinculadas</h4>
+<p><code>Function.bind()</code> produz uma função cujo nome é &quot;bound &quot; seguido do nome da função.</p>
+<pre><code>function foo() {}
+foo.bind({}).name; // "bound foo"</code></pre>
+<h4>Nomes de função para _getters_ e _setters_</h4>
+<p>Ao usar propriedades acessórias <a href="../javascript/reference-functions-get.html"><code>get</code></a> e <a href="../javascript/reference-functions-set.html"><code>set</code></a>, &quot;get&quot; ou &quot;set&quot; aparecerão no nome da função.</p>
+<pre><code>var o = {
+  get foo() {},
+  set foo(x) {},
+};
+
+var descriptor = Object.getOwnPropertyDescriptor(o, "foo");
+descriptor.get.name; // "get foo"
+descriptor.set.name; // "set foo";</code></pre>
+<h4>Nomes de funções em classes</h4>
+<p>Você pode usar <code>obj.constructor.name</code> para checar a &quot;classe&quot; de um objeto (porém leia com atenção os avisos abaixo):</p>
+<pre><code>function Foo() {} // Sintaxe ES2015: class Foo {}
+
+var fooInstance = new Foo();
+console.log(fooInstance.constructor.name); // grava o log "Foo"</code></pre>
+<blockquote>[!WARNING]</blockquote>
+<blockquote>O interpretador vai definir a propriedade interna <code>Function.name</code> somente se uma função não tiver uma propriedade já com o nome _name_ (veja a seção <a href="https://www.ecma-international.org/ecma-262/6.0/#sec-setfunctionname" target="_blank" rel="noopener">9.2.11 da ECMAScript2015 Language Specification</a>). Porém, a ES2015 especifica que a palavra-chave _static_ de maneira que métodos estáticos serão definidos como OwnProperty da função construtora de classe (ECMAScript2015, <a href="https://www.ecma-international.org/ecma-262/6.0/#sec-runtime-semantics-classdefinitionevaluation" target="_blank" rel="noopener">14.5.14.21.b</a> + <a href="https://www.ecma-international.org/ecma-262/6.0/#sec-object-initializer-runtime-semantics-propertydefinitionevaluation" target="_blank" rel="noopener">12.2.6.9</a>).</blockquote>
+<p>Portanto não podemos obter o nome de virtualmente qualquer classe com um método estático <code>name()</code>:</p>
+<pre><code>class Foo {
+  constructor() {}
+  static name() {}
+}</code></pre>
+<p>Com um método <code>static name()</code>, <code>Foo.name</code> não guarda mais o nome verdadeiro da classe mas uma referência ao objeto de função <code>name()</code>. A definição de classe acima, escrita em sintaxe ES2015, se comportará de maneira similar ao seguinte trecho de código em sintaxe ES5 no Chrome ou no Firefox:</p>
+<pre><code>function Foo() {}
+Object.defineProperty(Foo, "name", { writable: true });
+Foo.name = function () {};</code></pre>
+<p>Tentar obter a classe de <code>fooInstance</code> via <code>fooInstance.constructor.name</code> não nos dará de maneira alguma o nome da classe, mas sim uma referência ao método estático da classe. Exemplo:</p>
+<pre><code>var fooInstance = new Foo();
+console.log(fooInstance.constructor.name); // grava o name() da função no log</code></pre>
+<p>Você pode ver também, a partir do exemplo de sintaxe ES5, que, no Chrome ou no Firefox, a nossa definição estática de <code>Foo.name</code> se torna _writable_. A predefinição interna na ausência de uma definição estática customizada é somente-leitura:</p>
+<pre><code>Foo.name = "Hello";
+console.log(Foo.name); // logs "Hello" if class Foo has a static name() property but "Foo" if not.</code></pre>
+<p>Portanto, você não pode assumir que a propriedade interna <code>Function.name</code> sempre guardará um nome de classe..</p>
+<h4>Símbolos como nome de função</h4>
+<p>Se um <code>Symbol</code> é usado como nome de função e o símbolo tem uma descrição, o nome do método será a descrição entre colchetes.</p>
+<pre><code>var sym1 = Symbol("foo");
+var sym2 = Symbol();
+var o = {
+  [sym1]: function(){},
+  [sym2]: function(){}
+};
+
+o[sym1].name; // "[foo]"
+o[sym2].name; // ""</code></pre>
+<h3>Compressores e minificadores JavaScript</h3>
+<blockquote>[!WARNING]</blockquote>
+<blockquote>Tenha cuidado ao usar <code>Function.name</code> e transformações de código-fonte, como aquelas executadas por compressores (minificadores) ou obfuscadores de JavaScript. Estas ferramentas são comumente usadas como parte de processos de _build_ de JavaScript para reduzir os tamanhos de programas antes da implementação em produção. Tais transformações frequentemente mudam nomes de função durante o _build_.</blockquote>
+<p>Código fonte do tipo:</p>
+<pre><code>function Foo() {}
+var foo = new Foo();
+
+if (foo.constructor.name === "Foo") {
+  console.log("'foo' is an instance of 'Foo'");
+} else {
+  console.log("Oops!");
+}</code></pre>
+<p>pode ser comprimido e se tornar:</p>
+<pre><code>function a() {}
+var b = new a();
+if (b.constructor.name === "Foo") {
+  console.log("'foo' is an instance of 'Foo'");
+} else {
+  console.log("Oops!");
+}</code></pre>
+<p>Na versão descomprimida, o programa cai no bloco-verdade e grava o log _&#x27;foo&#x27; is an instance of &#x27;Foo&#x27;_. Todavia, na versão comprimida ele se comporta diferentemente, e cai no bloco <code>else</code>. Se você depende de <code>Function.name</code>, como no exemplo acima, tenha certeza que seu processo de _build_ não mude nomes de função, ou então não assuma que uma função terá um nome determinado.</p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Programação Dinâmica e Quais São Alguns Algoritmos Comuns?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding dynamic programming js <span class="mut">(1335 de 1406)</span></div><h1>O que é Programação Dinâmica e Quais São Alguns Algoritmos Comuns?</h1><div class="lic"><p>Programação dinâmica é uma técnica algorítmica que resolve problemas complexos dividindo-os em subproblemas mais simples e armazenando os resultados para evitar cálculos redundantes. Essa abordagem pode transformar alguns problemas que, de outra forma, exigiriam tempo exponencial em problemas que podem ser resolvidos em tempo polinomial.</p>
+<h3>Princípios Fundamentais da Programação Dinâmica</h3>
+<p>Programação dinâmica funciona quando duas condições-chave estão presentes em um problema.</p>
+<ul>
+<li><strong>Subproblemas Sobrepostos</strong>: Os mesmos problemas menores aparecem várias vezes ao resolver o problema maior. Em vez de recalcular esses subproblemas repetidamente, armazenamos suas soluções.</li>
+<li><strong>Subestrutura Ótima</strong>: A solução ótima para o problema contém soluções ótimas para seus subproblemas. Isso significa que podemos construir a melhor solução combinando as melhores soluções para partes menores.</li>
+</ul>
+<p>Vamos examinar esses conceitos usando o clássico problema de &quot;subir escadas&quot;.</p>
+<h3>O Problema com Recursão Ingênua</h3>
+<p>Considere o problema de subir escadas: você está subindo uma escada com <code>n</code> degraus e pode subir 1 ou 2 degraus por vez. De quantas maneiras distintas você pode chegar ao topo?</p>
+<pre><code>function climbStairsRecursive(n) {
+  // Base cases: 1 way for 1 step, 2 ways for 2 steps
+  if (n &lt;= 2) {
+    return n;
+  }
+
+  // Recursive rule: to reach step n, you can come from step (n-1) or step (n-2)
+  return climbStairsRecursive(n - 1) + climbStairsRecursive(n - 2);
+}</code></pre>
+<p>Esta implementação tem complexidade de tempo exponencial por causa de cálculos redundantes massivos. Ao calcular <code>climbStairsRecursive(5)</code>, veja o que acontece:</p>
+<ul>
+<li><code>climbStairsRecursive(5)</code> faz uma chamada para <code>climbStairsRecursive(4)</code> e <code>climbStairsRecursive(3)</code></li>
+<li><code>climbStairsRecursive(4)</code> faz uma chamada para <code>climbStairsRecursive(3)</code> e <code>climbStairsRecursive(2)</code></li>
+<li>Agora <code>climbStairsRecursive(3)</code> é calculado <strong>duas vezes</strong></li>
+<li><code>climbStairsRecursive(3)</code> faz uma chamada para <code>climbStairsRecursive(2)</code> e <code>climbStairsRecursive(1)</code></li>
+<li><code>climbStairsRecursive(2)</code> é calculado <strong>3 vezes no total</strong></li>
+</ul>
+<p>Para apenas <code>n=5</code>, fazemos 9 chamadas de função quando precisamos de apenas 5 cálculos únicos. À medida que <code>n</code> cresce, essa redundância explode exponencialmente - <code>climbStairsRecursive(30)</code> exigiria mais de alguns milhões de chamadas de função! A complexidade de tempo se torna <code>O(2^n)</code>, tornando-o ineficiente e impraticável para valores maiores de <code>n</code>.</p>
+<h3>Soluções de programação dinâmica</h3>
+<p>A programação dinâmica elimina esse cálculo redundante por meio de duas abordagens principais:</p>
+<h4>Memoização (Abordagem de Cima para Baixo)</h4>
+<p>A memoização armazena os resultados de chamadas de função caras e retorna o resultado em cache quando as mesmas entradas ocorrem novamente:</p>
+<pre><code>function climbStairsMemo(n, memo = {}) {
+  // If already calculated, return cached value
+  if (memo[n] !== undefined) {
+    return memo[n];
+  }
+
+  // Base cases: 1 way for 1 step, 2 ways for 2 steps
+  if (n &lt;= 2) {
+    return n;
+  }
+
+  // Calculate once and store in memo for future use
+  memo[n] =
+    climbStairsMemo(n - 1, memo) +
+    climbStairsMemo(n - 2, memo);
+
+  return memo[n];
+}</code></pre>
+<p>A memoização é muito mais eficiente porque cada valor único de <code>1</code> a <code>n</code> é calculado exatamente uma vez. Quando precisamos de <code>climbStairsMemo(3)</code> novamente, em vez disso de recalculá-lo (o que acionaria mais chamadas recursivas), simplesmente o consultamos em nosso dicionário de memo em tempo <code>O(1)</code>.</p>
+<p>Vamos rastrear a execução de <code>climbStairsMemo(5)</code> com a abordagem top-down para ver como a memoização elimina trabalho redundante:</p>
+<pre><code>Call: climbStairsMemo(5)
+  memo = {} (empty)
+  
+  Call: climbStairsMemo(4) 
+    memo = {} (empty)
+    
+    Call: climbStairsMemo(3)
+      memo = {} (empty)
+      
+      Call: climbStairsMemo(2) → returns 2 (base case)
+      Call: climbStairsMemo(1) → returns 1 (base case)
+      
+      Result: 2 + 1 = 3
+      memo = {3: 3} (stored!)
+    
+    Call: climbStairsMemo(2) → returns 2 (base case)
+    
+    Result: 3 + 2 = 5
+    memo = {3: 3, 4: 5} (stored!)
+  
+  Call: climbStairsMemo(3) → returns 3 (FROM MEMO - no recursion!)
+  
+  Result: 5 + 3 = 8
+  memo = {3: 3, 4: 5, 5: 8}</code></pre>
+<p><strong>Comparação de eficiência</strong></p>
+<ul>
+<li><strong>Recursivo ingênuo</strong>: Faz 9 chamadas de função com cálculos repetidos</li>
+<li><strong>Memoização</strong>: Realiza apenas 5 cálculos únicos e depois reutiliza os resultados armazenados</li>
+<li><strong>Complexidade de tempo</strong>: Reduzida de <code>O(2^n)</code> para <code>O(n)</code> já que fazemos apenas <code>n</code> cálculos únicos</li>
+<li><strong>Complexidade de espaço</strong>: <code>O(n)</code> para o armazenamento do memo e a pilha de chamadas</li>
+<li><strong>Impacto real</strong>: <code>climbStairsMemo(30)</code> cai de milhões de chamadas de função para cerca de 30 cálculos únicos!</li>
+</ul>
+<h4>Tabulação (Abordagem Bottom-Up)</h4>
+<p>A tabulação constrói a solução do zero, preenchendo uma tabela com soluções para subproblemas:</p>
+<pre><code>function climbStairsTabulation(n) {
+  if (n &lt;= 2) {
+    return n;
+  }
+
+  // Create an array to store solutions from 0 to n
+  const dp = new Array(n + 1).fill(0);
+
+  // Base cases
+  dp[1] = 1; // 1 way to reach step 1
+  dp[2] = 2; // 2 ways to reach step 2
+
+  // Build up the solution iteratively
+  for (let i = 3; i &lt;= n; i++) {
+    // Ways to reach step i = ways to reach (i-1) + ways to reach (i-2)
+    dp[i] = dp[i - 1] + dp[i - 2];
+  }
+
+  return dp[n];
+}</code></pre>
+<p>A tabulação elimina a recursão completamente ao construir a solução iterativamente desde os menores subproblemas até o alvo.</p>
+<p>Vamos ver a abordagem de baixo para cima em ação para ver como construímos a solução sistematicamente. Aqui está a construção iterativa para <code>climbStairsTabulation(5)</code>:</p>
+<pre><code>Initial state:
+dp = [0, 1, 2, 0, 0, 0]
+     [0, 1, 2, 3, 4, 5] ← indices (step numbers)
+
+Step by step construction:
+
+i = 3:
+  dp[3] = dp[2] + dp[1] = 2 + 1 = 3
+  dp = [0, 1, 2, 3, 0, 0]
+  
+i = 4:
+  dp[4] = dp[3] + dp[2] = 3 + 2 = 5
+  dp = [0, 1, 2, 3, 5, 0]
+  
+i = 5:
+  dp[5] = dp[4] + dp[3] = 5 + 3 = 8
+  dp = [0, 1, 2, 3, 5, 8]
+
+Final result: dp[5] = 8</code></pre>
+<p><strong>Principais vantagens da tabulação</strong></p>
+<ul>
+<li><strong>Sem sobrecarga de recursão</strong>: Ao contrário da memoização, não há pilha de chamadas recursivas.</li>
+<li><strong>Execução previsível</strong>: Calculamos valores em uma ordem predeterminada (1, 2, 3, 4, 5...).</li>
+<li><strong>Amigável ao cache</strong>: O acesso sequencial a arrays otimiza o uso da memória.</li>
+<li><strong>Fácil de otimizar</strong>: Pode reduzir a complexidade de espaço para <code>O(1)</code> já que precisamos apenas dos dois últimos valores.</li>
+</ul>
+<pre><code>function climbStairsOptimized(n) {
+  if (n &lt;= 2) {
+    return n;
+  }
+
+  // Store only the last two results to save space
+  let prev2 = 1; // ways to reach step 1
+  let prev1 = 2; // ways to reach step 2
+
+  for (let i = 3; i &lt;= n; i++) {
+    const current = prev1 + prev2;
+
+    // Shift values forward
+    prev2 = prev1;
+    prev1 = current;
+  }
+
+  return prev1;
+}</code></pre>
+<p><strong>Comparação de eficiência</strong></p>
+<ul>
+<li><strong>Recursivo ingênuo</strong>: 9 chamadas de função para <code>n=5</code>, crescimento exponencial.</li>
+<li><strong>Tabulação</strong>: 3 adições simples para <code>n=5</code>, crescimento linear.</li>
+<li><strong>Complexidade de tempo</strong>: <code>O(n)</code> em vez de <code>O(2^n)</code>.</li>
+<li><strong>Complexidade de espaço</strong>: <code>O(n)</code> para o array ou <code>O(1)</code> com otimização.</li>
+<li><strong>Desempenho previsível</strong>: Sem risco de estouro de pilha para entradas grandes.</li>
+</ul>
+<p>Ambas as abordagens reduzem a complexidade de tempo de exponencial <code>O(2^n)</code> para linear <code>O(n)</code>, uma melhoria dramática que faz a diferença entre resolver o problema em milissegundos e esperar anos para entradas maiores.</p>
+<h3>Aplicações no Mundo Real</h3>
+<p>Programação dinâmica tem aplicações amplas em ciência da computação e além:</p>
+<ul>
+<li><strong>Otimização de Rotas</strong>: sistemas de GPS usam algoritmos de programação dinâmica para encontrar os caminhos mais curtos entre os locais.</li>
+<li><strong>Processamento de Texto</strong>: Verificadores ortográficos e recursos de autocompletar frequentemente dependem de programação dinâmica para calcular distâncias de edição entre palavras.</li>
+<li><strong>Modelagem Financeira</strong>: Estratégias de investimento e otimização de portfólio frequentemente empregam técnicas de programação dinâmica.</li>
+<li><strong>Alocação de Recursos</strong>: O problema da mochila e suas variantes aparecem em agendamento, orçamento e gerenciamento de recursos.</li>
+</ul>
+<h3>Exemplo Prático: Problema da Troca de Moedas</h3>
+<p>O problema da troca de moedas é um desafio clássico de programação que, quando resolvido usando programação dinâmica, demonstra ambos os princípios-chave da PD: subestrutura ótima e subproblemas sobrepostos.</p>
+<p>O problema da troca de moedas pergunta: &quot;Qual é o número mínimo de moedas necessárias para atingir um valor alvo?&quot;</p>
+<p>Aqui está uma solução usando programação dinâmica:</p>
+<pre><code>function minCoins(amount, coins) {
+  // Create dp array from 0 to amount, filled with Infinity
+  const dp = new Array(amount + 1).fill(Infinity);
+
+  // Base case: 0 coins needed to make amount 0
+  dp[0] = 0;
+
+  // Build up from 1 to target amount
+  for (let i = 1; i &lt;= amount; i++) {
+    // Try each coin denomination
+    for (let coin of coins) {
+      // Only use coin if it is not larger than current amount
+      if (coin &lt;= i) {
+        // Choose the minimum: current value OR solution for remaining amount + 1 coin
+        dp[i] = Math.min(dp[i], dp[i - coin] + 1);
+      }
+    }
+  }
+
+  // Return result if possible, -1 if impossible (infinity)
+  return dp[amount] === Infinity ? -1 : dp[amount];
+}
+
+/*
+ Example usage:
+coins = [1, 3, 4], amount = 6
+
+dp[0] = 0
+dp[1] = dp[0] + 1 = 1
+dp[2] = dp[1] + 1 = 2
+dp[3] = min(dp[2]+1, dp[0]+1) = min(2+1, 0+1) = 1
+dp[4] = min(dp[3]+1, dp[1]+1, dp[0]+1) = min(1+1, 1+1, 0+1) = 1
+dp[5] = min(dp[4]+1, dp[2]+1, dp[1]+1) = min(1+1, 2+1, 1+1) = 2
+dp[6] = min(dp[5]+1, dp[3]+1, dp[2]+1) = min(2+1, 1+1, 2+1) = 2
+
+Result: 2 coins (3 + 3)
+*/</code></pre>
+<p>E aqui está como o algoritmo de programação dinâmica para troca de moedas funciona passo a passo para <code>coins = [1, 3, 4]</code>, <code>amount = 6</code>:</p>
+<pre><code>Initial state:
+dp = [0, ∞, ∞, ∞, ∞, ∞, ∞]
+     [0, 1, 2, 3, 4, 5, 6] ← amounts
+
+Building up the solution:
+
+For amount = 1:
+  Try coin 1: dp[1] = min(∞, dp[0] + 1) = min(∞, 0 + 1) = 1
+  dp = [0, 1, ∞, ∞, ∞, ∞, ∞]
+
+For amount = 2:
+  Try coin 1: dp[2] = min(∞, dp[1] + 1) = min(∞, 1 + 1) = 2
+  dp = [0, 1, 2, ∞, ∞, ∞, ∞]
+
+For amount = 3:
+  Try coin 1: dp[3] = min(∞, dp[2] + 1) = min(∞, 2 + 1) = 3
+  Try coin 3: dp[3] = min(3, dp[0] + 1) = min(3, 0 + 1) = 1
+  dp = [0, 1, 2, 1, ∞, ∞, ∞]
+
+For amount = 4:
+  Try coin 1: dp[4] = min(∞, dp[3] + 1) = min(∞, 1 + 1) = 2
+  Try coin 3: dp[4] = min(2, dp[1] + 1) = min(2, 1 + 1) = 2
+  Try coin 4: dp[4] = min(2, dp[0] + 1) = min(2, 0 + 1) = 1
+  dp = [0, 1, 2, 1, 1, ∞, ∞]
+
+For amount = 5:
+  Try coin 1: dp[5] = min(∞, dp[4] + 1) = min(∞, 1 + 1) = 2
+  Try coin 3: dp[5] = min(2, dp[2] + 1) = min(2, 2 + 1) = 2
+  Try coin 4: dp[5] = min(2, dp[1] + 1) = min(2, 1 + 1) = 2
+  dp = [0, 1, 2, 1, 1, 2, ∞]
+
+For amount = 6:
+  Try coin 1: dp[6] = min(∞, dp[5] + 1) = min(∞, 2 + 1) = 3
+  Try coin 3: dp[6] = min(3, dp[3] + 1) = min(3, 1 + 1) = 2
+  Try coin 4: dp[6] = min(2, dp[2] + 1) = min(2, 2 + 1) = 2
+  dp = [0, 1, 2, 1, 1, 2, 2]
+
+Final result: dp[6] = 2 (achieved with coins 3 + 3)</code></pre>
+<p>Esta solução demonstra ambos os princípios-chave da programação dinâmica. Ela possui subproblemas sobrepostos porque encontrar as moedas mínimas para o valor 6 requer conhecer as soluções para os valores 5, 3 e 2. Esses mesmos subproblemas aparecem ao calcular outros valores. Ela possui subestrutura ótima porque a solução ótima para qualquer valor incorpora soluções ótimas para valores menores. Se soubermos que as moedas mínimas para o valor 3 são 1, então uma forma de fazer o valor 6 é usar essa solução mais uma moeda a mais de valor 3.</p>
+<p>Sem DP, precisaríamos tentar todas as combinações possíveis de moedas - um número exponencial de possibilidades. Com DP, construímos a solução sistematicamente:</p>
+<ul>
+<li><strong>Complexidade de tempo</strong>: <code>O(amount × number of coins)</code> em vez de exponencial.</li>
+<li><strong>Complexidade espacial</strong>: <code>O(amount)</code> para o array <code>dp</code>.</li>
+<li><strong>Sem trabalho redundante</strong>: Cada subproblema (encontrar o mínimo de moedas para cada valor) é resolvido exatamente uma vez.</li>
+<li><strong>Resultados reutilizáveis</strong>: Uma vez que sabemos as moedas mínimas para o valor 3, usamos esse conhecimento para todos os valores maiores que podem se beneficiar dele.</li>
+</ul>
+<h3>Quando usar programação dinâmica</h3>
+<p>Programação dinâmica é eficaz quando:</p>
+<ul>
+<li>O problema pode ser dividido em subproblemas sobrepostos.</li>
+<li>O problema apresenta subestrutura ótima.</li>
+<li>Uma solução recursiva ingênua envolveria cálculos repetidos.</li>
+<li>Você precisa otimizar para complexidade de tempo ao custo da complexidade de espaço.</li>
+</ul>
+<p>Padrões comuns de programação dinâmica incluem problemas de otimização (encontrar valores mínimos/máximos), problemas de contagem (número de maneiras de alcançar algo) e problemas de decisão que podem ser divididos em decisões menores.</p>
+<p>A programação dinâmica transforma problemas complexos em problemas gerenciáveis ao armazenar e reutilizar sistematicamente soluções para subproblemas. Compreender essa técnica abre a porta para resolver uma ampla gama de desafios computacionais de forma eficiente.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/221-lecture-understanding-dynamic-programming-js/001-what-is-dynamic-programming-and-what-are-some-common-algorit.md">
+<fieldset class="q"><legend>1.</legend><p>Quais são as duas condições principais que devem estar presentes para que a programação dinâmica seja aplicável?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Execução rápida e baixo uso de memória.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Subproblemas sobrepostos e subestrutura ótima.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Chamadas recursivas e loops iterativos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Memorização e tabulação.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a principal diferença entre as abordagens de memoization e tabulation em programação dinâmica?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>A memoização usa mais memória do que a tabulação.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Tabulação é sempre mais rápida do que memoização.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Memoização é de cima para baixo enquanto tabulação é de baixo para cima.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>A memoização funciona apenas com funções recursivas.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Na implementação ingênua recursiva de subir escadas, qual é a complexidade de tempo e por que ela é ineficiente?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>O(n)</code> porque calcula cada passo uma vez.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>O(n²)</code> porque usa loops aninhados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>O(2^n)</code> porque ele recalcula os mesmos subproblemas várias vezes.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>O(log n)</code> porque ele divide o problema ao meio.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-dynamic-programming-js/what-is-dynamic-programming-and-what-are-some-common-algorithms" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../220-quiz-graph-and-trees-js/001-quiz-graph-and-trees-js.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/221-lecture-understanding-dynamic-programming-js/001-what-is-dynamic-programming-and-what-are-some-common-algorit.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/221-lecture-understanding-dynamic-programming-js/001-what-is-dynamic-programming-and-what-are-some-common-algorit.md" data-next="../222-lab-nth-fibonacci-number-js/001-build-an-nth-fibonacci-number-calculator.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

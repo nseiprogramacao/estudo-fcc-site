@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como funcionam as verificações de saúde e encerramentos suaves no express?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding error handling and health checks <span class="mut">(79 de 112)</span></div><h1>Como funcionam as verificações de saúde e encerramentos suaves no express?</h1><div class="lic"><p>Já se perguntou como manter seu app Express estável e pronto para produção, especialmente quando está sob alta carga ou sendo encerrado?</p>
+<p>É aí que entram as verificações de saúde e os encerramentos suaves. Esses dois padrões ajudam a manter seu app disponível e garantem que ele seja finalizado de forma limpa, sem perder requisições ou corromper dados.</p>
+<p>Vamos explicar.</p>
+<h3>Verificação de integridade no Express</h3>
+<p>Primeiro, o que é uma &quot;verificação de saúde&quot; no Express?</p>
+<p>Uma verificação de saúde é uma rota simples que indica se seu app está ativo e funcionando.</p>
+<p>Por exemplo:</p>
+<pre><code>app.get('/health', (req, res) =&gt; {
+  res.status(200).send('OK')
+})</code></pre>
+<p>Ferramentas como balanceadores de carga ou orquestradores de container — pense em Kubernetes ou AWS Elastic Beanstalk — podem fazer ping nessa rota para decidir se seu app está saudável.</p>
+<p>Se a rota retornar um código de status 200, seu serviço é considerado saudável. Lembrete — um código HTTP 200 significa que está tudo certo!</p>
+<p>Se não responder, o orquestrador pode reiniciar o serviço automaticamente.</p>
+<h3>Encerramento gracioso</h3>
+<p>E o que é um &quot;encerramento suave&quot;?</p>
+<p>Um encerramento suave acontece quando seu app está prestes a parar, como quando um servidor está reiniciando ou uma implantação está ocorrendo.</p>
+<p>Em vez de cortar as conexões imediatamente, você dá tempo para o app terminar o que está fazendo.</p>
+<h3>Como lidar com <code>SIGTERM</code> e <code>SIGINT</code>?</h3>
+<p>No Express, você pode escutar o <code>SIGTERM</code>, que é um sinal do sistema enviado quando um processo deve terminar.</p>
+<p>Aqui está um exemplo:</p>
+<pre><code>process.on('SIGTERM', () =&gt; {
+  server.close(() =&gt; {
+    console.log('Server closed. Cleaning up...')
+    // Close DB connections or other cleanup here
+  })
+})</code></pre>
+<p>Isso diz ao Express para parar de aceitar novas conexões e esperar as existentes terminarem antes de sair.</p>
+<p>Você também deve tratar o <code>SIGINT</code>, que é o sinal enviado quando você pressiona <code>Ctrl</code> + <code>C</code> para parar seu app durante o desenvolvimento local.</p>
+<p>Enquanto o <code>SIGTERM</code> é normalmente usado por orquestradores como Kubernetes em produção, o <code>SIGINT</code> cobre o fluxo de trabalho diário do desenvolvedor. Sem tratá-lo, pressionar <code>Ctrl</code> + <code>C</code> encerra o processo imediatamente, pulando qualquer limpeza que você tenha configurado.</p>
+<p>Como ambos os sinais devem disparar o mesmo comportamento de encerramento suave, os desenvolvedores costumam escutar os dois.</p>
+<h3>Como esses padrões funcionam juntos?</h3>
+<p>Agora, vamos juntar tudo</p>
+<p>Imagine que seu app está rodando em um container. O Kubernetes envia um <code>SIGTERM</code> para desligá-lo para uma atualização.</p>
+<p>Com um encerramento suave básico, seu app para de aceitar novas conexões e finaliza as requisições atuais. Quando todo o trabalho termina, ele desconecta do banco de dados e sai limpo. Sem perda de dados, sem estado corrompido.</p>
+<p>Mas há um problema — o balanceador de carga não sabe que seu app está desligando, então pode continuar enviando tráfego novo para ele. É aí que entra o padrão bônus abaixo.</p>
+<h3>Como marcar o app como não saudável antes do encerramento?</h3>
+<p>Agora, tenho um bônus para você. Vamos ver &quot;marcar o app como não saudável antes do desligamento&quot;.</p>
+<p>Antes de desligar, você pode atualizar seu health check para retornar um código de status <code>503</code>. Assim, o load balancer vê a resposta como não saudável e para de direcionar novo tráfego para seu app durante o período de desligamento, como demonstrado no código abaixo.</p>
+<p>Lembrete: um código de status <code>503</code> significa &quot;Serviço Indisponível&quot;. Ele indica que o servidor está temporariamente incapaz de atender às requisições, que é exatamente o que acontece durante um desligamento gracioso.</p>
+<pre><code>let isShuttingDown = false
+
+app.get('/health', (req, res) =&gt; {
+  if (isShuttingDown) {
+    res.status(503).send('Shutting down')
+  } else {
+    res.status(200).send('OK')
+  }
+})
+
+process.on('SIGTERM', () =&gt; {
+  isShuttingDown = true
+
+  server.close(() =&gt; {
+    console.log('Graceful shutdown complete')
+    // Perform cleanup
+  })
+})</code></pre>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/37-lecture-understanding-error-handling-and-health-checks/004-how-do-health-checks-and-graceful-shutdowns-work-in-express.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o principal propósito de uma rota de verificação de saúde?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Reiniciar o servidor</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Reportar se o app está funcionando corretamente.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Monitorar o tráfego de usuários.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Registrar requisições.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>O que o sinal <code>SIGTERM</code> faz?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Inicia o servidor.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Reinicia o app.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Diz ao app para começar o encerramento.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Envia informações para depuração.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Por que você enviaria uma resposta <code>503</code> do seu health check durante o desligamento?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Para causar um erro.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Para desacelerar as requisições.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Para dizer ao balanceador de carga para parar de enviar tráfego.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Para disparar a coleta de lixo.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-error-handling-and-health-checks/how-do-health-checks-and-graceful-shutdowns-work-in-express" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../37-lecture-understanding-error-handling-and-health-checks/003-how-does-debugging-and-logging-work-in-express.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/37-lecture-understanding-error-handling-and-health-checks/004-how-do-health-checks-and-graceful-shutdowns-work-in-express.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/37-lecture-understanding-error-handling-and-health-checks/004-how-do-health-checks-and-graceful-shutdowns-work-in-express.md" data-next="../38-workshop-build-a-bank-api/001-build-a-bank-api.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

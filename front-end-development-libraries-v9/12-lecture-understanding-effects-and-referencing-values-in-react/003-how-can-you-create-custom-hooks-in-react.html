@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Você Pode Criar Hooks Personalizados em React?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: understanding effects and referencing values in react <span class="mut">(63 de 529)</span></div><h1>Como Você Pode Criar Hooks Personalizados em React?</h1><div class="lic"><p>React fornece muitos hooks embutidos que permitem implementar diferentes funcionalidades em seus projetos. Estes incluem <code>useState</code>, <code>useEffect</code>, <code>useContext</code> e outros.</p>
+<p>Mas às vezes, você precisará adicionar um recurso que nenhum dos hooks embutidos pode ajudar. Felizmente, você pode criar seus próprios hooks personalizados em React.</p>
+<h3>Benefícios dos hooks personalizados</h3>
+<p>Hooks personalizados não são tão complicados quanto podem parecer. São apenas funções reutilizáveis que permitem compartilhar lógica entre múltiplos componentes. Isso significa que reutilização é outro motivo pelo qual você gostaria de criar seu próprio hook.</p>
+<p>Com um hook personalizado, você pode extrair a lógica de qualquer componente que os utilize, como busca de dados, gerenciamento de estado, alternância, efeitos colaterais como verificar o status online ou offline dos usuários e assim por diante.</p>
+<p>Você pode então importar o hook para usar em qualquer componente, assim você pode se concentrar na renderização e apresentação dentro desses componentes. Isso significa menos repetições e menos duplicações, o que significa menos lugares para fazer alterações quando você quiser fazer qualquer atualização.</p>
+<p>Agora, vamos dar uma olhada em como você pode criar seu próprio hook personalizado.</p>
+<h3>Nomeando hooks personalizados</h3>
+<p>No React, todos os hooks embutidos começam com a palavra <code>use</code>, então seu hook personalizado deve seguir a mesma convenção. O nome do seu hook personalizado também deve comunicar claramente o que ele faz.</p>
+<p>Então, se o seu hook personalizado…</p>
+<ul>
+<li>busca dados, você pode chamá-lo de <code>useFetch</code></li>
+<li>ativa e desativa algo, você pode chamá-lo de <code>useToggle</code></li>
+<li>ou se ele implementa debouncing, <code>useDebounce</code> é um bom nome</li>
+</ul>
+<h3>Criando um hook de debounce</h3>
+<p>Vamos supor que você queira criar um hook personalizado para adicionar debounce à sua app.</p>
+<p>Debouncing é uma técnica de programação que limita com que frequência uma função é executada. Funciona esperando até que um usuário pare de realizar uma ação por um período especificado antes de executar a função. Por exemplo, em uma caixa de busca, ao invés de fazer uma chamada de API a cada pressionamento de tecla, o debounce espera até que o usuário pare de digitar por, digamos, 500 milissegundos.</p>
+<p>Para criar um hook customizado de debouncing, você primeiro precisa criar um arquivo <code>useDebounce.jsx</code> ou <code>useDebounce.js</code>. Convencionalmente, arquivos para quaisquer hooks personalizados que você criar são salvos em uma pasta <code>hooks</code>.</p>
+<p>Você pode usar alguns hooks embutidos dentro do seu próprio hook personalizado. Para debouncing, você precisa dos hooks <code>useState</code> e <code>useEffect</code>, então importe-os no topo do seu arquivo:</p>
+<pre><code>import { useState, useEffect } from "react";</code></pre>
+<p>Em seguida, crie uma função <code>useDebounce</code> que recebe <code>value</code> e <code>delay</code> como parâmetros. <code>value</code> é o recurso pelo qual você quer esperar e <code>delay</code> é o período de tempo pelo qual você quer esperar. Como você quer esperar por algum período de tempo, as funções <code>setTimeout</code> e <code>clearTimeout</code> seriam úteis:</p>
+<pre><code>function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() =&gt; {
+    const handler = setTimeout(() =&gt; {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () =&gt; {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
+export { useDebounce };</code></pre>
+<p>O estado <code>debouncedValue</code> mantém e retorna o valor atrasado, que só é atualizado após o período de timeout especificado.</p>
+<p><code>useEffect</code> é onde a mágica realmente acontece. Se você se lembra da lição anterior, qualquer coisa que exista fora do ciclo de renderização do React, como configurar e limpar um timer, é um efeito colateral e você deve usar o hook <code>useEffect</code> para lidar com eles.</p>
+<p>Dentro do hook <code>useEffect</code> aqui, você usa <code>setTimeout</code> para definir o <code>debouncedValue</code>. Você então retorna uma função de limpeza que usa <code>clearTimeout</code> para limpar o timeout anterior sempre que <code>value</code> ou <code>delay</code> mudam, ou o componente é desmontado.</p>
+<h3>Exemplo: usando o hook de debounce</h3>
+<p>Para usar este hook, preparamos um array <code>footballers</code> para filtrar com uma barra de pesquisa simples:</p>
+<pre><code>const footballers = [
+  'Lionel Messi', 'Cristiano Ronaldo', 'Neymar Jr',
+  'Kylian Mbappe', 'Mohamed Salah', 'Sadio Mane',
+  'Kevin De Bruyne', 'Robert Lewandowski', 'Harry Kane',
+  'Sergio Ramos', 'Virgil van Dijk', 'Alisson Becker', 
+  'Joshua Kimmich', 'Manuel Neuer', 'Karim Benzema', 
+  'Thibaut Courtois', 'Eden Hazard', 'Raheem Sterling',
+  'Bruno Fernandes', 'Trent Alexander-Arnold', 'Son Heung-min',
+  'Pierre-Emerick Aubameyang','Sergio Aguero', 'Luis Suarez', 
+  'Luka Modric', 'Casemiro', 'Frenkie de Jong', 'Gerard Pique',
+  'Marc-Andre ter Stegen', 'Keylor Navas', 'Angel Di Maria', 
+  "N'Golo Kante", 'Kai Havertz', 'Timo Werner', 'Hakim Ziyech', 
+  'Christian Pulisic', 'Mason Mount', 'Olivier Giroud', 'Tammy Abraham', 
+  'Kepa Arrizabalaga', 'Ben Chilwell', 'Thiago Silva', 'Kurt Zouma', 
+  'John Terry', 'Didier Drogba', 'Frank Lampard', 'Ashley Cole', 'Petr Cech',
+];
+
+export default footballers;</code></pre>
+<p>E aqui está um componente <code>FootballerSearch</code> que usa o hook <code>useDebounce</code> para atrasar a busca por 1 segundo depois que o usuário para de digitar:</p>
+<pre><code>import { useState, useEffect } from "react";
+import { useDebounce } from "./hooks/useDebounce";
+import footballers from "./footballers";
+
+const FootballerSearch = () =&gt; {
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 1000); // Start searching 1 second after the user stops typing
+
+  useEffect(() =&gt; {
+    if (debouncedQuery) {
+      const results = footballers.filter((footballer) =&gt;
+        footballer.toLowerCase().includes(debouncedQuery.toLowerCase()),
+      );
+      console.log("Search results:", results);
+    } else {
+      console.log("Search results: []");
+    }
+  }, [debouncedQuery]);
+
+  return (
+    &lt;&gt;
+      &lt;h1 style={{ textAlign: "center" }}&gt;Footballer Search App&lt;/h1&gt;
+      &lt;div style={{ textAlign: "center" }}&gt;
+        &lt;input
+          style={{ padding: "0.5rem", width: "30%" }}
+          type="text"
+          value={query}
+          onChange={(e) =&gt; setQuery(e.target.value)}
+          placeholder="Search for a footballer..."
+        /&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+};
+
+export default FootballerSearch;</code></pre>
+<p>Como você pode ver, a variável <code>debouncedQuery</code> é o que inicializa o hook <code>useDebounce</code> com o estado da query (o que o usuário digita) e o delay de 1.000 milissegundos ou 1 segundo. A própria busca é realizada dentro do hook <code>useEffect</code> e os resultados da busca são registrados no console.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/12-lecture-understanding-effects-and-referencing-values-in-react/003-how-can-you-create-custom-hooks-in-react.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é um benefício notável de criar um hook personalizado em React?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Isso faz com que os componentes sejam renderizados mais rapidamente.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Ele permite que você reutilize a lógica em vários componentes.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ele substitui a necessidade de hooks embutidos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele força os componentes a compartilharem o mesmo estado.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a convenção correta de nomenclatura para um custom hook em React?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Deve começar com &quot;<code>use</code>&quot;.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Pode ter qualquer nome.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Deve terminar com &quot;<code>Hook</code>&quot;.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Deve corresponder a um nome de hook embutido.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Como você chamaria um hook personalizado que alterna um valor entre ligado e desligado?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>useSwitch</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>useToggle</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>toggleHook</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>useBoolean</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-understanding-effects-and-referencing-values-in-react/how-can-you-create-custom-hooks-in-react" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../12-lecture-understanding-effects-and-referencing-values-in-react/002-what-are-effects-in-react-and-how-does-the-useeffect-hook-wo.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/12-lecture-understanding-effects-and-referencing-values-in-react/003-how-can-you-create-custom-hooks-in-react.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/12-lecture-understanding-effects-and-referencing-values-in-react/003-how-can-you-create-custom-hooks-in-react.md" data-next="../13-workshop-fruit-search-app/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 0, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

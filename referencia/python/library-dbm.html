@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dbm — Interfaces para “banco de dados” Unix</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-dbm">
+<span id="dbm-interfaces-to-unix-databases"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> — Interfaces para “banco de dados” Unix</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/dbm/__init__.py" rel="noopener" target="_blank">Lib/dbm/__init__.py</a></p>
+<hr class="docutils"/>
+<p class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> is a generic interface to variants of the DBM database:</p>
+<ul class="simple">
+<li><p class="translated"><a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a></p></li>
+<li><p class="translated"><a class="reference internal" href="#module-dbm.gnu" title="dbm.gnu: GNU database manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code></a></p></li>
+<li><p class="translated"><a class="reference internal" href="#module-dbm.ndbm" title="dbm.ndbm: The New Database Manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code></a></p></li>
+</ul>
+<p class="untranslated">If none of these modules are installed, the
+slow-but-simple implementation in module <a class="reference internal" href="#module-dbm.dumb" title="dbm.dumb: Portable implementation of the simple DBM interface."><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code></a> will be used. There
+is a <a class="reference external" href="https://www.jcea.es/programacion/pybsddb.htm" rel="noopener" target="_blank">third party interface</a> to
+the Oracle Berkeley DB.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">None of the underlying modules will automatically shrink the disk space used by
+the database file. However, <a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a>, <a class="reference internal" href="#module-dbm.gnu" title="dbm.gnu: GNU database manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code></a> and <a class="reference internal" href="#module-dbm.dumb" title="dbm.dumb: Portable implementation of the simple DBM interface."><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code></a>
+provide a <code class="xref py py-meth docutils literal notranslate"><span class="pre">reorganize()</span></code> method that can be used for this purpose.</p>
+</div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="dbm.error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dbm.</span></span><span class="sig-name descname"><span class="pre">error</span></span></dt>
+<dd><p class="translated">Uma tupla contendo as exceções que podem ser levantadas por cada um dos módulos suportados, com a única exceção também chamada <a class="reference internal" href="#dbm.error" title="dbm.error"><code class="xref py py-exc docutils literal notranslate"><span class="pre">dbm.error</span></code></a> como o primeiro item — o último é usado quando <code class="xref py py-exc docutils literal notranslate"><span class="pre">dbm.error</span></code> é levantada.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dbm.whichdb">
+<span class="sig-prename descclassname"><span class="pre">dbm.</span></span><span class="sig-name descname"><span class="pre">whichdb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Esta função tenta adivinhar qual dos vários módulos de banco de dados simples disponíveis — <a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a>, <a class="reference internal" href="#module-dbm.gnu" title="dbm.gnu: GNU database manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code></a>, <a class="reference internal" href="#module-dbm.ndbm" title="dbm.ndbm: The New Database Manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code></a> ou <a class="reference internal" href="#module-dbm.dumb" title="dbm.dumb: Portable implementation of the simple DBM interface."><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code></a> — deve ser usado para abrir o arquivo fornecido.</p>
+<p class="translated">Retorna um dos seguintes valores:</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">None</span></code> se o arquivo não puder ser aberto porque está ilegível ou não existe</p></li>
+<li><p class="translated">a string vazia (<code class="docutils literal notranslate"><span class="pre">''</span></code>) se o formato do arquivo não puder ser adivinhado</p></li>
+<li><p class="translated">uma string contendo o nome do módulo necessário, tal como <code class="docutils literal notranslate"><span class="pre">'dbm.ndbm'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'dbm.gnu'</span></code></p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span><em>filename</em> aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dbm.open">
+<span class="sig-prename descclassname"><span class="pre">dbm.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0o666</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um banco de dados e retorna o objeto banco de dados correspondendo.</p>
+<dl class="field-list simple">
+<dt class="field-odd untranslated">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd untranslated"><ul class="simple">
+<li><p><strong>file</strong> (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">path-like object</span></a>) – O arquivo de banco de dados para abrir. Se o arquivo de banco de dados já existe, a função <a class="reference internal" href="#dbm.whichdb" title="dbm.whichdb"><code class="xref py py-func docutils literal notranslate"><span class="pre">whichdb()</span></code></a> é usada para determinar seu tipo e o módulo apropriado é usado; se ele não existir, o primeiro submódulo listado acima que pode ser importado é usado.</p></li>
+<li><p><strong>flag</strong> (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><em>str</em></a>) – <ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'r'</span></code> (padrão): Open existing database for reading only.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'w'</span></code>: Open existing database for reading and writing.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'c'</span></code>: Open database for reading and writing, creating it if it doesn’t exist.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'n'</span></code>: Always create a new, empty database, open for reading and writing.</p></li>
+</ul>
+</p></li>
+<li><p><strong>mode</strong> (<a class="reference internal" href="builtins-functions.html#int" title="int"><em>int</em></a>) – The Unix file access mode of the file (default: octal <code class="docutils literal notranslate"><span class="pre">0o666</span></code>),
+used only when the database has to be created.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span><em>file</em> aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+</dd></dl>
+<p class="translated">O objeto retornado por <a class="reference internal" href="#dbm.open" title="dbm.open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a> oferece suporte à funcionalidade básica de <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mapeamentos</span></a> mutáveis; chaves e seus valores correspondentes podem ser armazenados, recuperados e excluídos, e iteração, o operador <a class="reference internal" href="reference-expressions.html#in"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">in</span></code></a> e os métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">keys()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">clear()</span></code> estão disponíveis. O método <code class="xref py py-meth docutils literal notranslate"><span class="pre">keys()</span></code> retorna uma lista em vez de um objeto de visualização. O método <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> requer dois argumentos.</p>
+<p class="untranslated">Key and values are always stored as <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>. This means that when
+strings are used they are implicitly converted to the default encoding before
+being stored. For detailed information about accepted types, see
+<a class="reference internal" href="#dbm-key-value-types"><span class="std std-ref">Key and value types</span></a>.</p>
+<p class="translated">Estes objetos também oferecem suporte a serem usados em uma instrução <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a>, que vai fechá-los automaticamente quando estiver concluída.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code> and <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> methods are now available for all
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> backends.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Adicionado suporte nativo para o protocolo de gerenciamento de contexto para os objetos retornados por <a class="reference internal" href="#dbm.open" title="dbm.open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Excluir uma chave de um banco de dados somente leitura levanta uma exceção de banco de dados específica do módulo em vez de <a class="reference internal" href="builtins-exceptions.html#KeyError" title="KeyError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span><code class="xref py py-meth docutils literal notranslate"><span class="pre">clear()</span></code> methods are now available for all <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> backends.</p>
+</div>
+<section id="key-and-value-types">
+<span id="dbm-key-value-types"></span><h2 class="untranslated">Key and value types</h2>
+<p class="untranslated">The accepted types for keys and values vary by backend. Keys and values are
+handled the same way, except where noted below:</p>
+<ul class="simple">
+<li><p class="untranslated"><strong>Traditional backends:</strong></p>
+<ul>
+<li><p class="untranslated"><a class="reference internal" href="#module-dbm.gnu" title="dbm.gnu: GNU database manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code></a> and <a class="reference internal" href="#module-dbm.ndbm" title="dbm.ndbm: The New Database Manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code></a>: Accept <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> and <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>
+objects.</p></li>
+<li><p class="untranslated"><a class="reference internal" href="#module-dbm.dumb" title="dbm.dumb: Portable implementation of the simple DBM interface."><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code></a>: Accepts <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> and <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> objects;
+<a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a> is acceptable as a value, but not as a key.</p></li>
+</ul>
+</li>
+<li><p class="untranslated"><strong>SQLite backend</strong> (<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a>): Accepts <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>,
+<a class="reference internal" href="builtins-functions.html#int" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference internal" href="builtins-functions.html#float" title="float"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference internal" href="builtins-functions.html#bool" title="bool"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a>,
+<a class="reference internal" href="builtins-stdtypes.html#memoryview" title="memoryview"><code class="xref py py-class docutils literal notranslate"><span class="pre">memoryview</span></code></a>, and <a class="reference internal" href="https://docs.python.org/pt-br/3/library/array.html#array.array" title="array.array"><code class="xref py py-class docutils literal notranslate"><span class="pre">array.array</span></code></a> objects.</p></li>
+</ul>
+<p class="untranslated"><strong>Storage format:</strong></p>
+<p class="untranslated">All keys and values are stored as <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> objects in the database.
+When retrieving, you’ll always get bytes back, regardless of the original
+type stored.</p>
+<p class="untranslated"><strong>Type conversion examples:</strong></p>
+<ul class="simple">
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">'string'</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'string'</span></code></p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">bytearray(b'data')</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'data'</span></code>
+(<a class="reference internal" href="#module-dbm.dumb" title="dbm.dumb: Portable implementation of the simple DBM interface."><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code></a> and <a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">42</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'42'</span></code> (<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">3.14</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'3.14'</span></code> (<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">True</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'1'</span></code> (<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">False</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'0'</span></code> (<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">memoryview(b'data')</span></code> stored as <code class="docutils literal notranslate"><span class="pre">b'data'</span></code>
+(<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">db['key']</span> <span class="pre">=</span> <span class="pre">array.array('i',</span> <span class="pre">[1,</span> <span class="pre">2,</span> <span class="pre">3])</span></code> stored as bytes (for example, on
+little-endian: <code class="docutils literal notranslate"><span class="pre">b'\x01\x00\x00\x00\x02\x00\x00\x00\x03\x00\x00\x00'</span></code>)
+(<a class="reference internal" href="#module-dbm.sqlite3" title="dbm.sqlite3: SQLite backend for dbm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code></a> only)</p></li>
+</ul>
+<p class="translated">Os seguintes exemplos registram alguns hostnames e um título correspondente, e então exibe o conteúdo do banco de dados:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">dbm</span>
+
+<span class="c1"># Open database, creating it if necessary.</span>
+<span class="k">with</span> <span class="n">dbm</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">'cache'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">)</span> <span class="k">as</span> <span class="n">db</span><span class="p">:</span>
+
+    <span class="c1"># Record some values</span>
+    <span class="n">db</span><span class="p">[</span><span class="sa">b</span><span class="s1">'hello'</span><span class="p">]</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'there'</span>
+    <span class="n">db</span><span class="p">[</span><span class="s1">'www.python.org'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'Python Website'</span>
+    <span class="n">db</span><span class="p">[</span><span class="s1">'www.cnn.com'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'Cable News Network'</span>
+
+    <span class="c1"># Note that the keys are considered bytes now.</span>
+    <span class="k">assert</span> <span class="n">db</span><span class="p">[</span><span class="sa">b</span><span class="s1">'www.python.org'</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'Python Website'</span>
+    <span class="c1"># Notice how the value is now in bytes.</span>
+    <span class="k">assert</span> <span class="n">db</span><span class="p">[</span><span class="s1">'www.cnn.com'</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'Cable News Network'</span>
+
+    <span class="c1"># Often-used methods of the dict interface work too.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'python.org'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'not present'</span><span class="p">))</span>
+
+    <span class="c1"># Storing a non-string key or value behavior depends on the backend:</span>
+    <span class="c1"># - Traditional backends (ndbm, gnu, dumb) will raise a TypeError</span>
+    <span class="c1"># - The sqlite3 backend accepts it and converts to bytes</span>
+    <span class="n">db</span><span class="p">[</span><span class="s1">'www.yahoo.com'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">4</span>
+
+<span class="c1"># db is automatically closed when leaving the with statement.</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/shelve.html#module-shelve" title="shelve: Python object persistence."><code class="xref py py-mod docutils literal notranslate"><span class="pre">shelve</span></code></a></dt><dd><p class="translated">Módulo persistente que armazena dados não-string.</p>
+</dd>
+</dl>
+</div>
+<p class="translated">Os submódulos individuais são descritos nas seções a seguir.</p>
+</section>
+<section id="module-dbm.sqlite3">
+<span id="dbm-sqlite3-sqlite-backend-for-dbm"></span><h2 class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code> — SQLite backend for dbm</h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/dbm/sqlite3.py" rel="noopener" target="_blank">Lib/dbm/sqlite3.py</a></p>
+<hr class="docutils"/>
+<p class="untranslated">This module uses the standard library <a class="reference internal" href="library-sqlite3.html#module-sqlite3" title="sqlite3: A DB-API 2.0 implementation using SQLite 3.x."><code class="xref py py-mod docutils literal notranslate"><span class="pre">sqlite3</span></code></a> module to provide an
+SQLite backend for the <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> module.
+The files created by <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.sqlite3</span></code> can thus be opened by <code class="xref py py-mod docutils literal notranslate"><span class="pre">sqlite3</span></code>,
+or any other SQLite browser, including the SQLite CLI.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: not WASI.</p>
+<p class="translated">Este módulo não funciona ou não está disponível em WebAssembly. Veja <a class="reference internal" href="library-intro.html#wasm-availability"><span class="std std-ref">Plataformas WebAssembly</span></a> para mais informações.</p>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="dbm.sqlite3.open">
+<span class="sig-prename descclassname"><span class="pre">dbm.sqlite3.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0o666</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um banco de dados SQLite.</p>
+<dl class="field-list simple">
+<dt class="field-odd untranslated">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd untranslated"><ul class="simple">
+<li><p><strong>filename</strong> (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">path-like object</span></a>) – O caminho para o banco de dados a ser aberta.</p></li>
+<li><p><strong>flag</strong> (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><em>str</em></a>) – <ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'r'</span></code> (padrão): Open existing database for reading only.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'w'</span></code>: Open existing database for reading and writing.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'c'</span></code>: Open database for reading and writing, creating it if it doesn’t exist.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'n'</span></code>: Always create a new, empty database, open for reading and writing.</p></li>
+</ul>
+</p></li>
+<li><p><strong>mode</strong> – O modo de acesso a arquivos do Unix do arquivo (padrão: octal <code class="docutils literal notranslate"><span class="pre">0o666</span></code>), usado apenas quando o banco de dados tem que ser criado.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="translated">O objeto de banco de dados retornado se comporta de forma semelhante a um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mapeamento</span></a> mutável, mas o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">keys()</span></code> retorna uma lista e o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> requer dois argumentos. Ele também oferece suporte a um gerenciador de contexto de “fechamento” por meio da palavra reservada <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a>.</p>
+<p class="translated">Os seguintes métodos também são fornecidos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.sqlite3.sqlite3.close">
+<span class="sig-prename descclassname"><span class="pre">sqlite3.</span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fecha o banco de dados SQLite.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.sqlite3.sqlite3.reorganize">
+<span class="sig-prename descclassname"><span class="pre">sqlite3.</span></span><span class="sig-name descname"><span class="pre">reorganize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">If you have carried out a lot of deletions and would like to shrink the space
+used on disk, this method will reorganize the database; otherwise, deleted file
+space will be kept and reused as new (key, value) pairs are added.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">While reorganizing, as much as two times the size of the original database is required
+in free disk space. However, be aware that this factor changes for each <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> submodule.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+</dd></dl>
+</section>
+<section id="module-dbm.gnu">
+<span id="dbm-gnu-gnu-database-manager"></span><h2 class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code> — GNU database manager</h2>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/dbm/gnu.py" rel="noopener" target="_blank">Lib/dbm/gnu.py</a></p>
+<hr class="docutils"/>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code> module provides an interface to the <abbr title="GNU dbm">GDBM</abbr>
+library, similar to the <a class="reference internal" href="#module-dbm.ndbm" title="dbm.ndbm: The New Database Manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code></a> module, but with additional
+functionality like crash tolerance.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">The file formats created by <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code> and <a class="reference internal" href="#module-dbm.ndbm" title="dbm.ndbm: The New Database Manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code></a> are incompatible
+and can not be used interchangeably.</p>
+</div>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: not Android, not iOS, not WASI.</p>
+<p class="translated">Este módulo não tem suporte em <a class="reference internal" href="library-intro.html#mobile-availability"><span class="std std-ref">plataformas móveis</span></a> ou <a class="reference internal" href="library-intro.html#wasm-availability"><span class="std std-ref">plataformas WebAssembly</span></a>.</p>
+</div>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Unix.</p>
+</div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="dbm.gnu.error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dbm.gnu.</span></span><span class="sig-name descname"><span class="pre">error</span></span></dt>
+<dd><p class="untranslated">Raised on <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code>-specific errors, such as I/O errors. <a class="reference internal" href="builtins-exceptions.html#KeyError" title="KeyError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a> is
+raised for general mapping errors like specifying an incorrect key.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="dbm.gnu.open_flags">
+<span class="sig-prename descclassname"><span class="pre">dbm.gnu.</span></span><span class="sig-name descname"><span class="pre">open_flags</span></span></dt>
+<dd><p class="translated">Uma sequência de caracteres que o parâmetro <em>flag</em> de <a class="reference internal" href="#dbm.gnu.open" title="dbm.gnu.open"><code class="xref py py-meth docutils literal notranslate"><span class="pre">open()</span></code></a> suporta.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dbm.gnu.open">
+<span class="sig-prename descclassname"><span class="pre">dbm.gnu.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0o666</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um banco de dados GDBM e retorna um objeto <code class="xref py py-class docutils literal notranslate"><span class="pre">gdbm</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd untranslated">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd untranslated"><ul class="simple">
+<li><p><strong>filename</strong> (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">path-like object</span></a>) – O arquivo de banco de dados para abrir.</p></li>
+<li><p><strong>flag</strong> (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><em>str</em></a>) – <ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'r'</span></code> (padrão): Open existing database for reading only.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'w'</span></code>: Open existing database for reading and writing.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'c'</span></code>: Open database for reading and writing, creating it if it doesn’t exist.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'n'</span></code>: Always create a new, empty database, open for reading and writing.</p></li>
+</ul>
+<p class="translated">Os seguintes caracteres adicionais podem ser acrescentados para controlar como o banco de dados é aberto:</p>
+<ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'f'</span></code>: Abre o banco de dados em modo rápido. As gravações no banco de dados não serão sincronizadas.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'s'</span></code>: Modo sincronizado. Alterações no banco de dados serão gravadas imediatamente no arquivo.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'u'</span></code>: Não trava o banco de dados.</p></li>
+</ul>
+<p class="translated">Nem todos os sinalizadores são válidos para todas as versões do GDBM. Veja o membro <a class="reference internal" href="#dbm.gnu.open_flags" title="dbm.gnu.open_flags"><code class="xref py py-data docutils literal notranslate"><span class="pre">open_flags</span></code></a> para uma lista de caracteres de sinalizadores suportados.</p>
+</p></li>
+<li><p><strong>mode</strong> (<a class="reference internal" href="builtins-functions.html#int" title="int"><em>int</em></a>) – The Unix file access mode of the file (default: octal <code class="docutils literal notranslate"><span class="pre">0o666</span></code>),
+used only when the database has to be created.</p></li>
+</ul>
+</dd>
+<dt class="field-even untranslated">Levanta<span class="colon">:</span></dt>
+<dd class="field-even untranslated"><p><a class="reference internal" href="#dbm.gnu.error" title="dbm.gnu.error"><strong>error</strong></a> – Se um argumento <em>flag</em> inválido for passado.</p>
+</dd>
+</dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span><em>filename</em> aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+<p class="translated">Objetos <code class="xref py py-class docutils literal notranslate"><span class="pre">gdbm</span></code> se comportam de forma semelhante aos <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mapeamentos</span></a> mutáveis, mas os métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">items()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">values()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">pop()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">popitem()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> não são suportados, <code class="xref py py-meth docutils literal notranslate"><span class="pre">keys()</span></code> retorna uma lista e o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> requer dois argumentos. Ele também oferece suporte a um gerenciador de contexto de “fechamento” por meio da palavra reservada <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adiciionados os métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Adicionado o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">clear()</span></code>.</p>
+</div>
+<p class="translated">Os seguintes métodos também são fornecidos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.gnu.gdbm.close">
+<span class="sig-prename descclassname"><span class="pre">gdbm.</span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fecha o banco de dados GDBM.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.gnu.gdbm.firstkey">
+<span class="sig-prename descclassname"><span class="pre">gdbm.</span></span><span class="sig-name descname"><span class="pre">firstkey</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">É possível fazer um laço em cada chave no banco de dados usando este método e o método <a class="reference internal" href="#dbm.gnu.gdbm.nextkey" title="dbm.gnu.gdbm.nextkey"><code class="xref py py-meth docutils literal notranslate"><span class="pre">nextkey()</span></code></a>. A travessia é ordenada pelos valores de hash internos do GDBM e não será classificada pelos valores de chave. Este método retorna a chave inicial.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.gnu.gdbm.nextkey">
+<span class="sig-prename descclassname"><span class="pre">gdbm.</span></span><span class="sig-name descname"><span class="pre">nextkey</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna a chave que segue <em>key</em> na travessia. O código a seguir imprime cada chave no banco de dados <code class="docutils literal notranslate"><span class="pre">db</span></code>, sem precisar criar uma lista na memória que contenha todas elas:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">firstkey</span><span class="p">()</span>
+<span class="k">while</span> <span class="n">k</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">nextkey</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.gnu.gdbm.reorganize">
+<span class="sig-prename descclassname"><span class="pre">gdbm.</span></span><span class="sig-name descname"><span class="pre">reorganize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Se você realizou muitas exclusões e gostaria de reduzir o espaço usado pelo arquivo GDBM, esta rotina reorganizará o banco de dados. Objetos <code class="xref py py-class docutils literal notranslate"><span class="pre">gdbm</span></code> não reduzirão o tamanho de um arquivo de banco de dados, exceto usando esta reorganização; caso contrário, o espaço de arquivo excluído será mantido e reutilizado à medida que novos pares (chave, valor) forem adicionados.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">While reorganizing, as much as one time the size of the original database is required
+in free disk space. However, be aware that this factor changes for each <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> submodule.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.gnu.gdbm.sync">
+<span class="sig-prename descclassname"><span class="pre">gdbm.</span></span><span class="sig-name descname"><span class="pre">sync</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Quando o banco de dados é aberto no modo rápido, esse método força a gravação de todos os dados não gravados no disco.</p>
+</dd></dl>
+</dd></dl>
+</section>
+<section id="module-dbm.ndbm">
+<span id="dbm-ndbm-new-database-manager"></span><h2 class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code> — New Database Manager</h2>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/dbm/ndbm.py" rel="noopener" target="_blank">Lib/dbm/ndbm.py</a></p>
+<hr class="docutils"/>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code> module provides an interface to the
+<abbr title="New Database Manager">NDBM</abbr> library.
+This module can be used with the “classic” NDBM interface or the
+<abbr title="GNU dbm">GDBM</abbr> compatibility interface.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">The file formats created by <a class="reference internal" href="#module-dbm.gnu" title="dbm.gnu: GNU database manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code></a> and <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code> are incompatible
+and can not be used interchangeably.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated">A biblioteca NDBM enviada como parte do macOS tem uma limitação não documentada no tamanho dos valores, o que pode resultar em arquivos de banco de dados corrompidos ao armazenar valores maiores que esse limite. Ler esses arquivos corrompidos pode resultar em uma falha grave (falha de segmentação).</p>
+</div>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: not Android, not iOS, not WASI.</p>
+<p class="translated">Este módulo não tem suporte em <a class="reference internal" href="library-intro.html#mobile-availability"><span class="std std-ref">plataformas móveis</span></a> ou <a class="reference internal" href="library-intro.html#wasm-availability"><span class="std std-ref">plataformas WebAssembly</span></a>.</p>
+</div>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Unix.</p>
+</div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="dbm.ndbm.error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dbm.ndbm.</span></span><span class="sig-name descname"><span class="pre">error</span></span></dt>
+<dd><p class="untranslated">Raised on <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.ndbm</span></code>-specific errors, such as I/O errors. <a class="reference internal" href="builtins-exceptions.html#KeyError" title="KeyError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a> is raised
+for general mapping errors like specifying an incorrect key.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="dbm.ndbm.library">
+<span class="sig-prename descclassname"><span class="pre">dbm.ndbm.</span></span><span class="sig-name descname"><span class="pre">library</span></span></dt>
+<dd><p class="translated">Nome da biblioteca de implementação NDBM usada.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dbm.ndbm.open">
+<span class="sig-prename descclassname"><span class="pre">dbm.ndbm.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0o666</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um banco de dados NDBM e retorna um objeto <code class="xref py py-class docutils literal notranslate"><span class="pre">ndbm</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd untranslated">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd untranslated"><ul class="simple">
+<li><p><strong>filename</strong> (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">path-like object</span></a>) – O nome base do arquivo de banco de dados (sem as extensões <code class="file docutils literal notranslate"><span class="pre">.dir</span></code> ou <code class="file docutils literal notranslate"><span class="pre">.pag</span></code>).</p></li>
+<li><p><strong>flag</strong> (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><em>str</em></a>) – <ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'r'</span></code> (padrão): Open existing database for reading only.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'w'</span></code>: Open existing database for reading and writing.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'c'</span></code>: Open database for reading and writing, creating it if it doesn’t exist.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'n'</span></code>: Always create a new, empty database, open for reading and writing.</p></li>
+</ul>
+</p></li>
+<li><p><strong>mode</strong> (<a class="reference internal" href="builtins-functions.html#int" title="int"><em>int</em></a>) – The Unix file access mode of the file (default: octal <code class="docutils literal notranslate"><span class="pre">0o666</span></code>),
+used only when the database has to be created.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span>Aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a> como nome de arquivo.</p>
+</div>
+<p class="translated">Objetos <code class="xref py py-class docutils literal notranslate"><span class="pre">ndbm</span></code> se comportam de forma semelhante aos <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mapeamentos</span></a> mutáveis, mas os métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">items()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">values()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">pop()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">popitem()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">update()</span></code> não são suportados, <code class="xref py py-meth docutils literal notranslate"><span class="pre">keys()</span></code> retorna uma lista e o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> requer dois argumentos. Ele também oferece suporte a um gerenciador de contexto de “fechamento” por meio da palavra reservada <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adiciionados os métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Adicionado o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">clear()</span></code>.</p>
+</div>
+<p class="translated">O seguinte método também é fornecido:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.ndbm.ndbm.close">
+<span class="sig-prename descclassname"><span class="pre">ndbm.</span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fecha o banco de dados NDBM.</p>
+</dd></dl>
+</dd></dl>
+</section>
+<section id="module-dbm.dumb">
+<span id="dbm-dumb-portable-dbm-implementation"></span><h2 class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code> — Portable DBM implementation</h2>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/dbm/dumb.py" rel="noopener" target="_blank">Lib/dbm/dumb.py</a></p>
+<div class="admonition note" id="index-0">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code> module is intended as a last resort fallback for the
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> module when a more robust module is not available. The <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code>
+module is not written for speed and is not nearly as heavily used as the other
+database modules.</p>
+</div>
+<hr class="docutils"/>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code> module provides a persistent <a class="reference internal" href="builtins-stdtypes.html#dict" title="dict"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>-like
+interface which is written entirely in Python.
+Unlike other <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> backends, such as <a class="reference internal" href="#module-dbm.gnu" title="dbm.gnu: GNU database manager"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.gnu</span></code></a>, no
+external library is required.</p>
+<p class="translated">O módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code> define o seguinte:</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="dbm.dumb.error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dbm.dumb.</span></span><span class="sig-name descname"><span class="pre">error</span></span></dt>
+<dd><p class="untranslated">Raised on <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code>-specific errors, such as I/O errors.  <a class="reference internal" href="builtins-exceptions.html#KeyError" title="KeyError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a> is
+raised for general mapping errors like specifying an incorrect key.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dbm.dumb.open">
+<span class="sig-prename descclassname"><span class="pre">dbm.dumb.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'c'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0o666</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um banco de dados <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd untranslated">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd untranslated"><ul class="simple">
+<li><p><strong>filename</strong> – O nome base do arquivo do banco de dados (sem extensões). Um novo banco de dados cria os seguintes arquivos: - <code class="file docutils literal notranslate"><em><span class="pre">filename</span></em><span class="pre">.dat</span></code> - <code class="file docutils literal notranslate"><em><span class="pre">filename</span></em><span class="pre">.dir</span></code></p></li>
+<li><p><strong>flag</strong> (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><em>str</em></a>) – <ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'r'</span></code>: Open existing database for reading only.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'w'</span></code>: Open existing database for reading and writing.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'c'</span></code> (padrão): Open database for reading and writing, creating it if it doesn’t exist.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">'n'</span></code>: Always create a new, empty database, open for reading and writing.</p></li>
+</ul>
+</p></li>
+<li><p><strong>mode</strong> (<a class="reference internal" href="builtins-functions.html#int" title="int"><em>int</em></a>) – The Unix file access mode of the file (default: octal <code class="docutils literal notranslate"><span class="pre">0o666</span></code>),
+used only when the database has to be created.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated">É possível travar o interpretador Python ao carregar um banco de dados com uma entrada suficientemente grande/complexa devido a limitações de profundidade de pilha no compilador AST do Python.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm.dumb</span></code> does not support concurrent read/write access. (Multiple
+simultaneous read accesses are safe.) When a program has the database open
+for writing, no other program should have it open for reading or writing.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span><a class="reference internal" href="#dbm.dumb.open" title="dbm.dumb.open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a> sempre cria um novo banco de dados quando <em>flag</em> é <code class="docutils literal notranslate"><span class="pre">'n'</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Um banco de dados aberto somente leitura se <em>flag</em> for <code class="docutils literal notranslate"><span class="pre">'r'</span></code>. Um banco de dados não é criado se não existir se <em>flag</em> for <code class="docutils literal notranslate"><span class="pre">'r'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'w'</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span><em>filename</em> aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+<p class="translated">O objeto de banco de dados retornado se comporta de forma semelhante a um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mapeamento</span></a> mutável, mas os métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">keys()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">items()</span></code> retornam uma lista e o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">setdefault()</span></code> requer dois argumentos. Ele também oferece suporte a um gerenciador de contexto de “fechamento” por meio da palavra reservada <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a>.</p>
+<p class="translated">Os seguintes métodos também são fornecidos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.dumb.dumbdbm.close">
+<span class="sig-prename descclassname"><span class="pre">dumbdbm.</span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fecha o banco de dados.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.dumb.dumbdbm.reorganize">
+<span class="sig-prename descclassname"><span class="pre">dumbdbm.</span></span><span class="sig-name descname"><span class="pre">reorganize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">If you have carried out a lot of deletions and would like to shrink the space
+used on disk, this method will reorganize the database; otherwise, deleted file
+space will not be reused.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">While reorganizing, no additional free disk space is required. However, be aware
+that this factor changes for each <code class="xref py py-mod docutils literal notranslate"><span class="pre">dbm</span></code> submodule.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dbm.dumb.dumbdbm.sync">
+<span class="sig-prename descclassname"><span class="pre">dumbdbm.</span></span><span class="sig-name descname"><span class="pre">sync</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Sincroniza o diretório no disco e os arquivos de dados. Este método é chamado pelo método <a class="reference internal" href="https://docs.python.org/pt-br/3/library/shelve.html#shelve.Shelf.sync" title="shelve.Shelf.sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">shelve.Shelf.sync()</span></code></a>.</p>
+</dd></dl>
+</dd></dl>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

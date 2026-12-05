@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo de Desenvolvimento do Python</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="python-development-mode">
+<span id="devmode"></span><h1 class="translated">Modo de Desenvolvimento do Python</h1>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.7.</span></p>
+</div>
+<p class="translated">O Modo de Desenvolvimento do Python introduz verificações de tempo de execução adicionais que são muito custosas para serem ativadas por padrão. Não deve ser mais detalhado que o padrão se o código estiver correto; novos avisos são emitidos somente quando um problema é detectado.</p>
+<p class="translated">Ele pode ser ativado usando a opção de linha de comando <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-X"><code class="xref std std-option docutils literal notranslate"><span class="pre">-X</span> <span class="pre">dev</span></code></a> ou configurando a variável de ambiente <span class="target" id="index-12"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONDEVMODE"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONDEVMODE</span></code></a> como <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+<p class="translated">Veja também a <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">compilação de depuração do Python</span></a>.</p>
+<section id="effects-of-the-python-development-mode">
+<h2 class="translated">Efeitos do Modo de Desenvolvimento do Python</h2>
+<p class="translated">A ativação do Modo de Desenvolvimento do Python é semelhante ao comando a seguir, mas com efeitos adicionais descritos abaixo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">PYTHONMALLOC</span><span class="o">=</span><span class="n">debug</span> <span class="n">PYTHONASYNCIODEBUG</span><span class="o">=</span><span class="mi">1</span> <span class="n">python</span> <span class="o">-</span><span class="n">W</span> <span class="n">default</span> <span class="o">-</span><span class="n">X</span> <span class="n">faulthandler</span>
+</pre></div>
+</div>
+<p class="translated">Efeitos do Modo de Desenvolvimento do Python:</p>
+<ul>
+<li><p class="translated">Adiciona o <a class="reference internal" href="library-warnings.html#describing-warning-filters"><span class="std std-ref">filtro de avisos</span></a> <code class="docutils literal notranslate"><span class="pre">default</span></code>. Os seguintes avisos são exibidos:</p>
+<ul class="simple">
+<li><p class="translated"><a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a></p></li>
+<li><p class="translated"><a class="reference internal" href="builtins-exceptions.html#ImportWarning" title="ImportWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImportWarning</span></code></a></p></li>
+<li><p class="translated"><a class="reference internal" href="builtins-exceptions.html#PendingDeprecationWarning" title="PendingDeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PendingDeprecationWarning</span></code></a></p></li>
+<li><p class="translated"><a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a></p></li>
+</ul>
+<p class="translated">Normalmente, os avisos acima são filtrados pelos <a class="reference internal" href="library-warnings.html#describing-warning-filters"><span class="std std-ref">filtros de avisos</span></a> padrão.</p>
+<p class="translated">Ele se comporta como se a opção de linha de comando <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span> <span class="pre">default</span></code></a> fosse usada.</p>
+<p class="translated">Use a opção de linha de comando <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span> <span class="pre">error</span></code></a> ou defina a variável de ambiente <span class="target" id="index-13"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONWARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONWARNINGS</span></code></a> com <code class="docutils literal notranslate"><span class="pre">error</span></code> para tratar avisos como erros.</p>
+</li>
+<li><p class="translated">Instala ganchos de depuração nos alocadores de memória para verificar por:</p>
+<ul class="simple">
+<li><p class="translated">Estouro negativo de buffer</p></li>
+<li><p class="translated">Estouro de buffer</p></li>
+<li><p class="translated">Violação de API de alocador de memória</p></li>
+<li><p class="translated">Uso inseguro da GIL</p></li>
+</ul>
+<p class="translated">Consulte a função C <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/memory.html#c.PyMem_SetupDebugHooks" title="PyMem_SetupDebugHooks"><code class="xref c c-func docutils literal notranslate"><span class="pre">PyMem_SetupDebugHooks()</span></code></a>.</p>
+<p class="translated">Se comporta como se a variável de ambiente <span class="target" id="index-14"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONMALLOC"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONMALLOC</span></code></a> estivesse definida com <code class="docutils literal notranslate"><span class="pre">debug</span></code>.</p>
+<p class="translated">Para habilitar o Modo de Desenvolvimento do Python sem instalar ganchos de depuração nos alocadores de memória, defina a variável de ambiente <span class="target" id="index-15"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONMALLOC"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONMALLOC</span></code></a> como <code class="docutils literal notranslate"><span class="pre">default</span></code>.</p>
+</li>
+<li><p class="translated">Chama <a class="reference internal" href="https://docs.python.org/pt-br/3/library/faulthandler.html#faulthandler.enable" title="faulthandler.enable"><code class="xref py py-func docutils literal notranslate"><span class="pre">faulthandler.enable()</span></code></a> na inicialização do Python para instalar manipuladores para os sinais <a class="reference internal" href="library-signal.html#signal.SIGSEGV" title="signal.SIGSEGV"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGSEGV</span></code></a>, <a class="reference internal" href="library-signal.html#signal.SIGFPE" title="signal.SIGFPE"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGFPE</span></code></a>, <a class="reference internal" href="library-signal.html#signal.SIGABRT" title="signal.SIGABRT"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGABRT</span></code></a>, <a class="reference internal" href="library-signal.html#signal.SIGBUS" title="signal.SIGBUS"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGBUS</span></code></a> e <a class="reference internal" href="library-signal.html#signal.SIGILL" title="signal.SIGILL"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGILL</span></code></a> para despejar o traceback (situação da pilha de execução) do Python no caso de travamento.</p>
+<p class="translated">Ele se comporta como se a opção de linha de comando <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-X"><code class="xref std std-option docutils literal notranslate"><span class="pre">-X</span> <span class="pre">faulthandler</span></code></a> fosse usada ou se a variável de ambiente <span class="target" id="index-16"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONFAULTHANDLER"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONFAULTHANDLER</span></code></a> estivesse definida como <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+</li>
+<li><p class="translated">Ativa o <a class="reference internal" href="https://docs.python.org/pt-br/3/library/asyncio-dev.html#asyncio-debug-mode"><span class="std std-ref">modo de depuração de asyncio</span></a>. Por exemplo, <a class="reference internal" href="library-asyncio.html#module-asyncio" title="asyncio: Asynchronous I/O."><code class="xref py py-mod docutils literal notranslate"><span class="pre">asyncio</span></code></a> verifica as corrotinas que não foram aguardadas (<em>await</em>) e as registra.</p>
+<p class="translated">Ele se comporta como se a variável de ambiente <span class="target" id="index-17"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONASYNCIODEBUG"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONASYNCIODEBUG</span></code></a> estivesse definida como <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+</li>
+<li><p class="translated">Verifica os argumentos <em>encoding</em> e <em>errors</em> para operações de codificação e decodificação de strings. Exemplos: <a class="reference internal" href="builtins-functions.html#open" title="open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#str.encode" title="str.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">str.encode()</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytes.decode" title="bytes.decode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bytes.decode()</span></code></a>.</p>
+<p class="translated">Por padrão, para obter o melhor desempenho, o argumento <em>errors</em> é verificado apenas no primeiro erro de codificação/decodificação, e o argumento <em>encoding</em> às vezes é ignorado para strings vazias.</p>
+</li>
+<li><p class="translated">O destrutor de <a class="reference internal" href="library-io.html#io.IOBase" title="io.IOBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">io.IOBase</span></code></a> registra exceções <code class="docutils literal notranslate"><span class="pre">close()</span></code>.</p></li>
+<li><p class="translated">Define o atributo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags.dev_mode" title="sys.flags.dev_mode"><code class="xref py py-attr docutils literal notranslate"><span class="pre">dev_mode</span></code></a> de <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags" title="sys.flags"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.flags</span></code></a> como <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+<p class="translated">O Modo de Desenvolvimento do Python não ativa o módulo <a class="reference internal" href="library-tracemalloc.html#module-tracemalloc" title="tracemalloc: Trace memory allocations."><code class="xref py py-mod docutils literal notranslate"><span class="pre">tracemalloc</span></code></a> por padrão porque o custo adicional (para desempenho e memória) seria muito grande. A ativação do módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">tracemalloc</span></code> fornece informações adicionais sobre a origem de alguns erros. Por exemplo, <a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a> registra o retorno ao local onde o recurso foi alocado, e um erro de estouro de buffer registra o retorno ao local onde o bloco de memória foi alocado.</p>
+<p class="translated">O Modo de Desenvolvimento do Python não impede que a opção de linha de comando <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-O"><code class="xref std std-option docutils literal notranslate"><span class="pre">-O</span></code></a> remova as instruções <a class="reference internal" href="reference-simple_stmts.html#assert"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">assert</span></code></a> nem configure <a class="reference internal" href="builtins-constants.html#debug__" title="__debug__"><code class="xref py py-const docutils literal notranslate"><span class="pre">__debug__</span></code></a> como <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+<p class="translated">O Modo de Desenvolvimento do Python só pode ser ativado na inicialização do Python. Seu valor pode ser lido de <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags" title="sys.flags"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.flags.dev_mode</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>O destrutor de <a class="reference internal" href="library-io.html#io.IOBase" title="io.IOBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">io.IOBase</span></code></a> agora registra exceções <code class="docutils literal notranslate"><span class="pre">close()</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Os argumentos <em>encoding</em> e <em>errors</em> agora são verificados para operações de codificação e decodificação de strings.</p>
+</div>
+</section>
+<section id="resourcewarning-example">
+<h2 class="translated">Exemplo de ResourceWarning</h2>
+<p class="translated">Exemplo de um script que conta o número de linhas do arquivo texto especificado na linha de comando:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">fp</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">nlines</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">readlines</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">nlines</span><span class="p">)</span>
+    <span class="c1"># O arquivo é fechado implicitamente</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">O script não fecha o arquivo explicitamente. Por padrão, o Python não emite nenhum aviso. Exemplo usando README.txt, que possui 269 linhas:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>script.py<span class="w"> </span>README.txt
+<span class="go">269</span>
+</pre></div>
+</div>
+<p class="translated">A ativação do Modo de Desenvolvimento do Python exibe um aviso <a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a>:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-X<span class="w"> </span>dev<span class="w"> </span>script.py<span class="w"> </span>README.txt
+<span class="go">269</span>
+<span class="go">script.py:10: ResourceWarning: unclosed file &lt;_io.TextIOWrapper name='README.rst' mode='r' encoding='UTF-8'&gt;</span>
+<span class="go">  main()</span>
+<span class="go">ResourceWarning: Enable tracemalloc to get the object allocation traceback</span>
+</pre></div>
+</div>
+<p class="translated">Além disso, ativar <a class="reference internal" href="library-tracemalloc.html#module-tracemalloc" title="tracemalloc: Trace memory allocations."><code class="xref py py-mod docutils literal notranslate"><span class="pre">tracemalloc</span></code></a> mostra a linha em que o arquivo foi aberto:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-X<span class="w"> </span>dev<span class="w"> </span>-X<span class="w"> </span><span class="nv">tracemalloc</span><span class="o">=</span><span class="m">5</span><span class="w"> </span>script.py<span class="w"> </span>README.rst
+<span class="go">269</span>
+<span class="go">script.py:10: ResourceWarning: unclosed file &lt;_io.TextIOWrapper name='README.rst' mode='r' encoding='UTF-8'&gt;</span>
+<span class="go">  main()</span>
+<span class="go">Object allocated at (most recent call last):</span>
+<span class="go">  File "script.py", lineno 10</span>
+<span class="go">    main()</span>
+<span class="go">  File "script.py", lineno 4</span>
+<span class="go">    fp = open(sys.argv[1])</span>
+</pre></div>
+</div>
+<p class="translated">A correção é fechar explicitamente o arquivo. Exemplo usando um gerenciador de contexto:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="c1"># Fecha o arquivo explicitamente ao sair do bloco with</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">as</span> <span class="n">fp</span><span class="p">:</span>
+        <span class="n">nlines</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">readlines</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">nlines</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Não fechar um recurso explicitamente pode deixá-lo aberto por muito mais tempo do que o esperado; isso pode causar problemas graves ao sair do Python. É ruim no CPython, mas é ainda pior no PyPy. Fechar recursos explicitamente torna uma aplicação mais determinística e mais confiável.</p>
+</section>
+<section id="bad-file-descriptor-error-example">
+<h2 class="translated">Exemplo de erro de descritor de arquivo inválido</h2>
+<p class="translated">Script exibindo sua própria primeira linha:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">fp</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
+    <span class="n">firstline</span> <span class="o">=</span> <span class="n">fp</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">firstline</span><span class="o">.</span><span class="n">rstrip</span><span class="p">())</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+    <span class="c1"># O arquivo é fechado explicitamente</span>
+
+<span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">Por padrão, o Python não emite qualquer aviso:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>script.py
+<span class="go">import os</span>
+</pre></div>
+</div>
+<p class="translated">O Modo de Desenvolvimento do Python mostra uma <a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a> e registra um erro “Bad file descriptor” ao finalizar o objeto arquivo:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-X<span class="w"> </span>dev<span class="w"> </span>script.py
+<span class="go">import os</span>
+<span class="go">script.py:10: ResourceWarning: unclosed file &lt;_io.TextIOWrapper name='script.py' mode='r' encoding='UTF-8'&gt;</span>
+<span class="go">  main()</span>
+<span class="go">ResourceWarning: Enable tracemalloc to get the object allocation traceback</span>
+<span class="go">Exception ignored in: &lt;_io.TextIOWrapper name='script.py' mode='r' encoding='UTF-8'&gt;</span>
+<span class="go">Traceback (most recent call last):</span>
+<span class="go">  File "script.py", line 10, in &lt;module&gt;</span>
+<span class="go">    main()</span>
+<span class="go">OSError: [Errno 9] Bad file descriptor</span>
+</pre></div>
+</div>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">os.close(fp.fileno())</span></code> fecha o descritor de arquivo. Quando o finalizador de objeto arquivo tenta fechar o descritor de arquivo novamente, ele falha com o erro <code class="docutils literal notranslate"><span class="pre">Bad</span> <span class="pre">file</span> <span class="pre">descriptor</span></code>. Um descritor de arquivo deve ser fechado apenas uma vez. Na pior das hipóteses, fechá-lo duas vezes pode causar um acidente (consulte <a class="reference external" href="https://bugs.python.org/issue?@action=redirect&amp;bpo=18748" rel="noopener" target="_blank">bpo-18748</a> para um exemplo).</p>
+<p class="translated">A correção é remover a linha <code class="docutils literal notranslate"><span class="pre">os.close(fp.fileno())</span></code> ou abrir o arquivo com <code class="docutils literal notranslate"><span class="pre">closefd=False</span></code>.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

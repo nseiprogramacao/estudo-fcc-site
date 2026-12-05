@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>will-change</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; CSS</div><h1>will-change</h1><div class="lic"><h3>Sumário</h3>
+<p>A propriedade <strong><code>will-change</code></strong> do <a href="../css/index.html">CSS</a> fornece um modo dos autores dizerem aos navegadores sobre que tipo de mudanças devem ser esperadas no elemento, então o navegador pode fazer as otimizações apropriadas com antecedência, antes do elemento ser efetivamente modificado.</p>
+<p>Esses tipos de otimizações podem aumentar a capacidade de resposta de uma página, fazendo o trabalho potencialmente caro antes do tempo antes que eles são realmente necessários.</p>
+<p>O uso adequado dessa propriedade pode ser um pouco complicado:</p>
+<ul>
+<li>_Não aplique will-change em muitos elementos._ O navegador já tenta ao máximo otimizar tudo. Algumas das otimizações mais fortes que podem utilizar o <code>will-change</code> acabam usando muitos recursos da máquina, e quando utilizados em demasia como neste caso, pode fazer a página para retardar o carregamento ou consumir uma grande quantidade de recursos.</li>
+<li>_Use com moderação._ O comportamento normal do navegador para otimizações é fazê-las e depois voltar ao normal. Mas adicionando <code>will-change</code> diretamente no estilo, implica que o elemento alvo está sempre alguns momentos antes da mudança, e o navegador irá manter as otimizações por muito mais tempo do que teria de outra forma. Então é uma boa prática colocar e retirar o <code>will-change</code> usando script antes e depois da mudança ocorrer.</li>
+<li>_Não aplicar will-change em elementos para realizar a otimização prematura._ Se sua página está performando bem, não adicione a propriedade <code>will-change</code> nos elementos apenas para trazer mais velocidade. <code>will-change</code> é entendido como algo para ser usado como último recurso, com o intuito de tentar solucionar problemas de performance . Ele não deve ser usado para antecipar esses possíveis problemas. O uso excessivo do <code>will-change</code> poderá resultar em excessivo uso de memória e causar uma renderização mais complexa enquanto o browser tenta se preparar para uma possível mudança. Isso levará a um pior desempenho.</li>
+<li>_Dê tempo suficiente para trabalhar_. Essa propriedade destina-se como um método para os autores dizerem ao agente do browser sobre como mudarão as properiedades antes disso acontecer. Então o navegador pode escolher como aplicar qualquer otimização requisitada na propriedade antes do tempo da ação acontecer. Isso é importante para dar ao navegador algum tempo para fazer as otimizações. Identifique um jeito de prever as mudanças, e use a proiedade <code>will-change</code> pra isso.</li>
+</ul>
+<h3>Sintaxe</h3>
+<pre><code>/* Valores chave */
+will-change: auto;
+will-change: scroll-position;
+will-change: contents;
+will-change: transform; /* Exemplo de &lt;custom-ident&gt; */
+will-change: opacity; /* Exemplo de &lt;custom-ident&gt; */
+will-change: left, top; /* Exemplo de dois &lt;animateable-feature&gt; */
+
+/* Valores globais */
+will-change: inherit;
+will-change: initial;
+will-change: unset;</code></pre>
+<h4>Valores</h4>
+<ul>
+<li><code>auto</code> — Essa palavra chave não expressa nenhuma intenção em particular; o _user agent_ deve aplicar qualquer otimização como normalmente ocorre.</li>
+</ul>
+<p>O <code>&lt;animateable-feature&gt;</code> pode ser um dos seguintes valores:</p>
+<ul>
+<li><code>scroll-position</code> — Indica que o autor espera que haja uma animação ou mudança na posição do scroll do elemento no futuro.</li>
+<li><code>contents</code> — Indica que o autor espera que haja uma animação ou mudança no conteúdo do elemento no futuro.</li>
+<li><code>&amp;lt;custom-ident&amp;gt;</code> — Indica que o autor espera que haja uma animação ou mudança na propriedade com o nome dado no elemento no futuro. Isso não pode ser um dos seguintes valores: <code>unset</code>, <code>initial</code>, <code>inherit</code>, <code>will-change</code>, <code>auto</code>, <code>scroll-position</code>, or <code>contents</code>. A especificação não define o comportamento de um valor em particular, mas é comum pro <code>transform</code> ser uma camada de composição. O <a href="https://github.com/operasoftware/devopera/pull/330" target="_blank" rel="noopener">Chrome atualmente toma duas ações</a>, dadas as propriedades particulares do CSS: estabelece uma nova camada de composição ou um novo stacking context.</li>
+</ul>
+<h4>Sintaxe formal</h4>
+<h3>Exemplos</h3>
+<pre><code>.sidebar {
+  will-change: transform;
+}</code></pre>
+<p>O exemplo acima adiciona a propriedade <code>will-change</code> diretamente no estilo, o que irá fazer com que o navegador mantenha a otimização em memória por muito mais tempo que o necessário e nós já vimos que isso deve ser evitado. Abaixo outro exemplo mostrando como aplicar o <code>will-change</code> através de script, o que provavelmente é o que você deve fazer na maioria dos casos.</p>
+<pre><code>var el = document.getElementById("element");
+
+// Set will-change quando ocorre hover no elemento
+el.addEventListener("mouseenter", hintBrowser);
+el.addEventListener("animationEnd", removeHint);
+
+function hintBrowser() {
+  // As propriedades otimizáveis que vão mudar no bloco de animações
+  this.style.willChange = "transform, opacity";
+}
+
+function removeHint() {
+  this.style.willChange = "auto";
+}</code></pre>
+<p>Entretanto pode ser apropriado incluir <code>will-change</code> no seu estilo css para uma aplicação que faz _page flips_ quando uma tecla é pressionada como um álbum ou uma apresentação de slides, onde a página é grande e complexa. Isso irá dizer ao navegador para preparar a transição à frente do tempo e aceitar transições entre as páginas assim que a tecla for pressionada.</p>
+<pre><code>.slide {
+  will-change: transform;
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number.isSafeInteger()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Number.isSafeInteger()</h1><div class="lic"><p>O método <strong><code>Number.isSafeInteger()</code></strong> determina se o valor fornecido é seja um número seguro.</p>
+<pre><code>function warn(x) {
+  if (Number.isSafeInteger(x)) {
+    return "Precision safe.";
+  }
+  return "Precision may be lost!";
+}
+
+console.log(warn(Math.pow(2, 53)));
+// Expected output: "Precision may be lost!"
+
+console.log(warn(Math.pow(2, 53) - 1));
+// Expected output: "Precision safe."</code></pre>
+<p>Um inteiro seguro é um inteiro que:</p>
+<ul>
+<li>pode ser representando exatamente como um número IEEE-754 de dupla precisão e</li>
+<li>pode ser representando exatamente como um número IEEE-754</li>
+<p>de precisão dupla e</p>
+<li>cuja representação IEEE-754 não pode ser o resultado do arrendodamento de qualquer outro número inteiro para se ajustar ao IEEE-754.</li>
+</ul>
+<p>Exemplo, <code>253 - 1</code> é um inteiro seguro: pode ser exatamente representado, e nenhum outro numero arredondado existe para ele na represetanção IEEE-754. Em contexto, <code>253</code> _não_ é um inteiro seguro: pode ser representado em IEEE-754, mas um inteiro <code>253 + 1</code> não pode ser diretamente representado em IEEE-754 mas instanciado do arrendamento de <code>253</code> sob arrendamento para o mais próximo e do arrendamento de zero a zero. Os inteiros seguros consistem em todos os inteiros de <code>-(253 - 1)</code> inclusive para <code>253 - 1</code> (sendo ± <code>9007199254740991</code> ou ± 9,007,199,254,740,991).</p>
+<p>A manipulação de valores entre \~9 quadrilhões com precisão total requer o uso de <a href="https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic" target="_blank" rel="noopener">arbitrary precision arithmetic library</a> (biblioteca aritmética de precisão arbitrária). Veja <a href="https://floating-point-gui.de/" target="_blank" rel="noopener">What Every Programmer Needs to Know about Floating Point Arithmetic</a> (o que todo programador precisa saber sobre aritmética de ponto flutuante) para mais informações sobre represetanções de número de ponto flutuante.</p>
+<p>Para números inteiros maiores, considere o uso do tipo <code>BigInt</code>.</p>
+<h3>Sintaxe</h3>
+<pre><code>Number.isSafeInteger(valorTest)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>valorTest</code> — O valor a ser testado pode ser um número inteiro seguro.</li>
+</ul>
+<h4>Retorno</h4>
+<p>Um <code>Boolean</code> indica se o valor fornecido é um número seguro ou não.</p>
+<h3>Exemplos</h3>
+<pre><code>Number.isSafeInteger(3); // true
+Number.isSafeInteger(Math.pow(2, 53)); // false
+Number.isSafeInteger(Math.pow(2, 53) - 1); // true
+Number.isSafeInteger(NaN); // false
+Number.isSafeInteger(Infinity); // false
+Number.isSafeInteger("3"); // false
+Number.isSafeInteger(3.1); // false
+Number.isSafeInteger(3.0); // true</code></pre>
+<h3>Polyfill (caso não exista suporte)</h3>
+<pre><code>Number.isSafeInteger =
+  Number.isSafeInteger ||
+  function (value) {
+    return (
+      Number.isInteger(value) &amp;&amp; Math.abs(value) &lt;= Number.MAX_SAFE_INTEGER
+    );
+  };</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li>O objeto pertence a <code>Number</code></li>
+<li><code>Number.MIN_SAFE_INTEGER</code></li>
+<li><code>Number.MAX_SAFE_INTEGER</code></li>
+<li><code>BigInt</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

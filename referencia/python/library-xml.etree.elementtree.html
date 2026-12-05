@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xml.etree.ElementTree — A API XML ElementTree</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-xml.etree.ElementTree">
+<span id="xml-etree-elementtree-the-elementtree-xml-api"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.etree.ElementTree</span></code> — A API XML ElementTree</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/xml/etree/ElementTree.py" rel="noopener" target="_blank">Lib/xml/etree/ElementTree.py</a></p>
+<hr class="docutils"/>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.etree.ElementTree</span></code> module implements a simple and efficient API
+for parsing and creating XML data.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Este módulo usará uma implementação rápida sempre que disponível.</p>
+</div>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Descontinuado desde a versão 3.3: </span>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.etree.cElementTree</span></code> alias of this module is deprecated.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Se você precisar analisar dados não confiáveis ou não autenticados, consulte <a class="reference internal" href="library-xml.html#xml-security"><span class="std std-ref">Segurança no XML</span></a>.</p>
+</div>
+<section id="tutorial">
+<h2 class="translated">Tutorial</h2>
+<p class="untranslated">This is a short tutorial for using <code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.etree.ElementTree</span></code> (<code class="docutils literal notranslate"><span class="pre">ET</span></code> in
+short).  The goal is to demonstrate some of the building blocks and basic
+concepts of the module.</p>
+<section id="xml-tree-and-elements">
+<h3 class="translated">Árvore e elementos XML</h3>
+<p class="translated">XML é um formato de dados estritamente hierárquico, e a maneira mais natural de representá-lo é como uma árvore. <code class="docutils literal notranslate"><span class="pre">ET</span></code> possui duas classes para esse propósito - <a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a> representa todo o documento XML como uma árvore e <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> representa um único nó desta árvore. Interações com o documento inteiro (ler e escrever de/para arquivos) são frequentemente feitos em nível de <code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code>. Interações com um único elemento XML e seus subelementos são feitos a nível de <code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code> .</p>
+</section>
+<section id="parsing-xml">
+<span id="elementtree-parsing-xml"></span><h3 class="translated">Analisando XML</h3>
+<p class="translated">Usaremos o documento XML fictício <code class="file docutils literal notranslate"><span class="pre">country_data.xml</span></code> como dados de amostra para esta seção:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;data&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Liechtenstein"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank&gt;</span>1<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2008<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>141100<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Austria"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"E"</span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Switzerland"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"W"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Singapore"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank&gt;</span>4<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2011<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>59900<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Malaysia"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"N"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Panama"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank&gt;</span>68<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2011<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>13600<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Costa Rica"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"W"</span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Colombia"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"E"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="nt">&lt;/data&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Nós podemos importar esses dados lendo de um arquivo:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'country_data.xml'</span><span class="p">)</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">getroot</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">Ou diretamente de uma string:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">country_data_as_string</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated"><a class="reference internal" href="#xml.etree.ElementTree.fromstring" title="xml.etree.ElementTree.fromstring"><code class="xref py py-func docutils literal notranslate"><span class="pre">fromstring()</span></code></a> obtém o XML de uma string e armazena em um <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>, que será o elemento raiz dessa árvore. Outras funções de análise sintática podem criar um <a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a>. Cheque a documentação para se certificar sobre qual dado será retornado.</p>
+<p class="translated">Assim como um <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a>, <code class="docutils literal notranslate"><span class="pre">root</span></code> tem uma tag e um dicionário de atributos:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">root</span><span class="o">.</span><span class="n">tag</span>
+<span class="go">'data'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">root</span><span class="o">.</span><span class="n">attrib</span>
+<span class="go">{}</span>
+</pre></div>
+</div>
+<p class="translated">Ele também tem nós filhos sobre os quais nós podemos iterar:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">root</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">country {'name': 'Liechtenstein'}</span>
+<span class="go">country {'name': 'Singapore'}</span>
+<span class="go">country {'name': 'Panama'}</span>
+</pre></div>
+</div>
+<p class="translated">Nós filhos são os mais próximos, e nós podemos acessar nós específicos por índices:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">root</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>
+<span class="go">'2008'</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Nem todos os elementos da entrada XML acabarão como elementos da árvore analisada. Atualmente, este módulo ignora quaisquer comentários XML, instruções de processamento e declarações de tipo de documento na entrada. No entanto, árvores construídas usando a API deste módulo, em vez de serem analisadas a partir de texto XML, podem conter comentários e instruções de processamento; eles serão incluídos ao gerar a saída XML. Uma declaração de tipo de documento pode ser acessada passando uma instância personalizada <a class="reference internal" href="#xml.etree.ElementTree.TreeBuilder" title="xml.etree.ElementTree.TreeBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeBuilder</span></code></a> para o construtor <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a>.</p>
+</div>
+</section>
+<section id="pull-api-for-non-blocking-parsing">
+<span id="elementtree-pull-parsing"></span><h3 class="translated">A API de pull para análise sem bloqueio</h3>
+<p class="translated">A maioria das funções de análise fornecidas por este módulo exigem que todo o documento seja lido de uma só vez antes de retornar qualquer resultado. É possível usar um <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> e alimentar dados nele de forma incremental, mas é uma API de push que chama métodos em um destino da função de retorno, o que é de muito baixo nível e inconveniente para a maioria das necessidades. Às vezes, o que o usuário realmente deseja é ser capaz de analisar XML de forma incremental, sem operações bloqueantes, enquanto desfruta da conveniência de objetos <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> totalmente construídos.</p>
+<p class="translated">A ferramenta mais poderosa para fazer isso é <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser" title="xml.etree.ElementTree.XMLPullParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLPullParser</span></code></a>. Ela não requer uma leitura bloqueante para obter os dados XML e, em vez disso, é alimentada com dados de forma incremental com chamadas de <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser.feed" title="xml.etree.ElementTree.XMLPullParser.feed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">XMLPullParser.feed()</span></code></a>. Para obter os elementos XML analisados, chame <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser.read_events" title="xml.etree.ElementTree.XMLPullParser.read_events"><code class="xref py py-meth docutils literal notranslate"><span class="pre">XMLPullParser.read_events()</span></code></a>. Aqui está um exemplo:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">XMLPullParser</span><span class="p">([</span><span class="s1">'start'</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;mytag&gt;sometext'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">list</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">read_events</span><span class="p">())</span>
+<span class="go">[('start', &lt;Element 'mytag' at 0x7fa66db2be58&gt;)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">' more text&lt;/mytag&gt;'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">event</span><span class="p">,</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">parser</span><span class="o">.</span><span class="n">read_events</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">elem</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="s1">'text='</span><span class="p">,</span> <span class="n">elem</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">end</span>
+<span class="go">mytag text= sometext more text</span>
+</pre></div>
+</div>
+<p class="translated">O caso de uso óbvio são aplicações que operam sem bloqueio, onde os dados XML são recebidos de um soquete ou lidos de forma incremental de algum dispositivo de armazenamento. Nesses casos, leituras bloqueantes são inaceitáveis.</p>
+<p class="untranslated">Because it’s so flexible, <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser" title="xml.etree.ElementTree.XMLPullParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLPullParser</span></code></a> can be inconvenient to use for
+simpler use-cases.  If you don’t mind your application blocking on reading XML
+data but would still like to have incremental parsing capabilities, take a look
+at <a class="reference internal" href="#xml.etree.ElementTree.iterparse" title="xml.etree.ElementTree.iterparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">iterparse()</span></code></a>.</p>
+<p class="untranslated">Note that both parsers build the tree incrementally: it is not freed
+incrementally, so every parsed element is kept until the whole document is
+read.  To keep the memory usage low, get rid of the data which is not needed
+any more.</p>
+<p class="untranslated">If the processed elements are large, it is enough to clear them.
+This works wherever they are in the tree,
+but the emptied elements are left in it:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">event</span><span class="p">,</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">ET</span><span class="o">.</span><span class="n">iterparse</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">elem</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s1">'record'</span><span class="p">:</span>
+        <span class="n">process</span><span class="p">(</span><span class="n">elem</span><span class="p">)</span>
+        <span class="n">elem</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="untranslated">If an element has a large number of children,
+remove the processed children from it:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">event</span><span class="p">,</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">ET</span><span class="o">.</span><span class="n">iterparse</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="p">(</span><span class="s1">'start'</span><span class="p">,</span> <span class="s1">'end'</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">event</span> <span class="o">==</span> <span class="s1">'start'</span> <span class="ow">and</span> <span class="n">elem</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s1">'parent'</span><span class="p">:</span>
+        <span class="n">parent</span> <span class="o">=</span> <span class="n">elem</span>
+    <span class="k">elif</span> <span class="n">event</span> <span class="o">==</span> <span class="s1">'end'</span> <span class="ow">and</span> <span class="n">elem</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s1">'child'</span><span class="p">:</span>
+        <span class="n">process</span><span class="p">(</span><span class="n">elem</span><span class="p">)</span>
+        <span class="n">parent</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">elem</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">These examples are not universal,
+they only give an idea for two common cases.
+If you do not need a tree at all,
+parse with <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> and a custom target instead;
+it is not built then, and nothing has to be removed.</p>
+<p class="translated">Onde o feedback <em>imediato</em> através de eventos é desejado, chamar o método <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser.flush" title="xml.etree.ElementTree.XMLPullParser.flush"><code class="xref py py-meth docutils literal notranslate"><span class="pre">XMLPullParser.flush()</span></code></a> pode ajudar a reduzir o atraso; certifique-se de estudar as notas de segurança relacionadas.</p>
+</section>
+<section id="finding-interesting-elements">
+<h3 class="translated">Encontrando elementos interessantes</h3>
+<p class="translated"><a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> possui alguns métodos úteis que ajudam a iterar recursivamente sobre toda a subárvore abaixo dele (seus filhos, seus filhos e assim por diante). Por exemplo, <a class="reference internal" href="#xml.etree.ElementTree.Element.iter" title="xml.etree.ElementTree.Element.iter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.iter()</span></code></a>:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="s1">'neighbor'</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">neighbor</span><span class="o">.</span><span class="n">attrib</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">{'name': 'Austria', 'direction': 'E'}</span>
+<span class="go">{'name': 'Switzerland', 'direction': 'W'}</span>
+<span class="go">{'name': 'Malaysia', 'direction': 'N'}</span>
+<span class="go">{'name': 'Costa Rica', 'direction': 'W'}</span>
+<span class="go">{'name': 'Colombia', 'direction': 'E'}</span>
+</pre></div>
+</div>
+<p class="translated"><a class="reference internal" href="#xml.etree.ElementTree.Element.findall" title="xml.etree.ElementTree.Element.findall"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.findall()</span></code></a> encontra apenas elementos com uma tag que são filhos diretos do elemento atual. <a class="reference internal" href="#xml.etree.ElementTree.Element.find" title="xml.etree.ElementTree.Element.find"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.find()</span></code></a> encontra o <em>primeiro</em> filho com uma tag específica, e <a class="reference internal" href="#xml.etree.ElementTree.Element.text" title="xml.etree.ElementTree.Element.text"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Element.text</span></code></a> acessa o conteúdo de texto do elemento. <a class="reference internal" href="#xml.etree.ElementTree.Element.get" title="xml.etree.ElementTree.Element.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.get()</span></code></a> acessa os atributos do elemento:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">country</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'country'</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">rank</span> <span class="o">=</span> <span class="n">country</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'rank'</span><span class="p">)</span><span class="o">.</span><span class="n">text</span>
+<span class="gp">... </span>    <span class="n">name</span> <span class="o">=</span> <span class="n">country</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">rank</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">Liechtenstein 1</span>
+<span class="go">Singapore 4</span>
+<span class="go">Panama 68</span>
+</pre></div>
+</div>
+<p class="translated">Uma especificação mais sofisticada de quais elementos procurar é possível usando <a class="reference internal" href="#elementtree-xpath"><span class="std std-ref">XPath</span></a>.</p>
+</section>
+<section id="modifying-an-xml-file">
+<h3 class="translated">Modificando um arquivo XML</h3>
+<p class="translated"><a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a> fornece uma maneira simples de construir documentos XML e escrevê-los em arquivos. O método <a class="reference internal" href="#xml.etree.ElementTree.ElementTree.write" title="xml.etree.ElementTree.ElementTree.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ElementTree.write()</span></code></a> serve para esse propósito.</p>
+<p class="translated">Uma vez criado, um objeto <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> pode ser manipulado alterando diretamente seus campos (como <a class="reference internal" href="#xml.etree.ElementTree.Element.text" title="xml.etree.ElementTree.Element.text"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Element.text</span></code></a>), adicionando e modificando atributos (método <a class="reference internal" href="#xml.etree.ElementTree.Element.set" title="xml.etree.ElementTree.Element.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.set()</span></code></a>), bem como como adicionar novos filhos (por exemplo, com <a class="reference internal" href="#xml.etree.ElementTree.Element.append" title="xml.etree.ElementTree.Element.append"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.append()</span></code></a>).</p>
+<p class="translated">Digamos que queremos adicionar um à classificação de cada país e adicionar um atributo <code class="docutils literal notranslate"><span class="pre">updated</span></code> ao elemento de classificação:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">rank</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="s1">'rank'</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">new_rank</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rank</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="gp">... </span>    <span class="n">rank</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">new_rank</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">rank</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'updated'</span><span class="p">,</span> <span class="s1">'yes'</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'output.xml'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Nosso XML agora se parece com isto:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;data&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Liechtenstein"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank</span><span class="w"> </span><span class="na">updated=</span><span class="s">"yes"</span><span class="nt">&gt;</span>2<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2008<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>141100<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Austria"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"E"</span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Switzerland"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"W"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Singapore"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank</span><span class="w"> </span><span class="na">updated=</span><span class="s">"yes"</span><span class="nt">&gt;</span>5<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2011<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>59900<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Malaysia"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"N"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Panama"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank</span><span class="w"> </span><span class="na">updated=</span><span class="s">"yes"</span><span class="nt">&gt;</span>69<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2011<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>13600<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Costa Rica"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"W"</span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Colombia"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"E"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="nt">&lt;/data&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Podemos remover elementos usando <a class="reference internal" href="#xml.etree.ElementTree.Element.remove" title="xml.etree.ElementTree.Element.remove"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.remove()</span></code></a>. Digamos que queremos remover todos os países com classificação superior a 50:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">country</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'country'</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="c1"># using root.findall() to avoid removal during traversal</span>
+<span class="gp">... </span>    <span class="n">rank</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">country</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'rank'</span><span class="p">)</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">if</span> <span class="n">rank</span> <span class="o">&gt;</span> <span class="mi">50</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">root</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">country</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'output.xml'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Observe que a modificação simultânea durante a iteração pode levar a problemas, assim como ao iterar e modificar listas ou dicionários do Python. Portanto, o exemplo primeiro coleta todos os elementos correspondentes com <code class="docutils literal notranslate"><span class="pre">root.findall()</span></code>, e só então itera sobre a lista de correspondências.</p>
+<p class="translated">Nosso XML agora se parece com isto:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;data&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Liechtenstein"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank</span><span class="w"> </span><span class="na">updated=</span><span class="s">"yes"</span><span class="nt">&gt;</span>2<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2008<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>141100<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Austria"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"E"</span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Switzerland"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"W"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="w">    </span><span class="nt">&lt;country</span><span class="w"> </span><span class="na">name=</span><span class="s">"Singapore"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;rank</span><span class="w"> </span><span class="na">updated=</span><span class="s">"yes"</span><span class="nt">&gt;</span>5<span class="nt">&lt;/rank&gt;</span>
+<span class="w">        </span><span class="nt">&lt;year&gt;</span>2011<span class="nt">&lt;/year&gt;</span>
+<span class="w">        </span><span class="nt">&lt;gdppc&gt;</span>59900<span class="nt">&lt;/gdppc&gt;</span>
+<span class="w">        </span><span class="nt">&lt;neighbor</span><span class="w"> </span><span class="na">name=</span><span class="s">"Malaysia"</span><span class="w"> </span><span class="na">direction=</span><span class="s">"N"</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/country&gt;</span>
+<span class="nt">&lt;/data&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="building-xml-documents">
+<h3 class="translated">Construindo documentos XML</h3>
+<p class="translated">A função <a class="reference internal" href="#xml.etree.ElementTree.SubElement" title="xml.etree.ElementTree.SubElement"><code class="xref py py-func docutils literal notranslate"><span class="pre">SubElement()</span></code></a> também fornece uma maneira conveniente de criar novos subelementos para um determinado elemento:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">Element</span><span class="p">(</span><span class="s1">'a'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">SubElement</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">SubElement</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">SubElement</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s1">'d'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ET</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="go">&lt;a&gt;&lt;b /&gt;&lt;c&gt;&lt;d /&gt;&lt;/c&gt;&lt;/a&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="parsing-xml-with-namespaces">
+<h3 class="translated">Analisando XML com espaços de nomes</h3>
+<p class="translated">Se a entrada XML tiver <a class="reference external" href="https://en.wikipedia.org/wiki/XML_namespace" rel="noopener" target="_blank">espaços de nomes</a>, tags e atributos com prefixos no formato <code class="docutils literal notranslate"><span class="pre">prefixo:algumatag</span></code> serão expandidos para <code class="docutils literal notranslate"><span class="pre">{uri}algumatag</span></code> onde <em>prefixo</em> é substituído pelo <em>URI</em> completo. Além disso, se houver um <a class="reference external" href="https://www.w3.org/TR/xml-names/#defaulting" rel="noopener" target="_blank">espaço de nomes padrão</a>, esse URI completo será anexado a todas as tags não prefixadas.</p>
+<p class="translated">Aqui está um exemplo XML que incorpora dois espaços de nomes, um com o prefixo “fictional” e outro servindo como espaço de nomes padrão:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;actors</span><span class="w"> </span><span class="na">xmlns:fictional=</span><span class="s">"http://characters.example.com"</span>
+<span class="w">        </span><span class="na">xmlns=</span><span class="s">"http://people.example.com"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;actor&gt;</span>
+<span class="w">        </span><span class="nt">&lt;name&gt;</span>John<span class="w"> </span>Cleese<span class="nt">&lt;/name&gt;</span>
+<span class="w">        </span><span class="nt">&lt;fictional:character&gt;</span>Lancelot<span class="nt">&lt;/fictional:character&gt;</span>
+<span class="w">        </span><span class="nt">&lt;fictional:character&gt;</span>Archie<span class="w"> </span>Leach<span class="nt">&lt;/fictional:character&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/actor&gt;</span>
+<span class="w">    </span><span class="nt">&lt;actor&gt;</span>
+<span class="w">        </span><span class="nt">&lt;name&gt;</span>Eric<span class="w"> </span>Idle<span class="nt">&lt;/name&gt;</span>
+<span class="w">        </span><span class="nt">&lt;fictional:character&gt;</span>Sir<span class="w"> </span>Robin<span class="nt">&lt;/fictional:character&gt;</span>
+<span class="w">        </span><span class="nt">&lt;fictional:character&gt;</span>Gunther<span class="nt">&lt;/fictional:character&gt;</span>
+<span class="w">        </span><span class="nt">&lt;fictional:character&gt;</span>Commander<span class="w"> </span>Clement<span class="nt">&lt;/fictional:character&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/actor&gt;</span>
+<span class="nt">&lt;/actors&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Uma maneira de pesquisar e explorar este exemplo XML é adicionar manualmente o URI a cada tag ou atributo no xpath de um <a class="reference internal" href="#xml.etree.ElementTree.Element.find" title="xml.etree.ElementTree.Element.find"><code class="xref py py-meth docutils literal notranslate"><span class="pre">find()</span></code></a> ou <a class="reference internal" href="#xml.etree.ElementTree.Element.findall" title="xml.etree.ElementTree.Element.findall"><code class="xref py py-meth docutils literal notranslate"><span class="pre">findall()</span></code></a>:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">root</span> <span class="o">=</span> <span class="n">fromstring</span><span class="p">(</span><span class="n">xml_text</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">actor</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'{http://people.example.com}actor'</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">actor</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'{http://people.example.com}name'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">actor</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'{http://characters.example.com}character'</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">' |--&gt;'</span><span class="p">,</span> <span class="n">char</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">A melhor maneira de pesquisar o exemplo XML com espaço de nomes é criar um dicionário com seus próprios prefixos e usá-los nas funções de pesquisa:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">ns</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'real_person'</span><span class="p">:</span> <span class="s1">'http://people.example.com'</span><span class="p">,</span>
+      <span class="s1">'role'</span><span class="p">:</span> <span class="s1">'http://characters.example.com'</span><span class="p">}</span>
+
+<span class="k">for</span> <span class="n">actor</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'real_person:actor'</span><span class="p">,</span> <span class="n">ns</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">actor</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'real_person:name'</span><span class="p">,</span> <span class="n">ns</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">actor</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'role:character'</span><span class="p">,</span> <span class="n">ns</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">' |--&gt;'</span><span class="p">,</span> <span class="n">char</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Essas duas abordagens resultam no seguinte:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">John</span> <span class="n">Cleese</span>
+ <span class="o">|--&gt;</span> <span class="n">Lancelot</span>
+ <span class="o">|--&gt;</span> <span class="n">Archie</span> <span class="n">Leach</span>
+<span class="n">Eric</span> <span class="n">Idle</span>
+ <span class="o">|--&gt;</span> <span class="n">Sir</span> <span class="n">Robin</span>
+ <span class="o">|--&gt;</span> <span class="n">Gunther</span>
+ <span class="o">|--&gt;</span> <span class="n">Commander</span> <span class="n">Clement</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="xpath-support">
+<span id="elementtree-xpath"></span><h2 class="translated">Suporte a XPath</h2>
+<p class="translated">Este módulo fornece suporte limitado para <a class="reference external" href="https://www.w3.org/TR/xpath" rel="noopener" target="_blank">expressões XPath</a> para localizar elementos em uma árvore. O objetivo é oferecer suporte a um pequeno subconjunto da sintaxe abreviada; um mecanismo XPath completo está fora do escopo do módulo.</p>
+<section id="example">
+<h3 class="translated">Exemplo</h3>
+<p class="translated">Aqui está um exemplo que demonstra alguns dos recursos XPath do módulo. Estaremos usando o documento XML <code class="docutils literal notranslate"><span class="pre">countrydata</span></code> da seção <a class="reference internal" href="#elementtree-parsing-xml"><span class="std std-ref">Analisando XML</span></a>:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+
+<span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">countrydata</span><span class="p">)</span>
+
+<span class="c1"># Top-level elements</span>
+<span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+
+<span class="c1"># All 'neighbor' grand-children of 'country' children of the top-level</span>
+<span class="c1"># elements</span>
+<span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">"./country/neighbor"</span><span class="p">)</span>
+
+<span class="c1"># Nodes with name='Singapore' that have a 'year' child</span>
+<span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">".//year/..[@name='Singapore']"</span><span class="p">)</span>
+
+<span class="c1"># 'year' nodes that are children of nodes with name='Singapore'</span>
+<span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">".//*[@name='Singapore']/year"</span><span class="p">)</span>
+
+<span class="c1"># All 'neighbor' nodes that are the second child of their parent</span>
+<span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">".//neighbor[2]"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Para XML com espaços de nomes, use a notação qualificada usual <code class="docutils literal notranslate"><span class="pre">{espaço-de-nomes}tag</span></code>:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># All dublin-core "title" tags in the document</span>
+<span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">".//{http://purl.org/dc/elements/1.1/}title"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="supported-xpath-syntax">
+<h3 class="untranslated">Supported XPath syntax</h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Sintaxe</p></th>
+<th class="head"><p class="translated">Significado</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">tag</span></code></p></td>
+<td><p class="untranslated">Selects all child elements with the given tag.
+For example, <code class="docutils literal notranslate"><span class="pre">spam</span></code> selects all child elements
+named <code class="docutils literal notranslate"><span class="pre">spam</span></code>, and <code class="docutils literal notranslate"><span class="pre">spam/egg</span></code> selects all
+grandchildren named <code class="docutils literal notranslate"><span class="pre">egg</span></code> in all children named
+<code class="docutils literal notranslate"><span class="pre">spam</span></code>.  <code class="docutils literal notranslate"><span class="pre">{namespace}*</span></code> selects all tags in the
+given namespace, <code class="docutils literal notranslate"><span class="pre">{*}spam</span></code> selects tags named
+<code class="docutils literal notranslate"><span class="pre">spam</span></code> in any (or no) namespace, and <code class="docutils literal notranslate"><span class="pre">{}*</span></code>
+only selects tags that are not in a namespace.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Support for star-wildcards was added.</p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">*</span></code></p></td>
+<td><p class="untranslated">Selects all child elements, including comments and
+processing instructions.  For example, <code class="docutils literal notranslate"><span class="pre">*/egg</span></code>
+selects all grandchildren named <code class="docutils literal notranslate"><span class="pre">egg</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">.</span></code></p></td>
+<td><p class="untranslated">Selects the current node.  This is mostly useful
+at the beginning of the path, to indicate that it’s
+a relative path.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">//</span></code></p></td>
+<td><p class="untranslated">Selects all subelements, on all levels beneath the
+current  element.  For example, <code class="docutils literal notranslate"><span class="pre">.//egg</span></code> selects
+all <code class="docutils literal notranslate"><span class="pre">egg</span></code> elements in the entire tree.</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">..</span></code></p></td>
+<td><p class="untranslated">Selects the parent element.  Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if the
+path attempts to reach the ancestors of the start
+element (the element <code class="docutils literal notranslate"><span class="pre">find</span></code> was called on).</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[@attrib]</span></code></p></td>
+<td><p class="untranslated">Selects all elements that have the given attribute.</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[@attrib='value']</span></code></p></td>
+<td><p class="untranslated">Selects all elements for which the given attribute
+has the given value.  The value cannot contain
+quotes.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">[@attrib!='value']</span></code></p></td>
+<td><p class="untranslated">Selects all elements for which the given attribute
+does not have the given value. The value cannot
+contain quotes.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.10.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[tag]</span></code></p></td>
+<td><p class="untranslated">Selects all elements that have a child named
+<code class="docutils literal notranslate"><span class="pre">tag</span></code>.  Only immediate children are supported.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[.='text']</span></code></p></td>
+<td><p class="untranslated">Selects all elements whose complete text content,
+including descendants, equals the given <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.7.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">[.!='text']</span></code></p></td>
+<td><p class="untranslated">Selects all elements whose complete text content,
+including descendants, does not equal the given
+<code class="docutils literal notranslate"><span class="pre">text</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.10.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[tag='text']</span></code></p></td>
+<td><p class="untranslated">Selects all elements that have a child named
+<code class="docutils literal notranslate"><span class="pre">tag</span></code> whose complete text content, including
+descendants, equals the given <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">[tag!='text']</span></code></p></td>
+<td><p class="untranslated">Selects all elements that have a child named
+<code class="docutils literal notranslate"><span class="pre">tag</span></code> whose complete text content, including
+descendants, does not equal the given <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.10.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">[position]</span></code></p></td>
+<td><p class="untranslated">Selects all elements that are located at the given
+position.  The position can be either an integer
+(1 is the first position), the expression <code class="docutils literal notranslate"><span class="pre">last()</span></code>
+(for the last position), or a position relative to
+the last position (e.g. <code class="docutils literal notranslate"><span class="pre">last()-1</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+<p class="untranslated">Predicates (expressions within square brackets) must be preceded by a tag
+name, an asterisk, or another predicate.  <code class="docutils literal notranslate"><span class="pre">position</span></code> predicates must be
+preceded by a tag name.</p>
+</section>
+</section>
+<section id="reference">
+<h2 class="translated">Referência</h2>
+<section id="functions">
+<span id="elementtree-functions"></span><h3 class="translated">Funções</h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.canonicalize">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">canonicalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xml_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated"><a class="reference external" href="https://www.w3.org/TR/xml-c14n2/" rel="noopener" target="_blank">C14N 2.0</a> transformation function.</p>
+<p class="untranslated">Canonicalization is a way to normalise XML output in a way that allows
+byte-by-byte comparisons and digital signatures.  It reduces the freedom
+that XML serializers have and instead generates a more constrained XML
+representation.  The main restrictions regard the placement of namespace
+declarations, the ordering of attributes, and ignorable whitespace.</p>
+<p class="untranslated">This function takes an XML data string (<em>xml_data</em>) or a file path or
+file-like object (<em>from_file</em>) as input, converts it to the canonical
+form, and writes it out using the <em>out</em> file(-like) object, if provided,
+or returns it as a text string if not.  The output file receives text,
+not bytes.  It should therefore be opened in text mode with <code class="docutils literal notranslate"><span class="pre">utf-8</span></code>
+encoding.</p>
+<p class="untranslated">Typical uses:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">xml_data</span> <span class="o">=</span> <span class="s2">"&lt;root&gt;...&lt;/root&gt;"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">canonicalize</span><span class="p">(</span><span class="n">xml_data</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"c14n_output.xml"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">out_file</span><span class="p">:</span>
+    <span class="n">canonicalize</span><span class="p">(</span><span class="n">xml_data</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out_file</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"c14n_output.xml"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">out_file</span><span class="p">:</span>
+    <span class="n">canonicalize</span><span class="p">(</span><span class="n">from_file</span><span class="o">=</span><span class="s2">"inputfile.xml"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out_file</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">As <em>options</em> de configuração são as seguintes:</p>
+<ul class="simple">
+<li><p class="untranslated"><em>with_comments</em>: set to true to include comments (default: false)</p></li>
+<li><p class="untranslated"><em>strip_text</em>: set to true to strip whitespace before and after text content
+(default: false)</p></li>
+<li><p class="untranslated"><em>rewrite_prefixes</em>: set to true to replace namespace prefixes by “n{number}”
+(default: false)</p></li>
+<li><p class="untranslated"><em>qname_aware_tags</em>: a set of qname aware tag names in which prefixes
+should be replaced in text content (default: empty)</p></li>
+<li><p class="untranslated"><em>qname_aware_attrs</em>: a set of qname aware attribute names in which prefixes
+should be replaced in text content (default: empty)</p></li>
+<li><p class="untranslated"><em>exclude_attrs</em>: a set of attribute names that should not be serialised</p></li>
+<li><p class="untranslated"><em>exclude_tags</em>: a set of tag names that should not be serialised</p></li>
+</ul>
+<p class="untranslated">In the option list above, “a set” refers to any collection or iterable of
+strings, no ordering is expected.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Comment">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">Comment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Comment element factory.  This factory function creates a special element
+that will be serialized as an XML comment by the standard serializer.
+<em>text</em> is a string containing the comment string.
+Returns an element instance representing a comment.</p>
+<p class="untranslated">Note that <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> skips over comments in the input
+instead of creating comment objects for them. An <a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a> will
+only contain comment nodes if they have been inserted into to
+the tree using one of the <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> methods.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.dump">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">dump</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elem</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Writes an element tree or element structure to sys.stdout.  This function
+should be used for debugging only.</p>
+<p class="untranslated">The exact output format is implementation dependent.  In this version, it’s
+written as an ordinary XML file.</p>
+<p class="untranslated"><em>elem</em> is an element tree or an individual element.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>The <code class="xref py py-func docutils literal notranslate"><span class="pre">dump()</span></code> function now preserves the attribute order specified
+by the user.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.fromstring">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">fromstring</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parses an XML section from a string constant.  Same as <a class="reference internal" href="#xml.etree.ElementTree.XML" title="xml.etree.ElementTree.XML"><code class="xref py py-func docutils literal notranslate"><span class="pre">XML()</span></code></a>.  <em>text</em>
+is a string containing XML data.  <em>parser</em> is an optional parser instance.
+If not given, the standard <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> parser is used.
+Returns an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.fromstringlist">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">fromstringlist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sequence</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parses an XML document from a sequence of string fragments.  <em>sequence</em> is a
+list or other sequence containing XML data fragments.  <em>parser</em> is an
+optional parser instance.  If not given, the standard <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a>
+parser is used.  Returns an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.indent">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">indent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'</span>  <span class="pre">'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Appends whitespace to the subtree to indent the tree visually.
+This can be used to generate pretty-printed XML output.
+<em>tree</em> can be an Element or ElementTree.  <em>space</em> is the whitespace
+string that will be inserted for each indentation level, two space
+characters by default.  For indenting partial subtrees inside of an
+already indented tree, pass the initial indentation level as <em>level</em>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.9.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.iselement">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">iselement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Check if an object appears to be a valid element object.  <em>element</em> is an
+element instance.  Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if this is an element object.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.iterparse">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">iterparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">events</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parses an XML section into an element tree incrementally, and reports what’s
+going on to the user.  <em>source</em> is a filename or <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">file object</span></a>
+containing XML data.  <em>events</em> is a sequence of events to report back.  The
+supported events are the strings <code class="docutils literal notranslate"><span class="pre">"start"</span></code>, <code class="docutils literal notranslate"><span class="pre">"end"</span></code>, <code class="docutils literal notranslate"><span class="pre">"comment"</span></code>,
+<code class="docutils literal notranslate"><span class="pre">"pi"</span></code>, <code class="docutils literal notranslate"><span class="pre">"start-ns"</span></code> and <code class="docutils literal notranslate"><span class="pre">"end-ns"</span></code>
+(the “ns” events are used to get detailed namespace
+information).  If <em>events</em> is omitted, only <code class="docutils literal notranslate"><span class="pre">"end"</span></code> events are reported.
+<em>parser</em> is an optional parser instance.
+If not given, the standard <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> parser is used.
+<em>parser</em> must be an instance of <code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code> or its subclass
+and can only use the default <a class="reference internal" href="#xml.etree.ElementTree.TreeBuilder" title="xml.etree.ElementTree.TreeBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeBuilder</span></code></a> as a target.
+Returns an <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterator"><span class="xref std std-term">iterator</span></a> providing <code class="docutils literal notranslate"><span class="pre">(event,</span> <span class="pre">elem)</span></code> pairs;
+it has a <code class="docutils literal notranslate"><span class="pre">root</span></code> attribute that references the root element of the
+resulting XML tree once <em>source</em> is fully read.
+The iterator has the <code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code> method that closes the internal
+file object if <em>source</em> is a filename.</p>
+<p class="untranslated">Note that while <code class="xref py py-func docutils literal notranslate"><span class="pre">iterparse()</span></code> builds the tree incrementally, it issues
+blocking reads on <em>source</em> (or the file it names).  As such, it’s unsuitable
+for applications where blocking reads can’t be made.  For fully non-blocking
+parsing, see <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser" title="xml.etree.ElementTree.XMLPullParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLPullParser</span></code></a>.</p>
+<p class="untranslated">The tree is only built incrementally, it is not freed incrementally:
+every parsed element is kept until the whole document is read.
+See <a class="reference internal" href="#elementtree-pull-parsing"><span class="std std-ref">A API de pull para análise sem bloqueio</span></a> for how to keep the memory usage low.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated"><code class="xref py py-func docutils literal notranslate"><span class="pre">iterparse()</span></code> only guarantees that it has seen the “&gt;” character of a
+starting tag when it emits a “start” event, so the attributes are defined,
+but the contents of the text and tail attributes are undefined at that
+point.  The same applies to the element children; they may or may not be
+present.</p>
+<p class="untranslated">If you need a fully populated element, look for “end” events instead.</p>
+</div>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Descontinuado desde a versão 3.4: </span>O argumento <em>parser</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Os eventos <code class="docutils literal notranslate"><span class="pre">comment</span></code> e <code class="docutils literal notranslate"><span class="pre">pi</span></code> foram adicionados.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Added the <code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code> method.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>A <a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a> is now emitted if the iterator opened a file
+and is not explicitly closed.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.parse">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">parse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parses an XML section into an element tree.  <em>source</em> is a filename or file
+object containing XML data.  <em>parser</em> is an optional parser instance.  If
+not given, the standard <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> parser is used.  Returns an
+<a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a> instance.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ProcessingInstruction">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">ProcessingInstruction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">PI element factory.  This factory function creates a special element that
+will be serialized as an XML processing instruction.  <em>target</em> is a string
+containing the PI target.  <em>text</em> is a string containing the PI contents, if
+given.  Returns an element instance, representing a processing instruction.</p>
+<p class="untranslated">Note that <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> skips over processing instructions
+in the input instead of creating PI objects for them. An
+<a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a> will only contain processing instruction nodes if
+they have been inserted into to the tree using one of the
+<a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> methods.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.register_namespace">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">register_namespace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uri</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Registers a namespace prefix.  The registry is global, and any existing
+mapping for either the given prefix or the namespace URI will be removed.
+<em>prefix</em> is a namespace prefix.  <em>uri</em> is a namespace uri.  Tags and
+attributes in this namespace will be serialized with the given prefix, if at
+all possible.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.SubElement">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">SubElement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrib</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Subelement factory.  This function creates an element instance, and appends
+it to an existing element.</p>
+<p class="untranslated"><em>parent</em> is the parent element.  <em>tag</em> is
+the subelement name.  <em>attrib</em> is an optional dictionary, containing element
+attributes.  <em>extra</em> contains additional attributes, given as keyword
+arguments.  Returns an element instance.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span><em>attrib</em> can now be a <a class="reference internal" href="builtins-stdtypes.html#frozendict" title="frozendict"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozendict</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span><em>parent</em> and <em>tag</em> are now positional-only parameters.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.tostring">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">tostring</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'us-ascii'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'xml'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">xml_declaration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_namespace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_empty_elements</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Generates a string representation of an XML element, including all
+subelements.  <em>element</em> is an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.  <em>encoding</em> <a class="footnote-reference brackets" href="#id9" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> is
+the output encoding (default is US-ASCII).  Use <code class="docutils literal notranslate"><span class="pre">encoding="unicode"</span></code> to
+generate a Unicode string (otherwise, a bytestring is generated).  <em>method</em>
+is either <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>, <code class="docutils literal notranslate"><span class="pre">"html"</span></code> or <code class="docutils literal notranslate"><span class="pre">"text"</span></code> (default is <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>).
+<em>xml_declaration</em>, <em>default_namespace</em> and <em>short_empty_elements</em> has the same
+meaning as in <a class="reference internal" href="#xml.etree.ElementTree.ElementTree.write" title="xml.etree.ElementTree.ElementTree.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ElementTree.write()</span></code></a>. Returns an (optionally) encoded string
+containing the XML data.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Foi adicionado o parâmetro <em>short_empty_elements</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Added the <em>xml_declaration</em> and <em>default_namespace</em> parameters.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>The <code class="xref py py-func docutils literal notranslate"><span class="pre">tostring()</span></code> function now preserves the attribute order
+specified by the user.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.tostringlist">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">tostringlist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'us-ascii'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'xml'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">xml_declaration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_namespace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_empty_elements</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Generates a string representation of an XML element, including all
+subelements.  <em>element</em> is an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.  <em>encoding</em> <a class="footnote-reference brackets" href="#id9" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> is
+the output encoding (default is US-ASCII).  Use <code class="docutils literal notranslate"><span class="pre">encoding="unicode"</span></code> to
+generate a Unicode string (otherwise, a bytestring is generated).  <em>method</em>
+is either <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>, <code class="docutils literal notranslate"><span class="pre">"html"</span></code> or <code class="docutils literal notranslate"><span class="pre">"text"</span></code> (default is <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>).
+<em>xml_declaration</em>, <em>default_namespace</em> and <em>short_empty_elements</em> has the same
+meaning as in <a class="reference internal" href="#xml.etree.ElementTree.ElementTree.write" title="xml.etree.ElementTree.ElementTree.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ElementTree.write()</span></code></a>. Returns a list of (optionally) encoded
+strings containing the XML data. It does not guarantee any specific sequence,
+except that <code class="docutils literal notranslate"><span class="pre">b"".join(tostringlist(element))</span> <span class="pre">==</span> <span class="pre">tostring(element)</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Foi adicionado o parâmetro <em>short_empty_elements</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Added the <em>xml_declaration</em> and <em>default_namespace</em> parameters.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>The <code class="xref py py-func docutils literal notranslate"><span class="pre">tostringlist()</span></code> function now preserves the attribute order
+specified by the user.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XML">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">XML</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parses an XML section from a string constant.  This function can be used to
+embed “XML literals” in Python code.  <em>text</em> is a string containing XML
+data.  <em>parser</em> is an optional parser instance.  If not given, the standard
+<a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> parser is used.  Returns an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLID">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">XMLID</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parses an XML section from a string constant, and also returns a dictionary
+which maps from element id:s to elements.  <em>text</em> is a string containing XML
+data.  <em>parser</em> is an optional parser instance.  If not given, the standard
+<a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> parser is used.  Returns a tuple containing an
+<a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance and a dictionary.</p>
+</dd></dl>
+</section>
+</section>
+<section id="xinclude-support">
+<span id="elementtree-xinclude"></span><h2 class="translated">Suporte a XInclude</h2>
+<p class="untranslated">This module provides limited support for
+<a class="reference external" href="https://www.w3.org/TR/xinclude/" rel="noopener" target="_blank">XInclude directives</a>, via the <a class="reference internal" href="#module-xml.etree.ElementInclude" title="xml.etree.ElementInclude"><code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.etree.ElementInclude</span></code></a> helper module.  This module can be used to insert subtrees and text strings into element trees, based on information in the tree.</p>
+<section id="id3">
+<h3 class="translated">Exemplo</h3>
+<p class="untranslated">Here’s an example that demonstrates use of the XInclude module. To include an XML document in the current document, use the <code class="docutils literal notranslate"><span class="pre">{http://www.w3.org/2001/XInclude}include</span></code> element and set the <strong>parse</strong> attribute to <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>, and use the <strong>href</strong> attribute to specify the document to include.</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;document</span><span class="w"> </span><span class="na">xmlns:xi=</span><span class="s">"http://www.w3.org/2001/XInclude"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;xi:include</span><span class="w"> </span><span class="na">href=</span><span class="s">"source.xml"</span><span class="w"> </span><span class="na">parse=</span><span class="s">"xml"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/document&gt;</span>
+</pre></div>
+</div>
+<p class="untranslated">By default, the <strong>href</strong> attribute is treated as a file name. You can use custom loaders to override this behaviour. Also note that the standard helper does not support XPointer syntax.</p>
+<p class="untranslated">To process this file, load it as usual, and pass the root element to the
+<a class="reference internal" href="#module-xml.etree.ElementInclude" title="xml.etree.ElementInclude"><code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.etree.ElementInclude</span></code></a> module:</p>
+<div class="untranslated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementTree</span><span class="p">,</span> <span class="n">ElementInclude</span>
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"document.xml"</span><span class="p">)</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">getroot</span><span class="p">()</span>
+
+<span class="n">ElementInclude</span><span class="o">.</span><span class="n">include</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">The ElementInclude module replaces the <code class="docutils literal notranslate"><span class="pre">{http://www.w3.org/2001/XInclude}include</span></code> element with the root element from the <strong>source.xml</strong> document. The result might look something like this:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;document</span><span class="w"> </span><span class="na">xmlns:xi=</span><span class="s">"http://www.w3.org/2001/XInclude"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;para&gt;</span>This<span class="w"> </span>is<span class="w"> </span>a<span class="w"> </span>paragraph.<span class="nt">&lt;/para&gt;</span>
+<span class="nt">&lt;/document&gt;</span>
+</pre></div>
+</div>
+<p class="untranslated">If the <strong>parse</strong> attribute is omitted, it defaults to “xml”. The href attribute is required.</p>
+<p class="untranslated">To include a text document, use the <code class="docutils literal notranslate"><span class="pre">{http://www.w3.org/2001/XInclude}include</span></code> element, and set the <strong>parse</strong> attribute to “text”:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="nt">&lt;document</span><span class="w"> </span><span class="na">xmlns:xi=</span><span class="s">"http://www.w3.org/2001/XInclude"</span><span class="nt">&gt;</span>
+<span class="w">  </span>Copyright<span class="w"> </span>(c)<span class="w"> </span><span class="nt">&lt;xi:include</span><span class="w"> </span><span class="na">href=</span><span class="s">"year.txt"</span><span class="w"> </span><span class="na">parse=</span><span class="s">"text"</span><span class="w"> </span><span class="nt">/&gt;</span>.
+<span class="nt">&lt;/document&gt;</span>
+</pre></div>
+</div>
+<p class="untranslated">The result might look something like:</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;document</span><span class="w"> </span><span class="na">xmlns:xi=</span><span class="s">"http://www.w3.org/2001/XInclude"</span><span class="nt">&gt;</span>
+<span class="w">  </span>Copyright<span class="w"> </span>(c)<span class="w"> </span>2003.
+<span class="nt">&lt;/document&gt;</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id4">
+<h2 class="translated">Referência</h2>
+<section id="elementinclude-functions">
+<span id="id5"></span><h3 class="translated">Funções</h3>
+<dl class="py function" id="module-xml.etree.ElementInclude">
+<dt class="sig sig-object py" id="xml.etree.ElementInclude.default_loader">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementInclude.</span></span><span class="sig-name descname"><span class="pre">default_loader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">href</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parse</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Default loader. This default loader reads an included resource from disk.
+<em>href</em> is a URL.  <em>parse</em> is for parse mode either “xml” or “text”.
+<em>encoding</em> is an optional text encoding.  If not given, encoding is <code class="docutils literal notranslate"><span class="pre">utf-8</span></code>.
+Returns the expanded resource.
+If the parse mode is <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>, this is an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.
+If the parse mode is <code class="docutils literal notranslate"><span class="pre">"text"</span></code>, this is a string.
+If the loader fails, it can return <code class="docutils literal notranslate"><span class="pre">None</span></code> or raise an exception.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="xml.etree.ElementInclude.include">
+<span class="sig-prename descclassname"><span class="pre">xml.etree.ElementInclude.</span></span><span class="sig-name descname"><span class="pre">include</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loader</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">This function expands XInclude directives in-place in tree pointed by <em>elem</em>.
+<em>elem</em> is either the root <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> or an
+<a class="reference internal" href="#xml.etree.ElementTree.ElementTree" title="xml.etree.ElementTree.ElementTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElementTree</span></code></a> instance to find such element.
+<em>loader</em> is an optional resource loader.  If omitted, it defaults to <a class="reference internal" href="#xml.etree.ElementInclude.default_loader" title="xml.etree.ElementInclude.default_loader"><code class="xref py py-func docutils literal notranslate"><span class="pre">default_loader()</span></code></a>.
+If given, it should be a callable that implements the same interface as
+<code class="xref py py-func docutils literal notranslate"><span class="pre">default_loader()</span></code>.  <em>base_url</em> is base URL of the original file, to resolve
+relative include file references.  <em>max_depth</em> is the maximum number of recursive
+inclusions.  Limited to reduce the risk of malicious content explosion.
+Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to disable the limitation.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Added the <em>base_url</em> and <em>max_depth</em> parameters.</p>
+</div>
+</dd></dl>
+</section>
+<section id="element-objects">
+<span id="elementtree-element-objects"></span><h3 class="untranslated">Element Objects</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">Element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrib</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Element class.  This class defines the Element interface, and provides a
+reference implementation of this interface.</p>
+<p class="untranslated"><em>tag</em> is the element name.  <em>attrib</em> is
+an optional dictionary, containing element attributes.  <em>extra</em> contains
+additional attributes, given as keyword arguments.</p>
+<p class="untranslated">The element name and the attribute names and values are strings or
+<a class="reference internal" href="#xml.etree.ElementTree.QName" title="xml.etree.ElementTree.QName"><code class="xref py py-class docutils literal notranslate"><span class="pre">QName</span></code></a> instances, and the text and the tail are strings or
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.
+The element name can also be <a class="reference internal" href="#xml.etree.ElementTree.Comment" title="xml.etree.ElementTree.Comment"><code class="xref py py-func docutils literal notranslate"><span class="pre">Comment()</span></code></a> or
+<a class="reference internal" href="#xml.etree.ElementTree.ProcessingInstruction" title="xml.etree.ElementTree.ProcessingInstruction"><code class="xref py py-func docutils literal notranslate"><span class="pre">ProcessingInstruction()</span></code></a>, which are used for special elements.
+If it is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the element itself is not serialized: only its text
+and its children are written, and its attributes are ignored.
+This can be used for a fragment which contains several elements.
+With <code class="docutils literal notranslate"><span class="pre">method="html"</span></code> the attribute value can also be <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+which produces an empty attribute (such as <code class="docutils literal notranslate"><span class="pre">checked</span></code>).
+Other objects can be stored in the tree, but they cannot be serialized.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span><em>attrib</em> can now be a <a class="reference internal" href="builtins-stdtypes.html#frozendict" title="frozendict"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozendict</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span><em>tag</em> is now a positional-only parameter.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.tag">
+<span class="sig-name descname"><span class="pre">tag</span></span></dt>
+<dd><p class="untranslated">A string identifying what kind of data this element represents (the
+element type, in other words).</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.text">
+<span class="sig-name descname"><span class="pre">text</span></span></dt>
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.tail">
+<span class="sig-name descname"><span class="pre">tail</span></span></dt>
+<dd><p class="untranslated">These attributes can be used to hold additional data associated with
+the element.  Their values are usually strings but may be any
+application-specific object.  If the element is created from
+an XML file, the <em>text</em> attribute holds either the text between
+the element’s start tag and its first child or end tag, or <code class="docutils literal notranslate"><span class="pre">None</span></code>, and
+the <em>tail</em> attribute holds either the text between the element’s
+end tag and the next tag, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.  For the XML data</p>
+<div class="untranslated highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;a&gt;&lt;b&gt;</span>1<span class="nt">&lt;c&gt;</span>2<span class="nt">&lt;d/&gt;</span>3<span class="nt">&lt;/c&gt;&lt;/b&gt;</span>4<span class="nt">&lt;/a&gt;</span>
+</pre></div>
+</div>
+<p class="untranslated">the <em>a</em> element has <code class="docutils literal notranslate"><span class="pre">None</span></code> for both <em>text</em> and <em>tail</em> attributes,
+the <em>b</em> element has <em>text</em> <code class="docutils literal notranslate"><span class="pre">"1"</span></code> and <em>tail</em> <code class="docutils literal notranslate"><span class="pre">"4"</span></code>,
+the <em>c</em> element has <em>text</em> <code class="docutils literal notranslate"><span class="pre">"2"</span></code> and <em>tail</em> <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+and the <em>d</em> element has <em>text</em> <code class="docutils literal notranslate"><span class="pre">None</span></code> and <em>tail</em> <code class="docutils literal notranslate"><span class="pre">"3"</span></code>.</p>
+<p class="untranslated">To collect the inner text of an element, see <a class="reference internal" href="#xml.etree.ElementTree.Element.itertext" title="xml.etree.ElementTree.Element.itertext"><code class="xref py py-meth docutils literal notranslate"><span class="pre">itertext()</span></code></a>, for
+example <code class="docutils literal notranslate"><span class="pre">"".join(element.itertext())</span></code>.</p>
+<p class="untranslated">Applications may store arbitrary objects in these attributes.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.attrib">
+<span class="sig-name descname"><span class="pre">attrib</span></span></dt>
+<dd><p class="untranslated">A dictionary containing the element’s attributes.  Note that while the
+<em>attrib</em> value is always a real mutable Python dictionary, an ElementTree
+implementation may choose to use another internal representation, and
+create the dictionary only if someone asks for it.  To take advantage of
+such implementations, use the dictionary methods below whenever possible.</p>
+</dd></dl>
+<p class="untranslated">The following dictionary-like methods work on the element attributes.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.clear">
+<span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Resets an element.  This function removes all subelements, clears all
+attributes, and sets the text and tail attributes to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Gets the element attribute named <em>key</em>.</p>
+<p class="untranslated">Returns the attribute value, or <em>default</em> if the attribute was not found.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.items">
+<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Returns the element attributes as (name, value) pairs.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.keys">
+<span class="sig-name descname"><span class="pre">keys</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Returns the element attribute names.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.set">
+<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Set the attribute <em>key</em> on the element to <em>value</em>.</p>
+</dd></dl>
+<p class="translated">Os métodos a seguir funcionam nos filhos do elemento (subelementos).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.append">
+<span class="sig-name descname"><span class="pre">append</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subelement</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Adds the element <em>subelement</em> to the end of this element’s internal list
+of subelements.  Raises <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> if <em>subelement</em> is not an
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.extend">
+<span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subelements</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Appends <em>subelements</em> from an iterable of elements.
+Raises <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> if a subelement is not an <code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.find">
+<span class="sig-name descname"><span class="pre">find</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Finds the first subelement matching <em>match</em>.  <em>match</em> may be a tag name
+or a <a class="reference internal" href="#elementtree-xpath"><span class="std std-ref">path</span></a>.  Returns an element instance
+or <code class="docutils literal notranslate"><span class="pre">None</span></code>.  <em>namespaces</em> is an optional mapping from namespace prefix
+to full name.  Pass <code class="docutils literal notranslate"><span class="pre">''</span></code> as prefix to move all unprefixed tag names
+in the expression into the given namespace.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.findall">
+<span class="sig-name descname"><span class="pre">findall</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Finds all matching subelements, by tag name or
+<a class="reference internal" href="#elementtree-xpath"><span class="std std-ref">path</span></a>.  Returns a list containing all matching
+elements in document order.  <em>namespaces</em> is an optional mapping from
+namespace prefix to full name.  Pass <code class="docutils literal notranslate"><span class="pre">''</span></code> as prefix to move all
+unprefixed tag names in the expression into the given namespace.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.findtext">
+<span class="sig-name descname"><span class="pre">findtext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Finds text for the first subelement matching <em>match</em>.  <em>match</em> may be
+a tag name or a <a class="reference internal" href="#elementtree-xpath"><span class="std std-ref">path</span></a>.  Returns the text content
+of the first matching element, or <em>default</em> if no element was found.
+Note that if the matching element has no text content an empty string
+is returned. <em>namespaces</em> is an optional mapping from namespace prefix
+to full name.  Pass <code class="docutils literal notranslate"><span class="pre">''</span></code> as prefix to move all unprefixed tag names
+in the expression into the given namespace.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.insert">
+<span class="sig-name descname"><span class="pre">insert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subelement</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Inserts <em>subelement</em> at the given position in this element.  Raises
+<a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> if <em>subelement</em> is not an <code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.iter">
+<span class="sig-name descname"><span class="pre">iter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Creates a tree <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterator"><span class="xref std std-term">iterator</span></a> with the current element as the root.
+The iterator iterates over this element and all elements below it, in
+document (depth first) order.  If <em>tag</em> is not <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">'*'</span></code>, only
+elements whose tag equals <em>tag</em> are returned from the iterator.  If the
+tree structure is modified during iteration, the result is undefined.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.iterfind">
+<span class="sig-name descname"><span class="pre">iterfind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Finds all matching subelements, by tag name or
+<a class="reference internal" href="#elementtree-xpath"><span class="std std-ref">path</span></a>.  Returns an iterable yielding all
+matching elements in document order. <em>namespaces</em> is an optional mapping
+from namespace prefix to full name.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.itertext">
+<span class="sig-name descname"><span class="pre">itertext</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Creates a text iterator.  The iterator loops over this element and all
+subelements, in document order, and returns all inner text.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.makeelement">
+<span class="sig-name descname"><span class="pre">makeelement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrib</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Creates a new element object of the same type as this element.  Do not
+call this method, use the <a class="reference internal" href="#xml.etree.ElementTree.SubElement" title="xml.etree.ElementTree.SubElement"><code class="xref py py-func docutils literal notranslate"><span class="pre">SubElement()</span></code></a> factory function instead.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.Element.remove">
+<span class="sig-name descname"><span class="pre">remove</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subelement</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Removes <em>subelement</em> from the element.  Unlike the find* methods this
+method compares elements based on the instance identity, not on tag value
+or contents.</p>
+</dd></dl>
+<p class="untranslated"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code> objects also support the following sequence type methods
+for working with subelements: <a class="reference internal" href="reference-datamodel.html#object.__delitem__" title="object.__delitem__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__delitem__()</span></code></a>,
+<a class="reference internal" href="reference-datamodel.html#object.__getitem__" title="object.__getitem__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__getitem__()</span></code></a>, <a class="reference internal" href="reference-datamodel.html#object.__setitem__" title="object.__setitem__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__setitem__()</span></code></a>,
+<a class="reference internal" href="reference-datamodel.html#object.__len__" title="object.__len__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__len__()</span></code></a>.</p>
+<p class="untranslated">Caution: Elements with no subelements will test as <code class="docutils literal notranslate"><span class="pre">False</span></code>.  In a future
+release of Python, all elements will test as <code class="docutils literal notranslate"><span class="pre">True</span></code> regardless of whether
+subelements exist.  Instead, prefer explicit <code class="docutils literal notranslate"><span class="pre">len(elem)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">elem</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">None</span></code> tests.:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">element</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'foo'</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">element</span><span class="p">:</span>  <span class="c1"># careful!</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"element not found, or element has no subelements"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">element</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"element not found"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span>Testing the truth value of an Element emits <a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a>.</p>
+</div>
+<p class="untranslated">Prior to Python 3.8, the serialisation order of the XML attributes of
+elements was artificially made predictable by sorting the attributes by
+their name. Based on the now guaranteed ordering of dicts, this arbitrary
+reordering was removed in Python 3.8 to preserve the order in which
+attributes were originally parsed or created by user code.</p>
+<p class="untranslated">In general, user code should try not to depend on a specific ordering of
+attributes, given that the <a class="reference external" href="https://www.w3.org/TR/xml-infoset/" rel="noopener" target="_blank">XML Information Set</a> explicitly excludes the attribute
+order from conveying information. Code should be prepared to deal with
+any ordering on input. In cases where deterministic XML output is required,
+e.g. for cryptographic signing or test data sets, canonical serialisation
+is available with the <a class="reference internal" href="#xml.etree.ElementTree.canonicalize" title="xml.etree.ElementTree.canonicalize"><code class="xref py py-func docutils literal notranslate"><span class="pre">canonicalize()</span></code></a> function.</p>
+<p class="untranslated">In cases where canonical output is not applicable but a specific attribute
+order is still desirable on output, code should aim for creating the
+attributes directly in the desired order, to avoid perceptual mismatches
+for readers of the code. In cases where this is difficult to achieve, a
+recipe like the following can be applied prior to serialisation to enforce
+an order independently from the Element creation:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">reorder_attributes</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">el</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">iter</span><span class="p">():</span>
+        <span class="n">attrib</span> <span class="o">=</span> <span class="n">el</span><span class="o">.</span><span class="n">attrib</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">attrib</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># adjust attribute order, e.g. by sorting</span>
+            <span class="n">attribs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">attrib</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+            <span class="n">attrib</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="n">attrib</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">attribs</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+</section>
+<section id="elementtree-objects">
+<span id="elementtree-elementtree-objects"></span><h3 class="untranslated">ElementTree Objects</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">ElementTree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">ElementTree wrapper class.  This class represents an entire element
+hierarchy, and adds some extra support for serialization to and from
+standard XML.</p>
+<p class="untranslated"><em>element</em> is the root element.  The tree is initialized with the contents
+of the XML <em>file</em> if given.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree._setroot">
+<span class="sig-name descname"><span class="pre">_setroot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Replaces the root element for this tree.  This discards the current
+contents of the tree, and replaces it with the given element.  Use with
+care.  <em>element</em> is an element instance.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.find">
+<span class="sig-name descname"><span class="pre">find</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Same as <a class="reference internal" href="#xml.etree.ElementTree.Element.find" title="xml.etree.ElementTree.Element.find"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.find()</span></code></a>, starting at the root of the tree.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.findall">
+<span class="sig-name descname"><span class="pre">findall</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Same as <a class="reference internal" href="#xml.etree.ElementTree.Element.findall" title="xml.etree.ElementTree.Element.findall"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.findall()</span></code></a>, starting at the root of the tree.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.findtext">
+<span class="sig-name descname"><span class="pre">findtext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Same as <a class="reference internal" href="#xml.etree.ElementTree.Element.findtext" title="xml.etree.ElementTree.Element.findtext"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.findtext()</span></code></a>, starting at the root of the tree.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.getroot">
+<span class="sig-name descname"><span class="pre">getroot</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Returns the root element for this tree.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.iter">
+<span class="sig-name descname"><span class="pre">iter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Creates and returns a tree iterator for the root element.  The iterator
+loops over all elements in this tree, in section order.  <em>tag</em> is the tag
+to look for (default is to return all elements).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.iterfind">
+<span class="sig-name descname"><span class="pre">iterfind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">match</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">namespaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Same as <a class="reference internal" href="#xml.etree.ElementTree.Element.iterfind" title="xml.etree.ElementTree.Element.iterfind"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.iterfind()</span></code></a>, starting at the root of the tree.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.parse">
+<span class="sig-name descname"><span class="pre">parse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Loads an external XML section into this element tree.  <em>source</em> is a file
+name or <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">file object</span></a>.  <em>parser</em> is an optional parser instance.
+If not given, the standard <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a> parser is used.  Returns the
+section root element.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ElementTree.write">
+<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'us-ascii'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xml_declaration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_namespace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'xml'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_empty_elements</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Writes the element tree to a file, as XML.  <em>file</em> is a file name, or a
+<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">file object</span></a> opened for writing.  <em>encoding</em> <a class="footnote-reference brackets" href="#id9" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> is the output
+encoding (default is US-ASCII).
+<em>xml_declaration</em> controls if an XML declaration should be added to the
+file.  Use <code class="docutils literal notranslate"><span class="pre">False</span></code> for never, <code class="docutils literal notranslate"><span class="pre">True</span></code> for always, <code class="docutils literal notranslate"><span class="pre">None</span></code>
+for only if not US-ASCII or UTF-8 or Unicode (default is <code class="docutils literal notranslate"><span class="pre">None</span></code>).
+<em>default_namespace</em> sets the default XML namespace (for “xmlns”).
+<em>method</em> is either <code class="docutils literal notranslate"><span class="pre">"xml"</span></code>, <code class="docutils literal notranslate"><span class="pre">"html"</span></code> or <code class="docutils literal notranslate"><span class="pre">"text"</span></code> (default is
+<code class="docutils literal notranslate"><span class="pre">"xml"</span></code>).
+The keyword-only <em>short_empty_elements</em> parameter controls the formatting
+of elements that contain no content.  If <code class="docutils literal notranslate"><span class="pre">True</span></code> (the default), they are
+emitted as a single self-closed tag, otherwise they are emitted as a pair
+of start/end tags.</p>
+<p class="untranslated">The output is either a string (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>) or binary (<a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>).
+This is controlled by the <em>encoding</em> argument.  If <em>encoding</em> is
+<code class="docutils literal notranslate"><span class="pre">"unicode"</span></code>, the output is a string; otherwise, it’s binary.  Note that
+this may conflict with the type of <em>file</em> if it’s an open
+<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">file object</span></a>; make sure you do not try to write a string to a
+binary stream and vice versa.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Foi adicionado o parâmetro <em>short_empty_elements</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>The <code class="xref py py-meth docutils literal notranslate"><span class="pre">write()</span></code> method now preserves the attribute order specified
+by the user.</p>
+</div>
+</dd></dl>
+</dd></dl>
+<p class="untranslated">This is the XML file that is going to be manipulated:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">html</span><span class="o">&gt;</span>
+    <span class="o">&lt;</span><span class="n">head</span><span class="o">&gt;</span>
+        <span class="o">&lt;</span><span class="n">title</span><span class="o">&gt;</span><span class="n">Example</span> <span class="n">page</span><span class="o">&lt;/</span><span class="n">title</span><span class="o">&gt;</span>
+    <span class="o">&lt;/</span><span class="n">head</span><span class="o">&gt;</span>
+    <span class="o">&lt;</span><span class="n">body</span><span class="o">&gt;</span>
+        <span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="n">Moved</span> <span class="n">to</span> <span class="o">&lt;</span><span class="n">a</span> <span class="n">href</span><span class="o">=</span><span class="s2">"http://example.org/"</span><span class="o">&gt;</span><span class="n">example</span><span class="o">.</span><span class="n">org</span><span class="o">&lt;/</span><span class="n">a</span><span class="o">&gt;</span>
+        <span class="ow">or</span> <span class="o">&lt;</span><span class="n">a</span> <span class="n">href</span><span class="o">=</span><span class="s2">"http://example.com/"</span><span class="o">&gt;</span><span class="n">example</span><span class="o">.</span><span class="n">com</span><span class="o">&lt;/</span><span class="n">a</span><span class="o">&gt;.&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+    <span class="o">&lt;/</span><span class="n">body</span><span class="o">&gt;</span>
+<span class="o">&lt;/</span><span class="n">html</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p class="untranslated">Example of changing the attribute “target” of every link in first paragraph:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementTree</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span> <span class="o">=</span> <span class="n">ElementTree</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"index.xhtml"</span><span class="p">)</span>
+<span class="go">&lt;Element 'html' at 0xb77e6fac&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"body/p"</span><span class="p">)</span>     <span class="c1"># Finds first occurrence of tag p in body</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span>
+<span class="go">&lt;Element 'p' at 0xb77ec26c&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">links</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="s2">"a"</span><span class="p">))</span>   <span class="c1"># Returns list of all links</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">links</span>
+<span class="go">[&lt;Element 'a' at 0xb77ec2ac&gt;, &lt;Element 'a' at 0xb77ec1cc&gt;]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">links</span><span class="p">:</span>             <span class="c1"># Iterates through all found links</span>
+<span class="gp">... </span>    <span class="n">i</span><span class="o">.</span><span class="n">attrib</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"blank"</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"output.xhtml"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="qname-objects">
+<span id="elementtree-qname-objects"></span><h3 class="untranslated">QName Objects</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.QName">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">QName</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text_or_uri</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">QName wrapper.  This can be used to wrap a QName attribute value, in order
+to get proper namespace handling on output.  <em>text_or_uri</em> is a string
+containing the QName value, in the form {uri}local, or, if the tag argument
+is given, the URI part of a QName.  If <em>tag</em> is given, the first argument is
+interpreted as a URI, and this argument is interpreted as a local name.
+<code class="xref py py-class docutils literal notranslate"><span class="pre">QName</span></code> instances are opaque.</p>
+</dd></dl>
+</section>
+<section id="treebuilder-objects">
+<span id="elementtree-treebuilder-objects"></span><h3 class="untranslated">TreeBuilder Objects</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">TreeBuilder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element_factory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">comment_factory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pi_factory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">insert_comments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">insert_pis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Generic element structure builder.  This builder converts a sequence of
+start, data, end, comment and pi method calls to a well-formed element
+structure.  You can use this class to build an element structure using
+a custom XML parser, or a parser for some other XML-like format.</p>
+<p class="untranslated"><em>element_factory</em>, when given, must be a callable accepting two positional
+arguments: a tag and a dict of attributes.  It is expected to return a new
+element instance.</p>
+<p class="untranslated">The <em>comment_factory</em> and <em>pi_factory</em> functions, when given, should behave
+like the <a class="reference internal" href="#xml.etree.ElementTree.Comment" title="xml.etree.ElementTree.Comment"><code class="xref py py-func docutils literal notranslate"><span class="pre">Comment()</span></code></a> and <a class="reference internal" href="#xml.etree.ElementTree.ProcessingInstruction" title="xml.etree.ElementTree.ProcessingInstruction"><code class="xref py py-func docutils literal notranslate"><span class="pre">ProcessingInstruction()</span></code></a> functions to
+create comments and processing instructions.  When not given, the default
+factories will be used.  When <em>insert_comments</em> and/or <em>insert_pis</em> is true,
+comments/pis will be inserted into the tree if they appear within the root
+element (but not outside of it).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Flushes the builder buffers, and returns the toplevel document
+element.  Returns an <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> instance.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.data">
+<span class="sig-name descname"><span class="pre">data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Adds text to the current element.  <em>data</em> is a string.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.end">
+<span class="sig-name descname"><span class="pre">end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Closes the current element.  <em>tag</em> is the element name.  Returns the
+closed element.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrs</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Opens a new element.  <em>tag</em> is the element name.  <em>attrs</em> is a dictionary
+containing element attributes.  Returns the opened element.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.comment">
+<span class="sig-name descname"><span class="pre">comment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Creates a comment with the given <em>text</em>.  If <code class="docutils literal notranslate"><span class="pre">insert_comments</span></code> is true,
+this will also add it to the tree.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.pi">
+<span class="sig-name descname"><span class="pre">pi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Creates a process instruction with the given <em>target</em> name and <em>text</em>.
+If <code class="docutils literal notranslate"><span class="pre">insert_pis</span></code> is true, this will also add it to the tree.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8.</span></p>
+</div>
+</dd></dl>
+<p class="untranslated">In addition, a custom <code class="xref py py-class docutils literal notranslate"><span class="pre">TreeBuilder</span></code> object can provide the
+following methods:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.doctype">
+<span class="sig-name descname"><span class="pre">doctype</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pubid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">system</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Handles a doctype declaration.  <em>name</em> is the doctype name.  <em>pubid</em> is
+the public identifier.  <em>system</em> is the system identifier.  This method
+does not exist on the default <code class="xref py py-class docutils literal notranslate"><span class="pre">TreeBuilder</span></code> class.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.start_ns">
+<span class="sig-name descname"><span class="pre">start_ns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uri</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Is called whenever the parser encounters a new namespace declaration,
+before the <code class="docutils literal notranslate"><span class="pre">start()</span></code> callback for the opening element that defines it.
+<em>prefix</em> is <code class="docutils literal notranslate"><span class="pre">''</span></code> for the default namespace and the declared
+namespace prefix name otherwise.  <em>uri</em> is the namespace URI.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.TreeBuilder.end_ns">
+<span class="sig-name descname"><span class="pre">end_ns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Is called after the <code class="docutils literal notranslate"><span class="pre">end()</span></code> callback of an element that declared
+a namespace prefix mapping, with the name of the <em>prefix</em> that went
+out of scope.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8.</span></p>
+</div>
+</dd></dl>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.C14NWriterTarget">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">C14NWriterTarget</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">write</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_comments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strip_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rewrite_prefixes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qname_aware_tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qname_aware_attrs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude_attrs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude_tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">A <a class="reference external" href="https://www.w3.org/TR/xml-c14n2/" rel="noopener" target="_blank">C14N 2.0</a> writer.  Arguments are the
+same as for the <a class="reference internal" href="#xml.etree.ElementTree.canonicalize" title="xml.etree.ElementTree.canonicalize"><code class="xref py py-func docutils literal notranslate"><span class="pre">canonicalize()</span></code></a> function.  This class does not build a
+tree but translates the callback events directly into a serialised form
+using the <em>write</em> function.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8.</span></p>
+</div>
+</dd></dl>
+</section>
+<section id="xmlparser-objects">
+<span id="elementtree-xmlparser-objects"></span><h3 class="translated">Objetos XMLParser</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLParser">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">XMLParser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">This class is the low-level building block of the module.  It uses
+<a class="reference internal" href="https://docs.python.org/pt-br/3/library/pyexpat.html#module-xml.parsers.expat" title="xml.parsers.expat: An interface to the Expat non-validating XML parser."><code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.parsers.expat</span></code></a> for efficient, event-based parsing of XML.  It can
+be fed XML data incrementally with the <a class="reference internal" href="#xml.etree.ElementTree.XMLParser.feed" title="xml.etree.ElementTree.XMLParser.feed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feed()</span></code></a> method, and parsing
+events are translated to a push API - by invoking callbacks on the <em>target</em>
+object.  If <em>target</em> is omitted, the standard <a class="reference internal" href="#xml.etree.ElementTree.TreeBuilder" title="xml.etree.ElementTree.TreeBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeBuilder</span></code></a> is used.
+If <em>encoding</em> <a class="footnote-reference brackets" href="#id9" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> is given, the value overrides the
+encoding specified in the XML file.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Parameters are now <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#keyword-only-parameter"><span class="std std-ref">keyword-only</span></a>.
+The <em>html</em> argument is no longer supported.</p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLParser.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Finishes feeding data to the parser.  Returns the result of calling the
+<code class="docutils literal notranslate"><span class="pre">close()</span></code> method of the <em>target</em> passed during construction; by default,
+this is the toplevel document element.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLParser.feed">
+<span class="sig-name descname"><span class="pre">feed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Feeds data to the parser.  <em>data</em> is a string
+or encoded data (<a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> or a <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-bytes-like-object"><span class="xref std std-term">bytes-like object</span></a>).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLParser.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Triggers parsing of any previously fed unparsed data, which can be
+used to ensure more immediate feedback, in particular with Expat &gt;=2.6.0.
+The implementation of <code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code> temporarily disables reparse deferral
+with Expat (if currently enabled) and triggers a reparse.
+Disabling reparse deferral has security consequences; please see
+<a class="reference internal" href="https://docs.python.org/pt-br/3/library/pyexpat.html#xml.parsers.expat.xmlparser.SetReparseDeferralEnabled" title="xml.parsers.expat.xmlparser.SetReparseDeferralEnabled"><code class="xref py py-meth docutils literal notranslate"><span class="pre">xml.parsers.expat.xmlparser.SetReparseDeferralEnabled()</span></code></a> for details.</p>
+<p class="untranslated"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code>
+has been backported to some prior releases of CPython as a security fix.
+Check for availability using <a class="reference internal" href="builtins-functions.html#hasattr" title="hasattr"><code class="xref py py-func docutils literal notranslate"><span class="pre">hasattr()</span></code></a> if used in code running
+across a variety of Python versions.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<p class="untranslated"><a class="reference internal" href="#xml.etree.ElementTree.XMLParser.feed" title="xml.etree.ElementTree.XMLParser.feed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">XMLParser.feed()</span></code></a> calls <em>target</em>'s <code class="docutils literal notranslate"><span class="pre">start(tag,</span> <span class="pre">attrs_dict)</span></code> method
+for each opening tag, its <code class="docutils literal notranslate"><span class="pre">end(tag)</span></code> method for each closing tag, and data
+is processed by method <code class="docutils literal notranslate"><span class="pre">data(data)</span></code>.  For further supported callback
+methods, see the <a class="reference internal" href="#xml.etree.ElementTree.TreeBuilder" title="xml.etree.ElementTree.TreeBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeBuilder</span></code></a> class.  <a class="reference internal" href="#xml.etree.ElementTree.XMLParser.close" title="xml.etree.ElementTree.XMLParser.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">XMLParser.close()</span></code></a> calls
+<em>target</em>'s method <code class="docutils literal notranslate"><span class="pre">close()</span></code>. <code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code> can be used not only for
+building a tree structure. This is an example of counting the maximum depth
+of an XML file:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="kn">import</span> <span class="n">XMLParser</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MaxDepth</span><span class="p">:</span>                     <span class="c1"># The target object of the parser</span>
+<span class="gp">... </span>    <span class="n">maxDepth</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="gp">... </span>    <span class="n">depth</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">attrib</span><span class="p">):</span>   <span class="c1"># Called for each opening tag.</span>
+<span class="gp">... </span>        <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="gp">... </span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxDepth</span><span class="p">:</span>
+<span class="gp">... </span>            <span class="bp">self</span><span class="o">.</span><span class="n">maxDepth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>             <span class="c1"># Called for each closing tag.</span>
+<span class="gp">... </span>        <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">-=</span> <span class="mi">1</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">pass</span>            <span class="c1"># We do not need to do anything with data.</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>    <span class="c1"># Called when all data has been parsed.</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxDepth</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">target</span> <span class="o">=</span> <span class="n">MaxDepth</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span> <span class="o">=</span> <span class="n">XMLParser</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exampleXml</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="gp">... </span><span class="s2">&lt;a&gt;</span>
+<span class="gp">... </span><span class="s2">  &lt;b&gt;</span>
+<span class="gp">... </span><span class="s2">  &lt;/b&gt;</span>
+<span class="gp">... </span><span class="s2">  &lt;b&gt;</span>
+<span class="gp">... </span><span class="s2">    &lt;c&gt;</span>
+<span class="gp">... </span><span class="s2">      &lt;d&gt;</span>
+<span class="gp">... </span><span class="s2">      &lt;/d&gt;</span>
+<span class="gp">... </span><span class="s2">    &lt;/c&gt;</span>
+<span class="gp">... </span><span class="s2">  &lt;/b&gt;</span>
+<span class="gp">... </span><span class="s2">&lt;/a&gt;"""</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="n">exampleXml</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="go">4</span>
+</pre></div>
+</div>
+</dd></dl>
+</section>
+<section id="xmlpullparser-objects">
+<span id="elementtree-xmlpullparser-objects"></span><h3 class="untranslated">XMLPullParser Objects</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLPullParser">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">XMLPullParser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">events</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">A pull parser suitable for non-blocking applications.  Its input-side API is
+similar to that of <a class="reference internal" href="#xml.etree.ElementTree.XMLParser" title="xml.etree.ElementTree.XMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLParser</span></code></a>, but instead of pushing calls to a
+callback target, <code class="xref py py-class docutils literal notranslate"><span class="pre">XMLPullParser</span></code> collects an internal list of parsing
+events and lets the user read from it. <em>events</em> is a sequence of events to
+report back.  The supported events are the strings <code class="docutils literal notranslate"><span class="pre">"start"</span></code>, <code class="docutils literal notranslate"><span class="pre">"end"</span></code>,
+<code class="docutils literal notranslate"><span class="pre">"comment"</span></code>, <code class="docutils literal notranslate"><span class="pre">"pi"</span></code>, <code class="docutils literal notranslate"><span class="pre">"start-ns"</span></code> and <code class="docutils literal notranslate"><span class="pre">"end-ns"</span></code> (the “ns” events
+are used to get detailed namespace information).  If <em>events</em> is omitted,
+only <code class="docutils literal notranslate"><span class="pre">"end"</span></code> events are reported.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLPullParser.feed">
+<span class="sig-name descname"><span class="pre">feed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Feed the given data to the parser.  <em>data</em> is a string
+or encoded data (<a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> or a <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-bytes-like-object"><span class="xref std std-term">bytes-like object</span></a>).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLPullParser.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Triggers parsing of any previously fed unparsed data, which can be
+used to ensure more immediate feedback, in particular with Expat &gt;=2.6.0.
+The implementation of <code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code> temporarily disables reparse deferral
+with Expat (if currently enabled) and triggers a reparse.
+Disabling reparse deferral has security consequences; please see
+<a class="reference internal" href="https://docs.python.org/pt-br/3/library/pyexpat.html#xml.parsers.expat.xmlparser.SetReparseDeferralEnabled" title="xml.parsers.expat.xmlparser.SetReparseDeferralEnabled"><code class="xref py py-meth docutils literal notranslate"><span class="pre">xml.parsers.expat.xmlparser.SetReparseDeferralEnabled()</span></code></a> for details.</p>
+<p class="untranslated"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code>
+has been backported to some prior releases of CPython as a security fix.
+Check for availability using <a class="reference internal" href="builtins-functions.html#hasattr" title="hasattr"><code class="xref py py-func docutils literal notranslate"><span class="pre">hasattr()</span></code></a> if used in code running
+across a variety of Python versions.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLPullParser.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Signal the parser that the data stream is terminated. Unlike
+<a class="reference internal" href="#xml.etree.ElementTree.XMLParser.close" title="xml.etree.ElementTree.XMLParser.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">XMLParser.close()</span></code></a>, this method always returns <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a>.
+Any events not yet retrieved when the parser is closed can still be
+read with <a class="reference internal" href="#xml.etree.ElementTree.XMLPullParser.read_events" title="xml.etree.ElementTree.XMLPullParser.read_events"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read_events()</span></code></a>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.XMLPullParser.read_events">
+<span class="sig-name descname"><span class="pre">read_events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Return an iterator over the events which have been encountered in the
+data fed to the
+parser.  The iterator yields <code class="docutils literal notranslate"><span class="pre">(event,</span> <span class="pre">elem)</span></code> pairs, where <em>event</em> is a
+string representing the type of event (e.g. <code class="docutils literal notranslate"><span class="pre">"end"</span></code>) and <em>elem</em> is the
+encountered <a class="reference internal" href="#xml.etree.ElementTree.Element" title="xml.etree.ElementTree.Element"><code class="xref py py-class docutils literal notranslate"><span class="pre">Element</span></code></a> object, or other context value as follows.</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">end</span></code>: O Element atual.</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">comment</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code>: the current comment / processing instruction</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">start-ns</span></code>: a tuple <code class="docutils literal notranslate"><span class="pre">(prefix,</span> <span class="pre">uri)</span></code> naming the declared namespace
+mapping.</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">end-ns</span></code>: <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a> (this may change in a future version)</p></li>
+</ul>
+<p class="untranslated">Events provided in a previous call to <code class="xref py py-meth docutils literal notranslate"><span class="pre">read_events()</span></code> will not be
+yielded again.  Events are consumed from the internal queue only when
+they are retrieved from the iterator, so multiple readers iterating in
+parallel over iterators obtained from <code class="xref py py-meth docutils literal notranslate"><span class="pre">read_events()</span></code> will have
+unpredictable results.</p>
+</dd></dl>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated"><code class="xref py py-class docutils literal notranslate"><span class="pre">XMLPullParser</span></code> only guarantees that it has seen the “&gt;”
+character of a starting tag when it emits a “start” event, so the
+attributes are defined, but the contents of the text and tail attributes
+are undefined at that point.  The same applies to the element children;
+they may or may not be present.</p>
+<p class="untranslated">If you need a fully populated element, look for “end” events instead.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Os eventos <code class="docutils literal notranslate"><span class="pre">comment</span></code> e <code class="docutils literal notranslate"><span class="pre">pi</span></code> foram adicionados.</p>
+</div>
+</dd></dl>
+</section>
+<section id="exceptions">
+<h3 class="translated">Exceções</h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ParseError">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xml.etree.ElementTree.</span></span><span class="sig-name descname"><span class="pre">ParseError</span></span></dt>
+<dd><p class="untranslated">XML parse error, raised by the various parsing methods in this module when
+parsing fails.  The string representation of an instance of this exception
+will contain a user-friendly error message.  In addition, it will have
+the following attributes available:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ParseError.code">
+<span class="sig-name descname"><span class="pre">code</span></span></dt>
+<dd><p class="untranslated">A numeric error code from the expat parser. See the documentation of
+<a class="reference internal" href="https://docs.python.org/pt-br/3/library/pyexpat.html#module-xml.parsers.expat" title="xml.parsers.expat: An interface to the Expat non-validating XML parser."><code class="xref py py-mod docutils literal notranslate"><span class="pre">xml.parsers.expat</span></code></a> for the list of error codes and their meanings.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="xml.etree.ElementTree.ParseError.position">
+<span class="sig-name descname"><span class="pre">position</span></span></dt>
+<dd><p class="untranslated">A tuple of <em>line</em>, <em>column</em> numbers, specifying where the error occurred.</p>
+</dd></dl>
+</dd></dl>
+<p class="translated rubric">Notas de rodapé</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id9" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id1" role="doc-backlink">1</a>,<a href="#id2" role="doc-backlink">2</a>,<a href="#id6" role="doc-backlink">3</a>,<a href="#id8" role="doc-backlink">4</a>)</span>
+<p class="untranslated">The encoding string included in XML output should conform to the
+appropriate standards.  For example, “UTF-8” is valid, but “UTF8” is
+not.  See <a class="reference external" href="https://www.w3.org/TR/2006/REC-xml11-20060816/#NT-EncodingDecl" rel="noopener" target="_blank">https://www.w3.org/TR/2006/REC-xml11-20060816/#NT-EncodingDecl</a>
+and <a class="reference external" href="https://www.iana.org/assignments/character-sets/character-sets.xhtml" rel="noopener" target="_blank">https://www.iana.org/assignments/character-sets/character-sets.xhtml</a>.</p>
+</aside>
+</aside>
+</section>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

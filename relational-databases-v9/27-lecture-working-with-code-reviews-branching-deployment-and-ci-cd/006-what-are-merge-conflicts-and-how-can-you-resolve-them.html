@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são conflitos de merge e como você pode resolvê-los?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with code reviews branching deployment and ci cd <span class="mut">(57 de 65)</span></div><h1>O que são conflitos de merge e como você pode resolvê-los?</h1><div class="lic"><p>Se você já esteve perto de desenvolvedores experientes, seja em uma comunidade online ou pessoalmente, provavelmente já ouviu falar dos &quot;temidos conflitos de merge&quot;. Mas o que exatamente eles são?</p>
+<p>Bem, quando você está usando uma estratégia de branching adequada como discutimos nas lições anteriores, você pode estar trabalhando em duas funcionalidades diferentes em dois branches diferentes ao mesmo tempo. Ou talvez você esteja trabalhando em algo e um colega esteja trabalhando em outro branch. De qualquer forma, você tem duas mudanças independentes acontecendo. Mas às vezes, ambos os branches vão editar o mesmo arquivo. E se o outro branch for mesclado no <code>main</code> primeiro, as mudanças do seu branch agora estão desatualizadas.</p>
+<p>Na maioria das vezes, isso pode ser corrigido mesclando <code>main</code> de volta para sua branch de feature. Mas quando as alterações da outra branch entram em conflito com sua branch, o Git não consegue determinar quais alterações você deseja manter durante uma mesclagem. Isso é chamado de &quot;merge conflict&quot;.</p>
+<h3>Resolvendo conflitos no GitHub</h3>
+<p>Mas como você pode corrigir isso? Bem, para conflitos menores e mais simples, o GitHub fornecerá uma interface web para corrigir. Um botão &quot;Resolve conflicts&quot; aparecerá na parte inferior de um PR se houver conflitos. Se você clicar nele, verá o arquivo com conflitos que inclui seu código e o código conflitante. O Git adicionará &quot;merge conflict markers&quot; ao redor do seu código e do código conflitante para ajudar a identificar o problema. Parece algo assim:</p>
+<pre><code>1 &lt;&lt;&lt;&lt;&lt;&lt;&lt; feat/conflict
+2 Here's some code from my first PR :)
+3 =======
+4 Here's some code that was merged to main that conflicts with the code on my PR
+5 &gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code></pre>
+<p>O marcador de abertura é o <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; feat/conflict</code> e indica o início das alterações que nossa branch atual está fazendo. Depois vemos o <code>Here&#x27;s some code from my first PR :)</code>. Em seguida vem o marcador <code>=======</code>, que indica o fim das nossas alterações e o início das alterações da branch <code>main</code>. Podemos ver que as alterações feitas em <code>main</code> são a linha <code>Here&#x27;s some code that was merged to main that conflicts with the code on my PR</code>. E depois disso vem o marcador de fechamento <code>&gt;&gt;&gt;&gt;&gt;&gt; main</code> para mostrar o fim dos conflitos.</p>
+<p>Mas como corrigimos isso? Bem, você precisa decidir quais alterações deseja manter como parte dos conflitos de merge. Se quiser manter ambas as alterações, pode remover apenas os marcadores de conflito e deixar as alterações inalteradas. Alternativamente, se quiser manter as alterações de apenas um branch, você deve excluir os marcadores de conflito e as alterações do outro branch (aquelas que você não deseja manter). E finalmente, se não gostar de nenhuma das alterações, pode remover tudo desde o marcador de abertura até o marcador de fechamento (inclusive).</p>
+<p>Vamos remover as alterações da branch <code>main</code>, mas manter as nossas. Aqui está o que temos agora:</p>
+<pre><code>1 Here's some code from my first PR :)</code></pre>
+<p>Clique no botão &quot;Mark as resolved&quot;, que informa ao GitHub que você está satisfeito com sua resolução. Se houvesse arquivos adicionais, o GitHub mudaria para o próximo. Mas como este é nosso único arquivo com conflito, você verá um botão &quot;Commit merge&quot; aparecer. Clique nesse botão e o GitHub criará um merge commit para você. Você será levado de volta ao pull request, onde verá seu novo merge commit e os conflitos resolvidos. E está tudo pronto!</p>
+<h3>Resolvendo conflitos localmente com um merge</h3>
+<p>Mas e se você não puder editar os conflitos diretamente no GitHub, porque eles são muito complexos?</p>
+<p>Bem, se seu branch tiver poucos commits ou apenas alguns commits modificarem aquele arquivo, você poderá conseguir mesclar <code>main</code> no seu branch:</p>
+<pre><code>git checkout feat/conflict
+git fetch origin
+git merge origin/main</code></pre>
+<p>À medida que o Git processa esse merge, você terá conflitos para resolver manualmente. O Git notificará quais arquivos precisam ser corrigidos. Quando abrimos os arquivos com conflitos no nosso editor, vemos os mesmos marcadores de conflito, com algumas adições úteis na interface graças ao VSCode. Vá em frente e corrija os conflitos no arquivo da mesma forma. Mas desta vez, precisaremos criar o commit manualmente. É o mesmo que criar qualquer outro commit:</p>
+<pre><code>git add .
+git commit -m "chore: resolve conflicts"</code></pre>
+<p>Após executar esses comandos, podemos ver que o Git aceitou nossa resolução.</p>
+<h3>Rebase em vez de merge</h3>
+<p>Às vezes, quando você tem muitos commits ou conflitos, um rebase pode ser útil. Em vez de mesclar as alterações, um rebase pega todos os commits no seu branch e os reaplica para que venham depois das alterações mais recentes em <code>main</code>. Em termos do Git, isso efetivamente &quot;reseta&quot; a base do seu branch para o commit mais recente em <code>main</code>.</p>
+<p>Para experimentar isso, precisamos de uma nova branch:</p>
+<pre><code>git checkout main
+git pull
+git checkout -b feat/rebase</code></pre>
+<h3>Praticando um rebase</h3>
+<p>Vamos em frente e gerar vários commits para nossa branch, para que possamos praticar rebasing:</p>
+<pre><code>echo "change one" &gt; README.md
+git add .
+git commit -m "change one"
+echo "change two" &gt; README.md
+git add .
+git commit -m "change two"
+echo "change three" &gt; README.md
+git add .
+git commit -m "change three"</code></pre>
+<p>Agora, vamos fazer outra alteração em <code>main</code> para criar um conflito:</p>
+<pre><code>git checkout main
+echo "change four" &gt; README.md
+git add .
+git commit -m "change four"</code></pre>
+<p>E confira nossa branch rebase:</p>
+<pre><code>git checkout feat/rebase</code></pre>
+<p>Em seguida, execute <code>git rebase -i main</code>. Isso irá rebasear nossa branch para o estado atual da branch <code>main</code>. A flag <code>-i</code> informa ao Git para realizar um rebase em modo interativo. Você verá seus commits com a palavra <code>pick</code> ao lado deles. <code>pick</code> informa ao Git para usar o commit como está para o rebase. Salve e feche o arquivo, e receberemos uma mensagem de erro informando que há conflitos.</p>
+<p>Nosso commit <code>change one</code> conflita com o commit <code>change four</code> e precisamos resolver isso. Abra o arquivo no seu editor e você verá a mesma interface que tivemos com os conflitos anteriormente. Vamos manter as alterações do <code>change one</code>. Depois, você precisará executar <code>git add .</code> para adicionar as alterações e <code>git rebase --continue</code> para informar ao Git que estamos prontos para continuar o rebase. Como resolvemos o conflito no primeiro commit, o Git pode lidar automaticamente com o rebase dos commits restantes.</p>
+<h3>Agrupando commits</h3>
+<p>Agora, só como uma última limpeza, vamos juntar nossos três commits de alteração em um único commit para um histórico mais limpo. Execute <code>git rebase -i main</code> novamente para abrir o editor. Então, deixe o primeiro comando como <code>pick</code> mas mude os dois seguintes para <code>squash</code>. Você pode encontrar o mesmo conflito novamente. Se isso acontecer, resolva da mesma forma que fez antes. Depois de resolver e continuar o rebase (ou imediatamente, se não houve conflito), você verá um novo editor de mensagem de commit aparecer. Essa mensagem será seu novo commit, contendo as alterações dos três commits que juntamos. Vamos nomear este como <code>change three complete</code>. Salve e feche o editor, e o Git finalizará o rebase.</p>
+<p>Se verificarmos seu histórico de commits agora, podemos ver que agora temos nosso único commit <code>change three complete</code>, e ele está corretamente baseado no commit <code>change four</code>. Isso significa que você completou com sucesso um rebase com commits squashados! E agora você tem as ferramentas que precisa para se tornar um campeão em conflitos de merge!</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/006-what-are-merge-conflicts-and-how-can-you-resolve-them.md">
+<fieldset class="q"><legend>1.</legend><p>Quais são os marcadores de conflito de merge que o Git adiciona para ajudar a identificar mudanças conflitantes?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>&lt;&lt;&lt; current branch</code>, <code>=== separator</code>, <code>&gt;&gt;&gt; other branch</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>[[ current branch</code>, <code>|| separator</code>, <code>]] other branch</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; current branch</code>, <code>======= separator</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; other branch</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>--- current branch</code>, <code>+++ separator</code>, <code>--- other branch</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Após resolver manualmente um conflito de merge no seu repositório local, quais comandos você precisa executar para completar o merge?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>git push origin main</code> e <code>git rebase -i origin/main</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>git add</code> e <code>git commit</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>git merge --abort</code> e <code>git commit</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>git reset --hard</code> e <code>git push -f</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é a principal diferença entre merging e rebasing ao lidar com conflitos de branch?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>A mesclagem cria um novo commit, enquanto o rebase reescreve o histórico para colocar seus commits após os commits da outra branch.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Rebase é mais rápido do que merge.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>A fusão só pode ser feita no GitHub, o rebase deve ser feito localmente.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Não há diferença, é a mesma operação.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-code-reviews-branching-deployment-and-ci-cd/what-are-merge-conflicts-and-how-can-you-resolve-them" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/005-what-are-some-best-practices-for-developing-a-git-branching-.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/006-what-are-merge-conflicts-and-how-can-you-resolve-them.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/006-what-are-merge-conflicts-and-how-can-you-resolve-them.md" data-next="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/007-what-is-ci-cd-and-how-does-ci-work-with-github-actions.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 0], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Function</h1><div class="lic"><h3>Resumo</h3>
+<p>O <strong><code>construtor Function</code></strong> cria um novo objeto <code>Function</code>. Chamar o construtor diretamente pode criar funções dinamicamente, mas sofre com problemas de segurança e desempenho semelhante (mas muito menos significativo) a <code>eval</code>. No entanto, diferentemente de eval, a Função construtora cria funções que executam somente no escopo global.</p>
+<h3>Sintaxe</h3>
+<pre><code>new Function ([arg1[, arg2[, ...argN]],] functionBody)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>arg1, arg2, ... argN</code> — Nomes para serem usados pela função como nomes formais de argumentos. Cada um deve ser uma string que corresponde para uma válida identidade JavaScript ou uma lista de certas strings separadas com uma vírgula; por exemplo &quot;x&quot;, &quot;theValue&quot;. our &quot;a,b&quot;.</li>
+<li><code>functionBody</code> — Uma string que contém as instruções JavaScript que compõem a definição da função.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Objetos <code>Function</code> criados com o construtor <code>Function</code> são _parseados_ quando a função é criada. Isto é menos eficiente que criar com uma <a href="../javascript/reference-operators-function.html">expressão de função</a> ou um <a href="../javascript/reference-statements-function.html">declaração de função</a> e chamando-a dentro do seu código, porque tais funções são _parseadas_ com o resto do código.</p>
+<p>Todos os argumentos passados para a função são tratados como os nomes dos indetificadores dos parâmetros na função a ser criada, na mesma ordem na qual eles foram passados.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Funções criadas com o construtor <code>Function não criam closures</code> para o seu contexto de criação; elas sempre são criadas no escopo global. Quando executadas, elas terão acesso apenas às suas variáveis locais ou globais, não terão acesso às variáveis do escopo na qual o construtor <code>Function</code> foi chamado. Isto é diferente de usar <code>eval</code> com o código de uma expressão de função.</blockquote>
+<p>Invocar o construtor <code>Function</code> como uma função (sem usar o operador <code>new</code>) tem o mesmo efeito de chamá-la como um construtor.</p>
+<h3>Propriedades e Métodos da <code>Function</code></h3>
+<p>O objeto global <code>Function</code> não tem métodos ou propriedades próprias, no entanto, como ela é uma função, ela herda alguns métodos e propriedades através do prototype chain do <code>Function</code>.</p>
+<h3><code>Function</code> prototype object</h3>
+<h4>Propriedades</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/JavaScript/Reference/Global_Objects/Function/prototype&#x27;, &#x27;Properties&#x27;) --&gt;</p>
+<h4>Métodos</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/JavaScript/Reference/Global_Objects/Function/prototype&#x27;, &#x27;Methods&#x27;) --&gt;</p>
+<h3><code>Function</code> instances</h3>
+<p><code>Function</code> instances inherit methods and properties from <code>Function</code>. As with all constructors, you can change the constructor&#x27;s prototype object to make changes to all <code>Function</code> instances.</p>
+<h3>Exemplos</h3>
+<h4>Exemplos: Especificando argumentos com o construtor <code>Function</code></h4>
+<p>O código a seguir cria um objeto <code>Function</code> que recebe dois argumentos.</p>
+<pre><code>// O exemplo pode ser executado direto no seu console JavaScript
+
+// Cria uma função que recebe 2 argumentos e retorna a soma entre os dois:
+var adder = new Function("a", "b", "return a + b");
+
+// Chamada da função
+adder(2, 6);
+// &gt; 8</code></pre>
+<p>Os argumentos &quot;<code>a</code>&quot; e &quot;<code>b</code>&quot; são os argumentos que serão usados no corpo da função, &quot;<code>return a + b</code>&quot;.</p>
+<h4>Exemplo: Um atalho recursivo para modificar o DOM em massa</h4>
+<p>Creating functions with the <code>Function</code> constructor is one of the ways to dynamically create an indeterminate number of new objects with some executable code into the global scope from a function. The following example (a recursive shortcut to massively modify the DOM) is impossible without the invocation of the <code>Function</code> constructor for each new query if you want to avoid closures.</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /&gt;
+    &lt;title&gt;
+      MDN Example - a recursive shortcut to massively modify the DOM
+    &lt;/title&gt;
+    &lt;script type="text/javascript"&gt;
+      var domQuery = (function () {
+        var aDOMFunc = [
+          Element.prototype.removeAttribute,
+          Element.prototype.setAttribute,
+          CSSStyleDeclaration.prototype.removeProperty,
+          CSSStyleDeclaration.prototype.setProperty,
+        ];
+
+        function setSomething(bStyle, sProp, sVal) {
+          var bSet = Boolean(sVal),
+            fAction = aDOMFunc[bSet | (bStyle &lt;&lt; 1)],
+            aArgs = Array.prototype.slice.call(arguments, 1, bSet ? 3 : 2),
+            aNodeList = bStyle ? this.cssNodes : this.nodes;
+
+          if (bSet &amp;&amp; bStyle) {
+            aArgs.push("");
+          }
+          for (
+            var nItem = 0, nLen = this.nodes.length;
+            nItem &lt; nLen;
+            fAction.apply(aNodeList[nItem++], aArgs)
+          );
+          this.follow = setSomething.caller;
+          return this;
+        }
+
+        function setStyles(sProp, sVal) {
+          return setSomething.call(this, true, sProp, sVal);
+        }
+        function setAttribs(sProp, sVal) {
+          return setSomething.call(this, false, sProp, sVal);
+        }
+        function getSelectors() {
+          return this.selectors;
+        }
+        function getNodes() {
+          return this.nodes;
+        }
+
+        return function (sSelectors) {
+          var oQuery = new Function(
+            "return arguments.callee.follow.apply(arguments.callee, arguments);",
+          );
+          oQuery.selectors = sSelectors;
+          oQuery.nodes = document.querySelectorAll(sSelectors);
+          oQuery.cssNodes = Array.prototype.map.call(
+            oQuery.nodes,
+            function (oInlineCSS) {
+              return oInlineCSS.style;
+            },
+          );
+          oQuery.attributes = setAttribs;
+          oQuery.inlineStyle = setStyles;
+          oQuery.follow = getNodes;
+          oQuery.toString = getSelectors;
+          oQuery.valueOf = getNodes;
+          return oQuery;
+        };
+      })();
+    &lt;/script&gt;
+  &lt;/head&gt;
+
+  &lt;body&gt;
+    &lt;div class="testClass"&gt;Lorem ipsum&lt;/div&gt;
+    &lt;p&gt;Some text&lt;/p&gt;
+    &lt;div class="testClass"&gt;dolor sit amet&lt;/div&gt;
+
+    &lt;script type="text/javascript"&gt;
+      domQuery(".testClass")
+        .attributes("lang", "en")("title", "Risus abundat in ore stultorum")
+        .inlineStyle("background-color", "black")("color", "white")(
+        "width",
+        "100px",
+      )("height", "50px");
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>Especificação</h3>
+<h3>Compatibilidade</h3>
+<h3>See also</h3>
+<ul>
+<li><code>function Expression</code></li>
+<li><code>function Statement</code></li>
+<li><code>Functions and function scope</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

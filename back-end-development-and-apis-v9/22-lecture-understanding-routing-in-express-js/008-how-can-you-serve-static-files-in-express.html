@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como servir arquivos estáticos no Express?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding routing in express js <span class="mut">(55 de 112)</span></div><h1>Como servir arquivos estáticos no Express?</h1><div class="lic"><p>Servir arquivos estáticos é uma necessidade comum em aplicações web. Arquivos estáticos incluem assets como imagens, arquivos CSS, JavaScript do lado do cliente, fontes e outros recursos que não mudam dinamicamente.</p>
+<p>O Express facilita servir esses arquivos com seu middleware embutido <code>express.static()</code>.</p>
+<h3>O que é servir arquivos estáticos?</h3>
+<p>No Express, servir arquivos estáticos significa entregar arquivos diretamente do sistema de arquivos do servidor para o navegador do cliente sem qualquer processamento adicional no servidor.</p>
+<p>Por exemplo, quando um navegador solicita arquivos como <code>/styles.css</code>, <code>/script.js</code> ou <code>/images/logo.png</code>, o Express pode localizar esses arquivos em uma pasta especificada e servi-los diretamente. Como esses arquivos não precisam ser gerados ou modificados no servidor, eles são chamados de <em>estáticos</em>.</p>
+<p>Isso facilita servir assets como folhas de estilo e imagens, e elimina a necessidade de definir rotas manualmente para cada arquivo.</p>
+<h3>Configurando o serviço de arquivos estáticos</h3>
+<p>Veja como configurar o serviço de arquivos estáticos no Express:</p>
+<pre><code>const express = require("express");
+const path = require("path");
+const app = express();
+const port = 3000;
+
+// Serve static files from the "public" directory
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/", (req, res) =&gt; {
+  res.send("Welcome to the static file demo!");
+});
+
+app.listen(port, () =&gt; {
+  console.log(`Server running at http://localhost:${port}`);
+});</code></pre>
+<p>Primeiro, importamos <code>express</code> para criar nosso servidor e <code>path</code> para construir caminhos de arquivos de forma segura em diferentes sistemas operacionais.</p>
+<p>Em seguida, <code>app.use(express.static(path.join(__dirname, &quot;public&quot;)))</code> informa ao Express para servir arquivos da pasta <code>public</code>. O middleware <code>express.static()</code> indica ao Express para servir arquivos da pasta <code>public</code>. Qualquer arquivo dentro desse diretório fica acessível ao navegador.</p>
+<p>Também definimos uma rota simples <code>GET</code> para <code>/</code> que envia uma mensagem de boas-vindas. Isso mostra que o serviço de arquivos estáticos pode coexistir com rotas dinâmicas.</p>
+<p>Por fim, <code>app.listen()</code> inicia o servidor na porta 3000. Uma vez que o servidor está rodando, as requisições por assets estáticos na pasta <code>public</code> são tratadas automaticamente.</p>
+<h3>Estrutura do projeto</h3>
+<p>Para isso funcionar, você precisa de uma pasta chamada <code>public</code> para armazenar seus arquivos estáticos. Uma estrutura típica de projeto pode ser assim:</p>
+<pre><code>my-app/
+│
+├── app.js
+└── public/
+    ├── index.html
+    ├── styles.css
+    └── image.png</code></pre>
+<p>Quando um usuário faz uma requisição, por exemplo, visitando <code>http://localhost:3000/index.html</code>, o Express verifica se o arquivo solicitado existe dentro do diretório <code>public</code>. Se o arquivo existir, o Express o envia diretamente para o navegador. Se o arquivo não existir, o <code>express.static()</code> passa a requisição para o próximo middleware. Se nenhum middleware ou rota posterior tratar a requisição, o Express retorna uma resposta <code>404</code>.</p>
+<p>Lembre-se que você não precisa definir rotas para cada arquivo, então uma requisição para <code>http://localhost:3000/styles.css</code> significa que o Express procura o <code>public/styles.css</code> e responde com ele automaticamente.</p>
+<h3>Servindo arquivos de múltiplos diretórios</h3>
+<p>Você também pode personalizar como os arquivos estáticos são servidos. Por exemplo, pode servir arquivos de múltiplos diretórios ou configurar o comportamento de cache.</p>
+<p>Imagine que seu app tem esta estrutura de arquivos:</p>
+<pre><code>my-app/
+│
+├── app.js
+│
+├── public/
+│   ├── index.html
+│   └── styles.css
+│
+└── images/
+    └── image.png</code></pre>
+<p>Veja como registrar múltiplos diretórios para servir arquivos estáticos:</p>
+<pre><code>app.use(express.static(path.join(__dirname, "public")));
+app.use("/images", express.static(path.join(__dirname, "images")));</code></pre>
+<p>Aqui usamos <code>app.use(express.static(path.join(__dirname, &quot;public&quot;)));</code> como antes, o que significa que arquivos dentro do diretório <code>public</code> são servidos a partir do caminho raiz, como antes.</p>
+<p>Mas se você olhar a linha seguinte, verá que passamos <code>&quot;/images&quot;</code> como primeiro argumento para <code>app.use()</code>, seguido de <code>express.static(path.join(__dirname, &quot;images&quot;))</code>. Nesse caso, <code>&quot;/images&quot;</code> é um caminho de montagem, que informa ao Express para usar esse middleware apenas quando receber uma requisição para <code>/images</code>. Quando isso acontece, <code>express.static()</code> é acionado e procura arquivos dentro do diretório <code>images</code>.</p>
+<p>Então, com essa configuração, veja como as seguintes requisições funcionariam:</p>
+<ul>
+<li>GET <code>http://localhost:3000/styles.css</code>: o Express procura no diretório <code>public</code> pelo <code>styles.css</code>, encontra o arquivo e o envia para o cliente.</li>
+<li>GET <code>http://localhost:3000/images/image.png</code>: como essa requisição começa com <code>/images</code>, o Express procura no diretório <code>images</code> pelo <code>image.png</code>, encontra o arquivo e o envia para o cliente.</li>
+</ul>
+<h3>Conclusão</h3>
+<p>Servir arquivos estáticos com Express é simples e poderoso. Usando <code>express.static()</code>, você pode facilmente servir assets como imagens, folhas de estilo e JavaScript do lado do cliente.</p>
+<p>Manter arquivos estáticos em uma pasta dedicada como <code>public</code>, ou usar múltiplos diretórios de arquivos e caminhos de montagem, ajuda a manter sua aplicação organizada, fácil de manter e escalável.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/22-lecture-understanding-routing-in-express-js/008-how-can-you-serve-static-files-in-express.md">
+<fieldset class="q"><legend>1.</legend><p>O que <code>express.static()</code> faz?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Cria uma nova aplicação Express.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Serve arquivos estáticos de um diretório especificado.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Define o número da porta para o servidor.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Registra as requisições feitas ao servidor.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Onde você deve colocar seus arquivos estáticos para que sejam servidos pelo Express?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>No diretório raiz do app.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Na pasta <code>public</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Na pasta <code>views</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Na pasta <code>node_modules</code>.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que acontece quando um usuário solicita <code>/index.html</code> em um servidor que usa <code>express.static()</code> para servir arquivos estáticos da pasta <code>public</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>O servidor exibirá uma página de erro.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>O servidor procurará <code>public/index.html</code> e o servirá.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>O servidor redirecionará o usuário para outra página.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>O servidor enviará um código de erro 404.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-routing-in-express-js/how-can-you-serve-static-files-in-express" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../22-lecture-understanding-routing-in-express-js/007-how-does-expressrouter-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/22-lecture-understanding-routing-in-express-js/008-how-can-you-serve-static-files-in-express.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/22-lecture-understanding-routing-in-express-js/008-how-can-you-serve-static-files-in-express.md" data-next="../23-workshop-build-a-random-joke-app/001-build-a-random-joke-app.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

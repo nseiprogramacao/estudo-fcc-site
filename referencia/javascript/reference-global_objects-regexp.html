@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegExp</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>RegExp</h1><div class="lic"><h3>Sumário</h3>
+<p>O construtor <strong><code>RegExp</code></strong> cria um objeto de expressão regular para realizar uma correspondência de texto com um padrão.</p>
+<p>Para uma introdução à expressões regulares, leia o <a href="../javascript/guide-regular_expressions.html">capítulo de Expressões Regulares</a> no <a href="../javascript/guide.html">Guia de JavaScript</a>.</p>
+<h3>Construtor</h3>
+<p>Notações literais e de construtores são possíveis:</p>
+<pre><code>/padrão/flags
+new RegExp(padrão[, flags])
+RegExp(padrão[, flags])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>padrão</code> — O texto da expressão regular, ou como em ES5, outro objeto RegExp. Os padrões podem incluir caracteres especiais para correspondencia em um intervalo maior de valores do que uma string literal.</li>
+<li><code>flags</code> — Se especificado, &lt;kbd&gt;flags&lt;/kbd&gt;indica os marcadores que podem ser adicionados, ou se um objeto é suficiente para o padrão, os valores de flags serão substituidos por qualquer uma das flags de objetos. O valor de &lt;kbd&gt;flags&lt;/kbd&gt;é uma string contendo qualquer combinação dos seguintes valores:</li>
+<li><code>g</code> — corresponder globalmente; acha <strong>todas</strong> as correspondências em vez de parar após achar a primeira</li>
+<li><code>i</code> — ignorar maiúsc./minúsc.; Se a _flag &lt;kbd&gt;u&lt;/kbd&gt;_ estiver ativa, deve ser utilizado o _Unicode case folding_</li>
+<li><code>m</code> — multilinha; trata caracteres de início e fim (^ e $) ao operar sobre múltiplas linhas (ou seja, corresponder o início ou fim de _cada_ linha (delimitado por \n ou \r), e não apenas o começo ou fim de toda a string de entrada)</li>
+<li><code>u</code>  — unicode; trata o padrão como uma sequência de código unicode</li>
+<li><code>y</code>  — aderente; corresponde apenas pelo index indicado pela propriedade <code>lastIndex</code> dessa expressão regular na string alvo (e não tenta corresponder de qualquer indexes posteriores).</li>
+</ul>
+<h3>Descrição</h3>
+<p>Há dois modos de criar um objeto <code>RegExp</code>: uma notação literal e um construtor. Para indicar strings, os parâmetros para a notação literal não usam aspas, enquanto os parâmetros para a função do construtor usam. Então, as seguintes expressões criam a mesma expressão regular:</p>
+<pre><code>/ab+c/i;
+new RegExp("ab+c", "i");</code></pre>
+<p>A notação literal compila a expressão regular em tempo de execução. Use a notação literal quando a expressão regular permanecerá constante. Por exemplo, se você usar a notação literal para construir a expressão regular usada em um _loop_, a expressão regular não será recompilada a cada iteração</p>
+<p>O construtor do objeto da expressão regular, por exemplo, <code>new RegExp(&#x27;ab+c&#x27;)</code>, fornece uma compilação em tempo de execução da expressão regular. Use a função construtora quando você sabe que o padrão da expressão regular será mudado, ou você não sabe o padrão e o está recebendo de outra fonte, como uma entrada do usuário.</p>
+<p>Começando com ECMAScript 6, <code>new RegExp(/ab+c/, &#x27;i&#x27;)</code>, deixou de lançar um <code>TypeError</code> (&quot;can&#x27;t supply flags quando constructing one RegExp from another&quot;) quando o primeiro argumento é um <code>RegExp</code> e o segundo argumento <code>flags</code> está presente. Uma nova <code>RegExp</code> dos argumentos é criada ao invés disso.</p>
+<p>Quando se usa a função construtora, as regras de escapar em uma string (preceder caracteres especiais com \ quando incluídos na string) são necessárias. Por exemplo, as declarações a seguir são equivalentes:</p>
+<pre><code>var re = /\w+/;
+var re = new RegExp("\\w+");</code></pre>
+<h3>Significado dos caracteres especiais nas expressões regulares</h3>
+<ul>
+<li>Classes de Caracteres</li>
+<li>Conjuntos de Caracteres</li>
+<li>Limites</li>
+<li>Agrupamentos e back references</li>
+<li>Quantificadores</li>
+</ul>
+<p>&lt;table class=&quot;fullwidth-table&quot;&gt; &lt;tbody&gt; &lt;tr id=&quot;character-classes&quot;&gt; &lt;th colspan=&quot;2&quot;&gt;Classes de Caracteres&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Caractere&lt;/th&gt; &lt;th&gt;Significado&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;.&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; (O ponto) corresponde um único caracter qualquer &lt;em&gt;exceto&lt;/em&gt; os caracteres de nova linha: &lt;code&gt;\n&lt;/code&gt;, &lt;code&gt;\r&lt;/code&gt;, &lt;code&gt;\u2028&lt;/code&gt; ou &lt;code&gt;\u2029&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Note que a flag multilinha &lt;code&gt;m&lt;/code&gt; não muda o comportamento do ponto. Então para corresponder um padrão por múltiplas linhas, o conjunto de caracteres &lt;code&gt;[^]&lt;/code&gt; pode ser usado, que corresponderá qualquer caractere, incluindo novas linhas. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/.y/&lt;/code&gt; corresponde &quot;my&quot; e &quot;ay&quot;, mas não &quot;yes&quot;, em &quot;yes make my day&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\d&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde um caractere de dígito no alfabeto basic Latin. Equivalente &lt;code&gt;a [0-9]&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\d/&lt;/code&gt; ou &lt;code&gt;/[0-9]/&lt;/code&gt; corresponde &quot;2&quot; em &quot;B2 é o número da suíte&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\D&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde qualquer caractere que não é um dígito no alfabeto basic Latin. Equivalente a &lt;code&gt;[^0-9]&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\D/&lt;/code&gt; ou &lt;code&gt;/[^0-9]/&lt;/code&gt; corresponde &quot;B&quot; em &quot;B2 é o suite number&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\w&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde qualquer caractere alfanumérico do alfabeto basic Latin, incluindo o underline. Equivalente a &lt;code&gt;[A-Za-z0-9_]&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\w/&lt;/code&gt; corresponde &quot;a&quot; em &quot;apple&quot;, &quot;5&quot; em &quot;$5.28&quot;, e &quot;3&quot; em &quot;3D&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\W&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde qualquer caractere que não é um alfanumérico do alfabeto basic Latin. Equivalente a &lt;code&gt;[^A-Za-z0-9_]&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\W/&lt;/code&gt; ou &lt;code&gt;/[^A-Za-z0-9_]/&lt;/code&gt; corresponde &quot;%&quot; em &quot;50%&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\s&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde um único caractere de espaço em branco, incluindo espaço, tabulação (tab), quebra de página, nova linha (LF) e outros espaços Unicode. Equivalente a &lt;code</p>
+<blockquote>[</blockquote>
+<p>\f\n\r\t\v\u00a0\u1680\u180e\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]&lt;/code</p>
+<blockquote>.</blockquote>
+<p>&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\s\w*/&lt;/code&gt; corresponde &quot; bar&quot; em &quot;foo bar&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\S&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde um único caractere que não seja um espaço em branco. Equivalente a &lt;code</p>
+<blockquote>[^</blockquote>
+<p>\f\n\r\t\v\u00a0\u1680\u180e\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]&lt;/code</p>
+<blockquote>.</blockquote>
+<p>&lt;/p&gt; &lt;p&gt;Por exemplo, &lt;code&gt;/\S\w*/&lt;/code&gt; corresponde &quot;foo&quot; em &quot;foo bar&quot;.&lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\t&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Corresponde uma tabulação.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\r&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Corresponde uma quebra de linha.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\n&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Corresponde uma nova linha.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\v&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Corresponde uma tabulação vertical.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\f&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Corresponde uma quebra de página.&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;[\b]&lt;/code&gt;&lt;/td&gt; &lt;td&gt; Corresponde um caracter backspace. (Não confundir com &lt;code&gt;\b&lt;/code&gt;) &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\0&lt;/code&gt;&lt;/td&gt; &lt;td&gt; Corresponde um caractere NUL. Não coloque outro dígito seguinte a esse. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;\c&lt;em&gt;X&lt;/em&gt;&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde &lt;code&gt;&lt;em&gt;X&lt;/em&gt;&lt;/code&gt; é uma letra de A - Z. Corresponde um caractere de controle em uma string. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\cM/&lt;/code&gt; corresponde control-M em uma string. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;\x&lt;em&gt;hh&lt;/em&gt;&lt;/code&gt; &lt;/td&gt; &lt;td&gt; Corresponde o caractere com o código &lt;code&gt;&lt;em&gt;hh&lt;/em&gt;&lt;/code&gt; (dois dígitos hexadecimais). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;\u&lt;em&gt;hhhh&lt;/em&gt;&lt;/code&gt; &lt;/td&gt; &lt;td&gt; Corresponde o caractere com o valor Unicode &lt;code&gt;&lt;em&gt;hhhh&lt;/em&gt;&lt;/code&gt; (quatro dígitos hexadecimais). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Para caracteres que são geralmente tratados literalmente, indica que o próximo caractere é especial e não deve ser interpretado literalmente. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/b/&lt;/code&gt; corresponde o caractere &quot;b&quot;. Colocando uma barra invertida antes do &quot;b&quot;, ou seja, usando &lt;code&gt;/\b/&lt;/code&gt;, o caractere se torna especial, significando corresponder o limite de uma palavra. &lt;/p&gt; &lt;p&gt;&lt;em&gt;ou&lt;/em&gt;&lt;/p&gt; &lt;p&gt; Para caracteres que são geralmente tratados especialmente, indica que o próximo caractere não é especial e deve ser interpretado literalmente. &lt;/p&gt; &lt;p&gt; Por exemplo, &quot;<em>&quot; é um caractere especial que significa 0 ou mais ocorrências do caractere precedente devem ser correspondidas; por exemplo, &lt;code&gt;/a</em>/&lt;/code&gt; significa corresponder 0 ou mais &quot;a&quot;s. Para corresponder &lt;code&gt;<em>&lt;/code&gt; literalmente, preceda-o com uma barra invertida; por exemplo, &lt;code&gt;/a\</em>/&lt;/code&gt; corresponde &quot;a*&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;tbody&gt; &lt;tr id=&quot;character-sets&quot;&gt; &lt;th colspan=&quot;2&quot;&gt;Conjuntos de Caracteres&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Caractere&lt;/th&gt; &lt;th&gt;Significado&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;[xyz]&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Um conjunto de caracteres. Corresponde qualquer um dos caracteres cercados. Você pode especificar uma extensão de caracteres usando um hífen. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;[abcd]&lt;/code&gt; é o mesmo que &lt;code&gt;[a-d]&lt;/code&gt;. Eles correspondem o &quot;b&quot; em &quot;banco&quot; e o &quot;c&quot; em &quot;cortar&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;[^xyz]&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Um conjunto de caracteres negativo ou complementado. Isto é, corresponde qualquer coisa que não esteja cercada nos colchetes. Você pode especificar uma extensão de caracteres usando um hífen. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;[^abc]&lt;/code&gt; é o mesmo que &lt;code&gt;[^a-c]&lt;/code&gt;. Eles inicialmente correspondem &quot;n&quot; em &quot;banco&quot; e &quot;o&quot; em &quot;cortar&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;tbody&gt; &lt;tr id=&quot;boundaries&quot;&gt; &lt;th colspan=&quot;2&quot;&gt;Limites&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Caractere&lt;/th&gt; &lt;th&gt;Significado&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;^&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde o início de uma entrada. Se a flag multilinha é utilizada, também corresponde imediatamente após um caractere de quebra de linha. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/^A/&lt;/code&gt; não corresponde o &quot;A&quot; em &quot;an A&quot;, mas corresponde o primeiro &quot;A&quot; em &quot;An A&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;$&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde o fim de uma entrada. Se a flag multilinha é utilizada, também corresponde imediatamente antes de um caractere de quebra de linha. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/o$/&lt;/code&gt; não corresponde o &quot;o&quot; em &quot;cantor&quot;, mas corresponde em &quot;canto&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\b&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde um limite de palavra de largura zero, como entre uma letra e um espaço. (Não confundir com &lt;code&gt;[\b]&lt;/code&gt;) &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\bno/&lt;/code&gt; corresponde o &quot;no&quot; em &quot;de noite&quot;; &lt;code&gt;/ly\b/&lt;/code&gt; corresponde o &quot;ly&quot; em &quot;possibly yesterday&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;\B&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde um limite de uma não palavra de largura zero, como entre duas letras ou entre dois espaços. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\Bte/&lt;/code&gt; corresponde &quot;te&quot; em &quot;de noite&quot;, e &lt;code&gt;/on\B/&lt;/code&gt; corresponde &quot;on&quot; em &quot;possivelmente ontem&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;tbody&gt; &lt;tr id=&quot;grouping-back-references&quot;&gt; &lt;th colspan=&quot;2&quot;&gt;Agrupamentos e back references&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Caractere&lt;/th&gt; &lt;th&gt;Significado&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;(&lt;em&gt;x&lt;/em&gt;)&lt;/code&gt;&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code&gt; e memoriza a correspondência. Esses são chamados parênteses de captura. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/(foo)/&lt;/code&gt; corresponde e memoriza &quot;foo&quot; em &quot;foo bar&quot;. A substring correspondida pode ser chamada novamente dos elementos do array resultante &lt;code&gt;[1], ..., [n]&lt;/code&gt; ou das propriedades predefinidas do objeto &lt;code&gt;RegExp&lt;/code&gt; &lt;code&gt;$1, ..., $9&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Grupos de captura têm uma falta na performance. Se você não necessita que a substring correspondida seja chamada novamente, prefira parênteses de não-captura (veja mais abaixo). &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;\&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; é um inteiro positivo. A back reference to o last substring matching o n parenthetical no expressão regular (counting left parentheses). &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/apple(,)\sorange\1/&lt;/code&gt; corresponde &quot;apple, orange,&quot; em &quot;apple, orange, cherry, peach&quot;. Um exemplo mais completo está a seguir nesta tabela. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;(?:&lt;em&gt;x&lt;/em&gt;)&lt;/code&gt;&lt;/td&gt; &lt;td&gt; Corresponde &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code&gt; mas não memoriza a correspondência. Esses são chamados parênteses de não-captura. A substring correspondida não pode ser chamada novamente dos elementos do array resultante &lt;code&gt;[1], ..., [n]&lt;/code&gt; ou das propriedades predefinidas do objeto &lt;code&gt;RegExp&lt;/code&gt; &lt;code&gt;$1, ..., $9&lt;/code&gt;. &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;tbody&gt; &lt;tr id=&quot;quantifiers&quot;&gt; &lt;th colspan=&quot;2&quot;&gt;Quantificadores&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th&gt;Caractere&lt;/th&gt; &lt;th&gt;Significado&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;<em>&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt;Corresponde o item precedente &lt;em&gt;x&lt;/em&gt; zero ou mais vezes.&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/assusto</em>/&lt;/code&gt; corresponde &quot;assustoooo&quot; em &quot;Um fantasma assustoooou&quot; e &quot;assust&quot; em &quot;Não me assustei&quot;, mas nada em &quot;Um bode grunhiu&quot;. &lt;/p&gt; &lt;p&gt; Note que no caso acima, o único caractere a ser selecionado é &quot;o&quot;, pois ele é o caractere imediatamente anterior ao asterisco e não há qualquer operador de agrupamento que indique que mais caracteres deveriam ser submetidos à repetição. Se quiséssemos selecionar a ocorrência sequencial da palavra completa &quot;blah&quot;, por exemplo, poderíamos utilizar algum agrupamento como &lt;code&gt;/(blah)<em>/&lt;/code&gt; o que geraria a seleção de &quot;blahblahblah&quot; na frase &quot;blahblahblah ração para gatos&quot; ou de &quot;blah&quot; na frase &quot;algoritmo blahut-arimoto&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;+&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde o item precedente &lt;em&gt;x&lt;/em&gt; uma ou mais vezes. Equivalente a &lt;code&gt;{1,}&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/a+/&lt;/code&gt; corresponde o &quot;o&quot; em &quot;doce&quot; e todos os &quot;o&quot;s em &quot;doooooooce&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;?&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt;Corresponde o item precedente &lt;em&gt;x&lt;/em&gt; nenhuma ou uma vez.&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/e?le?/&lt;/code&gt; corresponde o &quot;el&quot; em &quot;angel&quot; e o &quot;le&quot; em &quot;angle.&quot; &lt;/p&gt; &lt;p&gt; If used imediatamente after qualquer dos quantifiers &lt;code&gt;</em>&lt;/code&gt;, &lt;code&gt;+&lt;/code&gt;, &lt;code&gt;?&lt;/code&gt;, ou &lt;code&gt;{}&lt;/code&gt;, makes o quantifier non-greedy (matching o minimum number of vezes), como opposed to o default, which é greedy (matching o maximum number of vezes). &lt;/p&gt; &lt;p&gt; Also used em lookahead assertions, described under &lt;code&gt;(?=)&lt;/code&gt;, &lt;code&gt;(?!)&lt;/code&gt;, e &lt;code&gt;(?:)&lt;/code&gt; em this table. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;(?=&lt;em&gt;y&lt;/em&gt;)&lt;/code&gt; &lt;/td&gt; &lt;td&gt; Corresponde &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code&gt; apenas se &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code&gt; é seguido por &lt;code&gt;&lt;em&gt;y&lt;/em&gt;&lt;/code</p>
+<blockquote>. Por exemplo, &lt;code&gt;/Jack(?=Sprat)/&lt;/code&gt; corresponde &quot;Jack&quot; apenas</blockquote>
+<p>se for seguido por &quot;Sprat&quot;. &lt;code&gt;/Jack(?=Sprat|Frost)/&lt;/code&gt; corresponde &quot;Jack&quot; apenas se for seguido por &quot;Sprat&quot; ou &quot;Frost&quot;. Porém, nem &quot;Sprat&quot; nem &quot;Frost&quot; são partes do resultado da correspondência. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;(?!&lt;em&gt;y&lt;/em&gt;)&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code&gt; apenas se &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code&gt; não é seguido por &lt;code&gt;&lt;em&gt;y&lt;/em&gt;&lt;/code</p>
+<blockquote>. Por exemplo, &lt;code&gt;/\d+(?!\.)/&lt;/code&gt; corresponde um número apenas</blockquote>
+<p>se não for seguido por um ponto. &lt;/p&gt; &lt;p&gt; &lt;code&gt;/\d+(?!\.)/.exec(&#x27;3.141&#x27;)&lt;/code&gt; corresponde &quot;141&quot;, mas não &quot;3.141&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;|&lt;em&gt;y&lt;/em&gt;&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde &lt;code&gt;&lt;em&gt;x&lt;/em&gt;&lt;/code</p>
+<blockquote>&lt;em&gt; &lt;/em&gt;ou &lt;code&gt;&lt;em&gt;y&lt;/em&gt;&lt;/code</blockquote>
+<blockquote>&lt;em&gt;.&lt;/em&gt;</blockquote>
+<p>&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/verde|vermelha/&lt;/code&gt; corresponde &quot;verde&quot; em &quot;maçã verde&quot; e &quot;vermelha&quot; em &quot;maçã vermelha&quot;. &lt;/p&gt; &lt;p&gt; Entretanto, a primeira expressão tem preferência. Se uma string fosse corresponder às duas expressões, ela vai corresponder à que aparece do lado esquerdo do operador &lt;code&gt;|&lt;/code&gt;. Por exemplo, &lt;code&gt;/maçãs|maçã/&lt;/code&gt; corresponde &quot;maçãs&quot; na frase &quot;&lt;em&gt;maçãs&lt;/em&gt; vermelhas&quot; e &quot;maçã&quot; na frase &quot;&lt;em&gt;maçã&lt;/em&gt; verde&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;{&lt;em&gt;n&lt;/em&gt;}&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; é um número inteiro positivo. Corresponde exatamente &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; ocorrências do item precedente &lt;em&gt;x&lt;/em&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/o{2}/&lt;/code&gt; não corresponde o &quot;o&quot; em &quot;brigadeiro&quot;, mas corresponde todos os dois &quot;o&quot;s em &quot;brigadeir&lt;em&gt;oo&lt;/em&gt;&quot;, e o dois primeiros &quot;o&quot;s em &quot;brigadeir&lt;em&gt;oo&lt;/em&gt;o&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;{&lt;em&gt;n&lt;/em&gt;,}&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; é um número inteiro positivo. Corresponde &lt;em&gt;pelo menos&lt;/em&gt; &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; ocorrências do item precedente &lt;em&gt;x &lt;/em&gt;(sem que haja um limite superior). &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/o{2,}/&lt;/code&gt; não corresponde o &quot;o&quot; em &quot;brigadeiro&quot;, mas corresponde todos os &quot;o&quot;s em &quot;brigadeir&lt;em&gt;oo&lt;/em&gt;&quot; e em &quot;brigadeir&lt;em&gt;ooooooooo&lt;/em&gt;&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;{&lt;em&gt;n&lt;/em&gt;,&lt;em&gt;m&lt;/em&gt;}&lt;/code&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; e &lt;code&gt;&lt;em&gt;m&lt;/em&gt;&lt;/code&gt; são números inteiros positivos. Corresponde pelo menos &lt;code&gt;&lt;em&gt;n&lt;/em&gt;&lt;/code&gt; e no máximo &lt;code&gt;&lt;em&gt;m&lt;/em&gt;&lt;/code&gt; ocorrências do item precedente &lt;em&gt;x&lt;/em&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/o{2,4}/&lt;/code&gt; corresponde nada em &quot;brigadeiro&quot;, os dois &quot;o&quot;s em &quot;brigadeir&lt;em&gt;oo&lt;/em&gt;&quot;, os três &quot;o&quot;s em &quot;brigadeir&lt;em&gt;ooo&lt;/em&gt;&quot;, e os primeiros quatro &quot;o&quot;s em &quot;brigadeir&lt;em&gt;oooo&lt;/em&gt;o&quot;. &lt;/p&gt; &lt;p&gt; É importante perceber que no último caso a correspondência não inclui o último &quot;o&quot; de &quot;brigadeirooooo&quot;. Isso se deve ao fato do operador quantificador ter definido o número máximo de ocorrências como 4, ignorando a quinta repetição do caractere. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;p&gt; &lt;code&gt;&lt;em&gt;x&lt;/em&gt;*?&lt;/code&gt;&lt;br /&gt;&lt;code</p>
+<blockquote>&lt;em&gt;x&lt;/em&gt;+?&lt;br /&gt;&lt;em&gt;x??&lt;/em&gt;&lt;br /&gt;&lt;em&gt;x{n,}?&lt;/em&gt;&lt;br /&gt;&lt;em</blockquote>
+<blockquote>x{n,m}?&lt;/em</blockquote>
+<blockquote>&lt;/code</blockquote>
+<blockquote></blockquote>
+<p>&lt;/p&gt; &lt;/td&gt; &lt;td&gt; &lt;p&gt; &lt;strong</p>
+<blockquote>Operadores &lt;em&gt;non-greedy &lt;/em&gt;ou&lt;em&gt; lazy&lt;/em&gt; (não-gulosos ou</blockquote>
+<p>preguiçosos)&lt;/strong</p>
+<blockquote>&lt;br /&gt;Esses operadores com a &lt;code&gt;?&lt;/code&gt; no final, operam de</blockquote>
+<p>maneira semelhante aos seus análogos sem &lt;code&gt;?&lt;/code&gt; mostrados acima, correspondendo múltiplas ocorrências do item precedente &lt;em&gt;x.&lt;/em&gt; Entretanto, desta vez a ocorrência selecionada será a mínima possível. &lt;/p&gt; &lt;p&gt; No exemplo &lt;code&gt;/(blah)<em>?/&lt;/code&gt;, diante da frase &quot;blahblahblah ração para gatos&quot;, nada seria selecionado, pois a ocorrência mínima aceita pelo operador &lt;code&gt;</em>?&lt;/code&gt; seria ocorrência de 0 (zero) vezes da &lt;em&gt;string&lt;/em&gt; &quot;blah&quot;, o que resulta no nada. &lt;/p&gt; &lt;p&gt; Já a expressão regular &lt;code&gt;/(blah)+?/&lt;/code&gt;, diante da mesma frase, corresponderia a &quot;blah&quot;, que é a ocorrência mínima aceita pelo operador &lt;code&gt;+?&lt;/code&gt;&lt;em&gt;, &lt;/em&gt;ou seja, 1 (uma) repetição da sequência &quot;blah&quot;. &lt;/p&gt; &lt;p&gt; Em outro exemplo com mais aplicação prática, digamos que se quer corresponder todos os termos que ficam entre aspas em um texto. Se fizéssemos simplesmente a &lt;em&gt;regex&lt;/em&gt; &lt;code&gt;/&quot;.*&quot;/&lt;/code&gt;, diante de um texto com múltiplas ocorrências de termos entre aspas, como: &lt;em&gt;&#x27;Eu &quot;gosto&quot; muito de &quot;estudar&quot; regex&#x27;&lt;/em&gt;, a nossa expressão regular seria gulosa e selecionaria o maior texto possível que correspondesse à definição, nesse caso, selecionando &#x27;&lt;em</p>
+<blockquote>&quot;gosto&quot; muito de &quot;estudar&quot;&lt;/em</blockquote>
+<blockquote>&#x27;, pois todo esse texto está compreendido entre a primeira aspa</blockquote>
+<p>(antes de &lt;em&gt;&#x27;gosto&#x27;&lt;/em&gt;) e a última aspa (após &lt;em&gt;&#x27;estudar&#x27;&lt;/em&gt;), o que é um resultado talvez indesejado.&lt;br /&gt;Se usarmos a regex &lt;code&gt;/&quot;.*?&quot;/&lt;/code&gt;, com o operador não-guloso, as correspondências para a mesma frase seriam &#x27;&lt;em&gt;&quot;gosto&quot;&lt;/em&gt;&#x27; e &#x27;&lt;em&gt;&quot;estudar&quot;&lt;/em&gt;&#x27; separadamente, conforme era a intenção inicial. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;</p>
+<h3>Propriedades</h3>
+<ul>
+<li><code>RegExp</code> — Permite a adição de propriedades a todos os objetos.</li>
+<li><code>RegExp.length</code> — O valor of <code>RegExp.length</code> é 2.</li>
+</ul>
+<h3>Métodos</h3>
+<p>O objeto global <code>RegExp não possui métodos próprios, no entanto, herda alguns métodos através da cadeia de prototype.</code></p>
+<h3>Objetos e instancias</h3>
+<h4>Propriedades</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RegExp/prototype&#x27;, &#x27;Properties&#x27;) --&gt;</p>
+<h4>Métodos</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RegExp/prototype&#x27;, &#x27;Methods&#x27;) --&gt;</p>
+<h3>Exemplos</h3>
+<h4>Exemplo: Usando uma expressão regular para mudar o fomato dos dados</h4>
+<p>O seguinte script usa o método <code>replace()</code> da instância de <code>String</code> para casar o nome no format _nome sobrenome_ e produzir no formato _sobrenome, nome_. No texto substituto, o script usa <code>$1</code> e <code>$2</code> para indicar os respectivos parênteses de casamento no padrão da expressão regular.</p>
+<pre><code>var re = /(\w+)\s(\w+)/;
+var str = "John Smith";
+var newstr = str.replace(re, "$2, $1");
+console.log(newstr);</code></pre>
+<p>Isto retornará &quot;Smith, John&quot;.</p>
+<h4>Exemplo: Usando expressões regulares para quebrar linhas com diferentes <strong>fins de linha</strong>/<strong>quebras de linha</strong></h4>
+<p>O final de linha padrão depende da plataforma utilizada (Unix, Windows, etc.). A divisão(_split_) de linha fornecida neste exemplo funciona com todas as plataformas.</p>
+<pre><code>var text = "Um texto\nE mais um pouco\r\nE ainda mais\rEsse é o fim";
+var lines = text.split(/\r\n|\r|\n/);
+console.log(lines); // prints [ 'Um texto', 'E mais um pouco', 'E ainda mais', 'Esse é o fim' ]</code></pre>
+<p>Note que a ordem dos padrões na expressão regular importa.</p>
+<h4>Exemplo: Usando expressão regular sobre múltiplas linhas</h4>
+<pre><code>var s = "Please yes\nmake my day!";
+s.match(/yes.*day/);
+// Retorna null
+s.match(/yes[^]*day/);
+// Retorna'yes\nmake my day'</code></pre>
+<h4>Exemplo: Using a expressão regular com o &quot;sticky&quot; flag</h4>
+<p>Este exemplo mostra como utilizar a sticky flag em expressões regulares.</p>
+<pre><code>var text = "First line\nSecond line";
+var regex = /(\S+) line\n?/y;
+
+var match = regex.exec(text);
+console.log(match[1]); // prints 'First'
+console.log(regex.lastIndex); // prints '11'
+
+var match2 = regex.exec(text);
+console.log(match2[1]); // prints 'Second'
+console.log(regex.lastIndex); // prints '22'
+
+var match3 = regex.exec(text);
+console.log(match3 === null); // prints 'true'</code></pre>
+<p>One can test at run-time whether o sticky flag é supported, using <code>try { … } catch { … }</code>. Para this, either an <code>eval(…)</code> expression ou o <code>RegExp(regex-string, flags-string)</code> syntax must be used (since o <code>/regex/flags</code> notation é processed at compile-time, so throws an exception before o <code>catch</code> block é encountered). Por exemplo:</p>
+<pre><code>var supports_sticky;
+try {
+  RegExp("", "y");
+  supports_sticky = true;
+} catch (e) {
+  supports_sticky = false;
+}
+console.log(supports_sticky); // prints 'true'</code></pre>
+<h4>Exemplo: Expressão regular e Unicode caracteres</h4>
+<p>As mentioned above, <code>\w</code> ou <code>\W</code> only corresponde ASCII based caracteres; por exemplo, &quot;a&quot; to &quot;z&quot;, &quot;A&quot; to &quot;Z&quot;, &quot;0&quot; to &quot;9&quot; e &quot;\_&quot;. To match caracteres from other languages such como Cyrillic ou Hebrew, use <code>\uhhhh</code>, onde &quot;hhhh&quot; é o caractere&#x27;s Unicode valor em hexadecimal. This exemplo demonstrates how one can separate out Unicode caracteres from uma palavra.</p>
+<pre><code>var text = "Образец text на русском языке";
+var regex = /[\u0400-\u04FF]+/g;
+
+var match = regex.exec(text);
+console.log(match[0]); // prints 'Образец'
+console.log(regex.lastIndex); // prints '7'
+
+var match2 = regex.exec(text);
+console.log(match2[0]); // prints 'на' [não print 'text']
+console.log(regex.lastIndex); // prints '15'
+
+// e assim vai</code></pre>
+<p>Here&#x27;s an external resource para getting o complete Unicode block range para different scripts: <a href="http://kourge.net/projects/regexp-unicode-block" target="_blank" rel="noopener">Regexp-unicode-block</a>.</p>
+<h4>Exemplo: Extracting subdomain name from URL</h4>
+<pre><code>var url = "http://xxx.domain.com";
+console.log(/[^.]+/.exec(url)[0].substr(7)); // prints 'xxx'</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/guide-regular_expressions.html">Regular Expressions</a> chapter no <a href="../javascript/guide.html">JavaScript Guide</a></li>
+<li><code>String.prototype.match()</code></li>
+<li><code>String.prototype.replace()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trabalhando com objetos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Trabalhando com objetos</h1><div class="lic"><p><strong>A linguagem JavaScript é projetada com base em um simples paradigma orientado a objeto. Um objeto é uma coleção de propriedades, e uma propriedade é uma associação entre um nome (ou _chave_) e um valor. Um valor de propriedade pode ser uma função, que é então considerada um _método_ do objeto. Além dos objetos que são pré-definidos no browser, você pode definir seus próprios objetos.</strong></p>
+<p><strong>Este capítulo descreve como usar objetos, propriedades, funções, e métodos, e como criar seus próprios objetos.</strong></p>
+<h3>Visão geral de objetos</h3>
+<p>Objetos em JavaScript, assim como em muitas outras linguagens de programação, podem ser comparados com objetos na vida real. O conceito de objetos em JavaScript pode ser entendido com objetos tangíveis da vida real.</p>
+<p>Em JavaScript, um objeto é uma entidade independente, com propriedades e tipos. Compare-o com uma xícara, por exemplo. Uma xícara é um objeto, com propriedades. Uma xícara tem uma cor, uma forma, peso, um material de composição, etc. Da mesma forma, objetos em JavaScript podem ter propriedades, que definem suas características.</p>
+<h3>Objetos e propriedades</h3>
+<p>Um objeto em JavaScript tem propriedades associadas a ele. Uma propriedade de um objeto pode ser explicada como uma variável que é ligada ao objeto. Propriedades de objetos são basicamente as mesmas que variáveis normais em JavaScript, exceto pelo fato de estarem ligadas a objetos. As propriedades de um objeto definem as características do objeto. Você acessa as propriedades de um objeto com uma simples notação de ponto:</p>
+<pre><code>nomeDoObjeto.nomeDaPropriedade;</code></pre>
+<p>Como as variáveis em JavaScript, o nome do objeto (que poderia ser uma variável normal) e um nome de propriedade diferem em maiúsculas/minúsculas (por exemplo, cor e Cor são propriedades diferentes). Você pode definir uma propriedade atribuindo um valor a ela. Por exemplo, vamos criar um objeto chamado <code>meuCarro</code> e dar a ele propriedades chamadas <code>fabricacao</code>, <code>modelo</code>, e <code>ano</code>, conforme mostrado a seguir:</p>
+<pre><code>var meuCarro = new Object();
+meuCarro.fabricacao = "Ford";
+meuCarro.modelo = "Mustang";
+meuCarro.ano = 1969;</code></pre>
+<p>Propriedades não definidas de um objeto são <code>undefined</code> (e não <code>null</code>).</p>
+<pre><code>meuCarro.semPropriedade; //undefined</code></pre>
+<p>Propriedades de objetos em JavaScript podem também ser acessadas ou alteradas usando-se notação de colchetes. Objetos são às vezes chamados de _arrays associativos_, uma vez que cada propriedade é associada com um valor de string que pode ser usado para acessá-la. Então, por exemplo, você poderia acessar as propriedades do objeto <code>meuCarro</code> como se segue:</p>
+<pre><code>meuCarro["fabricacao"] = "Ford";
+meuCarro["modelo"] = "Mustang";
+meuCarro["ano"] = 1969;</code></pre>
+<p>Um nome de propriedade de um objeto pode ser qualquer string JavaScript válida, ou qualquer coisa que possa ser convertida em uma string, incluindo uma string vazia. No entanto, qualquer nome e propriedade que não é um identificador JavaScript válido (por exemplo, um nome de propriedade que tem um espaço ou um hífen, ou que começa com um número) só pode ser acessado(a) usando-se a notação de colchetes. Essa notação é também muito útil quando nomes de propriedades devem ser determinados dinamicamente (quando o nome da propriedade não é determinado até o momento de execução). Exemplos são mostrados a seguir:</p>
+<pre><code>var meuObj = new Object(),
+  str = "minhaString",
+  aleat = Math.random(),
+  obj = new Object();
+
+meuObj.tipo = "Sintaxe de ponto";
+meuObj["data de criacao"] = "String com espaco";
+meuObj[str] = "valor de String";
+meuObj[aleat] = "Numero Aleatorio";
+meuObj[obj] = "Objeto";
+meuObj[""] = "Mesmo uma string vazia";
+
+console.log(meuObj);</code></pre>
+<p>Você pode também acessar propriedades usando um valor de string que está armazenado em uma variável:</p>
+<pre><code>var nomeDaPropriedade = "fabricacao";
+meuCarro[nomeDaPropriedade] = "Ford";
+
+nomeDaPropriedade = "modelo";
+meuCarro[nomeDaPropriedade] = "Mustang";</code></pre>
+<p>Você pode usar a notação de colchetes com o comando <a href="../javascript/reference-statements-for...in.html">for...in</a> para iterar por todas as propriedades enumeráveis de um objeto. Para ilustrar como isso funciona, a seguinte função mostra as propriedades de um objeto quando você passa o objeto e o nome do objeto como argumentos para a função:</p>
+<pre><code>function mostrarProps(obj, nomeDoObj) {
+  var resultado = "";
+  for (var i in obj) {
+    if (obj.hasOwnProperty(i)) {
+      resultado += nomeDoObj + "." + i + " = " + obj[i] + "\n";
+    }
+  }
+  return resultado;
+}</code></pre>
+<p>Então, a chamada de função <code>mostrarProps(meuCarro, &quot;meuCarro&quot;)</code> retornaria o seguinte:</p>
+<pre><code>meuCarro.fabricacao = Ford
+meuCarro.modelo = Mustang
+meuCarro.ano = 1969</code></pre>
+<h3>Objetos: tudo</h3>
+<p>Em JavaScript, quase tudo é um objeto. Todos os tipos primitivos - com exceção de <code>null</code> e <code>undefined</code> - são tratados como objetos. Eles podem receber propriedades (propriedades atribuídas de alguns tipos não são persistentes), e possuem todas as características de objetos.</p>
+<h3>Enumerando todas as propriedades de um objeto</h3>
+<p>Começando com a <a href="https://developer.mozilla.org/pt-BR/docs/JavaScript/ECMAScript_5_support_in_Mozilla" target="_blank" rel="noopener">ECMAScript 5</a>, há três formas nativas de se listar (ou &quot;caminhar por&quot;) as propriedades de um objeto:</p>
+<ul>
+<li><a href="../javascript/reference-statements-for...in.html">for...in</a> loops</li>
+<p>Esse método caminha por todas as propriedades enumeráveis de um objeto e sua cadeia de protótipos</p>
+<li><a href="../javascript/reference-global_objects-object-keys.html">Object.keys(o)</a></li>
+<p>Esse método retorna um array com todos os nomes (&quot;chaves&quot;) de propriedades próprios de um objeto <code>o</code> (mas não na cadeia de protótipos).</p>
+<li><a href="../javascript/reference-global_objects-object-getownpropertynames.html">Object.getOwnPropertyNames(o)</a></li>
+<p>Esse método retorna um array contendo todos os nomes de propriedades próprios (enumeráveis ou não) de um objeto <code>o</code>.</p>
+</ul>
+<p>Antes, na ECMAScript 5, não existia uma forma nativa de se listar todas as propriedades de um objeto. No entanto, isso pode ser feito com a seguinte função:</p>
+<pre><code>function listarTodasAsPropriedades(o) {
+  var objectoASerInspecionado;
+  var resultado = [];
+
+  for (
+    objectoASerInspecionado = o;
+    objectoASerInspecionado !== null;
+    objectoASerInspecionado = Object.getPrototypeOf(objectoASerInspecionado)
+  ) {
+    resultado = resultado.concat(
+      Object.getOwnPropertyNames(objectoASerInspecionado),
+    );
+  }
+
+  return resultado;
+}</code></pre>
+<p>Isso pode ser útil para revelar propriedades &quot;escondidadas&quot; (propriedades na cadeia de protótipos que não são acessíveis através do objeto, porque outra propriedade possui o mesmo nome anteriormente na cadeia de protótipos). A listagem de propriedades acessíveis só pode ser facilmente feita através da remoção de valores duplicados no array.</p>
+<h3>Criando novos objetos</h3>
+<p>JavaScript possui um número de objetos pré-definidos. Além disso, você pode criar seus próprios objetos. Você pode criar um objeto usando um <a href="../javascript/reference-operators-object_initializer.html">objeto inicializador</a>. Alternativamente, você pode primeiro criar uma função construtora e depois instanciar um objeto usando aquela função e o operador <code>new</code>.</p>
+<h4>Usando inicializadores de objeto</h4>
+<p>Além de criar objetos usando uma função construtora, você pode criar objetos usando um <a href="../javascript/reference-operators-object_initializer.html">inicializador de objeto</a>. O uso de inicializadores de objeto é às vezes conhecido como criar objetos com notação literal. O termo &quot;inicializador de objeto&quot; é consistente com a terminologia usada por C++.</p>
+<p>A sintaxe para um objeto usando-se um inicializador de objeto é:</p>
+<pre><code>var obj = {
+  propriedade_1: valor_1, // propriedade_# pode ser um identificador...
+  2: valor_2, // ou um numero...
+  // ...,
+  "propriedade n": valor_n,
+}; // ou uma string</code></pre>
+<p>onde <code>obj</code> é o nome do novo objeto, cada <code>propriedade_i</code> é um identificador (um nome, um número, ou uma string literal), e cada <code>valor_i</code> é uma expressão cujo valor é atribuído à <code>propriedade_i</code>. O <code>obj</code> e a atribuição são opcionais; se você não precisa fazer referência a esse objeto em nenhum outro local, você não precisa atribuí-lo a uma variável. (Note que você pode precisar colocar o objeto literal entre parentêses se o objeto aparece onde um comando é esperado, de modo a não confundir o literal com uma declaração de bloco.)</p>
+<p>Se um objeto é criado com um inicializador de objeto em um script de alto nível, JavaScript interpreta o objeto a cada vez que avalia uma expressão contendo o objeto literal. Além disso, um inicializador usado em uma função é criado toda vez que a função é chamada.</p>
+<p>O seguinte comando cria um objeto e o atribui à variável <code>x</code> somente se a expressão <code>cond</code> é verdadeira.</p>
+<pre><code>if (cond) var x = { hi: "there" };</code></pre>
+<p>O seguinte exemplo cria <code>minhaHonda</code> com três propriedades. Note que a propriedade <code>motor</code> é também um objeto com suas próprias propriedades.</p>
+<pre><code>var minhaHonda = {
+  cor: "vermelho",
+  rodas: 4,
+  motor: { cilindros: 4, tamanho: 2.2 },
+};</code></pre>
+<p>Você pode também usar inicializadores de objeto para criar arrays. Veja <a href="../javascript/guide-grammar_and_types.html">arrays literais</a>.</p>
+<h4>Usando uma função construtora</h4>
+<p>Alternativamente, você pode criar um objeto com estes dois passos:</p>
+<ol>
+<li>Defina o tipo de objeto escrevendo uma função construtora. Há uma forte convenção, e com boa razão, de se usar uma letra inicial maiúscula.</li>
+<li>Crie uma instância do objeto com <code>new</code>.</li>
+</ol>
+<p>Para definir um tipo de objeto, crie uma função para o tipo de objeto que especifique seu nome, suas propriedades e seus métodos. Por exemplo, suponha que você queira criar um tipo objeto para carros. Você quer que esse tipo de objeto seja chamado <code>carro</code>, e você quer ele tenha propriedades de marca, modelo, e ano. Para fazer isto, você escreveria a seguinte função:</p>
+<pre><code>function Carro(marca, modelo, ano) {
+  this.marca = marca;
+  this.modelo = modelo;
+  this.ano = ano;
+}</code></pre>
+<p>Note o uso de <code>this</code> para atribuir valores às propriedades do objeto com base nos valores passados para a função.</p>
+<p>Agora você pode criar um objeto chamado <code>meucarro</code> como se segue:</p>
+<pre><code>var meucarro = new Carro("Eagle", "Talon TSi", 1993);</code></pre>
+<p>Esse comando cria <code>meucarro</code> e atribui a ele valores especificados para suas propriedade. Então o valor de <code>meucarro.marca</code> é a string &quot;Eagle&quot;, <code>meucarro.ano</code> é o inteiro 1993, e assim por diante.</p>
+<p>Você pode criar qualquer número de objetos <code>carro</code> com o uso de <code>new</code>. Exemplo,</p>
+<pre><code>var carroDeKen = new Carro("Nissan", "300ZX", 1992);
+var carroDeVPG = new Carro("Mazda", "Miata", 1990);</code></pre>
+<p>Um objeto pode ter uma propriedade que por si só também é um objeto. Por exemplo, suponha que você define um objeto chamado <code>pessoa</code> como se segue:</p>
+<pre><code>function Pessoa(nome, idade, sexo) {
+  this.nome = nome;
+  this.idade = idade;
+  this.sexo = sexo;
+}</code></pre>
+<p>e então você instancia dois novos objetos <code>pessoa</code> da seguinte forma:</p>
+<pre><code>var jose = new Pessoa("Jose Silva", 33, "M");
+var paulo = new Pessoa("Paulo Santos", 39, "M");</code></pre>
+<p>Então, você pode reescrever a definição de <code>carro</code> de modo a incluir uma propriedade <code>dono</code> que recebe um objeto <code>pessoa</code>, como se segue:</p>
+<pre><code>function Carro(marca, modelo, ano, dono) {
+  this.marca = marca;
+  this.modelo = modelo;
+  this.ano = ano;
+  this.dono = dono;
+}</code></pre>
+<p>Para instanciar os novos objetos, você então usa o seguinte:</p>
+<pre><code>var carro1 = new Carro("Eagle", "Talon TSi", 1993, jose);
+var carro2 = new Carro("Nissan", "300ZX", 1992, paulo);</code></pre>
+<p>Perceba que ao invés de passar uma string literal ou um valor inteiro na hora de criar os novos objetos, os comandos acima passam os objetos <code>jose</code> e <code>paulo</code> como os argumentos para os donos. Então se você quiser descobrir o nome do dono de <code>carro2</code>, você pode acessar a seguinte propriedade:</p>
+<pre><code>carro2.dono;</code></pre>
+<p>Note que você pode sempre adicionar uma propriedade a um objeto definido anteriormente. Por exemplo, o comando</p>
+<pre><code>carro1.cor = "preto";</code></pre>
+<p>adiciona uma propriedade <code>cor</code> ao <code>carro1</code>, e dá a ele o valor <code>&quot;preto.&quot;</code> No entanto, isso não afeta nenhum outro objeto. Para adicionar a nova propriedade a todos os objetos do mesmo tipo, você deve adicionar a propriedade na definição do tipo de objeto <code>carro</code>.</p>
+<h4>Usando o método Object.create</h4>
+<p>Objetos podem também ser criados usando-se o método <a href="../javascript/reference-global_objects-object-create.html"><code>Object.create()</code></a>. Esse método pode ser muito útil, pois permite que você escolha o objeto protótipo para o objeto que você quer criar, sem a necessidade de se definir uma função construtora.</p>
+<pre><code>// Encapsulamento das propriedades e métodos de Animal
+var Animal = {
+  tipo: "Invertebrados", // Propriedades de valores padrão
+  qualTipo: function () {
+    // Método que ira mostrar o tipo de Animal
+    console.log(this.tipo);
+  },
+};
+
+// Cria um novo tipo de animal chamado animal1
+var animal1 = Object.create(Animal);
+animal1.qualTipo(); // Saída:Invertebrados
+
+// Cria um novo tipo de animal chamado Peixes
+var peixe = Object.create(Animal);
+peixe.tipo = "Peixes";
+peixe.qualTipo(); // Saída: Peixes</code></pre>
+<h4>Herança</h4>
+<p>Todos os objetos em JavaScript herdam de pelo menos um outro objeto. O objeto &quot;pai&quot; é conhecido como o protótipo, e as propriedades herdadas podem ser encontradas no objeto <code>prototype</code> do construtor.</p>
+<h3>Indexando Propriedades de Objetos</h3>
+<p>Você pode se referir a uma propriedade de um objeto pelo seu nome de propriedade ou pelo seu índice ordinal. Se você inicialmente definiu uma propriedade pelo nome, você deve sempre se referir a ela pelo nome, e se você inicialmente definir uma propriedade por um índice, você deve sempre se referir a ela pelo índice.</p>
+<p>Esta restrição se aplica quando você cria um objeto e suas propriedades com uma função construtora (como fizemos anteriormente com o objeto do tipo carro) e quando você define propriedades individuais explicitamente (por exemplo, <code>meuCarro.cor = &quot;vermelho&quot;</code>). Se você inicialmente definir uma propriedade do objeto com um índice, tal como <code>meuCarro[5] = &quot;25 mpg&quot;</code>, você pode subsequentemente referir-se á propriedade somente como <code>meuCarro[5]</code>.</p>
+<p>A exceção a esta regra é a objetos refletidos a partir do HTML, como o conjunto de formulários. Você pode sempre se referir a objetos nessas matrizes por seu número de ordem (com base em onde eles aparecem no documento) ou seu nome (se definido). Por exemplo, se a segunda tag <code>&lt;FORM&gt;</code> em um documento tem um atributo <code>NAME</code> de &quot;meuFormulario&quot;, você pode se referir ao formulário como <code>document.forms[1]</code> ou <code>document.forms[&quot;meuFormulario&quot;]</code> ou <code>document.meuFormulario</code>.</p>
+<h3>Definindo propriedades para um tipo de objeto</h3>
+<p>Você pode adicionar uma propriedade a um tipo de objeto definido anteriormente, utilizando a propriedade prototype. Esta define uma propriedade que é partilhada por todos os objetos do tipo especificado, em vez de apenas uma instância do objeto. O código a seguir adiciona uma propriedade <code>cor</code> para todos os objetos do tipo C<code>arro</code>, em seguida adiciona um valor a propriedade <code>cor</code> do objeto <code>carro1</code>.</p>
+<pre><code>Carro.prototype.cor = null;
+carro1.cor = "preto";</code></pre>
+<p>Consulte a <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Function/prototype" target="_blank" rel="noopener">propriedade</a> <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Function/prototype" target="_blank" rel="noopener"><code>prototype</code></a> do objeto <code>Function</code> na <a href="../javascript/reference.html">Referência</a> <a href="../javascript/reference.html">JavaScript</a> para mais informações.</p>
+<h3>Definindo métodos</h3>
+<p>Um _método_ é uma função associada a um objeto, ou, simplesmente, um método é uma propriedade de um objeto que é uma função. Métodos são definidos da forma que as funções normais são definidas, exceto que eles tenham que ser atribuídos como propriedade de um objeto. São exemplos:</p>
+<pre><code>nomeDoObjeto.nomedometodo = nome_da_funcao;
+
+var meuObjeto = {
+  meuMetodo: function (parametros) {
+    // ...faça algo
+  },
+};</code></pre>
+<p>Onde <code>nomeDoObjeto</code> é um objeto existente, <code>nomedometodo</code> é o nome que você atribuiu ao método, e <code>nome_da_funcao</code> é o nome da função.</p>
+<p>Em seguida, você pode chamar o método no contexto do objeto da seguinte forma:</p>
+<pre><code>objeto.nomedometodo(parametros);</code></pre>
+<p>Você pode definir métodos para um tipo de objeto incluindo uma definição de metodo na função construtora do objeto. Por exemplo, você poderia definir uma função que iria formatar e mostrar as propriedades do objeto <code>carro</code> previamente definido; por exemplo,</p>
+<pre><code>function mostreCarro() {
+  var resultado =
+    "Um belo " + this.ano + " " + this.fabricacao + " " + this.modelo;
+  pretty_print(resultado);
+}</code></pre>
+<p>onde <code>pretty_print</code> é uma função que mostra uma linha horizontal e uma string. Observe o uso de <code>this</code> para referenciar o objeto ao qual o método pertence.</p>
+<p>Você pode fazer desta função um método de <code>carro</code>, adicionando seu estado à definição do objeto.</p>
+<pre><code>this.mostreCarro = mostreCarro;</code></pre>
+<p>Assim, a definição completa de <code>carro</code> seria agora, parecida com essa:</p>
+<pre><code>function Carro(fabricacao, modelo, ano, proprietario) {
+  this.fabricacao = fabricacao;
+  this.modelo = modelo;
+  this.ano = ano;
+  this.proprietario = proprietario;
+  this.mostreCarro = mostreCarro;
+}</code></pre>
+<p>Então você pode chamar o método <code>mostreCarro</code> para cada objeto seguinte:</p>
+<pre><code>carro1.mostreCarro();
+carro2.mostreCarro();</code></pre>
+<h3>Usando <code>this</code> para referências de objetos</h3>
+<p>JavaScript tem uma palavra-chave especial, <a href="../javascript/reference-operators-this.html">this</a>, que você pode usar dentro de um método para referenciar o objeto corrente. Por exemplo, suponha que você tenha uma função chamada <code>validate</code> que valida o <code>valor</code> da propriedade de um objeto, dado o objeto e os valores altos e baixos:</p>
+<pre><code>function validate(obj, lowval, hival) {
+  if (obj.value &lt; lowval || obj.value &gt; hival) alert("Valor inválido!");
+}</code></pre>
+<p>Então, você poderia chamar <code>validate</code> no manipulador de evento <code>onchange</code> em cada elemento do formulário, usando <code>this</code> para passar o elemento, como no exemplo a seguir:</p>
+<pre><code>&lt;input type="text" name="age" size="3" onChange="validate(this, 18, 99)" /&gt;</code></pre>
+<p>No geral, <code>this</code> referencia o objeto chamando um método.</p>
+<p>Quando combinado com a propriedade <code>form</code> , <code>this</code> pode referenciar a forma original do objeto atual. No exemplo seguinte, o formulário <code>myForm</code> contém um objeto <code>Text</code> e um botão. Quando o usuário clica no botão, o valor do objeto <code>Text</code> é definido como nome do formulário. O manipulador de eventos <code>onclick</code> do botão usa <code>this.form</code> para referenciar a forma original, <code>myForm</code>.</p>
+<pre><code>&lt;form name="myForm"&gt;
+  &lt;p&gt;
+    &lt;label
+      &gt;Nome do form:&lt;input type="text" name="text1" value="Beluga"
+    /&gt;&lt;/label&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;input
+      name="button1"
+      type="button"
+      value="Mostre o Nome do Form"
+      onclick="this.form.text1.value = this.form.name" /&gt;
+  &lt;/p&gt;
+&lt;/form&gt;</code></pre>
+<h3>Definindo getters e setters</h3>
+<p>Um <a href="../javascript/reference-functions-get.html">getter</a> é um método que obtém o valor de uma propriedade específica. Um <a href="../javascript/reference-functions-set.html">setter</a> é um método que define o valor de uma propriedade específica. Você pode definir getters e setters em qualquer objeto de núcleo pré-definido ou objeto definido pelo usuário que suporta a adição de novas propriedades. A sintaxe para definir getters e setters usa a sintaxe literal do objeto.</p>
+<p>O código a seguir ilustra como getters e setters podem funcionar para um objeto<code>o</code>definido pelo usuário.</p>
+<pre><code>var o = {
+  a: 7,
+  get b() {
+    return this.a + 1;
+  },
+  set c(x) {
+    this.a = x / 2;
+  },
+};
+
+console.log(o.a); // 7
+console.log(o.b); // 8
+o.c = 50;
+console.log(o.a); // 25</code></pre>
+<p>As propriedades do objeto <code>o</code> são:</p>
+<ul>
+<li><code>o.a</code> — um número</li>
+<li><code>o.b</code> — um getter que retorna <code>o.a</code> + 1</li>
+<li><code>o.c</code> — um setter que define o valor de <code>o.a</code> pela metade do valor definindo para <code>o.c</code></li>
+</ul>
+<p>Observe que nomes de função de getters e setters definidos em um objeto literal usando &quot;\[gs]et _property_()&quot; (ao contrário de <code>__define[GS]etter__</code> ) não são os próprios nomes dos getters, embora a sintaxe <code>[gs]et propertyName(){ }</code> possa induzir ao erro e você pensar de outra forma. Para nomear uma função getter ou setter usando a sintaxe &quot;\[gs]et _property_()&quot;, define explicitamente um função nomeada programaticamente usando [<code>Object.defineProperty</code>](/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty &quot;/en-US/docs/Core JavaScript 1.5 Reference/Global Objects/Object/defineProperty&quot;) (ou o legado fallback [<code>Object.prototype.__defineGetter__</code>](/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/__defineGetter__ &quot;/en-US/docs/Core JavaScript 1.5 Reference/Global Objects/Object/defineGetter&quot;)).</p>
+<p>O código a seguir ilustra como getters e setters podem extender o protótipo <a href="../javascript/reference-global_objects-date.html"><code>Date</code></a> para adicionar a propriedade <code>ano</code> para todas as instâncias de classes <code>Date</code> pré-definidas. Ele usa os métodos <code>getFullYear</code> e <code>setFullYear</code> existentes da classe <code>Date</code> para suportar o getter e setter da propriedade <code>ano</code>.</p>
+<p>Estes estados definem um getter e setter para a propriedade <code>ano</code>:</p>
+<pre><code>var d = Date.prototype;
+Object.defineProperty(d, "year", {
+  get: function () {
+    return this.getFullYear();
+  },
+  set: function (y) {
+    this.setFullYear(y);
+  },
+});</code></pre>
+<p>Estes estados usam o getter e setter em um objeto <code>Date</code>:</p>
+<pre><code>var now = new Date();
+console.log(now.year); // 2000
+now.year = 2001; // 987617605170
+console.log(now);
+// Wed Apr 18 11:13:25 GMT-0700 (Pacific Daylight Time) 2001</code></pre>
+<p>A principio, getters e setters podem ser ou</p>
+<ul>
+<li>definidos usando objetos inicializadores, ou</li>
+<li>adicionar posteriormente para qualquer objeto a qualquer tempo usando um método getter ou setter adicionado</li>
+</ul>
+<p>Ao definir getters e setters usando objetos inicializadores tudo o que você precisa fazer é prefixar um método getter com <code>get</code> e um método setter com <code>set</code>. Claro, o método getter não deve esperar um parâmetro, enquanto o método setter espera exatamente um parâmetro (novo valor para definir). Por exemplo:</p>
+<pre><code>var o = {
+  a: 7,
+  get b() {
+    return this.a + 1;
+  },
+  set c(x) {
+    this.a = x / 2;
+  },
+};</code></pre>
+<p>Getters e setters podem também ser adicionado em um objeto a qualquer hora depois da criação usando o método <code>Object.defineProperties</code>. O primeiro parâmetro deste método é o objeto no qual você quer definir o getter ou setter. O segundo parâmetro é um objeto cujos nomes das propriedades são os nomes getter ou setter, e cujo valores das propriedades são objetos para definição de funções getter ou setter. Aqui está um exemplo que define o mesmo getter e setter usado no exemplo anterior:</p>
+<pre><code>var o = { a: 0 };
+
+Object.defineProperties(o, {
+  b: {
+    get: function () {
+      return this.a + 1;
+    },
+  },
+  c: {
+    set: function (x) {
+      this.a = x / 2;
+    },
+  },
+});
+
+o.c = 10; // Roda o setter, que associa 10 / 2 (5) para a propriedade 'a'
+console.log(o.b); // Roda o getter, que yields a + 1 ou 6</code></pre>
+<p>Escolher qual das duas formas depende do seu estilo de programação e tarefa na mão. Se você já vai para o inicializador de objeto ao definir um protótipo, provavelmente a maior parte do tempo escolherá a primeira forma. Esta forma é mais compacta e natural. No entanto, se você precisar adicionar getters e setters mais tarde - porque você não escreveu o protótipo ou objeto particular - então a segunda forma é a única possível. A segunda forma provavelmente melhor representa a natureza dinâmica do JavaScript - mas pode tornar o código difícil de ler e entender.</p>
+<h3>Removendo propriedades</h3>
+<p>Você pode remover uma propriedade não herdada usando o operador <code>delete</code>. O código a seguir mostra como remover uma propriedade.</p>
+<pre><code>//Criando um novo objeto, myobj, com duas propriedades, a e b.
+var myobj = new Object();
+myobj.a = 5;
+myobj.b = 12;
+
+//Removendo a propriedade a, deixando myobj com apenas a propriedade b.
+delete myobj.a;
+console.log("a" in myobj); // yields "false"</code></pre>
+<p>Você também pode usar <code>delete</code> para remover uma variável global se a <code>var</code> keyword não estiver sendo usada para declarar a variável:</p>
+<pre><code>g = 17;
+delete g;</code></pre>
+<h3>Comparando Objetos</h3>
+<p>Em JavaScript, objetos são um tipo de referência. Dois objetos distintos nunca são iguais, mesmo que tenham as mesmas propriedades. Apenas comparando o mesmo objeto de referência com ele mesmo produz verdadeiro.</p>
+<pre><code>// Duas variáveis, dois objetos distintos com as mesmas propriedades
+var fruit = { name: "apple" };
+var fruitbear = { name: "apple" };
+
+fruit == fruitbear; // return false
+fruit === fruitbear; // return false</code></pre>
+<pre><code>// Duas variáveis, um único objeto
+var fruit = { name: "apple" };
+var fruitbear = fruit; // assign fruit object reference to fruitbear
+
+// Here fruit and fruitbear are pointing to same object
+fruit == fruitbear; // return true
+fruit === fruitbear; // return true</code></pre>
+<p>Para mais informações sobre comparaçāo de operadores, veja <a href="../javascript/reference-operators.html">Operadores de comparaçāo</a>.</p>
+<h3>Veja também</h3>
+<ul>
+<li>Para se aprofundar, leia sobre os <a href="https://developer.mozilla.org/pt-BR/docs/conflicting/Web/JavaScript/Inheritance_and_the_prototype_chain" target="_blank" rel="noopener">detalhes do modelo de objetos javaScript</a>.</li>
+<li>Para saber mais sobre classes em ECMAScript6 (uma nova forma de criar objetos), veja o capítulo <a href="../javascript/reference-classes.html">JavaScript classes</a>.</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

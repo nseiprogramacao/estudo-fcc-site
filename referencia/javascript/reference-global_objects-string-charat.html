@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.charAt()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.charAt()</h1><div class="lic"><p>O método <strong><code>charAt()</code></strong> retorna o caractere especificado a partir de uma string.</p>
+<h3>Sintaxe</h3>
+<pre><code>str.charAt(index)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>index</code> — Um inteiro entre <code>0</code> e <code>str.length - 1</code>. Se nenhum índice for definido, <code>charAt()</code> usará <code>0</code> como índice.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>Uma string representando o caractere no índice especificado. Uma string vazia se o <strong><code>index</code></strong> fornecido estiver fora do intervalo de índices da string <code>str</code>.</p>
+<h3>Descrição</h3>
+<p>Caracteres em uma string são indexados da esquerda para a direita. O índice do primeiro caractere é <code>0</code> (zero), e o índice do último caractere em uma string declarada como <code>stringName</code> é <code>stringName.length - 1</code>. Se o índice que você fornecer estiver fora do intervalo de índices da string, JavaScript retornará uma string vazia.</p>
+<p>Se nenhum índice for passado para <code>charAt()</code>, <code>0</code> será usado por padrão.</p>
+<h3>Exemplos</h3>
+<h4>Mostrando caracteres em diferente localizações em uma string</h4>
+<p>O exemplo a seguir mostra caracteres em diferentes locais em uma string <code>&quot;Brave new world&quot;</code>:</p>
+<pre><code>var anyString = "Brave new world";
+
+console.log("A letra no índice 0 é '" + anyString.charAt(0) + "'");
+console.log("A letra no índice 1 é '" + anyString.charAt(1) + "'");
+console.log("A letra no índice 2 é '" + anyString.charAt(2) + "'");
+console.log("A letra no índice 3 é '" + anyString.charAt(3) + "'");
+console.log("A letra no índice 4 é '" + anyString.charAt(4) + "'");
+console.log("A letra no índice 99 é '" + anyString.charAt(999) + "'");</code></pre>
+<p>As linhas acima retornam o seguinte:</p>
+<pre><code>A letra no índice 0 é 'B'
+A letra no índice 1 é 'r'
+A letra no índice 2 é 'a'
+A letra no índice 3 é 'v'
+A letra no índice 4 é 'e'
+A letra no índice 99 é ''</code></pre>
+<h4>Obtendo caracteres inteiros</h4>
+<p>O seguinte código fornece um meio de garantir que passar por um loop de string sempre forneça um caractere inteiro, mesmo se a string contiver caracteres que não estão no [Plano Multilíngue Básico](&lt;https://pt.wikipedia.org/wiki/Plano_(Unicode)&gt;).</p>
+<pre><code>var str = "A \uD87E\uDC04 Z"; // We could also use a non-BMP character directly
+for (var i = 0, chr; i &lt; str.length; i++) {
+  if ((chr = getWholeChar(str, i)) === false) {
+    continue;
+  }
+  // Adapt this line at the top of each loop, passing in the whole string and
+  // the current iteration and returning a variable to represent the
+  // individual character
+
+  console.log(chr);
+}
+
+function getWholeChar(str, i) {
+  var code = str.charCodeAt(i);
+
+  if (isNaN(code)) {
+    return ""; // Position not found
+  }
+  if (code &lt; 0xd800 || code &gt; 0xdfff) {
+    return str.charAt(i);
+  }
+
+  // High surrogate (could change last hex to 0xDB7F to treat high private
+  // surrogates as single characters)
+  if (0xd800 &lt;= code &amp;&amp; code &lt;= 0xdbff) {
+    if (str.length &lt;= i + 1) {
+      throw "High surrogate without following low surrogate";
+    }
+    var next = str.charCodeAt(i + 1);
+    if (0xdc00 &gt; next || next &gt; 0xdfff) {
+      throw "High surrogate without following low surrogate";
+    }
+    return str.charAt(i) + str.charAt(i + 1);
+  }
+  // Low surrogate (0xDC00 &lt;= code &amp;&amp; code &lt;= 0xDFFF)
+  if (i === 0) {
+    throw "Low surrogate without preceding high surrogate";
+  }
+  var prev = str.charCodeAt(i - 1);
+
+  // (could change last hex to 0xDB7F to treat high private
+  // surrogates as single characters)
+  if (0xd800 &gt; prev || prev &gt; 0xdbff) {
+    throw "Low surrogate without preceding high surrogate";
+  }
+  // We can pass over low surrogates now as the second component
+  // in a pair which we have already processed
+  return false;
+}</code></pre>
+<p>Em um ambiente ECMAScript 2016 que permite atribuição desestruturada, o seguinte código é uma alternativa mais sucinta e um pouco mais flexível, pois faz incremento para uma variável de incremento automaticamente (se o caractere justificar que seja um par substituto).</p>
+<pre><code>var str = "A\uD87E\uDC04Z"; // We could also use a non-BMP character directly
+for (var i = 0, chr; i &lt; str.length; i++) {
+  [chr, i] = getWholeCharAndI(str, i);
+  // Adapt this line at the top of each loop, passing in the whole string and
+  // the current iteration and returning an array with the individual character
+  // and 'i' value (only changed if a surrogate pair)
+
+  console.log(chr);
+}
+
+function getWholeCharAndI(str, i) {
+  var code = str.charCodeAt(i);
+
+  if (isNaN(code)) {
+    return ""; // Position not found
+  }
+  if (code &lt; 0xd800 || code &gt; 0xdfff) {
+    return [str.charAt(i), i]; // Normal character, keeping 'i' the same
+  }
+
+  // High surrogate (could change last hex to 0xDB7F to treat high private
+  // surrogates as single characters)
+  if (0xd800 &lt;= code &amp;&amp; code &lt;= 0xdbff) {
+    if (str.length &lt;= i + 1) {
+      throw "High surrogate without following low surrogate";
+    }
+    var next = str.charCodeAt(i + 1);
+    if (0xdc00 &gt; next || next &gt; 0xdfff) {
+      throw "High surrogate without following low surrogate";
+    }
+    return [str.charAt(i) + str.charAt(i + 1), i + 1];
+  }
+  // Low surrogate (0xDC00 &lt;= code &amp;&amp; code &lt;= 0xDFFF)
+  if (i === 0) {
+    throw "Low surrogate without preceding high surrogate";
+  }
+  var prev = str.charCodeAt(i - 1);
+
+  // (could change last hex to 0xDB7F to treat high private surrogates
+  // as single characters)
+  if (0xd800 &gt; prev || prev &gt; 0xdbff) {
+    throw "Low surrogate without preceding high surrogate";
+  }
+  // Return the next character instead (and increment)
+  return [str.charAt(i + 1), i + 1];
+}</code></pre>
+<h4>Corrigindo <code>charAt()</code> para suportar caracteres não-Plano-Multilíngüe-Básico (PMB)</h4>
+<p>Embora o exemplo anterior possa ser mais útil para programas que devem suportar caracteres não BMP (uma vez que não exige que o chamador saiba onde qualquer caractere não BMP pode aparecer), no caso de desejar, na escolha de um caractere por índice, para tratar os pares substitutos em uma string como os caracteres únicos que eles representam, pode-se usar o seguinte:</p>
+<pre><code>function fixedCharAt(str, idx) {
+  var ret = "";
+  str += "";
+  var end = str.length;
+
+  var surrogatePairs = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+  while (surrogatePairs.exec(str) != null) {
+    var li = surrogatePairs.lastIndex;
+    if (li - 2 &lt; idx) {
+      idx++;
+    } else {
+      break;
+    }
+  }
+
+  if (idx &gt;= end || idx &lt; 0) {
+    return "";
+  }
+
+  ret += str.charAt(idx);
+
+  if (
+    /[\uD800-\uDBFF]/.test(ret) &amp;&amp;
+    /[\uDC00-\uDFFF]/.test(str.charAt(idx + 1))
+  ) {
+    // Go one further, since one of the "characters" is part of a surrogate pair
+    ret += str.charAt(idx + 1);
+  }
+  return ret;
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Navegadores compatíveis</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>String.prototype.indexOf()</code></li>
+<li><code>String.prototype.lastIndexOf()</code></li>
+<li><code>String.prototype.charCodeAt()</code></li>
+<li><code>String.prototype.codePointAt()</code></li>
+<li><code>String.prototype.split()</code></li>
+<li><code>String.fromCodePoint()</code></li>
+<li><a href="https://mathiasbynens.be/notes/javascript-unicode" target="_blank" rel="noopener">JavaScript has a Unicode problem – Mathias Bynens</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

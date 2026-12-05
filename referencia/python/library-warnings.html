@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>warnings — Controle de avisos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-warnings">
+<span id="warnings-warning-control"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">warnings</span></code> — Controle de avisos</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/warnings.py" rel="noopener" target="_blank">Lib/warnings.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">As mensagens de aviso são normalmente emitidas em situações em que é útil alertar o usuário sobre alguma condição em um programa, em que essa condição (normalmente) não garante o levantamento de uma exceção nem o encerramento do programa. Por exemplo, pode-se querer emitir um aviso quando um programa usa um módulo obsoleto.</p>
+<p class="translated">Pessoas que programam em Python emitem avisos chamando a função <a class="reference internal" href="#warnings.warn" title="warnings.warn"><code class="xref py py-func docutils literal notranslate"><span class="pre">warn()</span></code></a> definida neste módulo. (Com C usam <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/exceptions.html#c.PyErr_WarnEx" title="PyErr_WarnEx"><code class="xref c c-func docutils literal notranslate"><span class="pre">PyErr_WarnEx()</span></code></a>; veja <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/exceptions.html#exceptionhandling"><span class="std std-ref">Tratamento de exceções</span></a> para detalhes).</p>
+<p class="translated">Mensagens de aviso são normalmente escritas no <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.stderr" title="sys.stderr"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.stderr</span></code></a>, mas sua disposição pode ser alterada de forma flexível, desde ignorar todos os avisos até transformá-los em exceções. A disposição dos avisos pode variar de acordo com a <a class="reference internal" href="#warning-categories"><span class="std std-ref">categoria de aviso</span></a>, o texto da mensagem de aviso e o local de origem em que ela é emitida. As repetições de um aviso específico para o mesmo local de origem são normalmente suprimidas.</p>
+<p class="translated">Existem duas etapas no controle de avisos: primeiro, cada vez que um aviso é emitido, determina-se se uma mensagem deve ser emitida ou não; a seguir, se uma mensagem deve ser emitida, ela é formatada e impressa usando um gancho configurável pelo usuário.</p>
+<p class="translated">A determinação de emitir ou não uma mensagem de aviso é controlada pelo <a class="reference internal" href="#warning-filter"><span class="std std-ref">filtro de aviso</span></a>, que é uma sequência de regras e ações correspondentes. As regras podem ser adicionadas ao filtro chamando <a class="reference internal" href="#warnings.filterwarnings" title="warnings.filterwarnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">filterwarnings()</span></code></a> e redefinidas para o estado padrão chamando <a class="reference internal" href="#warnings.resetwarnings" title="warnings.resetwarnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">resetwarnings()</span></code></a>.</p>
+<p class="translated">A exibição de mensagens de aviso é feita chamando <a class="reference internal" href="#warnings.showwarning" title="warnings.showwarning"><code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code></a>, que pode ser substituída; a implementação padrão desta função formata a mensagem chamando <a class="reference internal" href="#warnings.formatwarning" title="warnings.formatwarning"><code class="xref py py-func docutils literal notranslate"><span class="pre">formatwarning()</span></code></a>, que também está disponível para uso por implementações personalizadas.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated"><a class="reference internal" href="library-logging.html#logging.captureWarnings" title="logging.captureWarnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">logging.captureWarnings()</span></code></a> permite que você manipule todos os avisos com a infraestrutura de registro padrão.</p>
+</div>
+<section id="warning-categories">
+<span id="id1"></span><h2 class="translated">Categorias de avisos</h2>
+<p class="translated">Existem várias exceções embutidas que representam categorias de aviso. Essa categorização é útil para filtrar grupos de avisos.</p>
+<p class="translated">Embora sejam tecnicamente <a class="reference internal" href="builtins-exceptions.html#warning-categories-as-exceptions"><span class="std std-ref">exceções embutidas</span></a>, elas são documentadas aqui, porque conceitualmente pertencem ao mecanismo de avisos.</p>
+<p class="translated">O código do usuário pode definir categorias de aviso adicionais criando uma subclasse de uma das categorias de aviso padrão. Uma categoria de aviso deve ser sempre uma subclasse da classe  <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a>.</p>
+<p class="translated">As seguintes classes de categorias de avisos estão definidas atualmente:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Classe</p></th>
+<th class="head"><p class="translated">Descrição</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warning categories. It is a
+subclass of <a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#UserWarning" title="UserWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UserWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings generated by user
+code. The default category for <a class="reference internal" href="#warnings.warn" title="warnings.warn"><code class="xref py py-func docutils literal notranslate"><span class="pre">warn()</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings about deprecated
+features when those warnings are intended for
+other Python developers (ignored by default,
+unless triggered by code in <code class="docutils literal notranslate"><span class="pre">__main__</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#PendingDeprecationWarning" title="PendingDeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PendingDeprecationWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings about features
+that will be deprecated in the future
+(ignored by default).</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#SyntaxWarning" title="SyntaxWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SyntaxWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings about dubious syntax
+(typically emitted when compiling Python
+source code, and hence may not be suppressed
+by runtime filters).</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#RuntimeWarning" title="RuntimeWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeWarning</span></code></a></p></td>
+<td><p class="translated">Classe base para avisos sobre comportamento duvidoso de tempo de execução.</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#FutureWarning" title="FutureWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">FutureWarning</span></code></a></p></td>
+<td><p class="translated">Classe base para avisos sobre recursos descontinuados destinados a usuários finais de aplicações escritas em Python.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#ImportWarning" title="ImportWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImportWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings triggered during
+the process of importing a module (ignored by
+default).</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#UnicodeWarning" title="UnicodeWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UnicodeWarning</span></code></a></p></td>
+<td><p class="translated">Classe base para avisos relacionados a Unicode.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#EncodingWarning" title="EncodingWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">EncodingWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings related to encodings.
+See <a class="reference internal" href="library-io.html#io-encoding-warning"><span class="std std-ref">Ativar EncodingWarning</span></a> for details.</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#BytesWarning" title="BytesWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BytesWarning</span></code></a></p></td>
+<td><p class="translated">Classe base para avisos relacionados a <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a></p></td>
+<td><p class="untranslated">Base class for warnings related to
+resource usage (ignored by default).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>Anteriormente, <a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a> e <a class="reference internal" href="builtins-exceptions.html#FutureWarning" title="FutureWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">FutureWarning</span></code></a> eram diferenciadas com base em se um recurso estava sendo removido completamente ou mudando seu comportamento. Elas agora são diferenciadas com base em seu público-alvo e na maneira como são tratadas pelos filtros de avisos padrão.</p>
+</div>
+</section>
+<section id="the-warnings-filter">
+<span id="warning-filter"></span><h2 class="translated">O filtro de avisos</h2>
+<p class="translated">O filtro de avisos controla se os avisos são ignorados, exibidos ou transformados em erros (levantando uma exceção).</p>
+<p class="translated">Conceitualmente, o filtro de avisos mantém uma lista ordenada de especificações de filtro; qualquer aviso específico é comparado a cada especificação de filtro na lista, até que uma correspondência seja encontrada; o filtro determina a disposição da correspondência. Cada entrada é uma tupla no formato (<em>action</em>, <em>message</em>, <em>category</em>, <em>module</em>, <em>lineno</em>), sendo:</p>
+<ul>
+<li><p class="translated"><em>action</em> é uma das seguintes strings:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Valor</p></th>
+<th class="head"><p class="translated">Disposição</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"default"</span></code></p></td>
+<td><p class="translated">exibe a primeira ocorrência de avisos correspondentes para cada local (módulo + número da linha) onde o aviso é emitido</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"error"</span></code></p></td>
+<td><p class="translated">transforma avisos correspondentes em exceções</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"ignore"</span></code></p></td>
+<td><p class="translated">nunca exibe avisos correspondentes</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"always"</span></code></p></td>
+<td><p class="translated">sempre exibe avisos correspondentes</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"all"</span></code></p></td>
+<td><p class="translated">apelido para “always”</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"module"</span></code></p></td>
+<td><p class="translated">exibe a primeira ocorrência de avisos correspondentes para cada módulo onde o aviso é emitido (independentemente do número da linha)</p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="docutils literal notranslate"><span class="pre">"once"</span></code></p></td>
+<td><p class="translated">exibe apenas a primeira ocorrência de avisos correspondentes, independentemente da localização</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li><p class="untranslated"><em>message</em> is a string containing a regular expression that the start of
+the warning message must match, case-insensitively.  In <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code></a> and
+<span class="target" id="index-1"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONWARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONWARNINGS</span></code></a>, if <em>message</em> starts and ends with a forward slash
+(<code class="docutils literal notranslate"><span class="pre">/</span></code>), it specifies a regular expression as above;
+otherwise it is a literal string that the start of the
+warning message must match (case-insensitively), ignoring any whitespace at
+the start or end of <em>message</em>.</p></li>
+<li><p class="translated"><em>category</em> é uma classe (uma subclasse de <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a>) da qual a categoria de aviso deve ser uma subclasse para corresponder.</p></li>
+<li><p class="untranslated"><em>module</em> is a string containing a regular expression that the start of the
+fully qualified module name must match, case-sensitively.  In <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code></a> and
+<span class="target" id="index-2"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONWARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONWARNINGS</span></code></a>, if <em>module</em> starts and ends with a forward slash
+(<code class="docutils literal notranslate"><span class="pre">/</span></code>), it specifies a regular expression as above;
+otherwise it is a literal string that the
+fully qualified module name must be equal to (case-sensitively), ignoring any
+whitespace at the start or end of <em>module</em>.</p></li>
+<li><p class="translated"><em>lineno</em> é um número inteiro que deve corresponder ao número da linha onde ocorreu o aviso, ou <code class="docutils literal notranslate"><span class="pre">0</span></code> para corresponder a todos os números de linha.</p></li>
+</ul>
+<p class="translated">Como a classe <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a> é derivada da classe embutida <a class="reference internal" href="builtins-exceptions.html#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>, para transformar um aviso em um erro, basta levantarmos <code class="docutils literal notranslate"><span class="pre">category(message)</span></code>.</p>
+<p class="translated">Se um aviso for relatado e não corresponder a nenhum filtro registrado, a ação “default” (padrão em inglês) será aplicada (daí o nome).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>Adicionado suporte para expressão regular em <em>message</em> e <em>module</em>.</p>
+</div>
+<section id="repeated-warning-suppression-criteria">
+<span id="id2"></span><h3 class="translated">Critérios de supressão de avisos repetidos</h3>
+<p class="translated">Os filtros que suprimem avisos repetidos aplicam os seguintes critérios para determinar se um aviso é considerado uma repetição:</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">"default"</span></code>: Um aviso é considerado uma repetição somente se (<em>message</em>, <em>category</em>, <em>module</em>, <em>lineno</em>) forem todos iguais.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">"module"</span></code>: Um aviso é considerado uma repetição se (<em>message</em>, <em>category</em>, <em>module</em>) forem os mesmos, ignorando o número da linha.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">"once"</span></code>: Um aviso é considerado uma repetição se (<em>message</em>, <em>category</em>) forem os mesmos, ignorando o módulo e o número da linha.</p></li>
+</ul>
+</section>
+<section id="describing-warning-filters">
+<span id="id3"></span><h3 class="translated">Descrevendo filtros de aviso</h3>
+<p class="untranslated">The warnings filter is initialized by <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code></a> options passed to the Python
+interpreter command line and the <span class="target" id="index-3"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONWARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONWARNINGS</span></code></a> environment variable.
+The interpreter saves the arguments for all supplied entries without
+interpretation in <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.warnoptions" title="sys.warnoptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.warnoptions</span></code></a>; the <code class="xref py py-mod docutils literal notranslate"><span class="pre">warnings</span></code> module parses these
+when it is first imported (invalid options are ignored, after printing a
+message to <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.stderr" title="sys.stderr"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.stderr</span></code></a>).</p>
+<p class="translated">Os filtros de avisos individuais são especificados como uma sequência de campos separados por dois pontos:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">action</span><span class="p">:</span><span class="n">message</span><span class="p">:</span><span class="n">category</span><span class="p">:</span><span class="n">module</span><span class="p">:</span><span class="n">line</span>
+</pre></div>
+</div>
+<p class="untranslated">The meaning of each of these fields is as described in <a class="reference internal" href="#warning-filter"><span class="std std-ref">O filtro de avisos</span></a>.
+When listing multiple filters on a single line (as for
+<span class="target" id="index-4"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONWARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONWARNINGS</span></code></a>), the individual filters are separated by commas and
+the filters listed later take precedence over those listed before them (as
+they’re applied left-to-right, and the most recently applied filters take
+precedence over earlier ones).</p>
+<p class="untranslated">Commonly used warning filters apply to either all warnings, warnings in a
+particular category, or warnings raised by particular modules or packages.
+Some examples:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">default</span>                      <span class="c1"># Show all warnings (even those ignored by default)</span>
+<span class="n">ignore</span>                       <span class="c1"># Ignore all warnings</span>
+<span class="n">error</span>                        <span class="c1"># Convert all warnings to errors</span>
+<span class="n">error</span><span class="p">::</span><span class="ne">ResourceWarning</span>       <span class="c1"># Treat ResourceWarning messages as errors</span>
+<span class="n">default</span><span class="p">::</span><span class="ne">DeprecationWarning</span>  <span class="c1"># Show DeprecationWarning messages</span>
+<span class="n">ignore</span><span class="p">,</span><span class="n">default</span><span class="p">:::</span><span class="n">mymodule</span>    <span class="c1"># Only report warnings triggered by "mymodule"</span>
+<span class="n">error</span><span class="p">:::</span><span class="n">mymodule</span>             <span class="c1"># Convert warnings to errors in "mymodule"</span>
+</pre></div>
+</div>
+</section>
+<section id="default-warning-filter">
+<span id="id4"></span><h3 class="translated">Filtro de avisos padrão</h3>
+<p class="untranslated">By default, Python installs several warning filters, which can be overridden by
+the <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code></a> command-line option, the <span class="target" id="index-5"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONWARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONWARNINGS</span></code></a> environment
+variable and calls to <a class="reference internal" href="#warnings.filterwarnings" title="warnings.filterwarnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">filterwarnings()</span></code></a>.</p>
+<p class="untranslated">In regular release builds, the default warning filter has the following entries
+(in order of precedence):</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">default</span><span class="p">::</span><span class="ne">DeprecationWarning</span><span class="p">:</span><span class="n">__main__</span>
+<span class="n">ignore</span><span class="p">::</span><span class="ne">DeprecationWarning</span>
+<span class="n">ignore</span><span class="p">::</span><span class="ne">PendingDeprecationWarning</span>
+<span class="n">ignore</span><span class="p">::</span><span class="ne">ImportWarning</span>
+<span class="n">ignore</span><span class="p">::</span><span class="ne">ResourceWarning</span>
+</pre></div>
+</div>
+<p class="untranslated">In a <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">debug build</span></a>, the list of default warning filters is empty.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span><a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a> is now ignored by default in addition to
+<a class="reference internal" href="builtins-exceptions.html#PendingDeprecationWarning" title="PendingDeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PendingDeprecationWarning</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span><a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a> is once again shown by default when triggered
+directly by code in <code class="docutils literal notranslate"><span class="pre">__main__</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span><a class="reference internal" href="builtins-exceptions.html#BytesWarning" title="BytesWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BytesWarning</span></code></a> no longer appears in the default filter list and is
+instead configured via <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.warnoptions" title="sys.warnoptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.warnoptions</span></code></a> when <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-b"><code class="xref std std-option docutils literal notranslate"><span class="pre">-b</span></code></a> is specified
+twice.</p>
+</div>
+</section>
+<section id="overriding-the-default-filter">
+<span id="warning-disable"></span><h3 class="untranslated">Overriding the default filter</h3>
+<p class="untranslated">Developers of applications written in Python may wish to hide <em>all</em> Python level
+warnings from their users by default, and only display them when running tests
+or otherwise working on the application. The <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.warnoptions" title="sys.warnoptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.warnoptions</span></code></a> attribute
+used to pass filter configurations to the interpreter can be used as a marker to
+indicate whether or not warnings should be disabled:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">sys</span><span class="o">.</span><span class="n">warnoptions</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">Developers of test runners for Python code are advised to instead ensure that
+<em>all</em> warnings are displayed by default for the code under test, using code
+like:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">sys</span><span class="o">.</span><span class="n">warnoptions</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"default"</span><span class="p">)</span> <span class="c1"># Change the filter in this process</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PYTHONWARNINGS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"default"</span> <span class="c1"># Also affect subprocesses</span>
+</pre></div>
+</div>
+<p class="untranslated">Finally, developers of interactive shells that run user code in a namespace
+other than <code class="docutils literal notranslate"><span class="pre">__main__</span></code> are advised to ensure that <a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a>
+messages are made visible by default, using code like the following (where
+<code class="docutils literal notranslate"><span class="pre">user_ns</span></code> is the module used to execute code entered interactively):</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"default"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">DeprecationWarning</span><span class="p">,</span>
+                                   <span class="n">module</span><span class="o">=</span><span class="n">user_ns</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__name__"</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="temporarily-suppressing-warnings">
+<span id="warning-suppress"></span><h2 class="untranslated">Temporarily Suppressing Warnings</h2>
+<p class="untranslated">If you are using code that you know will raise a warning, such as a deprecated
+function, but do not want to see the warning (even when warnings have been
+explicitly configured via the command line), then it is possible to suppress
+the warning using the <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> context manager:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fxn</span><span class="p">():</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"deprecated"</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+    <span class="n">fxn</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="untranslated">While within the context manager all warnings will simply be ignored. This
+allows you to use known-deprecated code without having to see the warning while
+not suppressing the warning for other code that might not be aware of its use
+of deprecated code.</p>
+<blockquote>
+<div><div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">See <a class="reference internal" href="#warning-concurrent-safe"><span class="std std-ref">Concurrent safety of Context Managers</span></a> for details on the
+concurrency-safety of the <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> context manager when
+used in programs using multiple threads or async functions.</p>
+</div>
+</div></blockquote>
+</section>
+<section id="testing-warnings">
+<span id="warning-testing"></span><h2 class="untranslated">Testing Warnings</h2>
+<p class="untranslated">To test warnings raised by code, use the <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> context
+manager. With it you can temporarily mutate the warnings filter to facilitate
+your testing. For instance, do the following to capture all raised warnings to
+check:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fxn</span><span class="p">():</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"deprecated"</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">w</span><span class="p">:</span>
+    <span class="c1"># Cause all warnings to always be triggered.</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
+    <span class="c1"># Trigger a warning.</span>
+    <span class="n">fxn</span><span class="p">()</span>
+    <span class="c1"># Verify some things</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="s2">"deprecated"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">One can also cause all warnings to be exceptions by using <code class="docutils literal notranslate"><span class="pre">error</span></code> instead of
+<code class="docutils literal notranslate"><span class="pre">always</span></code>. One thing to be aware of is that if a warning has already been
+raised because of a <code class="docutils literal notranslate"><span class="pre">once</span></code>/<code class="docutils literal notranslate"><span class="pre">default</span></code> rule, then no matter what filters are
+set the warning will not be seen again unless the warnings registry related to
+the warning has been cleared.</p>
+<p class="untranslated">Once the context manager exits, the warnings filter is restored to its state
+when the context was entered. This prevents tests from changing the warnings
+filter in unexpected ways between tests and leading to indeterminate test
+results.</p>
+<blockquote>
+<div><div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">See <a class="reference internal" href="#warning-concurrent-safe"><span class="std std-ref">Concurrent safety of Context Managers</span></a> for details on the
+concurrency-safety of the <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> context manager when
+used in programs using multiple threads or async functions.</p>
+</div>
+</div></blockquote>
+<p class="untranslated">When testing multiple operations that raise the same kind of warning, it
+is important to test them in a manner that confirms each operation is raising
+a new warning (e.g. set warnings to be raised as exceptions and check the
+operations raise exceptions, check that the length of the warning list
+continues to increase after each operation, or else delete the previous
+entries from the warnings list before each new operation).</p>
+</section>
+<section id="updating-code-for-new-versions-of-dependencies">
+<span id="warning-ignored"></span><h2 class="untranslated">Updating Code For New Versions of Dependencies</h2>
+<p class="untranslated">Warning categories that are primarily of interest to Python developers (rather
+than end users of applications written in Python) are ignored by default.</p>
+<p class="untranslated">Notably, this “ignored by default” list includes <a class="reference internal" href="builtins-exceptions.html#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a>
+(for every module except <code class="docutils literal notranslate"><span class="pre">__main__</span></code>), which means developers should make sure
+to test their code with typically ignored warnings made visible in order to
+receive timely notifications of future breaking API changes (whether in the
+standard library or third party packages).</p>
+<p class="untranslated">In the ideal case, the code will have a suitable test suite, and the test runner
+will take care of implicitly enabling all warnings when running tests
+(the test runner provided by the <a class="reference internal" href="library-unittest.html#module-unittest" title="unittest: Unit testing framework for Python."><code class="xref py py-mod docutils literal notranslate"><span class="pre">unittest</span></code></a> module does this).</p>
+<p class="untranslated">In less ideal cases, applications can be checked for use of deprecated
+interfaces by passing <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-Wd</span></code></a> to the Python interpreter (this is
+shorthand for <code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span> <span class="pre">default</span></code>) or setting <code class="docutils literal notranslate"><span class="pre">PYTHONWARNINGS=default</span></code> in
+the environment. This enables default handling for all warnings, including those
+that are ignored by default. To change what action is taken for encountered
+warnings you can change what argument is passed to <code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code> (e.g.
+<code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span> <span class="pre">error</span></code>). See the <code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code> flag for more details on what is
+possible.</p>
+</section>
+<section id="available-functions">
+<span id="warning-functions"></span><h2 class="translated">Funções disponíveis</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.warn">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">warn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stacklevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_file_prefixes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Issue a warning, or maybe ignore it or raise an exception.  The <em>category</em>
+argument, if given, must be a <a class="reference internal" href="#warning-categories"><span class="std std-ref">warning category class</span></a>; it
+defaults to <a class="reference internal" href="builtins-exceptions.html#UserWarning" title="UserWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UserWarning</span></code></a>.  Alternatively, <em>message</em> can be a <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a> instance,
+in which case <em>category</em> will be ignored and <code class="docutils literal notranslate"><span class="pre">message.__class__</span></code> will be used.
+In this case, the message text will be <code class="docutils literal notranslate"><span class="pre">str(message)</span></code>. This function raises an
+exception if the particular warning issued is changed into an error by the
+<a class="reference internal" href="#warning-filter"><span class="std std-ref">warnings filter</span></a>.  The <em>stacklevel</em> argument can be used by wrapper
+functions written in Python, like this:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">deprecated_api</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">This makes the warning refer to <code class="docutils literal notranslate"><span class="pre">deprecated_api</span></code>’s caller, rather than to
+the source of <code class="docutils literal notranslate"><span class="pre">deprecated_api</span></code> itself (since the latter would defeat the
+purpose of the warning message).</p>
+<p class="untranslated">The <em>skip_file_prefixes</em> keyword argument can be used to indicate which
+stack frames are ignored when counting stack levels. This can be useful when
+you want the warning to always appear at call sites outside of a package
+when a constant <em>stacklevel</em> does not fit all call paths or is otherwise
+challenging to maintain. If supplied, it must be a tuple of strings. When
+prefixes are supplied, stacklevel is implicitly overridden to be <code class="docutils literal notranslate"><span class="pre">max(2,</span>
+<span class="pre">stacklevel)</span></code>. To cause a warning to be attributed to the caller from
+outside of the current package you might write:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># example/lower.py</span>
+<span class="n">_warn_skips</span> <span class="o">=</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">),)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">one_way</span><span class="p">(</span><span class="n">r_luxury_yacht</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">t_wobbler_mangrove</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">r_luxury_yacht</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"Please migrate to t_wobbler_mangrove=."</span><span class="p">,</span>
+                      <span class="n">skip_file_prefixes</span><span class="o">=</span><span class="n">_warn_skips</span><span class="p">)</span>
+
+<span class="c1"># example/higher.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">lower</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">another_way</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+    <span class="n">lower</span><span class="o">.</span><span class="n">one_way</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">This makes the warning refer to both the <code class="docutils literal notranslate"><span class="pre">example.lower.one_way()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">example.higher.another_way()</span></code> call sites only from calling code living
+outside of <code class="docutils literal notranslate"><span class="pre">example</span></code> package.</p>
+<p class="untranslated"><em>source</em>, if supplied, is the destroyed object which emitted a
+<a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Adicionado o parâmetro <em>source</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span>Added <em>skip_file_prefixes</em>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.warn_explicit">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">warn_explicit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">registry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module_globals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">This is a low-level interface to the functionality of <a class="reference internal" href="#warnings.warn" title="warnings.warn"><code class="xref py py-func docutils literal notranslate"><span class="pre">warn()</span></code></a>, passing in
+explicitly the message, category, filename and line number, and optionally
+other arguments.
+<em>message</em> must be a string and <em>category</em> a subclass of <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a> or
+<em>message</em> may be a <code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code> instance, in which case <em>category</em> will be
+ignored.</p>
+<p class="untranslated"><em>module</em>, if supplied, should be the module name.
+If no module is passed, the module regular expression in
+<a class="reference internal" href="#warning-filter"><span class="std std-ref">warnings filter</span></a> will be tested against the module
+names constructed from the path components starting from all parent
+directories (with <code class="docutils literal notranslate"><span class="pre">/__init__.py</span></code>, <code class="docutils literal notranslate"><span class="pre">.py</span></code> and, on Windows, <code class="docutils literal notranslate"><span class="pre">.pyw</span></code>
+stripped) and against the filename with <code class="docutils literal notranslate"><span class="pre">.py</span></code> stripped.
+For example, when the filename is <code class="docutils literal notranslate"><span class="pre">'/path/to/package/module.py'</span></code>, it will
+be tested against  <code class="docutils literal notranslate"><span class="pre">'path.to.package.module'</span></code>, <code class="docutils literal notranslate"><span class="pre">'to.package.module'</span></code>
+<code class="docutils literal notranslate"><span class="pre">'package.module'</span></code>, <code class="docutils literal notranslate"><span class="pre">'module'</span></code>, and <code class="docutils literal notranslate"><span class="pre">'/path/to/package/module'</span></code>.</p>
+<p class="untranslated"><em>registry</em>, if supplied, should be the <code class="docutils literal notranslate"><span class="pre">__warningregistry__</span></code> dictionary
+of the module.
+If no registry is passed, each warning is treated as the first occurrence,
+that is, filter actions <code class="docutils literal notranslate"><span class="pre">"default"</span></code>, <code class="docutils literal notranslate"><span class="pre">"module"</span></code> and <code class="docutils literal notranslate"><span class="pre">"once"</span></code> are
+handled as <code class="docutils literal notranslate"><span class="pre">"always"</span></code>.</p>
+<p class="untranslated"><em>module_globals</em>, if supplied, should be the global namespace in use by the code
+for which the warning is issued.  (This argument is used to support displaying
+source for modules found in zipfiles or other non-filesystem import
+sources).</p>
+<p class="untranslated"><em>source</em>, if supplied, is the destroyed object which emitted a
+<a class="reference internal" href="builtins-exceptions.html#ResourceWarning" title="ResourceWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ResourceWarning</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Adiciona o parâmetro <em>source</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>If no module is passed, test the filter regular expression against
+module names created from the path, not only the path itself.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.showwarning">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">showwarning</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Write a warning to a file.  The default implementation calls
+<code class="docutils literal notranslate"><span class="pre">formatwarning(message,</span> <span class="pre">category,</span> <span class="pre">filename,</span> <span class="pre">lineno,</span> <span class="pre">line)</span></code> and writes the
+resulting string to <em>file</em>, which defaults to <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.stderr" title="sys.stderr"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.stderr</span></code></a>.  You may replace
+this function with any callable by assigning to <code class="docutils literal notranslate"><span class="pre">warnings.showwarning</span></code>.
+<em>line</em> is a line of source code to be included in the warning
+message; if <em>line</em> is not supplied, <code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code> will
+try to read the line specified by <em>filename</em> and <em>lineno</em>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.formatwarning">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">formatwarning</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Format a warning the standard way.  This returns a string which may contain
+embedded newlines and ends in a newline.  <em>line</em> is a line of source code to
+be included in the warning message; if <em>line</em> is not supplied,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">formatwarning()</span></code> will try to read the line specified by <em>filename</em> and
+<em>lineno</em>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.filterwarnings">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">filterwarnings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">action</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Warning</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">append</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Insert an entry into the list of <a class="reference internal" href="#warning-filter"><span class="std std-ref">warnings filter specifications</span></a>.  The entry is inserted at the front by default; if
+<em>append</em> is true, it is inserted at the end.  This checks the types of the
+arguments, compiles the <em>message</em> and <em>module</em> regular expressions, and
+inserts them as a tuple in the list of warnings filters.  Entries closer to
+the front of the list override entries later in the list, if both match a
+particular warning.  Omitted arguments default to a value that matches
+everything.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.simplefilter">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">simplefilter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">action</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Warning</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">append</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Insert a simple entry into the list of <a class="reference internal" href="#warning-filter"><span class="std std-ref">warnings filter specifications</span></a>.  The meaning of the function parameters is as for
+<a class="reference internal" href="#warnings.filterwarnings" title="warnings.filterwarnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">filterwarnings()</span></code></a>, but regular expressions are not needed as the filter
+inserted always matches any message in any module as long as the category and
+line number match.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.resetwarnings">
+<span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">resetwarnings</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Reset the warnings filter.  This discards the effect of all previous calls to
+<a class="reference internal" href="#warnings.filterwarnings" title="warnings.filterwarnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">filterwarnings()</span></code></a>, including that of the <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-W"><code class="xref std std-option docutils literal notranslate"><span class="pre">-W</span></code></a> command line options
+and calls to <a class="reference internal" href="#warnings.simplefilter" title="warnings.simplefilter"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplefilter()</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="warnings.deprecated">
+<span class="sig-prename descclassname"><span class="pre">@</span></span><span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">deprecated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DeprecationWarning</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stacklevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Decorator to indicate that a class, function or overload is deprecated.</p>
+<p class="untranslated">When this decorator is applied to an object,
+deprecation warnings may be emitted at runtime when the object is used.
+<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-static-type-checker"><span class="xref std std-term">static type checkers</span></a>
+will also generate a diagnostic on usage of the deprecated object.</p>
+<p class="translated">Uso:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">deprecated</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">overload</span>
+
+<span class="nd">@deprecated</span><span class="p">(</span><span class="s2">"Use B instead"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">A</span><span class="p">:</span>
+    <span class="k">pass</span>
+
+<span class="nd">@deprecated</span><span class="p">(</span><span class="s2">"Use g instead"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">():</span>
+    <span class="k">pass</span>
+
+<span class="nd">@overload</span>
+<span class="nd">@deprecated</span><span class="p">(</span><span class="s2">"int support is deprecated"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">g</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">g</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span> <span class="o">...</span>
+</pre></div>
+</div>
+<p class="untranslated">The warning specified by <em>category</em> will be emitted at runtime
+on use of deprecated objects. For functions, that happens on calls;
+for classes, on instantiation and on creation of subclasses.
+If the <em>category</em> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, no warning is emitted at runtime.
+The <em>stacklevel</em> determines where the
+warning is emitted. If it is <code class="docutils literal notranslate"><span class="pre">1</span></code> (the default), the warning
+is emitted at the direct caller of the deprecated object; if it
+is higher, it is emitted further up the stack.
+Static type checker behavior is not affected by the <em>category</em>
+and <em>stacklevel</em> arguments.</p>
+<p class="untranslated">The deprecation message passed to the decorator is saved in the
+<code class="docutils literal notranslate"><span class="pre">__deprecated__</span></code> attribute on the decorated object.
+If applied to an overload, the decorator
+must be after the <a class="reference internal" href="library-typing.html#typing.overload" title="typing.overload"><code class="xref py py-deco docutils literal notranslate"><span class="pre">@overload</span></code></a> decorator
+for the attribute to exist on the overload as returned by
+<a class="reference internal" href="library-typing.html#typing.get_overloads" title="typing.get_overloads"><code class="xref py py-func docutils literal notranslate"><span class="pre">typing.get_overloads()</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13: </span>See <span class="target" id="index-6"></span><a class="pep reference external" href="https://peps.python.org/pep-0702/" rel="noopener" target="_blank"><strong>PEP 702</strong></a>.</p>
+</div>
+</dd></dl>
+</section>
+<section id="available-context-managers">
+<h2 class="translated">Gerenciadores de contexto disponíveis</h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="warnings.catch_warnings">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">warnings.</span></span><span class="sig-name descname"><span class="pre">catch_warnings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Warning</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">append</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">A context manager that copies and, upon exit, restores the warnings filter
+and the <a class="reference internal" href="#warnings.showwarning" title="warnings.showwarning"><code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code></a> function.
+If the <em>record</em> argument is <a class="reference internal" href="builtins-constants.html#False" title="False"><code class="xref py py-const docutils literal notranslate"><span class="pre">False</span></code></a> (the default) the context manager
+returns <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-class docutils literal notranslate"><span class="pre">None</span></code></a> on entry. If <em>record</em> is <a class="reference internal" href="builtins-constants.html#True" title="True"><code class="xref py py-const docutils literal notranslate"><span class="pre">True</span></code></a>, a list is
+returned that is progressively populated with objects as seen by a custom
+<code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code> function (which also suppresses output to <code class="docutils literal notranslate"><span class="pre">sys.stderr</span></code>).
+Each object in the list is guaranteed to have the following attributes:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">message</span></code>: the warning message (an instance of <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a>)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">category</span></code>: the warning category (a subclass of <a class="reference internal" href="builtins-exceptions.html#Warning" title="Warning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Warning</span></code></a>)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">filename</span></code>: the file name where the warning occurred (<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">lineno</span></code>: the line number in the file (<a class="reference internal" href="builtins-functions.html#int" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>)</p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">file</span></code>: the file object used for output (if any), or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">line</span></code>: the line of source code (if available), or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">source</span></code>: the original object that generated the warning (if
+available), or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
+<li><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">module</span></code>: the module name where the warning occurred
+(<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>), or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
+</ul>
+</div></blockquote>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>The <code class="docutils literal notranslate"><span class="pre">source</span></code> attribute was added.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>The <code class="docutils literal notranslate"><span class="pre">module</span></code> attribute was added.</p>
+</div>
+<p class="untranslated">The type of these objects is not specified and may change; only the
+presence of these attributes is guaranteed.</p>
+<p class="untranslated">The <em>module</em> argument takes a module that will be used instead of the
+module returned when you import <code class="xref py py-mod docutils literal notranslate"><span class="pre">warnings</span></code> whose filter will be
+protected. This argument exists primarily for testing the <code class="xref py py-mod docutils literal notranslate"><span class="pre">warnings</span></code>
+module itself.</p>
+<p class="translated">Se o argumento <em>action</em> não for <code class="docutils literal notranslate"><span class="pre">None</span></code>, os argumentos restantes serão passados para <a class="reference internal" href="#warnings.simplefilter" title="warnings.simplefilter"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplefilter()</span></code></a> como se fossem chamados imediatamente ao entrar no contexto.</p>
+<p class="translated">Consulte <a class="reference internal" href="#warning-filter"><span class="std std-ref">O filtro de avisos</span></a> para saber o significado de <em>category</em> e <em>lineno</em>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">See <a class="reference internal" href="#warning-concurrent-safe"><span class="std std-ref">Concurrent safety of Context Managers</span></a> for details on the
+concurrency-safety of the <code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code> context manager when
+used in programs using multiple threads or async functions.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span>Adicionados os parâmetros <em>action</em>, <em>category</em>, <em>lineno</em> e <em>append</em>.</p>
+</div>
+</dd></dl>
+</section>
+<section id="concurrent-safety-of-context-managers">
+<span id="warning-concurrent-safe"></span><h2 class="untranslated">Concurrent safety of Context Managers</h2>
+<p class="untranslated">The behavior of <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> context manager depends on the
+<a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags.context_aware_warnings" title="sys.flags.context_aware_warnings"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.flags.context_aware_warnings</span></code></a> flag.  If the flag is true, the
+context manager behaves in a concurrent-safe fashion and otherwise not.
+Concurrent-safe means that it is both thread-safe and safe to use within
+<a class="reference internal" href="library-asyncio-task.html#coroutine"><span class="std std-ref">asyncio coroutines</span></a> and tasks.  Being thread-safe means
+that behavior is predictable in a multi-threaded program.  The flag defaults
+to true for free-threaded builds and false otherwise.</p>
+<p class="untranslated">If the <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags.context_aware_warnings" title="sys.flags.context_aware_warnings"><code class="xref py py-data docutils literal notranslate"><span class="pre">context_aware_warnings</span></code></a> flag is false, then
+<a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> will modify the global attributes of the
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">warnings</span></code> module.  This is not safe if used within a concurrent program
+(using multiple threads or using asyncio coroutines).  For example, if two
+or more threads use the <code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code> class at the same time, the
+behavior is undefined.</p>
+<p class="untranslated">If the flag is true, <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> will not modify global
+attributes and will instead use a <a class="reference internal" href="library-contextvars.html#contextvars.ContextVar" title="contextvars.ContextVar"><code class="xref py py-class docutils literal notranslate"><span class="pre">ContextVar</span></code></a> to
+store the newly established warning filtering state.  A context variable
+provides thread-local storage and it makes the use of <code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code>
+thread-safe.</p>
+<p class="untranslated">The <em>record</em> parameter of the context handler also behaves differently
+depending on the value of the flag.  When <em>record</em> is true and the flag is
+false, the context manager works by replacing and then later restoring the
+module’s <a class="reference internal" href="#warnings.showwarning" title="warnings.showwarning"><code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code></a> function.  That is not concurrent-safe.</p>
+<p class="untranslated">When <em>record</em> is true and the flag is true, the <a class="reference internal" href="#warnings.showwarning" title="warnings.showwarning"><code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code></a> function
+is not replaced.  Instead, the recording status is indicated by an internal
+property in the context variable.  In this case, the <code class="xref py py-func docutils literal notranslate"><span class="pre">showwarning()</span></code>
+function will not be restored when exiting the context handler.</p>
+<p class="untranslated">The <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags.context_aware_warnings" title="sys.flags.context_aware_warnings"><code class="xref py py-data docutils literal notranslate"><span class="pre">context_aware_warnings</span></code></a> flag can be set the <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-X"><code class="xref std std-option docutils literal notranslate"><span class="pre">-X</span>
+<span class="pre">context_aware_warnings</span></code></a> command-line option or by the
+<span class="target" id="index-7"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHON_CONTEXT_AWARE_WARNINGS"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHON_CONTEXT_AWARE_WARNINGS</span></code></a> environment variable.</p>
+<blockquote>
+<div><div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="untranslated">It is likely that most programs that desire thread-safe
+behaviour of the warnings module will also want to set the
+<a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags.thread_inherit_context" title="sys.flags.thread_inherit_context"><code class="xref py py-data docutils literal notranslate"><span class="pre">thread_inherit_context</span></code></a> flag to true.  That flag
+causes threads created by <a class="reference internal" href="library-threading.html#threading.Thread" title="threading.Thread"><code class="xref py py-class docutils literal notranslate"><span class="pre">threading.Thread</span></code></a> to start
+with a copy of the context variables from the thread starting
+it.  When true, the context established by <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a>
+in one thread will also apply to new threads started by it.  If false,
+new threads will start with an empty warnings context variable,
+meaning that any filtering that was established by a
+<code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code> context manager will no longer be active.</p>
+</div>
+</div></blockquote>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span>Added the <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.flags.context_aware_warnings" title="sys.flags.context_aware_warnings"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.flags.context_aware_warnings</span></code></a> flag and the use of a
+context variable for <a class="reference internal" href="#warnings.catch_warnings" title="warnings.catch_warnings"><code class="xref py py-class docutils literal notranslate"><span class="pre">catch_warnings</span></code></a> if the flag is true.  Previous
+versions of Python acted as if the flag was always set to false.</p>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

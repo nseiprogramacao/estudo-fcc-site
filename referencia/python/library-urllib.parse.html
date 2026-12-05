@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>urllib.parse — Analisa URLs para componentes</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-urllib.parse">
+<span id="urllib-parse-parse-urls-into-components"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">urllib.parse</span></code> — Analisa URLs para componentes</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/urllib/parse.py" rel="noopener" target="_blank">Lib/urllib/parse.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">Este módulo define uma interface padrão para quebrar strings de Uniform Resource Locator (URL) em componentes (esquema de endereçamento, local de rede, caminho etc.), para combinar os componentes de volta em uma string de URL e para converter uma “URL relativo” em uma URL absoluta dado uma “URL base”.</p>
+<p class="translated">O módulo foi projetado para corresponder ao RFC da internet sobre Localizadores de Recursos Uniformes Relativos, ou URL relativa. Ele tem suporte aos seguintes esquemas de URL: <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">ftp</span></code>, <code class="docutils literal notranslate"><span class="pre">gopher</span></code>, <code class="docutils literal notranslate"><span class="pre">hdl</span></code>, <code class="docutils literal notranslate"><span class="pre">http</span></code>, <code class="docutils literal notranslate"><span class="pre">https</span></code>, <code class="docutils literal notranslate"><span class="pre">imap</span></code>, <code class="docutils literal notranslate"><span class="pre">itms-services</span></code>, <code class="docutils literal notranslate"><span class="pre">mailto</span></code>, <code class="docutils literal notranslate"><span class="pre">mms</span></code>, <code class="docutils literal notranslate"><span class="pre">news</span></code>, <code class="docutils literal notranslate"><span class="pre">nntp</span></code>, <code class="docutils literal notranslate"><span class="pre">prospero</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span></code>, <code class="docutils literal notranslate"><span class="pre">rtsp</span></code>, <code class="docutils literal notranslate"><span class="pre">rtsps</span></code>,``rtspu``, <code class="docutils literal notranslate"><span class="pre">sftp</span></code>, <code class="docutils literal notranslate"><span class="pre">shttp</span></code>, <code class="docutils literal notranslate"><span class="pre">sip</span></code>, <code class="docutils literal notranslate"><span class="pre">sips</span></code>, <code class="docutils literal notranslate"><span class="pre">snews</span></code>, <code class="docutils literal notranslate"><span class="pre">svn</span></code>, <code class="docutils literal notranslate"><span class="pre">svn+ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">telnet</span></code>, <code class="docutils literal notranslate"><span class="pre">wais</span></code>, <code class="docutils literal notranslate"><span class="pre">ws</span></code>, <code class="docutils literal notranslate"><span class="pre">wss</span></code>.</p>
+<div class="impl-detail compound">
+<p class="translated">A inclusão do esquema de URL <code class="docutils literal notranslate"><span class="pre">itms-services</span></code> pode impedir que uma aplicação passe pelo processo de revisão da App Store da Apple para as App Stores do macOS e iOS. O tratamento do esquema <code class="docutils literal notranslate"><span class="pre">itms-services</span></code> é sempre removido no iOS; no macOS, ele <em>pode</em> ser removido se o CPython tiver sido criado com a opção <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#cmdoption-with-app-store-compliance"><code class="xref std std-option docutils literal notranslate"><span class="pre">--with-app-store-compliance</span></code></a>.</p>
+</div>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">urllib.parse</span></code> module defines functions that fall into two broad
+categories: URL parsing and URL quoting. These are covered in detail in
+the following sections.</p>
+<p class="translated">As funções deste módulo usam o termo descontinuado <code class="docutils literal notranslate"><span class="pre">netloc</span></code> (ou <code class="docutils literal notranslate"><span class="pre">net_loc</span></code>), que foi introduzido no <span class="target" id="index-25"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1808.html" rel="noopener" target="_blank"><strong>RFC 1808</strong></a>. No entanto, este termo foi descontinuado pelo <span class="target" id="index-26"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a>, que introduziu o termo <code class="docutils literal notranslate"><span class="pre">authority</span></code> como seu substituto. O uso de <code class="docutils literal notranslate"><span class="pre">netloc</span></code> continua para compatibilidade com versões anteriores.</p>
+<section id="url-parsing">
+<h2 class="translated">Análise de URL</h2>
+<p class="translated">As funções de análise de URL se concentram na divisão de uma string de URL em seus componentes ou na combinação de componentes de URL em uma string de URL.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urlsplit">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlsplit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urlstring</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_fragments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">missing_as_none</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Parse a URL into five components, returning a 5-item <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-named-tuple"><span class="xref std std-term">named tuple</span></a>
+<a class="reference internal" href="#urllib.parse.SplitResult" title="urllib.parse.SplitResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SplitResult</span></code></a> or <a class="reference internal" href="#urllib.parse.SplitResultBytes" title="urllib.parse.SplitResultBytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">SplitResultBytes</span></code></a>.
+This corresponds to the general structure of a URL:
+<code class="docutils literal notranslate"><span class="pre">scheme://netloc/path?query#fragment</span></code>.
+Each tuple item is a string, possibly empty, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if
+<em>missing_as_none</em> is true.
+Not defined component are represented an empty string (by default) or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> if <em>missing_as_none</em> is true.
+The delimiters as shown above are not part of the result, except for a
+leading slash in the <em>path</em> component, which is retained if present.</p>
+<p class="untranslated">Additionally, the netloc property is broken down into these additional
+attributes added to the returned object: username, password, hostname, and
+port.</p>
+<p class="untranslated">Percent-encoded sequences are not decoded.</p>
+<p class="translated">Por exemplo:</p>
+<div class="untranslated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s2">"scheme://netloc/path?query#fragment"</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='scheme', netloc='netloc', path='/path',</span>
+<span class="go">            query='query', fragment='fragment')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="s2">"http://docs.python.org:80/3/library/urllib.parse.html?"</span>
+<span class="gp">... </span>             <span class="s2">"highlight=params#url-parsing"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span>
+<span class="go">SplitResult(scheme='http', netloc='docs.python.org:80',</span>
+<span class="go">            path='/3/library/urllib.parse.html',</span>
+<span class="go">            query='highlight=params', fragment='url-parsing')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span><span class="o">.</span><span class="n">scheme</span>
+<span class="go">'http'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span><span class="o">.</span><span class="n">netloc</span>
+<span class="go">'docs.python.org:80'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span><span class="o">.</span><span class="n">hostname</span>
+<span class="go">'docs.python.org'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span><span class="o">.</span><span class="n">port</span>
+<span class="go">80</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">o</span><span class="o">.</span><span class="n">_replace</span><span class="p">(</span><span class="n">fragment</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">geturl</span><span class="p">()</span>
+<span class="go">'http://docs.python.org:80/3/library/urllib.parse.html?highlight=params'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s2">"http://docs.python.org?"</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='http', netloc='docs.python.org', path='',</span>
+<span class="go">            query='', fragment='')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s2">"http://docs.python.org?"</span><span class="p">,</span> <span class="n">missing_as_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='http', netloc='docs.python.org', path='',</span>
+<span class="go">            query='', fragment=None)</span>
+</pre></div>
+</div>
+<p class="untranslated">Following the syntax specifications in <span class="target" id="index-3"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1808.html" rel="noopener" target="_blank"><strong>RFC 1808</strong></a>, <code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code> recognizes
+a netloc only if it is properly introduced by ‘//’.  Otherwise the
+input is presumed to be a relative URL and thus to start with
+a path component.</p>
+<div class="untranslated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s1">'//www.cwi.nl:80/</span><span class="si">%7E</span><span class="s1">guido/Python.html'</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='', netloc='www.cwi.nl:80', path='/%7Eguido/Python.html',</span>
+<span class="go">            query='', fragment='')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s1">'www.cwi.nl/</span><span class="si">%7E</span><span class="s1">guido/Python.html'</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='', netloc='', path='www.cwi.nl/%7Eguido/Python.html',</span>
+<span class="go">            query='', fragment='')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s1">'help/Python.html'</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='', netloc='', path='help/Python.html',</span>
+<span class="go">            query='', fragment='')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urlsplit</span><span class="p">(</span><span class="s1">'help/Python.html'</span><span class="p">,</span> <span class="n">missing_as_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">SplitResult(scheme=None, netloc=None, path='help/Python.html',</span>
+<span class="go">            query=None, fragment=None)</span>
+</pre></div>
+</div>
+<p class="untranslated">The <em>scheme</em> argument gives the default addressing scheme, to be
+used only if the URL does not specify one.  It should be the same type
+(text or bytes) as <em>urlstring</em> or <code class="docutils literal notranslate"><span class="pre">None</span></code>, except that the <code class="docutils literal notranslate"><span class="pre">''</span></code> is
+always allowed, and is automatically converted to <code class="docutils literal notranslate"><span class="pre">b''</span></code> if appropriate.</p>
+<p class="untranslated">If the <em>allow_fragments</em> argument is false, fragment identifiers are not
+recognized.  Instead, they are parsed as part of the path
+or query component, and <code class="xref py py-attr docutils literal notranslate"><span class="pre">fragment</span></code> is set to <code class="docutils literal notranslate"><span class="pre">None</span></code> or the empty
+string (depending on the value of <em>missing_as_none</em>) in the return value.</p>
+<p class="translated">O valor de retorno é uma <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-named-tuple"><span class="xref std std-term">tupla nomeada</span></a>, o que significa que seus itens podem ser acessados por índice ou como atributos nomeados, que são:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Atributo</p></th>
+<th class="head"><p class="translated">Índice</p></th>
+<th class="head"><p class="translated">Valor</p></th>
+<th class="head"><p class="translated">Valor, se não presente</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">scheme</span></code></p></td>
+<td><p class="translated">0</p></td>
+<td><p class="translated">Especificador do esquema da URL</p></td>
+<td><p class="untranslated"><em>scheme</em> parameter or
+empty string <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">netloc</span></code></p></td>
+<td><p class="translated">1</p></td>
+<td><p class="translated">Parte da localização na rede</p></td>
+<td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">None</span></code> or empty string <a class="footnote-reference brackets" href="#id5" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">path</span></code></p></td>
+<td><p class="translated">2</p></td>
+<td><p class="translated">Caminho hierárquico</p></td>
+<td><p class="translated">string vazia</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">query</span></code></p></td>
+<td><p class="translated">3</p></td>
+<td><p class="translated">Componente da consulta</p></td>
+<td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">None</span></code> or empty string <a class="footnote-reference brackets" href="#id5" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">fragment</span></code></p></td>
+<td><p class="translated">4</p></td>
+<td><p class="translated">Identificador do fragmento</p></td>
+<td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">None</span></code> or empty string <a class="footnote-reference brackets" href="#id5" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">username</span></code></p></td>
+<td></td>
+<td><p class="translated">Nome do usuário</p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">password</span></code></p></td>
+<td></td>
+<td><p class="translated">Senha</p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">hostname</span></code></p></td>
+<td></td>
+<td><p class="translated">Nome de máquina (em minúsculo)</p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">port</span></code></p></td>
+<td></td>
+<td><p class="translated">Número da porta como inteiro, se presente</p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id5" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id1" role="doc-backlink">1</a>,<a href="#id2" role="doc-backlink">2</a>,<a href="#id3" role="doc-backlink">3</a>,<a href="#id4" role="doc-backlink">4</a>)</span>
+<p class="untranslated">Depending on the value of the <em>missing_as_none</em> argument.</p>
+</aside>
+</aside>
+<p class="translated">Ler o atributo <code class="xref py py-attr docutils literal notranslate"><span class="pre">port</span></code> irá levantar uma <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se uma porta inválida for especificada no URL. Veja a seção <a class="reference internal" href="#urlparse-result-object"><span class="std std-ref">Structured Parse Results</span></a> para mais informações sobre o objeto de resultado.</p>
+<p class="translated">Colchetes sem correspondência no atributo <code class="xref py py-attr docutils literal notranslate"><span class="pre">netloc</span></code> levantará uma <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+<p class="translated">Caracteres no atributo <code class="xref py py-attr docutils literal notranslate"><span class="pre">netloc</span></code> que se decompõem sob a normalização NFKC (como usado pela codificação IDNA) em qualquer um dos <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">?</span></code>, <code class="docutils literal notranslate"><span class="pre">#</span></code>, <code class="docutils literal notranslate"><span class="pre">@</span></code> ou <code class="docutils literal notranslate"><span class="pre">:</span></code> vai levantar uma <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>. Se a URL for decomposta antes da análise, nenhum erro será levantado.</p>
+<p class="untranslated">Following some of the <a class="reference external" href="https://url.spec.whatwg.org/#concept-basic-url-parser" rel="noopener" target="_blank">WHATWG spec</a> that updates <span class="target" id="index-4"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a>, leading C0
+control and space characters are stripped from the URL. <code class="docutils literal notranslate"><span class="pre">\n</span></code>,
+<code class="docutils literal notranslate"><span class="pre">\r</span></code> and tab <code class="docutils literal notranslate"><span class="pre">\t</span></code> characters are removed from the URL at any position.</p>
+<p class="untranslated">As is the case with all named tuples, the subclass has a few additional methods
+and attributes that are particularly useful. One such method is <code class="xref py py-meth docutils literal notranslate"><span class="pre">_replace()</span></code>.
+The <code class="xref py py-meth docutils literal notranslate"><span class="pre">_replace()</span></code> method will return a new <a class="reference internal" href="#urllib.parse.SplitResult" title="urllib.parse.SplitResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SplitResult</span></code></a> object
+replacing specified fields with new values.</p>
+<div class="untranslated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="s1">'//www.cwi.nl:80/</span><span class="si">%7E</span><span class="s1">guido/Python.html'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u</span>
+<span class="go">SplitResult(scheme='', netloc='www.cwi.nl:80', path='/%7Eguido/Python.html',</span>
+<span class="go">            query='', fragment='')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u</span><span class="o">.</span><span class="n">_replace</span><span class="p">(</span><span class="n">scheme</span><span class="o">=</span><span class="s1">'http'</span><span class="p">)</span>
+<span class="go">SplitResult(scheme='http', netloc='www.cwi.nl:80', path='/%7Eguido/Python.html',</span>
+<span class="go">            query='', fragment='')</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated"><a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> não executa validação. Veja <a class="reference internal" href="#url-parsing-security"><span class="std std-ref">Segurança ao analisar URLs</span></a> para detalhes.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionados recursos de análise de URL IPv6.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>O fragmento agora é analisado para todos os esquemas de URL (a menos que <em>allow_fragments</em> seja falso), de acordo com a <span class="target" id="index-27"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a>. Anteriormente, existia uma lista de permitidos de esquemas que suportam fragmentos.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Out-of-range port numbers now raise <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>, instead of
+returning <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Os caracteres que afetam a análise de netloc sob normalização NFKC agora levantarão <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Caracteres de nova linha e tabulação ASCII são removidos do URL.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span>Os caracteres iniciais de espaço e de controle WHATWG C0 são removidos do URL.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>Added the <em>missing_as_none</em> parameter.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.parse_qs">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">parse_qs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_blank_values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_parsing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'replace'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_num_fields</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'&amp;'</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Analisa uma string de consulta fornecida como um argumento de string (dados do tipo <em class="mimetype">application/x-www-form-urlencoded</em>). Os dados são retornados como um dicionário. As chaves de dicionário são os nomes de variáveis de consulta exclusivos e os valores são listas de valores para cada nome.</p>
+<p class="translated">O argumento opcional <em>keep_blank_values</em> é um sinalizador que indica se os valores em branco em consultas codificadas por porcentagem devem ser tratados como strings em branco. Um valor verdadeiro indica que os espaços em branco devem ser mantidos como strings em branco. O valor falso padrão indica que os valores em branco devem ser ignorados e tratados como se não tivessem sido incluídos.</p>
+<p class="translated">O argumento opcional <em>strict_parsing</em> é um sinalizador que indica o que fazer com os erros de análise. Se falso (padrão), os erros são ignorados silenciosamente. Se verdadeiro, os erros levantam uma exceção <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+<p class="translated">Os parâmetros opcionais <em>encoding</em> e <em>errors</em> especificam como decodificar sequências codificadas em porcentagem em caracteres Unicode, conforme aceito pelo método <a class="reference internal" href="builtins-stdtypes.html#bytes.decode" title="bytes.decode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bytes.decode()</span></code></a>.</p>
+<p class="translated">O argumento opcional <em>max_num_fields</em> é o número máximo de campos a serem lidos. Se definido, então levanta um <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se houver mais de <em>max_num_fields</em> campos lidos.</p>
+<p class="translated">O argumento opcional <em>separador</em> é o símbolo a ser usado para separar os argumentos da consulta. O padrão é <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>.</p>
+<p class="translated">Use a função <a class="reference internal" href="#urllib.parse.urlencode" title="urllib.parse.urlencode"><code class="xref py py-func docutils literal notranslate"><span class="pre">urllib.parse.urlencode()</span></code></a> (com o parâmetro <code class="docutils literal notranslate"><span class="pre">doseq</span></code> definido como <code class="docutils literal notranslate"><span class="pre">True</span></code>) para converter esses dicionários em strings de consulta.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado os parâmetros <em>encoding</em> e <em>errors</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Adicionado o parâmetro <em>max_num_fields</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Adicionado parâmetro <em>separator</em> com o valor padrão de <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>. Versões do Python anteriores ao Python 3.10 permitiam o uso de <code class="docutils literal notranslate"><span class="pre">;</span></code> e <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> como separador de parâmetro de consulta. Isso foi alterado para permitir apenas uma única chave separadora, com <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> como o separador padrão.</p>
+</div>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Descontinuado desde a versão 3.14: </span>Accepting objects with false values (like <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">[]</span></code>) except empty
+strings and byte-like objects and <code class="docutils literal notranslate"><span class="pre">None</span></code> is now deprecated.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.parse_qsl">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">parse_qsl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_blank_values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_parsing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'replace'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_num_fields</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'&amp;'</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Analisa uma string de consulta fornecida como um argumento de string (dados do tipo <em class="mimetype">application/x-www-form-urlencoded</em>). Os dados são retornados como uma lista de pares de nome e valor.</p>
+<p class="translated">O argumento opcional <em>keep_blank_values</em> é um sinalizador que indica se os valores em branco em consultas codificadas por porcentagem devem ser tratados como strings em branco. Um valor verdadeiro indica que os espaços em branco devem ser mantidos como strings em branco. O valor falso padrão indica que os valores em branco devem ser ignorados e tratados como se não tivessem sido incluídos.</p>
+<p class="translated">O argumento opcional <em>strict_parsing</em> é um sinalizador que indica o que fazer com os erros de análise. Se falso (padrão), os erros são ignorados silenciosamente. Se verdadeiro, os erros levantam uma exceção <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+<p class="translated">Os parâmetros opcionais <em>encoding</em> e <em>errors</em> especificam como decodificar sequências codificadas em porcentagem em caracteres Unicode, conforme aceito pelo método <a class="reference internal" href="builtins-stdtypes.html#bytes.decode" title="bytes.decode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bytes.decode()</span></code></a>.</p>
+<p class="translated">O argumento opcional <em>max_num_fields</em> é o número máximo de campos a serem lidos. Se definido, então levanta um <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se houver mais de <em>max_num_fields</em> campos lidos.</p>
+<p class="translated">O argumento opcional <em>separador</em> é o símbolo a ser usado para separar os argumentos da consulta. O padrão é <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>.</p>
+<p class="translated">Use a função <a class="reference internal" href="#urllib.parse.urlencode" title="urllib.parse.urlencode"><code class="xref py py-func docutils literal notranslate"><span class="pre">urllib.parse.urlencode()</span></code></a> para converter essas listas pares de strings de consulta.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado os parâmetros <em>encoding</em> e <em>errors</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>Adicionado o parâmetro <em>max_num_fields</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Adicionado parâmetro <em>separator</em> com o valor padrão de <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>. Versões do Python anteriores ao Python 3.10 permitiam o uso de <code class="docutils literal notranslate"><span class="pre">;</span></code> e <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> como separador de parâmetro de consulta. Isso foi alterado para permitir apenas uma única chave separadora, com <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> como o separador padrão.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urlunsplit">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlunsplit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parts</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlunsplit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parts</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_empty</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Construct a URL from a tuple as returned by <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a>. The <em>parts</em>
+argument can be any five-item iterable.</p>
+<p class="untranslated">This may result in a slightly different, but equivalent URL, if the
+URL that was parsed originally had unnecessary delimiters (for example,
+a <code class="docutils literal notranslate"><span class="pre">?</span></code> with an empty query; the RFC states that these are equivalent).</p>
+<p class="untranslated">If <em>keep_empty</em> is true, empty strings are kept in the result (for example,
+a <code class="docutils literal notranslate"><span class="pre">?</span></code> for an empty query), only <code class="docutils literal notranslate"><span class="pre">None</span></code> components are omitted.
+This allows rebuilding a URL that was parsed with option
+<code class="docutils literal notranslate"><span class="pre">missing_as_none=True</span></code>.
+By default, <em>keep_empty</em> is true if <em>parts</em> is the result of the
+<a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> call with <code class="docutils literal notranslate"><span class="pre">missing_as_none=True</span></code>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>Added the <em>keep_empty</em> parameter.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urlparse">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urlstring</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_fragments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">missing_as_none</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">This is similar to <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a>, but additionally splits the <em>path</em>
+component on <em>path</em> and <em>params</em>.
+This function returns a 6-item <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-named-tuple"><span class="xref std std-term">named tuple</span></a> <a class="reference internal" href="#urllib.parse.ParseResult" title="urllib.parse.ParseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParseResult</span></code></a>
+or <a class="reference internal" href="#urllib.parse.ParseResultBytes" title="urllib.parse.ParseResultBytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParseResultBytes</span></code></a>.
+Its items are the same as for the <code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code> result, except that
+<em>params</em> is inserted at index 3, between <em>path</em> and <em>query</em>.</p>
+<p class="untranslated">This function is based on obsoleted <span class="target" id="index-6"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1738.html" rel="noopener" target="_blank"><strong>RFC 1738</strong></a> and <span class="target" id="index-7"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1808.html" rel="noopener" target="_blank"><strong>RFC 1808</strong></a>, which
+listed <em>params</em> as the main URL component.
+The more recent URL syntax allows parameters to be applied to each segment
+of the <em>path</em> portion of the URL (see <span class="target" id="index-8"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a>).
+<a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> should generally be used instead of <code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code>.
+A separate function is needed to separate the path segments and parameters.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urlunparse">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlunparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parts</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlunparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parts</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_empty</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Combine the elements of a tuple as returned by <a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a> into a
+complete URL as a string. The <em>parts</em> argument can be any six-item
+iterable.</p>
+<p class="untranslated">This may result in a slightly different, but equivalent URL, if the
+URL that was parsed originally had unnecessary delimiters (for example,
+a <code class="docutils literal notranslate"><span class="pre">?</span></code> with an empty query; the RFC states that these are equivalent).</p>
+<p class="untranslated">If <em>keep_empty</em> is true, empty strings are kept in the result (for example,
+a <code class="docutils literal notranslate"><span class="pre">?</span></code> for an empty query), only <code class="docutils literal notranslate"><span class="pre">None</span></code> components are omitted.
+This allows rebuilding a URL that was parsed with option
+<code class="docutils literal notranslate"><span class="pre">missing_as_none=True</span></code>.
+By default, <em>keep_empty</em> is true if <em>parts</em> is the result of the
+<a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a> call with <code class="docutils literal notranslate"><span class="pre">missing_as_none=True</span></code>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>Added the <em>keep_empty</em> parameter.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urljoin">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urljoin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_fragments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Constrói uma URL completa (“absoluta”) combinando uma “URL base” (<em>base</em>) com outra URL (<em>url</em>). Informalmente, isso usa componentes da URL base, em particular o esquema de endereçamento, o local da rede e (parte do) caminho, para fornecer componentes ausentes na URL relativa. Por exemplo:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urljoin</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">urljoin</span><span class="p">(</span><span class="s1">'http://www.cwi.nl/</span><span class="si">%7E</span><span class="s1">guido/Python.html'</span><span class="p">,</span> <span class="s1">'FAQ.html'</span><span class="p">)</span>
+<span class="go">'http://www.cwi.nl/%7Eguido/FAQ.html'</span>
+</pre></div>
+</div>
+<p class="untranslated">The <em>allow_fragments</em> argument has the same meaning and default as for
+<a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Se <em>url</em> for uma URL absoluta (ou seja, começa com <code class="docutils literal notranslate"><span class="pre">//</span></code> ou <code class="docutils literal notranslate"><span class="pre">scheme://</span></code>), o nome do host e/ou esquema da <em>url</em> estarão presentes no resultado. Por exemplo:</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">urljoin</span><span class="p">(</span><span class="s1">'http://www.cwi.nl/</span><span class="si">%7E</span><span class="s1">guido/Python.html'</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="s1">'//www.python.org/</span><span class="si">%7E</span><span class="s1">guido'</span><span class="p">)</span>
+<span class="go">'http://www.python.org/%7Eguido'</span>
+</pre></div>
+</div>
+<p class="translated">Se você não quiser esse comportamento, pré-processe a <em>url</em> com <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> e <a class="reference internal" href="#urllib.parse.urlunsplit" title="urllib.parse.urlunsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlunsplit()</span></code></a>, removendo possíveis partes <em>scheme</em> e <em>netloc</em>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated">Como uma URL absoluta pode ser passada como o parâmetro <code class="docutils literal notranslate"><span class="pre">url</span></code>, geralmente <strong>não é seguro</strong> usar <code class="docutils literal notranslate"><span class="pre">urljoin</span></code> com uma <code class="docutils literal notranslate"><span class="pre">url</span></code> controlada pelo invasor. Por exemplo, em <code class="docutils literal notranslate"><span class="pre">urljoin("https://website.com/users/",</span> <span class="pre">username)</span></code>, se <code class="docutils literal notranslate"><span class="pre">username</span></code> puder conter uma URL absoluta, o resultado de <code class="docutils literal notranslate"><span class="pre">urljoin</span></code> será a URL absoluta.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Comportamento atualizado para corresponder à semântica definida no <span class="target" id="index-28"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urldefrag">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urldefrag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">missing_as_none</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">If <em>url</em> contains a fragment identifier, return a modified version of <em>url</em>
+with no fragment identifier, and the fragment identifier as a separate
+string.  If there is no fragment identifier in <em>url</em>, return <em>url</em> unmodified
+and an empty string (by default) or <code class="docutils literal notranslate"><span class="pre">None</span></code> if <em>missing_as_none</em> is true.</p>
+<p class="translated">O valor de retorno é uma <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-named-tuple"><span class="xref std std-term">tupla nomeada</span></a>, seus itens podem ser acessados por índice ou como atributos nomeados:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Atributo</p></th>
+<th class="head"><p class="translated">Índice</p></th>
+<th class="head"><p class="translated">Valor</p></th>
+<th class="head"><p class="translated">Valor, se não presente</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">url</span></code></p></td>
+<td><p class="translated">0</p></td>
+<td><p class="translated">URL com nenhum fragmento</p></td>
+<td><p class="translated">string vazia</p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><code class="xref py py-attr docutils literal notranslate"><span class="pre">fragment</span></code></p></td>
+<td><p class="translated">1</p></td>
+<td><p class="translated">Identificador do fragmento</p></td>
+<td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">None</span></code> or empty string <a class="footnote-reference brackets" href="#id7" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id7" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id6" role="doc-backlink">3</a><span class="fn-bracket">]</span></span>
+<p class="untranslated">Depending on the value of the <em>missing_as_none</em> argument.</p>
+</aside>
+</aside>
+<p class="translated">Veja a seção <a class="reference internal" href="#urlparse-result-object"><span class="std std-ref">Structured Parse Results</span></a> para obter mais informações sobre o objeto de resultado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>O resultado é um objeto estruturado em vez de uma simples tupla de 2 elementos.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>Added the <em>missing_as_none</em> parameter.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.unwrap">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">unwrap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Extrai a URL de uma URL encapsulada (ou seja, uma string formatada como <code class="docutils literal notranslate"><span class="pre">&lt;URL:esquema://host/caminho&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;esquema://host/caminho&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">URL:esquema://host/caminho</span></code> ou <code class="docutils literal notranslate"><span class="pre">esquema://host/caminho</span></code>). Se <em>url</em> não for uma URL encapsulada, ela será retornada sem alterações.</p>
+</dd></dl>
+</section>
+<section id="url-parsing-security">
+<span id="id8"></span><h2 class="translated">Segurança ao analisar URLs</h2>
+<p class="translated">As APIs <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> e <a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a> não realizam <strong>validação</strong> de entradas. Elas podem não levantar erros em entradas que outras aplicações consideram inválidas. Elas também podem ter sucesso em algumas entradas que podem não ser consideradas URLs em outros lugares. Seu propósito é para funcionalidade prática em vez de pureza.</p>
+<p class="untranslated">Instead of raising an exception on unusual input, they may instead return some
+component parts as empty strings or <code class="docutils literal notranslate"><span class="pre">None</span></code> (depending on the value of the
+<em>missing_as_none</em> argument).
+Or components may contain more than perhaps they should.</p>
+<p class="translated">Recomendamos que os usuários dessas APIs, onde os valores podem ser usados em qualquer lugar com implicações de segurança, codifiquem defensivamente. Faça alguma verificação dentro do seu código antes de confiar em uma parte do componente retornada. Esse <code class="docutils literal notranslate"><span class="pre">esquema</span></code> faz sentido? Esse <code class="docutils literal notranslate"><span class="pre">caminho</span></code> sensato? Há algo estranho sobre esse <code class="docutils literal notranslate"><span class="pre">hostname</span></code>? etc.</p>
+<p class="translated">O que constitui uma URL não é universalmente bem definido. Diferentes aplicações têm diferentes necessidades e restrições desejadas. Por exemplo, a <a class="reference external" href="https://url.spec.whatwg.org/#concept-basic-url-parser" rel="noopener" target="_blank">especificação WHATWG</a> descreve o que os clientes web voltados para o usuário, como um navegador web, exigem. Por outro lado, <span class="target" id="index-29"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a> é mais geral. Essas funções incorporam alguns aspectos de ambos, mas não podem ser reivindicadas como compatíveis com nenhum deles. As APIs e o código de usuário existente com expectativas sobre comportamentos específicos são anteriores a ambos os padrões, o que nos leva a ser muito cautelosos ao fazer alterações no comportamento da API.</p>
+</section>
+<section id="parsing-ascii-encoded-bytes">
+<span id="id9"></span><h2 class="translated">Analisando bytes codificados em ASCII</h2>
+<p class="translated">As funções de análise de URL foram originalmente projetadas para operar somente em strings de caracteres. Na prática, é útil ser capaz de manipular URLs corretamente citadas e codificadas como sequências de bytes ASCII. Consequentemente, todas as funções de análise de URL neste módulo operam em objetos <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a> além de objetos <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>.</p>
+<p class="translated">Se dados <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> forem passados, o resultado também conterá apenas dados <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>. Se dados <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> ou <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a> forem passados, o resultado conterá apenas dados <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code>.</p>
+<p class="translated">Tentar misturar dados <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> com <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> ou <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a> em uma única chamada de função resultará em uma <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> sendo levantada, enquanto tentar passar valores de bytes não-ASCII acionará <a class="reference internal" href="builtins-exceptions.html#UnicodeDecodeError" title="UnicodeDecodeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UnicodeDecodeError</span></code></a>.</p>
+<p class="translated">Para prover uma conversão mais fácil de objetos de resultado entre <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>, todos os valores de retorno das funções de análise de URL fornecem um método <code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code> (quando o resultado contém dados <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) ou um método <code class="xref py py-meth docutils literal notranslate"><span class="pre">decode()</span></code> (quando o resultado contém dados <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code>). As assinaturas desses métodos correspondem às dos métodos <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> e <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code> correspondentes (exceto que a codificação padrão é <code class="docutils literal notranslate"><span class="pre">'ascii'</span></code> em vez de <code class="docutils literal notranslate"><span class="pre">'utf-8'</span></code>). Cada um produz um valor de um tipo correspondente que contém dados <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code> (para métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code>) ou dados <code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> (para métodos <code class="xref py py-meth docutils literal notranslate"><span class="pre">decode()</span></code>).</p>
+<p class="translated">Os aplicações que precisam operar em URLs possivelmente envolta em aspas de forma incorreta, e que podem conter dados não ASCII, precisarão fazer sua própria decodificação de bytes para caracteres antes de invocar os métodos de análise de URL.</p>
+<p class="translated">O comportamento descrito nesta seção se aplica somente às funções de análise de URL. As funções de aplicação de aspas em URL usam suas próprias regras ao produzir ou consumir sequências de bytes, conforme detalhado na documentação das funções de citação de URL individuais.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>As funções de análise de URL agora aceitam sequências de bytes codificadas em ASCII</p>
+</div>
+</section>
+<section id="structured-parse-results">
+<span id="urlparse-result-object"></span><h2 class="untranslated">Structured Parse Results</h2>
+<p class="untranslated">The result objects from the <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a>, <a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a>  and
+<a class="reference internal" href="#urllib.parse.urldefrag" title="urllib.parse.urldefrag"><code class="xref py py-func docutils literal notranslate"><span class="pre">urldefrag()</span></code></a> functions are subclasses of the <a class="reference internal" href="builtins-stdtypes.html#tuple" title="tuple"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> type.
+These subclasses add the attributes listed in the documentation for
+those functions, the encoding and decoding support described in the
+previous section, as well as an additional method:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="urllib.parse.urllib.parse.SplitResult.geturl">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.SplitResult.</span></span><span class="sig-name descname"><span class="pre">geturl</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Return the re-combined version of the original URL as a string. This may
+differ from the original URL in that the scheme may be normalized to lower
+case and empty components may be dropped. Specifically, empty parameters,
+queries, and fragment identifiers will be removed unless the URL was parsed
+with <code class="docutils literal notranslate"><span class="pre">missing_as_none=True</span></code>.</p>
+<p class="untranslated">For <a class="reference internal" href="#urllib.parse.urldefrag" title="urllib.parse.urldefrag"><code class="xref py py-func docutils literal notranslate"><span class="pre">urldefrag()</span></code></a> results, only empty fragment identifiers will be removed.
+For <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> and <a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a> results, all noted changes will be
+made to the URL returned by this method.</p>
+<p class="untranslated">The result of this method remains unchanged if passed back through the original
+parsing function:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">url</span> <span class="o">=</span> <span class="s1">'HTTP://www.Python.org/doc/#'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r1</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r1</span><span class="o">.</span><span class="n">geturl</span><span class="p">()</span>
+<span class="go">'http://www.Python.org/doc/'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r2</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">r1</span><span class="o">.</span><span class="n">geturl</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r2</span><span class="o">.</span><span class="n">geturl</span><span class="p">()</span>
+<span class="go">'http://www.Python.org/doc/'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r3</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">missing_as_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r3</span><span class="o">.</span><span class="n">geturl</span><span class="p">()</span>
+<span class="go">'http://www.Python.org/doc/#'</span>
+</pre></div>
+</div>
+</dd></dl>
+<p class="untranslated">The following classes provide the implementations of the structured parse
+results when operating on <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> objects:</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="urllib.parse.DefragResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">DefragResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Concrete class for <a class="reference internal" href="#urllib.parse.urldefrag" title="urllib.parse.urldefrag"><code class="xref py py-func docutils literal notranslate"><span class="pre">urldefrag()</span></code></a> results containing <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>
+data. The <code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code> method returns a <a class="reference internal" href="#urllib.parse.DefragResultBytes" title="urllib.parse.DefragResultBytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">DefragResultBytes</span></code></a>
+instance.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="urllib.parse.ParseResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">ParseResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">netloc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Concrete class for <a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a> results containing <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>
+data. The <code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code> method returns a <a class="reference internal" href="#urllib.parse.ParseResultBytes" title="urllib.parse.ParseResultBytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParseResultBytes</span></code></a>
+instance.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="urllib.parse.SplitResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">SplitResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">netloc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Concrete class for <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> results containing <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>
+data. The <code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code> method returns a <a class="reference internal" href="#urllib.parse.SplitResultBytes" title="urllib.parse.SplitResultBytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">SplitResultBytes</span></code></a>
+instance.</p>
+</dd></dl>
+<p class="untranslated">The following classes provide the implementations of the parse results when
+operating on <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> or <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a> objects:</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="urllib.parse.DefragResultBytes">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">DefragResultBytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Concrete class for <a class="reference internal" href="#urllib.parse.urldefrag" title="urllib.parse.urldefrag"><code class="xref py py-func docutils literal notranslate"><span class="pre">urldefrag()</span></code></a> results containing <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>
+data. The <code class="xref py py-meth docutils literal notranslate"><span class="pre">decode()</span></code> method returns a <a class="reference internal" href="#urllib.parse.DefragResult" title="urllib.parse.DefragResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">DefragResult</span></code></a>
+instance.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="urllib.parse.ParseResultBytes">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">ParseResultBytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">netloc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Concrete class for <a class="reference internal" href="#urllib.parse.urlparse" title="urllib.parse.urlparse"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlparse()</span></code></a> results containing <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>
+data. The <code class="xref py py-meth docutils literal notranslate"><span class="pre">decode()</span></code> method returns a <a class="reference internal" href="#urllib.parse.ParseResult" title="urllib.parse.ParseResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParseResult</span></code></a>
+instance.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="urllib.parse.SplitResultBytes">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">SplitResultBytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">netloc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fragment</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Concrete class for <a class="reference internal" href="#urllib.parse.urlsplit" title="urllib.parse.urlsplit"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlsplit()</span></code></a> results containing <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>
+data. The <code class="xref py py-meth docutils literal notranslate"><span class="pre">decode()</span></code> method returns a <a class="reference internal" href="#urllib.parse.SplitResult" title="urllib.parse.SplitResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SplitResult</span></code></a>
+instance.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+</section>
+<section id="url-quoting">
+<h2 class="untranslated">URL Quoting</h2>
+<p class="untranslated">The URL quoting functions focus on taking program data and making it safe
+for use as URL components by quoting special characters and appropriately
+encoding non-ASCII text. They also support reversing these operations to
+recreate the original data from the contents of a URL component if that
+task isn’t already covered by the URL parsing functions above.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.quote">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">quote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Replace special characters in <em>string</em> using the <code class="samp docutils literal notranslate"><span class="pre">%</span><em><span class="pre">xx</span></em></code> escape. Letters,
+digits, and the characters <code class="docutils literal notranslate"><span class="pre">'_.-~'</span></code> are never quoted. By default, this
+function is intended for quoting the path section of a URL. The optional
+<em>safe</em> parameter specifies additional ASCII characters that should not be
+quoted — its default value is <code class="docutils literal notranslate"><span class="pre">'/'</span></code>.</p>
+<p class="untranslated"><em>string</em> may be either a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or a <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> object.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>Moved from <span class="target" id="index-11"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2396.html" rel="noopener" target="_blank"><strong>RFC 2396</strong></a> to <span class="target" id="index-12"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a> for quoting URL strings. “~” is now
+included in the set of unreserved characters.</p>
+</div>
+<p class="untranslated">The optional <em>encoding</em> and <em>errors</em> parameters specify how to deal with
+non-ASCII characters, as accepted by the <a class="reference internal" href="builtins-stdtypes.html#str.encode" title="str.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">str.encode()</span></code></a> method.
+Although these parameters default to <code class="docutils literal notranslate"><span class="pre">None</span></code> in the function signature,
+when processing <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> inputs, <em>encoding</em> effectively defaults to <code class="docutils literal notranslate"><span class="pre">'utf-8'</span></code>
+and <em>errors</em> to <code class="docutils literal notranslate"><span class="pre">'strict'</span></code>, meaning unsupported characters raise a
+<a class="reference internal" href="builtins-exceptions.html#UnicodeEncodeError" title="UnicodeEncodeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnicodeEncodeError</span></code></a>.
+<em>encoding</em> and <em>errors</em> must not be supplied if <em>string</em> is a
+<a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>, or a <a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeError</span></code></a> is raised.</p>
+<p class="untranslated">Note that <code class="docutils literal notranslate"><span class="pre">quote(string,</span> <span class="pre">safe,</span> <span class="pre">encoding,</span> <span class="pre">errors)</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">quote_from_bytes(string.encode(encoding,</span> <span class="pre">errors),</span> <span class="pre">safe)</span></code>.</p>
+<p class="untranslated">Example: <code class="docutils literal notranslate"><span class="pre">quote('/El</span> <span class="pre">Niño/')</span></code> yields <code class="docutils literal notranslate"><span class="pre">'/El%20Ni%C3%B1o/'</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.quote_plus">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">quote_plus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Like <a class="reference internal" href="#urllib.parse.quote" title="urllib.parse.quote"><code class="xref py py-func docutils literal notranslate"><span class="pre">quote()</span></code></a>, but also replace spaces with plus signs, as required for
+quoting HTML form values when building up a query string to go into a URL.
+Plus signs in the original string are escaped unless they are included in
+<em>safe</em>.  It also does not have <em>safe</em> default to <code class="docutils literal notranslate"><span class="pre">'/'</span></code>.</p>
+<p class="untranslated">Example: <code class="docutils literal notranslate"><span class="pre">quote_plus('/El</span> <span class="pre">Niño/')</span></code> yields <code class="docutils literal notranslate"><span class="pre">'%2FEl+Ni%C3%B1o%2F'</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.quote_from_bytes">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">quote_from_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/'</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Like <a class="reference internal" href="#urllib.parse.quote" title="urllib.parse.quote"><code class="xref py py-func docutils literal notranslate"><span class="pre">quote()</span></code></a>, but accepts a <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> object rather than a
+<a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, and does not perform string-to-bytes encoding.</p>
+<p class="untranslated">Example: <code class="docutils literal notranslate"><span class="pre">quote_from_bytes(b'a&amp;\xef')</span></code> yields
+<code class="docutils literal notranslate"><span class="pre">'a%26%EF'</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.unquote">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">unquote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'replace'</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Replace <code class="samp docutils literal notranslate"><span class="pre">%</span><em><span class="pre">xx</span></em></code> escapes with their single-character equivalent.
+The optional <em>encoding</em> and <em>errors</em> parameters specify how to decode
+percent-encoded sequences into Unicode characters, as accepted by the
+<a class="reference internal" href="builtins-stdtypes.html#bytes.decode" title="bytes.decode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bytes.decode()</span></code></a> method.</p>
+<p class="untranslated"><em>string</em> may be either a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or a <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> object.</p>
+<p class="untranslated"><em>encoding</em> defaults to <code class="docutils literal notranslate"><span class="pre">'utf-8'</span></code>.
+<em>errors</em> defaults to <code class="docutils literal notranslate"><span class="pre">'replace'</span></code>, meaning invalid sequences are replaced
+by a placeholder character.</p>
+<p class="untranslated">Example: <code class="docutils literal notranslate"><span class="pre">unquote('/El%20Ni%C3%B1o/')</span></code> yields <code class="docutils literal notranslate"><span class="pre">'/El</span> <span class="pre">Niño/'</span></code>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span><em>string</em> parameter supports bytes and str objects (previously only str).</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.unquote_plus">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">unquote_plus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'replace'</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Like <a class="reference internal" href="#urllib.parse.unquote" title="urllib.parse.unquote"><code class="xref py py-func docutils literal notranslate"><span class="pre">unquote()</span></code></a>, but also replace plus signs with spaces, as required
+for unquoting HTML form values.</p>
+<p class="untranslated"><em>string</em> must be a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>.</p>
+<p class="untranslated">Example: <code class="docutils literal notranslate"><span class="pre">unquote_plus('/El+Ni%C3%B1o/')</span></code> yields <code class="docutils literal notranslate"><span class="pre">'/El</span> <span class="pre">Niño/'</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.unquote_to_bytes">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">unquote_to_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Replace <code class="samp docutils literal notranslate"><span class="pre">%</span><em><span class="pre">xx</span></em></code> escapes with their single-octet equivalent, and return a
+<a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> object.</p>
+<p class="untranslated"><em>string</em> may be either a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or a <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> object.</p>
+<p class="untranslated">If it is a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, unescaped non-ASCII characters in <em>string</em>
+are encoded into UTF-8 bytes.</p>
+<p class="untranslated">Example: <code class="docutils literal notranslate"><span class="pre">unquote_to_bytes('a%26%EF')</span></code> yields <code class="docutils literal notranslate"><span class="pre">b'a&amp;\xef'</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="urllib.parse.urlencode">
+<span class="sig-prename descclassname"><span class="pre">urllib.parse.</span></span><span class="sig-name descname"><span class="pre">urlencode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">doseq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quote_via</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">quote_plus</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Convert a mapping object or a sequence of two-element tuples, which may
+contain <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> or <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> objects, to a percent-encoded ASCII
+text string.  If the resultant string is to be used as a <em>data</em> for POST
+operation with the <a class="reference internal" href="library-urllib.request.html#urllib.request.urlopen" title="urllib.request.urlopen"><code class="xref py py-func docutils literal notranslate"><span class="pre">urlopen()</span></code></a> function, then
+it should be encoded to bytes, otherwise it would result in a
+<a class="reference internal" href="builtins-exceptions.html#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>.</p>
+<p class="untranslated">The resulting string is a series of <code class="docutils literal notranslate"><span class="pre">key=value</span></code> pairs separated by <code class="docutils literal notranslate"><span class="pre">'&amp;'</span></code>
+characters, where both <em>key</em> and <em>value</em> are quoted using the <em>quote_via</em>
+function.  By default, <a class="reference internal" href="#urllib.parse.quote_plus" title="urllib.parse.quote_plus"><code class="xref py py-func docutils literal notranslate"><span class="pre">quote_plus()</span></code></a> is used to quote the values, which
+means spaces are quoted as a <code class="docutils literal notranslate"><span class="pre">'+'</span></code> character and ‘/’ characters are
+encoded as <code class="docutils literal notranslate"><span class="pre">%2F</span></code>, which follows the standard for GET requests
+(<code class="docutils literal notranslate"><span class="pre">application/x-www-form-urlencoded</span></code>).  An alternate function that can be
+passed as <em>quote_via</em> is <a class="reference internal" href="#urllib.parse.quote" title="urllib.parse.quote"><code class="xref py py-func docutils literal notranslate"><span class="pre">quote()</span></code></a>, which will encode spaces as <code class="docutils literal notranslate"><span class="pre">%20</span></code>
+and not encode ‘/’ characters.  For maximum control of what is quoted, use
+<code class="docutils literal notranslate"><span class="pre">quote</span></code> and specify a value for <em>safe</em>.</p>
+<p class="untranslated">When a sequence of two-element tuples is used as the <em>query</em>
+argument, the first element of each tuple is a key and the second is a
+value. The value element in itself can be a sequence and in that case, if
+the optional parameter <em>doseq</em> evaluates to <code class="docutils literal notranslate"><span class="pre">True</span></code>, individual
+<code class="docutils literal notranslate"><span class="pre">key=value</span></code> pairs separated by <code class="docutils literal notranslate"><span class="pre">'&amp;'</span></code> are generated for each element of
+the value sequence for the key.  The order of parameters in the encoded
+string will match the order of parameter tuples in the sequence.</p>
+<p class="untranslated">The <em>safe</em>, <em>encoding</em>, and <em>errors</em> parameters are passed down to
+<em>quote_via</em> (the <em>encoding</em> and <em>errors</em> parameters are only passed
+when a query element is a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>).</p>
+<p class="untranslated">To reverse this encoding process, <a class="reference internal" href="#urllib.parse.parse_qs" title="urllib.parse.parse_qs"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_qs()</span></code></a> and <a class="reference internal" href="#urllib.parse.parse_qsl" title="urllib.parse.parse_qsl"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_qsl()</span></code></a> are
+provided in this module to parse query strings into Python data structures.</p>
+<p class="untranslated">Refer to <a class="reference internal" href="library-urllib.request.html#urllib-examples"><span class="std std-ref">urllib examples</span></a> to find out how the
+<code class="xref py py-func docutils literal notranslate"><span class="pre">urllib.parse.urlencode()</span></code> method can be used for generating the query
+string of a URL or data for a POST request.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span><em>query</em> supports bytes and string objects.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Added the <em>quote_via</em> parameter.</p>
+</div>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Descontinuado desde a versão 3.14: </span>Accepting objects with false values (like <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">[]</span></code>) except empty
+strings and byte-like objects and <code class="docutils literal notranslate"><span class="pre">None</span></code> is now deprecated.</p>
+</div>
+</dd></dl>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="untranslated"><a class="reference external" href="https://url.spec.whatwg.org/" rel="noopener" target="_blank">WHATWG</a> -  URL Living standard</dt><dd><p class="untranslated">Working Group for the URL Standard that defines URLs, domains, IP addresses, the
+application/x-www-form-urlencoded format, and their API.</p>
+</dd>
+<dt class="untranslated"><span class="target" id="index-13"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3986.html" rel="noopener" target="_blank"><strong>RFC 3986</strong></a> - Uniform Resource Identifiers</dt><dd><p class="untranslated">This is the current standard (STD66). Any changes to urllib.parse module
+should conform to this. Certain deviations could be observed, which are
+mostly for backward compatibility purposes and for certain de-facto
+parsing requirements as commonly observed in major browsers.</p>
+</dd>
+<dt class="untranslated"><span class="target" id="index-14"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2732.html" rel="noopener" target="_blank"><strong>RFC 2732</strong></a> - Format for Literal IPv6 Addresses in URL’s.</dt><dd><p class="untranslated">This specifies the parsing requirements of IPv6 URLs.</p>
+</dd>
+<dt class="untranslated"><span class="target" id="index-15"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2396.html" rel="noopener" target="_blank"><strong>RFC 2396</strong></a> - Uniform Resource Identifiers (URI): Generic Syntax</dt><dd><p class="untranslated">Document describing the generic syntactic requirements for both Uniform Resource
+Names (URNs) and Uniform Resource Locators (URLs).</p>
+</dd>
+<dt class="translated"><span class="target" id="index-30"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2368.html" rel="noopener" target="_blank"><strong>RFC 2368</strong></a> - O esquema de URL mailto.</dt><dd><p class="untranslated">Parsing requirements for mailto URL schemes.</p>
+</dd>
+<dt class="untranslated"><span class="target" id="index-17"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1808.html" rel="noopener" target="_blank"><strong>RFC 1808</strong></a> - Relative Uniform Resource Locators</dt><dd><p class="untranslated">This Request For Comments includes the rules for joining an absolute and a
+relative URL, including a fair number of “Abnormal Examples” which govern the
+treatment of border cases.</p>
+</dd>
+<dt class="untranslated"><span class="target" id="index-18"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1738.html" rel="noopener" target="_blank"><strong>RFC 1738</strong></a> - Uniform Resource Locators (URL)</dt><dd><p class="untranslated">This specifies the formal syntax and semantics of absolute URLs.</p>
+</dd>
+</dl>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

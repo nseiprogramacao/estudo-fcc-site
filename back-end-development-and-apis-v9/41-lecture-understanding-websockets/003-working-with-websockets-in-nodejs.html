@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trabalhando com WebSockets no Node.js</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding websockets <span class="mut">(85 de 112)</span></div><h1>Trabalhando com WebSockets no Node.js</h1><div class="lic"><h3>Usando a biblioteca ws</h3>
+<p>Node.js não possui um servidor WebSocket embutido. Desenvolvedores normalmente usam pacotes externos como <code>ws</code> para implementar o protocolo WebSocket e gerenciar a comunicação em tempo real entre clientes e servidores.</p>
+<p>A biblioteca <code>ws</code> é leve, rápida e fácil de usar. Ela implementa o protocolo WebSocket para que você possa criar e gerenciar conexões WebSocket.</p>
+<p>Você pode instalá-la com npm:</p>
+<pre><code>npm install ws</code></pre>
+<h3>Criando um servidor WebSocket</h3>
+<p>Depois de instalada, crie um servidor WebSocket importando a biblioteca <code>ws</code>, invocando seu método <code>Server</code> e passando uma porta:</p>
+<pre><code>const WebSocket = require("ws");
+
+const server = new WebSocket.Server({
+  port: 3000,
+});</code></pre>
+<p>Isso inicia um servidor WebSocket que escuta conexões na porta <code>3000</code>.</p>
+<h3>Lidando com eventos de conexão</h3>
+<p>Quando um cliente se conecta, o servidor emite um evento <code>connection</code>.</p>
+<pre><code>server.on("connection", (socket) =&gt; {
+  console.log("Client connected");
+});</code></pre>
+<p>Pense nesse evento como a forma do servidor dizer &quot;um novo cliente entrou&quot;.</p>
+<p>O parâmetro <code>socket</code> representa a conexão entre o servidor e esse cliente. Você o usa para enviar e receber mensagens.</p>
+<h3>Recebendo e enviando mensagens</h3>
+<p>Quando um cliente conectado envia dados, o servidor emite um evento <code>message</code>.</p>
+<pre><code>server.on("connection", (socket) =&gt; {
+  socket.on("message", (message) =&gt; {
+    console.log(message.toString());
+  });
+});</code></pre>
+<p>Neste exemplo, o servidor escuta mensagens recebidas e as registra no console.</p>
+<p>Você pode enviar dados de volta para um cliente usando o método <code>send()</code>:</p>
+<pre><code>socket.send("Hello from the server");</code></pre>
+<p>Isso envia uma mensagem pela conexão WebSocket aberta.</p>
+<p>Enquanto a conexão permanecer aberta, tanto o cliente quanto o servidor podem continuar trocando mensagens em tempo real.</p>
+<h3>Lidando com eventos de fechamento e erro</h3>
+<p>Além de <code>connection</code> e <code>message</code>, conexões WebSocket também emitem os eventos <code>close</code> e <code>error</code>.</p>
+<p><code>close</code> é disparado quando uma conexão é fechada:</p>
+<pre><code>socket.on("close", () =&gt; {
+  console.log("Disconnected");
+});</code></pre>
+<p><code>error</code> é disparado quando algo dá errado:</p>
+<pre><code>socket.on("error", (error) =&gt; {
+  console.error(error);
+});</code></pre>
+<p>Juntos, esses eventos formam a base da maioria das aplicações WebSocket.</p>
+<h3>Transmitindo mensagens</h3>
+<p>Um requisito comum em aplicações de chat é o broadcast. Broadcast significa enviar uma mensagem para vários clientes conectados em vez de apenas um.</p>
+<p>Imagine uma sala de chat com três usuários chamados <strong>John Doe</strong>, <strong>Jane Doe</strong> e <strong>Wes Smith</strong>.</p>
+<p>Se John Doe enviar uma mensagem, o servidor pode precisar encaminhar essa mensagem para Jane Doe e Wes Smith.</p>
+<p>Para isso, o servidor mantém o controle dos clientes conectados e faz um loop por eles quando uma mensagem chega.</p>
+<h3>Verificando o estado da conexão</h3>
+<p>Antes de enviar uma mensagem, o servidor verifica se a conexão do cliente ainda está aberta:</p>
+<pre><code>if (client.readyState === WebSocket.OPEN) {
+  // do something
+}</code></pre>
+<p>Cada conexão WebSocket tem uma propriedade <code>readyState</code> que descreve seu estado atual.</p>
+<p><code>WebSocket.OPEN</code> significa que a conexão está ativa e pronta para enviar e receber dados.</p>
+<p>Ao verificar isso, o servidor evita enviar mensagens para clientes que já desconectaram ou cujas conexões ainda estão sendo estabelecidas:</p>
+<pre><code>server.on("connection", (socket) =&gt; {
+  socket.on("message", (message) =&gt; {
+    server.clients.forEach((client) =&gt; {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message.toString());
+      }
+    });
+  });
+});</code></pre>
+<p>Neste exemplo, todo cliente conectado recebe a mensagem recebida. Isso é chamado de broadcast.</p>
+<p>Muitas aplicações em tempo real usam broadcast para entregar dados como mensagens de chat, notificações ao vivo, atualizações esportivas e eventos de jogos multiplayer.</p>
+<p>Com a biblioteca <code>ws</code>, é simples construir servidores WebSocket em Node.js.</p>
+<p>Tudo que você precisa fazer é criar um servidor, escutar eventos, trocar mensagens e broadcastar atualizações para os clientes conectados.</p>
+<p>Esses blocos básicos formam a base de muitas aplicações em tempo real.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/41-lecture-understanding-websockets/003-working-with-websockets-in-nodejs.md">
+<fieldset class="q"><legend>1.</legend><p>Qual evento é disparado no servidor WebSocket quando uma conexão existente é fechada?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>disconnect</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>end</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>close</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>terminate</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>O que você deve fazer para broadcastar uma mensagem de um servidor WebSocket para todos os clientes conectados?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Chamar <code>socket.broadcast()</code> após receber a mensagem.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Fazer um loop por <code>server.clients</code> e enviar somente se <code>readyState</code> for <code>OPEN</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Usar <code>server.emit(&quot;broadcast&quot;, message)</code> e deixar a biblioteca cuidar disso.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Armazenar cada cliente em um array e enviar para todos sem verificar o status.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Como você cria um servidor WebSocket que escuta na porta <code>3000</code> usando a biblioteca <code>ws</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>const server = new WebSocket({ port: 3000 });</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>const server = new WebSocket.Server({ port: 3000 });</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>const server = WebSocket.createServer(3000);</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>const server = ws.listen(3000);</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-websockets/working-with-websockets-in-nodejs" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../41-lecture-understanding-websockets/002-what-is-the-pub-sub-architecture.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/41-lecture-understanding-websockets/003-working-with-websockets-in-nodejs.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/41-lecture-understanding-websockets/003-working-with-websockets-in-nodejs.md" data-next="../42-workshop-build-a-resource-monitor/001-build-a-resource-monitor.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

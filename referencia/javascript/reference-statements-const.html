@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>const</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>const</h1><div class="lic"><p>Constantes possuem escopo de bloco, semelhantes às variáveis declaradas usando o palavra-chave <a href="../javascript/reference-statements-let.html"><code>let</code></a>. O valor de uma constante não pode ser alterado por uma atribuição, e ela não pode ser redeclarada.</p>
+<pre><code>const number = 42;
+
+try {
+  number = 99;
+} catch (err) {
+  console.log(err);
+  // Expected output: TypeError: invalid assignment to const 'number'
+  // (Note: the exact output may be browser-dependent)
+}
+
+console.log(number);
+// Expected output: 42</code></pre>
+<h3>Resumo</h3>
+<p>A <strong>declaração <code>const</code></strong> cria uma variável cujo o valor é fixo, ou seja, uma constante somente leitura. Isso não significa que o valor é imutável, apenas que a variável constante não pode ser alterada ou retribuída.</p>
+<h3>Sintaxe</h3>
+<pre><code>const name1 = value1 [, name2 = value2 [, ... [, nameN = valueN]]]];</code></pre>
+<ul>
+<li><code>nameN</code> — Nome da constante. Pode ser qualquer <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Identifier" target="_blank" rel="noopener">identificador</a> válido.</li>
+<li><code>valueN</code> — Valor atribuido a constante. Pode ser qualquer <a href="../javascript/guide-expressions_and_operators.html">expressão</a> válida, incluindo uma função.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Esta declaração cria uma constante que pode pertencer tanto ao escopo global (na janela ou objeto) quanto ao local do bloco em que é declarada. Constantes globais não se tornam propriedades do objeto <code>window</code>, diferente da criação de variáveis com <code>var</code>.</p>
+<p>Toda constante requer um inicializador, ou seja, é preciso especificar um valor para a constante no momento em que ela é declarada (o que faz sentido, uma vez que esse valor não pode ser alterado).</p>
+<p>A declaração <strong><code>const</code></strong> cria uma referência somente leitura a um valor. Isso <strong>não</strong> significa que esse valor é imutável, apenas que o identificador da variável constante não pode ser alterado. Se o conteúdo do identificador for um objeto, isso significa que o conteúdo do objeto (ex. seus parâmetros) podem ser alterados.</p>
+<p>Todas as considerações de <a href="../javascript/reference-statements-let.html">&quot;temporal dead zone&quot;</a> se aplicam tanto a <strong><a href="../javascript/reference-statements-let.html"><code>let</code></a></strong> quanto a <strong><code>const</code></strong>.</p>
+<p>Uma constante não pode ter o mesmo nome que uma função ou variável que esteja no mesmo escopo.</p>
+<h3>Exemplos</h3>
+<p>O exemplo abaixo demonstra o comportamento de uma constante. Experimente executá-lo no console do seu navegador.</p>
+<pre><code>// NOTA: constantes podem ser declaradas em caixa alta ou baixa,
+// mas uma convenção comum é usar apenas caixa alta
+
+// define MY_FAV como uma constante e lhe atribui o valor 7
+const MY_FAV = 7;
+
+// isto falha mas não emite erros no Firefox e Chrome (porém não falha no Safari)
+MY_FAV = 20;
+
+// a variável MY_FAV possui o valor 7
+console.log("my favorite number is: " + MY_FAV);
+
+// tentar redeclarar a constante emite um erro - Uncaught SyntaxError: Identifier 'MY_FAV' has already been declared
+const MY_FAV = 20;
+
+// o nome MY_FAV está reservado para a constante acima, logo também irá falhar
+var MY_FAV = 20;
+
+// isso também vai falhar
+let MY_FAV = 20;
+
+// É importante notar a natureza de escopo por bloco
+if (MY_FAV === 7) {
+  // não tem problema fazer isso, pois cria uma variável de bloco MY_FAV
+  // com escopo local (o nome MY_FAV poderia ser usado com let também)
+  let MY_FAV = 20;
+
+  // MY_FAV agora é 20
+  console.log("meu número favorito é " + MY_FAV);
+
+  // isso retorna um erro, pois tenta registrar a variável no contexto global
+  var MY_FAV = 20;
+}
+
+//MY_FAV ainda é 7
+console.log("meu número favorito é " + MY_FAV);
+
+// const deve ser inicializada
+const FOO; // SyntaxError: missing = in const declaration
+
+// const também funciona com objetos
+const MY_OBJECT = { key: "value" };
+
+// Sobrescrever o objeto também falha (no Firefox e Chrome mas não no Safari) - Uncaught TypeError: Assignment to constant variable.
+MY_OBJECT = { OTHER_KEY: "value" };
+
+// Entretanto, atributos de objetos não estão protegidos,
+// logo a seguinte instrução é executada sem problemas
+MY_OBJECT.key = "otherValue"; // Utilize Object.freeze() se quiser tornar um objeto imutável
+
+// o mesmo se aplica para arrays
+const MY_ARRAY = [];
+// É possível utilizar push para incluir itens no array
+MY_ARRAY.push("A"); //["A"]
+// Todavia, atribuir um novo array para a variável gera um erro
+MY_ARRAY = ["B"];</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h4>Observações</h4>
+<p>Em versões anteriores do Firefox &amp; Chrome e a partir de Safari 5.1.7 e Opera 12.00, se você define uma variável com <code>const</code>, você ainda consegue alterar o valor depois. Este recurso não é suportado no Internet Explorer 6-10, mas está incluído no Internet Explorer 11.</p>
+<h4>Observações específicas para Firefox</h4>
+<p>A declaração <code>const</code> foi implementada no Firefox muito antes de <code>const</code> aparecer na especificação ECMAScript 6. For <code>const</code> ES6 compliance see <a href="https://bugzil.la/950547" target="_blank" rel="noopener">Erro do Firefox 950547</a> and <a href="https://bugzil.la/611388" target="_blank" rel="noopener">Erro do Firefox 611388</a>.</p>
+<ul>
+<li>Iniciando com o Gecko 36:</li>
+<li><code>{const a=1};a</code> passa a retornar <a href="../javascript/reference-global_objects-referenceerror.html"><code>ReferenceError</code></a> e não retorna <code>1</code> devido block-scoping.</li>
+<li><code>const a;</code> passa a retornar <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/SyntaxError" target="_blank" rel="noopener"><code>SyntaxError</code></a> (&quot;missing = in const declaration<code>&quot;</code>): É necessário incializar a constante.</li>
+<li><code>const a = 1; a = 2;</code> passa a retornar <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/SyntaxError" target="_blank" rel="noopener"><code>SyntaxError</code></a> (&quot;invalid assignment to const a&quot;).</li>
+</ul>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-statements-var.html"><code>var</code></a></li>
+<li><a href="../javascript/reference-statements-let.html"><code>let</code></a></li>
+<li><a href="../javascript/guide-grammar_and_types.html">Guia de constantes em JavaScript</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

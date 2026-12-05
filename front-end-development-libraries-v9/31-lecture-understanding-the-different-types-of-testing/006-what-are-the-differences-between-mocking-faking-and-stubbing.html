@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais São as Diferenças Entre Mocking, Faking e Stubbing?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: understanding the different types of testing <span class="mut">(178 de 529)</span></div><h1>Quais São as Diferenças Entre Mocking, Faking e Stubbing?</h1><div class="lic"><p>Mocking é o processo de substituir dados reais por dados falsos que simulam o comportamento de componentes reais. Isso permite que testadores e desenvolvedores testem componentes específicos na aplicação sem precisar depender de dependências externas.</p>
+<p>Um caso comum de uso para simular dados seria ao lidar com chamadas de API. Imagine que você tenha uma chamada fetch assim na sua aplicação:</p>
+<pre><code>export const postService = {
+  async getPosts() {
+    const response = await fetch("https://api.example.com/posts");
+    return response.json();
+  },
+};</code></pre>
+<p>Se você precisar testar a função <code>postService</code>, pode simular a resposta da API em vez de fazer chamadas contínuas à API para buscar os dados. Buscar de uma API leva tempo e depende de fatores externos como disponibilidade da rede e respostas do servidor. Simular a resposta da API elimina esses fatores externos e permite que os testadores trabalhem com um conjunto de dados previsível e controlado.</p>
+<p>Aqui está um exemplo de resposta simulada da API:</p>
+<pre><code>[
+  {
+    "id": 1,
+    "title": "Understanding Async/Await in JavaScript",
+    "content": "Async/Await makes asynchronous code look and behave like synchronous code...",
+    "author": "Jane Doe",
+    "created_at": "2025-04-10T14:32:00Z"
+  },
+  {
+    "id": 2,
+    "title": "10 Tips for Writing Clean Code",
+    "content": "Clean code is not just about code formatting. It involves naming, architecture...",
+    "author": "John Smith",
+    "created_at": "2025-04-08T09:21:00Z"
+  },
+  {
+    "id": 3,
+    "title": "Exploring React 19 Features",
+    "content": "React 19 comes with exciting features like new hooks and better performance...",
+    "author": "Alex Lee",
+    "created_at": "2025-04-07T18:47:00Z"
+  }
+]</code></pre>
+<p>Agora que entendemos o que é mocking, vamos compará-lo com stubbing. Stubs são objetos que retornam respostas pré-definidas ou dados fictícios para um comportamento esperado em uma aplicação. Por exemplo, você pode simular o comportamento de uma conexão de banco de dados nos seus testes sem precisar depender de uma conexão de banco de dados real.</p>
+<p>Aqui está um exemplo de um stub no Jest:</p>
+<pre><code>import { postService } from "./postService";
+import { db } from "./db";
+
+jest.mock("./db", () =&gt; ({
+  db: {
+    fetchPosts: jest.fn(),
+  },
+}));
+
+test("should return stubbed posts", async () =&gt; {
+  const fakePosts = [
+    { id: 1, title: "Stubbed Post", content: "This is a stubbed post." },
+  ];
+
+  db.fetchPosts.mockResolvedValue(fakePosts);
+
+  const posts = await postService.getPosts();
+
+  expect(posts).toEqual(fakePosts);
+});</code></pre>
+<p><code>db.fetchPosts.mockResolvedValue(fakePosts);</code> é o stub neste exemplo.</p>
+<p>O último componente a ser discutido são os fakes. Fakes são versões simplificadas de componentes reais sem a complexidade ou efeitos colaterais da coisa real. Por exemplo, você pode simular um banco de dados armazenando os dados na memória em vez de interagir com o banco de dados real. Isso permitirá que você simule operações de banco de dados na memória, o que será muito mais rápido do que lidar com o banco de dados real. Outro exemplo comum seria usar fakes ao trabalhar com sistemas de arquivos. Você pode criar um sistema de arquivos falso no lugar do real quando se trata de testes.</p>
+<p>À medida que você continua a desenvolver aplicações de software mais complexas, considere usar mocks, stubs ou fakes quando apropriado em seus testes.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/31-lecture-understanding-the-different-types-of-testing/006-what-are-the-differences-between-mocking-faking-and-stubbing.md">
+<fieldset class="q"><legend>1.</legend><p>Qual das seguintes opções é um caso de uso comum para usar um mock em testes?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Simulando alterações em HTML.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Simulando alterações de CSS.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Simulando chamadas de API.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Simulando métodos de string do JavaScript.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>O que são stubs em testes?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Objetos que retornam null em ambientes de teste.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Objetos que retornam respostas pré-definidas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Objetos que fazem múltiplas chamadas de API.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Objetos que fazem várias atualizações na UI em aplicações React.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual dos seguintes é um caso de uso comum para um fake?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Falsificando chamadas de API para requisições post.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Fingindo os estilos para uma aplicação.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Fingindo um arquivo HTML.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Fingindo um banco de dados.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-understanding-the-different-types-of-testing/what-are-the-differences-between-mocking-faking-and-stubbing" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../31-lecture-understanding-the-different-types-of-testing/005-how-do-assertions-work-in-unit-testing.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/31-lecture-understanding-the-different-types-of-testing/006-what-are-the-differences-between-mocking-faking-and-stubbing.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/31-lecture-understanding-the-different-types-of-testing/006-what-are-the-differences-between-mocking-faking-and-stubbing.md" data-next="../31-lecture-understanding-the-different-types-of-testing/007-what-is-functional-testing-and-how-does-it-differ-from-unit-.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

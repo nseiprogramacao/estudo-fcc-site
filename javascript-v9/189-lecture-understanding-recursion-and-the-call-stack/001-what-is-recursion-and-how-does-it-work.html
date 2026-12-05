@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Recursão e Como Ela Funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding recursion and the call stack <span class="mut">(1086 de 1406)</span></div><h1>O que é Recursão e Como Ela Funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que é Recursão e Como Ela Funciona?</h2>
+<p>Recursão é um recurso complicado que permite chamar uma função repetidamente até que um caso base seja alcançado. Ao contrário de um loop tradicional, a recursão permite que você lide com algo de profundidade desconhecida, como objetos/arrays profundamente aninhados ou uma árvore de arquivos. Mas você também pode usá-lo para tarefas mais básicas, como contar regressivamente a partir de um número dado.</p>
+<h3>Criando uma função de contagem regressiva</h3>
+<p>Vamos construir uma função para fazer exatamente isso. Chamaremos nossa função <code>recursiveCountdown</code> e ela precisa aceitar um número. Vamos fazer com que ele imprima este número no console:</p>
+<pre><code>const recursiveCountdown = (number) =&gt; {
+  console.log(number);
+};
+
+recursiveCountdown(5);</code></pre>
+<p>Agora, se chamarmos isso e passarmos o número 5, veremos o número ser impresso no nosso terminal. Mas nada mais acontece – e o número 5 certamente não é uma contagem regressiva.</p>
+<h3>Adicionando um caso base</h3>
+<p>Antes de começarmos a construir a parte recursiva da nossa função, precisamos estabelecer nosso caso base primeiro. Se você não tiver um caso base estabelecido, seu código continuará executando até exceder a alocação de memória e travar.</p>
+<pre><code>const recursiveCountdown = (number) =&gt; {
+  if (number &lt; 1) {
+    return;
+  }
+  console.log(number);
+};
+
+recursiveCountdown(5);</code></pre>
+<p>Para o nosso caso base, queremos que a contagem regressiva pare se o número for menor que 1. Quando atingimos esse caso base, podemos retornar para sair da execução da função.</p>
+<h3>Fazendo a chamada recursiva</h3>
+<p>Agora que preparamos com segurança um caso base, podemos configurar a recursão. O ponto chave que torna uma função recursiva é que ela chama a si mesma em sua execução. Neste caso, queremos chamar a função depois de imprimir o número. Mas para contar regressivamente, nosso novo número precisa ser um a menos:</p>
+<pre><code>const recursiveCountdown = (number) =&gt; {
+  if (number &lt; 1) {
+    return;
+  }
+  console.log(number);
+  recursiveCountdown(number - 1);
+};
+
+recursiveCountdown(5);</code></pre>
+<p>Isso registraria os números 5, 4, 3, 2 e 1 no console.</p>
+<h3>Mudando a ordem de execução</h3>
+<p>Nós realmente obtemos nossos cinco números! Mas e se quisermos contar para cima? Ao invés de escrever uma função totalmente nova, podemos trocar a ordem do nosso log e da nossa chamada recursiva:</p>
+<pre><code>const recursiveCountdown = (number) =&gt; {
+    if (number &lt; 1) {
+        return;
+    }
+    recursiveCountdown(number - 1);
+    console.log(number);
+  };
+
+recursiveCountdown(5);</code></pre>
+<p>Isso registraria os números 1, 2, 3, 4 e 5 no console.</p>
+<h3>Rastreando a pilha de chamadas</h3>
+<p>Mas por que isso funciona? Bem, para entender isso você precisa entender a call stack. A pilha de chamadas é como o JavaScript rastreia e resolve chamadas de função. A pilha funciona como uma fila do tipo last-in-first-out. Para entender isso melhor, vamos adicionar alguns logs à nossa função:</p>
+<pre><code>const recursiveCountdown = (number) =&gt; {
+  console.log(`Function execution started for number: ${number}`);
+  if (number &lt; 1) {
+    console.log(`Base case reached, begin resolving stack`);
+    return;
+  }
+  console.log(`Calling recursiveCountdown with number: ${number - 1}`);
+  recursiveCountdown(number - 1);
+  console.log(`Function execution completed for number: ${number}`);
+};
+
+recursiveCountdown(5);</code></pre>
+<p>Adicionamos quatro declarações principais aqui. O primeiro log é executado quando uma chamada de função começa a ser executada. O terceiro log é executado pouco antes da função recursiva ser chamada. E o quarto log é executado quando a execução da função terminou. O resultado é:</p>
+<pre><code>Function execution started for number: 5
+Calling recursiveCountdown with number: 4
+Function execution started for number: 4
+Calling recursiveCountdown with number: 3
+Function execution started for number: 3
+Calling recursiveCountdown with number: 2
+Function execution started for number: 2
+Calling recursiveCountdown with number: 1
+Function execution started for number: 1
+Calling recursiveCountdown with number: 0
+Function execution started for number: 0
+Base case reached, begin resolving stack
+Function execution completed for number: 1
+Function execution completed for number: 2
+Function execution completed for number: 3
+Function execution completed for number: 4
+Function execution completed for number: 5</code></pre>
+<h3>Seguindo as chamadas recursivas pela pilha</h3>
+<p>Mas como isso acontece? Bem, é aqui que a pilha de chamadas entra em ação. Quando chamamos <code>recursiveCountdown(5)</code>, essa chamada de função é adicionada à pilha de chamadas.</p>
+<p>Quando essa chamada de função chega ao ponto em que precisa chamar <code>recursiveCountdown(4)</code>, ela precisa parar e esperar por esse resultado. Enquanto isso, nosso <code>recursiveCountdown(4)</code> é adicionado à pilha de chamadas, acima do <code>recursiveCountdown(5)</code>.</p>
+<p>Quando essa chamada de função chega ao ponto em que precisa chamar <code>recursiveCountdown(3)</code>, ela precisa parar e esperar por esse resultado. Enquanto isso, nosso <code>recursiveCountdown(3)</code> é adicionado à pilha de chamadas, acima do <code>recursiveCountdown(4)</code>.</p>
+<p>Quando essa chamada de função chega ao ponto em que precisa chamar <code>recursiveCountdown(2)</code>, ela precisa parar e esperar por esse resultado. Enquanto isso, nosso <code>recursiveCountdown(2)</code> é adicionado à pilha de chamadas, acima do <code>recursiveCountdown(3)</code>.</p>
+<p>Quando essa chamada de função chega ao ponto em que precisa chamar <code>recursiveCountdown(1)</code>, ela precisa parar e esperar por esse resultado. Enquanto isso, nosso <code>recursiveCountdown(1)</code> é adicionado à pilha de chamadas, acima do <code>recursiveCountdown(2)</code>.</p>
+<p>E finalmente, quando essa chamada de função alcança o ponto em que precisa chamar <code>recursiveCountdown(0)</code>, ela precisa parar e esperar por esse resultado. Enquanto isso, nosso <code>recursiveCountdown(0)</code> é adicionado à pilha de chamadas, no topo do <code>recursiveCountdown(1)</code>.</p>
+<p>Mas <code>recursiveCountdown(0)</code> não chama outra função – ele atinge nosso caso base, onde retorna cedo. Porque a execução dessa função terminou, a chamada da função pode ser considerada “resolvida”. Quando a chamada é resolvida, ela é removida da pilha.</p>
+<p>Agora nosso <code>recursiveCountdown(1)</code> não está mais esperando por essa chamada – ele está no topo da pilha e pode continuar executando.</p>
+<p><code>recursiveCountdown(1)</code> é resolvido, removido da pilha e permite que <code>recursiveCountdown(2)</code> retome a execução.</p>
+<p><code>recursiveCountdown(2)</code> é resolvido, removido da pilha e permite que <code>recursiveCountdown(3)</code> retome a execução.</p>
+<p><code>recursiveCountdown(3)</code> é resolvido, removido da pilha e permite que <code>recursiveCountdown(4)</code> retome a execução.</p>
+<p><code>recursiveCountdown(4)</code> é resolvido, removido da pilha e permite que <code>recursiveCountdown(5)</code> retome a execução.</p>
+<p>E <code>recursiveCountdown(5)</code> é resolvido e removido da pilha. Nossa pilha de chamadas está agora vazia, então a recursão está completa!</p>
+<p>Esta é uma visão geral básica de como a recursão funciona em JavaScript. É um conceito complicado e você deve experimentar com algum código e declarações de log até se sentir confortável com o comportamento da call stack.</p>
+<h3>Entendendo o stack overflow</h3>
+<p>Para uma curiosidade, falamos sobre como a falta de um caso base pode fazer seu código travar quando ele fica sem memória. Isso acontece porque a recursão continua empilhando cada vez mais chamadas de função na pilha de chamadas até que a pilha transborde. Assim como o nome da popular comunidade de programação.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/189-lecture-understanding-recursion-and-the-call-stack/001-what-is-recursion-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito principal de um caso base em uma função recursiva?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para iniciar as chamadas recursivas.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para evitar recursão infinita e estouro de pilha.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para melhorar o desempenho da função.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para lidar com condições de erro.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>No contexto da recursão, para que serve a call stack?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para armazenar variáveis locais.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para rastrear e resolver chamadas de função.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para otimizar funções recursivas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para lidar com operações assíncronas.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que acontece quando uma chamada de função recursiva alcança seu caso base?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Ele inicia um novo ciclo recursivo.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Ele gera um erro.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Ele retorna e permite que a chamada anterior retome a execução.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Ele continua a se chamar indefinidamente.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-recursion-and-the-call-stack/what-is-recursion-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../188-lab-bank-account-manager/001-build-a-bank-account-management-program.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/189-lecture-understanding-recursion-and-the-call-stack/001-what-is-recursion-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/189-lecture-understanding-recursion-and-the-call-stack/001-what-is-recursion-and-how-does-it-work.md" data-next="../190-workshop-countup/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [null, null, null], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

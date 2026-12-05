@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicializador de Objeto</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Inicializador de Objeto</h1><div class="lic"><p>Objetos podem ser inicializados utilizando <a href="../javascript/reference-global_objects-object.html"><code>new Object()</code></a>, <code>Object.create()</code>, ou a notação _literal_. Um inicializador de objetos é uma lista de zero ou mais pares de _propriedade: valor_, separados por vírgula e fechado por um par de chaves (<code>{}</code>).</p>
+<h3>Sintaxe</h3>
+<pre><code>var o = {};
+var o = { a: "foo", b: 42, c: {} };
+
+var a = "foo",
+  b = 42,
+  c = {};
+var o = { a: a, b: b, c: c };
+
+var o = {
+  propriedade: function ([parâmetros]) {},
+  get propriedade() {},
+  set propriedade(valor) {},
+};</code></pre>
+<h4>Novas notações em ECMAScript 2015</h4>
+<p>Por favor, verifique o suporte das anotações na tabela de compatibilidade. Em ambientes que não dão suporte às anotações, ocorrerá erros de sintaxe.</p>
+<pre><code>// // Abreviação em nomes de propriedades (ES2015)
+var a = "foo",
+  b = 42,
+  c = {};
+var o = { a, b, c };
+
+// // Abreviação em nomes de métodos (ES2015)
+var o = {
+  property([parameters]) {},
+  get property() {},
+  set property(value) {},
+};
+
+// Nomes de propriedades computados (ES2015)
+var prop = "foo";
+var o = {
+  [prop]: "hey",
+  ["b" + "ar"]: "there",
+};</code></pre>
+<h3>Descrição</h3>
+<p>Um inicializador de objetos é uma expressão que descreve a inicialização de um <code>Object</code>. Objects consiste de _propriedades_, as quais descrevem um objeto. Os valores das propriedades de um objeto podem ser tipos de dados primitivos ou outros objetos .</p>
+<h4>Criando objetos</h4>
+<p>Um objeto vazio, sem propriedades, pode ser criado como:</p>
+<pre><code>var object = {};</code></pre>
+<p>Contudo, a vantagem em utilizar a notação _literal_ ou o _inicializador_ é a possibilidade de rapidamente criar objetos com propriedades dentro de chaves (<code>{}</code>). Você simplesmente cria uma lista de pares _chave: valor_, separados por vírgula. O código abaixo cria um objeto com três propriedades, sendo as chaves &quot;foo&quot;, &quot;age&quot; e &quot;baz&quot;, com seus respectivos valores, tipo string de valor &quot;bar&quot;, tipo number de valor 42 e, por último, um outro objeto com seus respectivos pares de _chave: valor_.</p>
+<pre><code>var object = {
+  foo: "bar",
+  age: 42,
+  baz: { myProp: 12 },
+};</code></pre>
+<h4>Acessando propriedades</h4>
+<p>Uma vez que você criou um objeto, é interessante que possa ler ou alterá-lo. As propriedades de um objeto podem ser acessadas utilizando a notação de ponto ou colchetes. Veja <a href="../javascript/reference-operators-property_accessors.html">assessores de propriedade</a> para mais informações.</p>
+<pre><code>object.foo; // "bar"
+object["age"]; // 42
+
+object.foo = "baz";</code></pre>
+<h4>Definições de propriedade</h4>
+<p>Nós temos aprendido como descrever propriedades utilizando a sintaxe _inicializador_. No entanto, às vezes, há variáveis que queremos inserir em nosso objeto. Então teremos um código parecido como abaixo:</p>
+<pre><code>var a = "foo",
+  b = 42,
+  c = {};
+
+var o = {
+  a: a,
+  b: b,
+  c: c,
+};</code></pre>
+<p>Com ECMAScript 2015, há uma notação mais curta que possibilita atingir o mesmo resultado:</p>
+<pre><code>var a = "foo",
+  b = 42,
+  c = {};
+
+// Abreviação em nomes de propriedades (ES2015)
+var o = { a, b, c };
+
+// Em outras palavras,
+console.log(o.a === { a }.a); // true</code></pre>
+<h5>Duplicação em nomes de propriedades</h5>
+<p>Quando se está utilizando o mesmo nome para suas propriedades, a última sobrescreverá as anteriores.</p>
+<pre><code>var a = { x: 1, x: 2 };
+console.log(a); // { x: 2}</code></pre>
+<p>Em códigos ECMAScript 5 no modo estrito, duplicação em nomes de propriedades serão consideradas <code>SyntaxError</code>. Porém, com a introdução de &quot;nomes de propriedades computadas&quot;, tornou-se possível a duplicação das propriedades em tempo de execução. Assim, ECMAScript 2015 removeu a restrição.</p>
+<pre><code>function haveES2015DuplicatePropertySemantics() {
+  "use strict";
+  try {
+    ({ prop: 1, prop: 2 });
+
+    // No error thrown, duplicate property names allowed in strict mode
+    return true;
+  } catch (e) {
+    // Error thrown, duplicates prohibited in strict mode
+    return false;
+  }
+}</code></pre>
+<h4>Definição de métodos</h4>
+<p>Uma propriedade de um objeto pode se referir à <a href="../javascript/reference-global_objects-function.html">function</a>, ou aos métodos <a href="../javascript/reference-functions-get.html">getter</a> ou <a href="../javascript/reference-functions-set.html">setter</a>.</p>
+<pre><code>var o = {
+  propriedade: function ([parâmetros]) {},
+  get propriedade() {},
+  set propriedade(valor) {},
+};</code></pre>
+<p>No ECMAScript 2015, uma notação abreviada está disponível, dispensando o uso da palavra reservada &quot;function&quot;.</p>
+<pre><code>// Abreviações em nomes de métodos (ES2015)
+var o = {
+  propriedade([parâmetros]) {},
+  get propriedade() {},
+  set propriedade(valor) {},
+  *gerador() {},
+};</code></pre>
+<p>Com ECMAScript 2015, há uma forma concisa em criar propriedades cujo valor é uma função gerador.</p>
+<pre><code>var o = {
+  * gerador() {
+    ...........
+  }
+};</code></pre>
+<p>Mas em ECMAScript 5, você escreveria (lembrar que em ES5 não há geradores):</p>
+<pre><code>var o = {
+  generator: function *() {
+    ...........
+  }
+};</code></pre>
+<p>Para mais informações e exemplos, veja <a href="../javascript/reference-functions-method_definitions.html">definições de método</a>.</p>
+<h4>Nomes de propriedades computados</h4>
+<p>Começando com ECMAScript 2015, a sintaxe _inicializador_ de objeto também suporta &quot;nomes de propriedades computados&quot;. Isso permite que você possa inserir uma expressão dentro de colchetes <code>[]</code>, que será computada como o nome de uma propriedade. Isto é semelhante à notação de chaves utilizado em <a href="../javascript/reference-operators-property_accessors.html">acessor de propriedade</a>, utilizado para ler a alterar as propriedades existentes em um objeto. Segue um exemplo utilizando a mesma sintaxe em objetos literais:</p>
+<pre><code>// Nomes de propriedades computados (ES2015)
+var i = 0;
+var a = {
+  ["foo" + ++i]: i,
+  ["foo" + ++i]: i,
+  ["foo" + ++i]: i,
+};
+
+console.log(a.foo1); // 1
+console.log(a.foo2); // 2
+console.log(a.foo3); // 3
+
+var param = "size";
+var config = {
+  [param]: 12,
+  ["mobile" + param.charAt(0).toUpperCase() + param.slice(1)]: 4,
+};
+
+console.log(config); // { size: 12, mobileSize: 4 }</code></pre>
+<h4>Mutação Prototype</h4>
+<p>Uma definição de propriedade na forma de <code>__proto__: valor</code> or <code>&quot;__proto__&quot;: valor</code> não cria uma propriedade com o nome <code>__proto__</code>. Inclusive, se o valor fornecido for um objeto ou <a href="../javascript/reference-operators-null.html"><code>null</code></a>, muda o <code>[[Prototype]]</code> do objeto criado para o valor informado. (Se o valor fornecido não é um objeto ou null, o valor não será alterado.)</p>
+<pre><code>var obj1 = {};
+assert(Object.getPrototypeOf(obj1) === Object.prototype);
+
+var obj2 = { __proto__: null };
+assert(Object.getPrototypeOf(obj2) === null);
+
+var protoObj = {};
+var obj3 = { __proto__: protoObj };
+assert(Object.getPrototypeOf(obj3) === protoObj);
+
+var obj4 = { __proto__: "not an object or null" };
+assert(Object.getPrototypeOf(obj4) === Object.prototype);
+assert(!obj4.hasOwnProperty("__proto__"));</code></pre>
+<p>Apenas uma única mudança em prototype é permitida em um objeto: múltiplas mudanças gera erro de sintaxe.</p>
+<p>Definições de propriedade que não utilizam da notação de &quot;:&quot;, não são consideradas mudanças de prototype: são definições de propriedades que se comportam de forma semelhante às definições utilizando qualquer outro nome.</p>
+<pre><code>var __proto__ = "variable";
+
+var obj1 = { __proto__ };
+assert(Object.getPrototypeOf(obj1) === Object.prototype);
+assert(obj1.hasOwnProperty("__proto__"));
+assert(obj1.__proto__ === "variable");
+
+var obj2 = {
+  __proto__() {
+    return "hello";
+  },
+};
+assert(obj2.__proto__() === "hello");
+
+var obj3 = { ["__prot" + "o__"]: 17 };
+assert(obj3.__proto__ === 17);</code></pre>
+<h3>Notação de objeto literal vs JSON</h3>
+<p>A notação de objeto literal não é a mesma de <strong>J</strong>ava<strong>S</strong>cript <strong>O</strong>bject <strong>N</strong>otation (<a href="https://developer.mozilla.org/pt-BR/docs/Glossary/JSON" target="_blank" rel="noopener">JSON</a>). Mesmo que possuam semelhanças, há as seguintes diferenças:</p>
+<ul>
+<li>JSON permite definições de propriedades utilizando apenas aspas duplas, como <code>&quot;propriedade&quot;: valor</code>. E a definição não pode ser abreviada.</li>
+<li>Os valores JSON podem ser apenas strings, numbers, arrays, <code>true</code>, <code>false</code>, <code>null</code>, ou outro objeto JSON.</li>
+<li>Uma função como valor (veja &quot;Métodos&quot; acima) não pode ser atribuido em JSON.</li>
+<li>Objetos como <code>Date</code> serão do tipo string após <code>JSON.parse()</code>.</li>
+<li><code>JSON.parse()</code> rejeitará &quot;nomes de propriedades computados&quot; e um erro será lançado.</li>
+</ul>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-operators-property_accessors.html">Assesores de propriedade</a></li>
+<li><a href="../javascript/reference-functions-get.html"><code>get</code></a> / <a href="../javascript/reference-functions-set.html"><code>set</code></a></li>
+<li><a href="../javascript/reference-functions-method_definitions.html">Definições de métodos</a></li>
+<li><a href="../javascript/reference-lexical_grammar.html">Lexical grammar</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

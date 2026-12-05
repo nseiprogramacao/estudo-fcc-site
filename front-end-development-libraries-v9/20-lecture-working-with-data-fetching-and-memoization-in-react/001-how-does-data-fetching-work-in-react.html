@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Funciona a Busca de Dados no React?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with data fetching and memoization in react <span class="mut">(112 de 529)</span></div><h1>Como Funciona a Busca de Dados no React?</h1><div class="lic"><p>Aplicativos React frequentemente dependem de APIs externas e bancos de dados para conteúdo dinâmico. Para acessar os dados dessas APIs e bancos de dados, você precisa usar algumas técnicas de obtenção de dados.</p>
+<p>Vamos dar uma olhada em como a obtenção de dados funciona no React e nas diferentes opções disponíveis para você para obter dados.</p>
+<h3>Opções de obtenção de dados</h3>
+<p>React não é opinativo sobre como você busca seus dados, isso significa que, em um nível básico, você pode usar a Fetch API integrada, que todos os navegadores modernos suportam.</p>
+<p>Você também pode usar Axios e SWR. Axios é uma biblioteca de requisições HTTP baseada em promise construída sobre o objeto XMLHttpRequest e SWR é um hook do React para busca de dados criado pela equipe da Vercel.</p>
+<h3>Obtenção de dados com a Fetch API</h3>
+<p>Vamos começar com um exemplo. Você primeiro precisa importar os hooks <code>useState</code> e <code>useEffect</code>:</p>
+<pre><code>import { useState, useEffect } from "react";</code></pre>
+<p>Então você precisará criar três variáveis de estado chamadas <code>loading</code>, <code>data</code> e <code>error</code>:</p>
+<pre><code>const [data, setData] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);</code></pre>
+<p>A variável <code>loading</code> irá monitorar se os dados ainda estão sendo buscados. A variável <code>data</code> representa os próprios dados e a variável <code>error</code> capturará quaisquer erros que possam ocorrer durante o processo de obtenção dos dados.</p>
+<h4>Obtendo dados dentro do <code>useEffect</code></h4>
+<p>Como a obtenção de dados é um efeito colateral, é melhor usar a Fetch API dentro de um hook <code>useEffect</code>.</p>
+<p>Aqui está um exemplo disso:</p>
+<pre><code>useEffect(() =&gt; {
+  fetch("https://jsonplaceholder.typicode.com/posts")
+    .then((res) =&gt; res.json())
+    .then((data) =&gt; {
+      setData(data);
+      setLoading(false);
+    })
+    .catch((err) =&gt; {
+      setError(err);
+      setLoading(false);
+    });
+}, []);</code></pre>
+<p>Este <code>useEffect</code> busca os dados com a Fetch API e define todos os estados.</p>
+<h4>Usando <code>async</code>/<code>await</code></h4>
+<p>Você pode melhorar as coisas usando <code>async</code>/<code>await</code> em vez da sintaxe <code>.then()</code>. Isso significa que você precisa ter uma função separada dentro do <code>useEffect</code> porque não pode prefixar <code>useEffect</code> com a palavra-chave <code>async</code>:</p>
+<pre><code>useEffect(() =&gt; {
+  const fetchData = async () =&gt; {
+    try {
+      const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+       
+      if (!res.ok) {
+        throw new Error("Network response was not ok");
+      }
+
+      const data = await res.json();
+      setData(data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, []);</code></pre>
+<h4>O componente completo</h4>
+<p>Você pode então usar todos esses estados para renderizar os dados da API.</p>
+<p>Aqui está o código completo:</p>
+<pre><code>import { useState, useEffect } from "react";
+
+const FetchPosts = () =&gt; {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const fetchData = async () =&gt; {
+      try {
+        const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+       
+        if (!res.ok) {
+          throw new Error("Network response was not ok");
+        }
+
+        const data = await res.json();
+        setData(data);
+      } catch (err) {
+        setError(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return &lt;p&gt;Loading...&lt;/p&gt;;
+  }
+
+  if (error) {
+    return &lt;p&gt;{error.message}&lt;/p&gt;;
+  }
+
+  return (
+    &lt;ul&gt;
+      {data.map((post) =&gt; (
+        &lt;li key={post.id}&gt;{post.title}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+};
+
+export default FetchPosts;</code></pre>
+<p>Na interface, você veria <code>Loading...</code> na tela quando os dados estão sendo buscados e então os dados ou o erro seriam exibidos dependendo se a busca dos dados foi bem-sucedida.</p>
+<h3>Obtenção de dados com Axios</h3>
+<p>Lembre-se que também falamos sobre obtenção de dados com Axios e SWR. Vamos dar uma olhada em um exemplo usando Axios.</p>
+<p>Você precisará primeiro instalar o Axios pelo terminal assim:</p>
+<pre><code>npm i axios</code></pre>
+<p>Então você precisará importar o Axios assim:</p>
+<pre><code>import axios from "axios";</code></pre>
+<p>Então você pode usar as mesmas variáveis de estado de antes e buscar dados da API usando <code>axios.get</code>:</p>
+<pre><code>const [data, setData] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() =&gt; {
+  const fetchData = async () =&gt; {
+    try {
+      const res = await axios.get(
+        "https://jsonplaceholder.typicode.com/users"
+      );
+      setData(res.data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, []);</code></pre>
+<p>Você pode ter notado que não há a linha <code>await res.json()</code> neste exemplo. Isso acontece porque o Axios analisa JSON automaticamente, então não há necessidade disso.</p>
+<h3>Obtenção de dados com SWR</h3>
+<p>O último exemplo que vamos analisar é usar o hook <code>useSWR</code> para buscar dados.</p>
+<p>Assim como com Axios, você precisará instalar o SWR assim:</p>
+<pre><code>npm install swr</code></pre>
+<p>Então você precisará importar o hook <code>useSWR</code> para o arquivo assim:</p>
+<pre><code>import useSWR from "swr";</code></pre>
+<p>Em comparação com os exemplos anteriores, a sintaxe do SWR é muito mais curta. O que você precisa fazer é criar uma função fetcher e passá-la para o hook <code>useSWR</code> como seu segundo parâmetro (o endpoint é o primeiro parâmetro).</p>
+<p>Você também pode desestruturar tanto os estados de dados quanto de erro do hook <code>useSWR</code>, então você não precisa do hook <code>useState</code>.</p>
+<p>Aqui está a sintaxe:</p>
+<pre><code>const fetcher = (url) =&gt; fetch(url).then((res) =&gt; res.json());
+const { data, error } = useSWR(endpoint, fetcher);</code></pre>
+<p>Observe que o nome &quot;fetcher&quot; aqui é apenas uma convenção, então você pode nomear a variável como quiser.</p>
+<p>Aqui está um componente buscando todos de JSON Placeholder API:</p>
+<pre><code>import useSWR from "swr";
+
+const fetcher = (url) =&gt; fetch(url).then((res) =&gt; res.json());
+
+const FetchTodos = () =&gt; {
+  const { data, error } = useSWR(
+    "https://jsonplaceholder.typicode.com/todos",
+    fetcher
+  );
+
+  if (!data) {
+    return &lt;h2&gt;Loading...&lt;/h2&gt;;
+  }
+  if (error) {
+    return &lt;h2&gt;Error: {error.message}&lt;/h2&gt;;
+  }
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Todos&lt;/h2&gt;
+      &lt;div&gt;
+        {data.map((todo) =&gt; (
+          &lt;h3 key={todo.id}&gt;{todo.title}&lt;/h3&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+};
+
+export default FetchTodos;</code></pre>
+<h3>Criando um hook <code>useFetch</code></h3>
+<p>Como você aprendeu em uma lição anterior sobre custom hooks, a busca de dados é uma lógica que você pode extrair para um custom hook. Então, se você está buscando dados em múltiplos componentes e páginas, o ideal é criar um <code>useFetch</code> hook.</p>
+<p>Aqui está um hook <code>useFetch</code> que usa SWR para busca de dados:</p>
+<pre><code>import useSWR from "swr";
+
+const fetcher = (url) =&gt; fetch(url).then((res) =&gt; res.json());
+
+const useFetch = (url) =&gt; {
+  const { data, error } = useSWR(url, fetcher);
+
+  return {
+    data,
+    loading: !data &amp;&amp; !error,
+    error,
+  };
+};
+
+export default useFetch;</code></pre>
+<p>E aqui está como usar o hook <code>useFetch</code> para reescrever o primeiro exemplo que busca posts da API JSON Placeholder:</p>
+<pre><code>import useFetch from "./useFetch";
+
+const FetchPosts = () =&gt; {
+  const { data, loading, error } = useFetch(
+    "https://jsonplaceholder.typicode.com/posts"
+  );
+
+  if (loading) {
+    return &lt;h2&gt;Loading...&lt;/h2&gt;;
+  }
+
+  if (error) {
+    return &lt;h2&gt;{error.message}&lt;/h2&gt;;
+  }
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Posts&lt;/h2&gt;
+      &lt;ul&gt;
+        {data.map((post) =&gt; (
+          &lt;li key={post.id}&gt;{post.title}&lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/&gt;
+  );
+};
+
+export default FetchPosts;</code></pre>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/001-how-does-data-fetching-work-in-react.md">
+<fieldset class="q"><legend>1.</legend><p>Quais são os dois parâmetros do hook <code>useSWR</code> no exemplo dado?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Política de URL e cache.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Rota da API e função fetcher.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Endpoint e função fetcher.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Chave e objeto de configuração.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que você precisa lidar com a lógica de busca de dados dentro de um <code>useEffect</code>?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Porque a busca de dados deve ser executada apenas uma vez.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Porque a obtenção de dados não deve fazer parte do processo de renderização.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Porque <code>useEffect</code> é executado antes do componente renderizar.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Porque <code>useEffect</code> é executado de forma síncrona com o ciclo de renderização.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Sobre o que o Axios é construído?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>A API Fetch.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>O objeto XMLHttpRequest.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>A API WebSocket.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>A API do DOM.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-data-fetching-and-memoization-in-react/how-does-data-fetching-work-in-react" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../19-lab-event-rsvp/001-build-an-event-rsvp.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/001-how-does-data-fetching-work-in-react.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/001-how-does-data-fetching-work-in-react.md" data-next="../20-lecture-working-with-data-fetching-and-memoization-in-react/002-what-is-the-useoptimistic-hook-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

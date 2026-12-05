@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.seal()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.seal()</h1><div class="lic"><p>O método <strong><code>Object.seal()</code></strong> sela um Objeto, evitando que novas propriedades sejam adicionadas à ele e marcando todas as propriedades existentes como não configuráveis. Valores das propriedades atuais ainda podem ser alterados desde que essas propriedades sejam graváveis (writable).</p>
+<h3>Sintaxe</h3>
+<pre><code>Object.seal(obj)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O Objeto que deve ser selado.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>O Objeto sendo selado.</p>
+<h3>Descrição</h3>
+<p>Por padrão, objetos são <code>extensible</code> (novas propriedades podem ser adicionadas à eles). Selar um objeto evita que novas propriedades sejam adicionadas e marca todas as propriedades existentes como não configuráveis. Isto tem o efeito de tornar as propriedades no objeto fixas e imutáveis. Tornando todas as propriedades não configuráveis também evita que as mesmas sejam convertidas de propriedades de dados para propriedades de acesso e vice-versa, mas não evita que os valores das propriedades de dados sejam alterados. A tentativa de deletar ou adicionar propriedades à um objeto selado, ou converter uma propriedade de dado para uma propriedade de acesso ou vice-versa, irá falhar, seja silenciosamente como jogando o erro <code>TypeError</code> (mais comumente, mas não exclusivamente, quando em modo rigoroso <code>strict mode</code> de código).</p>
+<p>A cadeia de prototipação permanece intocada. Entretanto, a propriedade <a href="../javascript/reference-global_objects-object-proto.html"><code>Object.prototype.__proto__</code></a>  é selada também.</p>
+<p>Retorna a referência ao Objeto passado.</p>
+<h3>Exemplos</h3>
+<pre><code>var obj = {
+  prop: function () {},
+  foo: "bar",
+};
+
+// Novas propriedades podem ser adicionadas, propriedades existentes podem ser alteradas ou removidas.
+obj.foo = "baz";
+obj.lumpy = "woof";
+delete obj.prop;
+
+var o = Object.seal(obj);
+
+o === obj; // true
+Object.isSealed(obj); // === true
+
+// Alterar o valor das propriedades em um objeto selado ainda funciona.
+obj.foo = "quux";
+
+// Mas você não pode converter propriedades de dados em propriedades de acesso, e vice-versa.
+Object.defineProperty(obj, "foo", {
+  get: function () {
+    return "g";
+  },
+}); // throws a TypeError
+
+// Agora quaisquer mudanças, que não sejam aos valores da das propriedades, irão falhar.
+obj.quaxxor = "the friendly duck"; // silently doesn't add the property
+delete obj.foo; // silently doesn't delete the property
+
+// e em modo rigoroso (strict mode) tais tentativas irão jogar erros do tipo TypeErrors.
+function fail() {
+  "use strict";
+  delete obj.foo; // throws a TypeError
+  obj.sparky = "arf"; // throws a TypeError
+}
+fail();
+
+// Tentativas através do Object.defineProperty também irão falhar.
+Object.defineProperty(obj, "ohai", { value: 17 }); // lança um erro do tipo TypeError
+Object.defineProperty(obj, "foo", { value: "eit" }); // altera o valor da propriedade existente</code></pre>
+<h3>Notas</h3>
+<p>No ES5, se o argumento passado à este método não é um objeto (primitivo) , irá causar um erro <code>TypeError</code>. No ES6, qualquer argumento que não seja um objeto será tratado como se fosse um objeto ordinário selado e simplesmente irá retorná-lo</p>
+<pre><code>Object.seal(1);
+// TypeError: 1 não é um Objeto (código ES5)
+
+Object.seal(1);
+// 1                             (código ES6)</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Object.isSealed()</code></li>
+<li><code>Object.preventExtensions()</code></li>
+<li><code>Object.isExtensible()</code></li>
+<li><code>Object.freeze()</code></li>
+<li><code>Object.isFrozen()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

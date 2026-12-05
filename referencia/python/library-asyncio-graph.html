@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call graph introspection</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="call-graph-introspection">
+<span id="asyncio-graph"></span><h1 class="untranslated">Call graph introspection</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/asyncio/grafo.py" rel="noopener" target="_blank">Lib/asyncio/grafo.py</a></p>
+<hr class="docutils"/>
+<p class="translated">O asyncio disponibiliza utilitários poderosos de introspeção do grafo de chamadas em tempo de execução, que permitem traçar o grafo de chamadas completo de uma <em>corrotina</em> ou <em>tarefa</em> em execução, ou de um <em>futuro</em> suspenso. Estes utilitários e a respectiva maquinaria subjacente podem ser utilizados em um programa Python ou por perfis externos e depuradores.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="untranslated"><a class="reference internal" href="library-asyncio-tools.html#asyncio-introspection-tools"><span class="std std-ref">Command-line introspection tools</span></a></dt><dd><p class="untranslated">Command-line tools for inspecting tasks in another running Python
+process.</p>
+</dd>
+</dl>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.14.</span></p>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.print_call_graph">
+<span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">print_call_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">future</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Exibe o grafo de chamadas assíncronas para a tarefa atual ou para a <a class="reference internal" href="library-asyncio-task.html#asyncio.Task" title="asyncio.Task"><code class="xref py py-class docutils literal notranslate"><span class="pre">Task</span></code></a> ou <a class="reference internal" href="library-asyncio-future.html#asyncio.Future" title="asyncio.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> fornecida.</p>
+<p class="translated">Esta função exibe as entradas a partir do quadro superior até ao ponto de invocação.</p>
+<p class="translated">A função recebe um argumento opcional <em>future</em>. Se não for fornecido, será utilizada a tarefa em execução atual.</p>
+<p class="translated">Se a função for chamada na <em>tarefa atual</em>, o argumento opcional somente-nomeado <em>depth</em> pode ser usado para ignorar o número especificado de quadros a partir do topo da pilha.</p>
+<p class="translated">Se o argumento opcional somente-nomeado <em>limit</em> for fornecido, cada pilha de chamadas no gráfico resultante será truncada para incluir no máximo <code class="docutils literal notranslate"><span class="pre">abs(limit)</span></code> entradas. Se <em>limit</em> for positivo, as entradas exibidas serão as mais próximas do ponto de invocação. Se <em>limit</em> for negativo, as entradas mais altas são exibidas. Se <em>limit</em> for omitido ou <code class="docutils literal notranslate"><span class="pre">None</span></code>, todas as entradas são apresentadas. Se <em>limit</em> for <code class="docutils literal notranslate"><span class="pre">0</span></code>, a pilha de chamadas não é exibida, apenas as informações “aguardadas por” são exibidas.</p>
+<p class="translated">Se <em>file</em> for omitido ou for <code class="docutils literal notranslate"><span class="pre">None</span></code>, a saída da função será encaminhada para <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.stdout" title="sys.stdout"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.stdout</span></code></a>.</p>
+<p class="translated"><strong>Exemplo:</strong></p>
+<p class="translated">O seguinte código Python:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncioasync</span> <span class="k">def</span><span class="w"> </span><span class="nf">test</span><span class="p">():</span>    <span class="n">asyncio</span><span class="o">.</span><span class="n">print_call_graph</span><span class="p">()</span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>    <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">g</span><span class="p">:</span>        <span class="n">g</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">test</span><span class="p">(),</span> <span class="n">name</span><span class="o">=</span><span class="s1">'test'</span><span class="p">)</span><span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</pre></div>
+</div>
+<p class="translated">irá exibir:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="o">*</span> <span class="n">Task</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'test'</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mh">0x1039f0fe0</span><span class="p">)</span><span class="o">+</span> <span class="n">Call</span> <span class="n">stack</span><span class="p">:</span><span class="o">|</span>   <span class="n">File</span> <span class="s1">'t2.py'</span><span class="p">,</span> <span class="n">line</span> <span class="mi">4</span><span class="p">,</span> <span class="ow">in</span> <span class="k">async</span> <span class="n">test</span><span class="p">()</span><span class="o">+</span> <span class="n">Awaited</span> <span class="n">by</span><span class="p">:</span>   <span class="o">*</span> <span class="n">Task</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'Task-1'</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mh">0x103a5e060</span><span class="p">)</span>      <span class="o">+</span> <span class="n">Call</span> <span class="n">stack</span><span class="p">:</span>      <span class="o">|</span>   <span class="n">File</span> <span class="s1">'taskgroups.py'</span><span class="p">,</span> <span class="n">line</span> <span class="mi">107</span><span class="p">,</span> <span class="ow">in</span> <span class="k">async</span> <span class="n">TaskGroup</span><span class="o">.</span><span class="fm">__aexit__</span><span class="p">()</span>      <span class="o">|</span>   <span class="n">File</span> <span class="s1">'t2.py'</span><span class="p">,</span> <span class="n">line</span> <span class="mi">7</span><span class="p">,</span> <span class="ow">in</span> <span class="k">async</span> <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.format_call_graph">
+<span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">format_call_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">future</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Semelhante a <a class="reference internal" href="#asyncio.print_call_graph" title="asyncio.print_call_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">print_call_graph()</span></code></a>, mas retorna uma string. Se <em>future</em> for <code class="docutils literal notranslate"><span class="pre">None</span></code> e não houver nenhuma tarefa atual, a função retorna uma string vazia.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.capture_call_graph">
+<span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">capture_call_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">future</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Captura o grafo de chamadas assíncronas para a tarefa atual ou para a <a class="reference internal" href="library-asyncio-task.html#asyncio.Task" title="asyncio.Task"><code class="xref py py-class docutils literal notranslate"><span class="pre">Task</span></code></a> ou <a class="reference internal" href="library-asyncio-future.html#asyncio.Future" title="asyncio.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> fornecida.</p>
+<p class="translated">A função recebe um argumento opcional <em>future</em>. Se não for fornecido, será utilizada a tarefa em execução atual. Se não existir nenhuma tarefa atual, a função retorna <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p class="translated">Se a função for chamada na <em>tarefa atual</em>, o argumento opcional somente-nomeado <em>depth</em> pode ser usado para ignorar o número especificado de quadros a partir do topo da pilha.</p>
+<p class="translated">Retorna um objeto da classe de dados <code class="docutils literal notranslate"><span class="pre">FutureCallGraph</span></code>:</p>
+<ul>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">FutureCallGraph(future,</span> <span class="pre">call_stack,</span> <span class="pre">awaited_by)</span></code></p>
+<blockquote>
+<div><p class="translated">Onde <em>future</em> é uma referência a um <a class="reference internal" href="library-asyncio-future.html#asyncio.Future" title="asyncio.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> ou a uma <a class="reference internal" href="library-asyncio-task.html#asyncio.Task" title="asyncio.Task"><code class="xref py py-class docutils literal notranslate"><span class="pre">Task</span></code></a> (ou às suas subclasses).</p>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">call_stack</span></code> é uma tupla de objetos <code class="docutils literal notranslate"><span class="pre">FrameCallGraphEntry</span></code>.</p>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">awaited_by</span></code> é uma tupla de objetos <code class="docutils literal notranslate"><span class="pre">FutureCallGraph</span></code>.</p>
+</div></blockquote>
+</li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">FrameCallGraphEntry(frame)</span></code></p>
+<blockquote>
+<div><p class="translated">Onde <em>frame</em> é um objeto de quadro de uma função Python regular na pilha de chamadas.</p>
+</div></blockquote>
+</li>
+</ul>
+</dd></dl>
+<section id="low-level-utility-functions">
+<h2 class="translated">Funções utilitárias de baixo nível</h2>
+<p class="translated">Para efetuar a introspeção de um grafo de chamadas assíncronas, o asyncio requer a cooperação de estruturas de controle de fluxo, como <a class="reference internal" href="library-asyncio-task.html#asyncio.shield" title="asyncio.shield"><code class="xref py py-func docutils literal notranslate"><span class="pre">shield()</span></code></a> ou <a class="reference internal" href="library-asyncio-task.html#asyncio.TaskGroup" title="asyncio.TaskGroup"><code class="xref py py-class docutils literal notranslate"><span class="pre">TaskGroup</span></code></a>. Sempre que um objeto <a class="reference internal" href="library-asyncio-future.html#asyncio.Future" title="asyncio.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> intermediário com APIs de baixo nível, como <a class="reference internal" href="library-asyncio-future.html#asyncio.Future.add_done_callback" title="asyncio.Future.add_done_callback"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Future.add_done_callback()</span></code></a>, estiver envolvido, as duas funções seguintes devem ser utilizadas para informar o asyncio sobre a forma como esses objetos <em>future</em> intermédios estão ligados às tarefas que envolvem ou controlam.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.future_add_to_awaited_by">
+<span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">future_add_to_awaited_by</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">future</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waiter</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Registra que <em>future</em> está a ser aguardado por <em>waiter</em>.</p>
+<p class="translated">Tanto <em>future</em> quanto <em>waiter</em> devem ser instâncias de <a class="reference internal" href="library-asyncio-future.html#asyncio.Future" title="asyncio.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> ou <a class="reference internal" href="library-asyncio-task.html#asyncio.Task" title="asyncio.Task"><code class="xref py py-class docutils literal notranslate"><span class="pre">Task</span></code></a> ou de suas subclasses; caso contrário, a chamada não terá efeito.</p>
+<p class="translated">Uma chamada a <code class="docutils literal notranslate"><span class="pre">future_add_to_awaited_by()</span></code> deve ser seguida por uma chamada eventual à função <a class="reference internal" href="#asyncio.future_discard_from_awaited_by" title="asyncio.future_discard_from_awaited_by"><code class="xref py py-func docutils literal notranslate"><span class="pre">future_discard_from_awaited_by()</span></code></a> com os mesmos argumentos.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.future_discard_from_awaited_by">
+<span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">future_discard_from_awaited_by</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">future</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waiter</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Registra que <em>future</em> não está mais sendo aguardado por <em>waiter</em>.</p>
+<p class="translated">Tanto <em>future</em> quanto <em>waiter</em> devem ser instâncias de <a class="reference internal" href="library-asyncio-future.html#asyncio.Future" title="asyncio.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> ou <a class="reference internal" href="library-asyncio-task.html#asyncio.Task" title="asyncio.Task"><code class="xref py py-class docutils literal notranslate"><span class="pre">Task</span></code></a> ou de suas subclasses; caso contrário, a chamada não terá efeito.</p>
+</dd></dl>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

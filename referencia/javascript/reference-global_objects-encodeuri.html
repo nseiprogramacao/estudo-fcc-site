@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>encodeURI()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>encodeURI()</h1><div class="lic"><p>A função <strong><code>encodeURI()</code></strong> codifica a <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/URI" target="_blank" rel="noopener">URI</a> substituindo cada instância de certos caracteres por um, dois, três ou quatro sequências de escape representando a codificação <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/UTF-8" target="_blank" rel="noopener">UTF-8</a> do caracter (será somente quatro sequências de escape para caracteres compostos de dois caracteres substitutos).</p>
+<pre><code>const uri = "https://mozilla.org/?x=шеллы";
+const encoded = encodeURI(uri);
+console.log(encoded);
+// Expected output: "https://mozilla.org/?x=%D1%88%D0%B5%D0%BB%D0%BB%D1%8B"
+
+try {
+  console.log(decodeURI(encoded));
+  // Expected output: "https://mozilla.org/?x=шеллы"
+} catch (e) {
+  // Catches a malformed URI
+  console.error(e);
+}</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>encodeURI(URI)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>URI</code> — Uma URI completa.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>Uma nova cadeia de caracteres representando a cadeia de caracteres provida, codificada como uma URI.</p>
+<h3>Descrição</h3>
+<p>A função <code>encodeURI()</code> não codifica caracteres que possuem significado especial (caracteres reservados) para a URI. O exemplo seguinte mostra todas as partes que o &quot;esquema&quot; da URI pode possivelmente conter. Note como certos caracteres são usados para dar significado especial:</p>
+<pre><code>http://username:password@www.example.com:80/path/to/file.php?foo=316&amp;bar=this+has+spaces#anchor</code></pre>
+<p>Consequentemente, <code>encodeURI()</code> <strong>não</strong> codifica caracteres que são necessários para formular uma URI completa. Também, <code>encodeURI()</code> <strong>não</strong> codifica alguns caracteres adicionais, conhecidos como &quot;marcas não reservadas (unreserved marks)&quot;, que não tem propósito reservado mas são permitidos na URI &quot;como são&quot;. (Veja <a href="https://www.ietf.org/rfc/rfc2396.txt" target="_blank" rel="noopener">RFC2396)</a></p>
+<p><code>encodeURI()</code> escapa todos os caracteres <strong>exceto</strong>:</p>
+<pre><code>Não escapado:
+
+    A-Z a-z 0-9 ; , / ? : @ &amp; = + $ - _ . ! ~ * ' ( ) #</code></pre>
+<h3>Exemplos</h3>
+<h4>encodeURI vs encodeURIComponent</h4>
+<p><code>encodeURI()</code> se difere de <code>encodeURIComponent()</code> como a seguir:</p>
+<pre><code>var set1 = ";,/?:@&amp;=+$#"; // Caracteres reservados
+var set2 = "-_.!~*'()"; // Marcas não reservadas
+var set3 = "ABC abc 123"; // Caracteres alfanuméricos + Espaço
+
+console.log(encodeURI(set1)); // ;,/?:@&amp;=+$#
+console.log(encodeURI(set2)); // -_.!~*'()
+console.log(encodeURI(set3)); // ABC%20abc%20123 (o espaço é codificado como %20)
+
+console.log(encodeURIComponent(set1)); // %3B%2C%2F%3F%3A%40%26%3D%2B%24%23
+console.log(encodeURIComponent(set2)); // -_.!~*'()
+console.log(encodeURIComponent(set3)); // ABC%20abc%20123 (o espaço é codificado como %20)</code></pre>
+<p>Note que <code>encodeURI()</code> por si só não pode formar requisições <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Reference/Methods/GET" target="_blank" rel="noopener"><code>GET</code></a> e <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Reference/Methods/POST" target="_blank" rel="noopener"><code>POST</code></a>, como para <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/XMLHttpRequest" target="_blank" rel="noopener"><code>XMLHttpRequest</code></a>, porque <code>&quot;&amp;&quot;</code>, <code>&quot;+&quot;</code>, e <code>&quot;=&quot;</code> não são codificados, que são tratados como caracteres especiais em requisições <code>GET</code> e <code>POST</code>. <code>encodeURIComponent()</code>, entretanto, codifica esses caracteres.</p>
+<h4>Codificando um substituto solitário alto joga</h4>
+<p>Um <code>URIError</code> será jogado se uma tentativa de codificar um substituto que não é parte de um par alto-baixo, e.g.,</p>
+<pre><code>// par alto-baixo ok
+console.log(encodeURI("\uD800\uDFFF"));
+
+// substituto alto solitário joga "URIError: malformed URI sequence"
+console.log(encodeURI("\uD800"));
+
+// substituto baixo solitário joga "URIError: malformed URI sequence"
+console.log(encodeURI("\uDFFF"));</code></pre>
+<h4>Codificando para IPv6</h4>
+<p>Se você deseja seguir a <a href="https://tools.ietf.org/html/rfc3986" target="_blank" rel="noopener">RFC3986</a> mais recente para URLs, que faz colchetes ser reservado (para <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/IPv6" target="_blank" rel="noopener">IPv6</a>) e então não será codificado quando formando algo que possa ser parte da URL (como o host), o seguinte código pode ajudar:</p>
+<pre><code>function fixedEncodeURI(str) {
+  return encodeURI(str).replace(/%5B/g, "[").replace(/%5D/g, "]");
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>decodeURI()</code></li>
+<li><code>encodeURIComponent()</code></li>
+<li><code>decodeURIComponent()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais são as melhores práticas para projetar Infinite Scrolls?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Design responsivo para web (HTML e CSS)</a> &rsaquo; Aula: user centered design <span class="mut">(454 de 1553)</span></div><h1>Quais são as melhores práticas para projetar Infinite Scrolls?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Quais são as melhores práticas para projetar Infinite Scrolls?</h2>
+<p><strong>NOTA</strong>: Alguns dos exemplos interativos podem usar CSS e JavaScript que você ainda não aprendeu. Não se preocupe em tentar entender todo o código. O objetivo dos exemplos é mostrar prévias desses conceitos de design para que você entenda melhor como as coisas funcionam. Para ver as prévias, você precisará ativar o editor interativo.</p>
+<p>Infinite scrolling é um padrão de design que carrega mais conteúdo conforme o usuário rola a página para baixo. Frequentemente, isso é usado em sites de redes sociais como o Twitter. Por exemplo, se você estiver logado e quiser ver mais tweets, pode rolar para baixo e mais tweets serão carregados. Este é um exemplo de rolagem infinita.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;div class="infinite-scroll"&gt;
+  &lt;div class="post"&gt;Post 1&lt;/div&gt;
+  &lt;div class="post"&gt;Post 2&lt;/div&gt;
+  &lt;div class="post"&gt;Post 3&lt;/div&gt;
+  &lt;div class="post"&gt;Post 4&lt;/div&gt;
+  &lt;div class="post"&gt;Post 5&lt;/div&gt;
+  &lt;div class="post"&gt;Post 6&lt;/div&gt;
+  &lt;div class="post"&gt;Post 7&lt;/div&gt;
+  &lt;div class="post"&gt;Post 8&lt;/div&gt;
+  &lt;div class="post"&gt;Post 9&lt;/div&gt;
+  &lt;div class="post"&gt;Post 10&lt;/div&gt;
+  &lt;!-- More posts will load here as the user scrolls down --&gt;
+&lt;/div&gt;
+
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>.infinite-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}</code></pre>
+<pre><code>// Simulate loading more content as the user scrolls
+window.addEventListener('scroll', () =&gt; {
+  if (window.innerHeight + window.scrollY &gt;= document.body.offsetHeight) {
+    loadMorePosts();
+  }
+});
+
+function loadMorePosts() {
+  const container = document.querySelector('.infinite-scroll');
+  for (let i = 0; i &lt; 3; i++) {
+    const post = document.createElement('div');
+    post.className = 'post';
+    post.textContent = `Post ${container.children.length + 1}`;
+    container.appendChild(post);
+  }
+}</code></pre>
+<p>A rolagem infinita também é usada como substituta da paginação. Paginação é um padrão de design que divide o conteúdo em páginas. Isso é frequentemente usado quando há muito conteúdo para exibir. Um exemplo de paginação é quando você pesquisa algo no Google e vê os resultados da pesquisa em várias páginas. Com paginação, você precisa clicar em um botão para ir para a próxima página. Com rolagem infinita, você apenas continua rolando para baixo e mais conteúdo será carregado.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;div class="pagination"&gt;
+  &lt;div class="post"&gt;Post 1&lt;/div&gt;
+  &lt;div class="post"&gt;Post 2&lt;/div&gt;
+  &lt;div class="post"&gt;Post 3&lt;/div&gt;
+  &lt;!-- More posts will be on the next pages --&gt;
+&lt;/div&gt;
+&lt;div class="pagination-controls"&gt;
+  &lt;button class="prev" disabled&gt;Previous&lt;/button&gt;
+  &lt;button class="next"&gt;Next&lt;/button&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>.pagination {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.pagination-controls {
+  margin-top: 12px;
+}
+
+.pagination-controls button {
+  padding: 8px 16px;
+  margin-right: 8px;
+}</code></pre>
+<pre><code>let currentPage = 1;
+const postsPerPage = 3;
+const totalPosts = 9; 
+const totalPages = Math.ceil(totalPosts / postsPerPage);
+const container = document.querySelector('.pagination');
+const prevButton = document.querySelector('.prev');
+const nextButton = document.querySelector('.next'); 
+
+function renderPosts() {
+  container.innerHTML = '';
+  const start = (currentPage - 1) * postsPerPage;
+  const end = start + postsPerPage;
+  for (let i = start; i &lt; end &amp;&amp; i &lt; totalPosts; i++) {
+    const post = document.createElement('div');
+    post.className = 'post';
+    post.textContent = `Post ${i + 1}`;
+    container.appendChild(post);
+  }
+  prevButton.disabled = currentPage === 1;
+  nextButton.disabled = currentPage === totalPages;
+}
+
+prevButton.addEventListener('click', () =&gt; {
+  if (currentPage &gt; 1) {
+    currentPage--;
+    renderPosts();
+  }
+});
+
+nextButton.addEventListener('click', () =&gt; {
+  if (currentPage &lt; totalPages) {
+    currentPage++;
+    renderPosts();
+  }
+});
+
+renderPosts();</code></pre>
+<p>À medida que você incorpora infinite scrolling no seu design, há algumas melhores práticas a serem lembradas. A primeira consideração é fornecer um botão &quot;Load More&quot; que carregue o próximo conjunto de resultados quando o usuário clicar nele. Esta é uma boa maneira de dar ao usuário controle sobre quando ele quer ver mais conteúdo.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;div class="infinite-scroll"&gt;
+  &lt;div class="post"&gt;Post 1&lt;/div&gt;
+  &lt;div class="post"&gt;Post 2&lt;/div&gt;
+  &lt;div class="post"&gt;Post 3&lt;/div&gt;
+  &lt;!-- More posts will load when the user clicks "Load More" --&gt;
+&lt;/div&gt;
+&lt;button class="load-more"&gt;Load More&lt;/button&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>.infinite-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.load-more {
+  margin-top: 12px;
+  padding: 8px 16px;
+}</code></pre>
+<pre><code>const loadMoreButton = document.querySelector('.load-more');
+const container = document.querySelector('.infinite-scroll');   
+loadMoreButton.addEventListener('click', () =&gt; {
+  loadMorePosts();
+});
+
+function loadMorePosts() {
+  for (let i = 0; i &lt; 3; i++) {
+    const post = document.createElement('div');
+    post.className = 'post';
+    post.textContent = `Post ${container.children.length + 1}`;
+    container.appendChild(post);
+  }
+}</code></pre>
+<p>Outra consideração seria adicionar um botão &quot;Voltar&quot;. Isso dá aos usuários a capacidade de voltar para a página anterior sem precisar rolar tudo de volta para cima. Isso cria uma melhor experiência para o usuário e lhes dá mais controle sobre sua experiência de navegação.</p>
+<p>Às vezes você verá designs com um botão &quot;Back to the top&quot; que leva os usuários de volta ao topo da página de resultados. Outra consideração é fornecer um indicador de carregamento. Os usuários devem ter uma indicação clara de que mais conteúdo está sendo carregado; caso contrário, eles podem pensar que a página está quebrada.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;div class="infinite-scroll"&gt;
+  &lt;div class="post"&gt;Post 1&lt;/div&gt;
+  &lt;div class="post"&gt;Post 2&lt;/div&gt;
+  &lt;div class="post"&gt;Post 3&lt;/div&gt;
+  &lt;div class="post"&gt;Post 4&lt;/div&gt;
+  &lt;div class="post"&gt;Post 5&lt;/div&gt;
+  &lt;div class="post"&gt;Post 6&lt;/div&gt;
+  &lt;div class="post"&gt;Post 7&lt;/div&gt;
+  &lt;div class="post"&gt;Post 8&lt;/div&gt;
+  &lt;div class="post"&gt;Post 9&lt;/div&gt;
+  &lt;div class="post"&gt;Post 10&lt;/div&gt;
+  &lt;!-- More posts will load here as the user scrolls down --&gt;
+&lt;/div&gt;
+
+&lt;div class="loading-indicator" style="display: none;"&gt;Loading...&lt;/div&gt;
+
+&lt;button id="back-to-top" class="back-to-top"&gt;↑ Back to Top&lt;/button&gt;
+
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>.infinite-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.post {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.loading-indicator {
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.back-to-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  display: none;
+  padding: 10px 15px;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.back-to-top:hover {
+  background-color: #0056b3;
+}</code></pre>
+<pre><code>const container = document.querySelector('.infinite-scroll');
+const loadingIndicator = document.querySelector('.loading-indicator');
+const backToTopBtn = document.getElementById('back-to-top');
+
+window.addEventListener('scroll', () =&gt; {
+  if (window.scrollY &gt; 400) {
+    backToTopBtn.style.display = 'block';
+  } else {
+    backToTopBtn.style.display = 'none';
+  }
+
+  if (window.innerHeight + window.scrollY &gt;= document.body.offsetHeight) {
+    loadMorePosts();
+  }
+});
+
+backToTopBtn.addEventListener('click', () =&gt; {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function loadMorePosts() {
+  loadingIndicator.style.display = 'block';
+  setTimeout(() =&gt; {
+    for (let i = 0; i &lt; 3; i++) {
+      const post = document.createElement('div');
+      post.className = 'post';
+      post.textContent = `Post ${container.children.length + 1}`;
+      container.appendChild(post);
+    }
+    loadingIndicator.style.display = 'none';
+  }, 1000);
+}</code></pre>
+<p>Uma das últimas considerações seria manter o rodapé acessível ao usuário. Se o rodapé contiver informações importantes, ele deve estar acessível ao usuário o tempo todo.</p>
+<p>Em conclusão, o infinite scrolling é uma ótima maneira de exibir conteúdo no seu site. No entanto, você deve ter em mente as melhores práticas ao projetar seu infinite scroll para que possa oferecer a melhor experiência de usuário possível.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="responsive-web-design-v9/75-lecture-user-centered-design/006-what-are-best-practices-for-designing-infinite-scrolls.md">
+<fieldset class="q"><legend>1.</legend><p>O que é infinite scrolling?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Um padrão de design que altera a scrollbar na página.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Um padrão de design que altera o tamanho da página.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Um padrão de design para alterar a cor de fundo da página.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Um padrão de design que carrega mais conteúdo conforme o usuário rola a página para baixo</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é o papel de um botão &quot;load more&quot; no infinite scrolling?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Ele recarrega a página.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para dar aos usuários controle sobre quando eles querem ver mais conteúdo.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Ele permite que os usuários voltem para o conteúdo carregado anteriormente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Ele restringe a quantidade de dados que podem ser carregados.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Por que é importante manter o rodapé acessível ao usar um scroll infinito?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Isso ajuda a destacar mais as cores na página.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Isso ajuda a página a carregar mais rápido.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Não é importante manter o rodapé acessível.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Para que o usuário possa acessar os links e as informações importantes do rodapé a qualquer momento.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/responsive-web-design-v9/lecture-user-centered-design/what-are-best-practices-for-designing-infinite-scrolls" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../75-lecture-user-centered-design/005-what-are-best-practices-for-designing-cards.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="responsive-web-design-v9/75-lecture-user-centered-design/006-what-are-best-practices-for-designing-infinite-scrolls.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="responsive-web-design-v9/75-lecture-user-centered-design/006-what-are-best-practices-for-designing-infinite-scrolls.md" data-next="../75-lecture-user-centered-design/007-what-are-best-practices-for-designing-modal-dialogs.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

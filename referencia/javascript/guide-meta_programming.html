@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta programação</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Meta programação</h1><div class="lic"><p>Começando com ECMAScript 6, o JavaScript ganha suporte para os objetos <code>Proxy</code> e <code>Reflect</code>, permitindo você interceptar e definir o comportamento personalizado para operações fundamentais da linguagem (por exemplo, pesquisa de propriedade, atribuição, enumeração, invocação de função, etc). Com a ajuda destes dois objetos você será capaz de programar a nível <a href="https://pt.wikipedia.org/wiki/Metaprograma%C3%A7%C3%A3o" target="_blank" rel="noopener">meta</a> em JavaScript.</p>
+<h3>Proxies</h3>
+<p>Introduzido em ECMAScript 6, objetos <code>Proxy</code> permitem que você intercepte determinadas operações e implementar comportamentos personalizados. Por exemplo, receber uma propriedade em um objeto:</p>
+<pre><code>var handler = {
+  get: function (target, name) {
+    return name in target ? target[name] : 42;
+  },
+};
+var p = new Proxy({}, handler);
+p.a = 1;
+console.log(p.a, p.b); // 1, 42</code></pre>
+<p>O objeto Proxy define um <code>target</code> (um objeto vazio aqui) e um objeto <code>handler</code> em que um <code>get</code> _trap_ é implementado. Aqui, um objeto que está em proxy não retornará indefinido quando receber propriedades indefinidas, mas, ao contrário, retornar o número 42.</p>
+<p>Exemplos adicionais estão disponíveis na página de referência de <code>Proxy</code> .</p>
+<h4>Terminologia</h4>
+<p>Os seguintes termos são usados quando se fala sobre a funcionalidade de proxies.</p>
+<ul>
+<li><code>handler</code> — Espaço reservado de objeto que contenha traps.</li>
+<li>traps — Os métodos que fornecem acesso de propriedade. Isto é análogo ao conceito de traps em sistemas operacionais.</li>
+<li>target — Objeto que o proxy está virtualizando. Ele é frequentemente usado como backend de armazenamento para o proxy. Invariantes (semânticas que permanecem inalteradas) relativas a objetos que não podem ser extendidos ou propriedades que não podem ser configuradas são comparadas com o target.</li>
+<li>invariantes — Semânticas que permanecem inalteradas na execução de operações personalizadas são chamados de _invariantes_. Se você violar as invariantes de um manipulador, um <code>TypeError</code> será lançado.</li>
+</ul>
+<h3>Handlers e traps</h3>
+<p>A tabela a seguir resume as traps disponíveis aos objetos do tipo Proxy. Veja as <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy" target="_blank" rel="noopener">páginas de referência</a> para explicações detalhadas e exemplos.</p>
+<p>&lt;table class=&quot;standard-table&quot;&gt; &lt;thead&gt; &lt;tr&gt; &lt;th&gt;Handler / trap&lt;/th&gt; &lt;th&gt;Interceptions&lt;/th&gt; &lt;th&gt;Invariants&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt; <code>handler.getPrototypeOf()</code> &lt;/td&gt; &lt;td&gt; <code>Object.getPrototypeOf()</code>&lt;br /&gt;<code>Reflect.getPrototypeOf()</code>&lt;br /&gt;<code>__proto__</code>&lt;br /&gt;<code>Object.prototype.isPrototypeOf()</code>&lt;br /&gt;<code>instanceof</code> &lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt; O método &lt;code&gt;getPrototypeOf&lt;/code&gt; deve retornar um object ou &lt;code&gt;null&lt;/code&gt;. &lt;/li&gt; &lt;li&gt; Se &lt;code&gt;target&lt;/code&gt; não puder ser extendido, o método &lt;code&gt;Object.getPrototypeOf(proxy)&lt;/code&gt; deve retornar o mesmo valor que &lt;code&gt;Object.getPrototypeOf(target)&lt;/code&gt;. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.setPrototypeOf()</code> &lt;/td&gt; &lt;td&gt; <code>Object.setPrototypeOf()</code>&lt;br /&gt;<code>Reflect.setPrototypeOf()</code> &lt;/td&gt; &lt;td&gt; &lt;p&gt; Se &lt;code&gt;target &lt;/code&gt;não puder ser extendido, o parâmetro &lt;code&gt;prototype &lt;/code&gt;dever ter o mesmo valor que &lt;code&gt;Object.getPrototypeOf(target)&lt;/code&gt;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.isExtensible()</code> &lt;/td&gt; &lt;td&gt; <code>Object.isExtensible()</code>&lt;br /&gt;<code>Reflect.isExtensible()</code> &lt;/td&gt; &lt;td&gt; &lt;code&gt;Object.isExtensible(proxy)&lt;/code&gt; deve retornar o mesmo valor que &lt;code&gt;Object.isExtensible(target)&lt;/code&gt;. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.preventExtensions()</code> &lt;/td&gt; &lt;td&gt; <code>Object.preventExtensions()</code>&lt;br /&gt;<code>Reflect.preventExtensions()</code> &lt;/td&gt; &lt;td&gt; &lt;code&gt;Object.preventExtensions(proxy)&lt;/code&gt; retorna &lt;code&gt;true&lt;/code&gt; somente se &lt;code&gt;Object.isExtensible(proxy)&lt;/code&gt; retornar &lt;code&gt;false&lt;/code&gt;. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.getOwnPropertyDescriptor()</code> &lt;/td&gt; &lt;td&gt; <code>Object.getOwnPropertyDescriptor()</code>&lt;br /&gt;<code>Reflect.getOwnPropertyDescriptor()</code> &lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt; &lt;code&gt;getOwnPropertyDescriptor&lt;/code&gt; deve retornar um object ou &lt;code&gt;undefined&lt;/code&gt;. &lt;/li&gt; &lt;li&gt; Uma propriedade não pode ser descrita como não existente se ela existir como uma propriedade própria e não configurável do objeto alvo. &lt;/li&gt; &lt;li&gt; Uma propriedade não pode ser relatada como inexistente, se existir como uma propriedade própria do objeto de destino e o objeto de destino não for extensível. &lt;/li&gt; &lt;li&gt; Uma propriedade não pode ser relatada como existente, se não existir como uma propriedade própria do objeto de destino e o objeto de destino não for extensível. &lt;/li&gt; &lt;li&gt; Uma propriedade não pode ser relatada como não configurável, se não existir como uma propriedade própria do objeto de destino ou se existir como uma propriedade própria configurável do objeto de destino. &lt;/li&gt; &lt;li&gt; O resultado de &lt;code&gt;Object.getOwnPropertyDescriptor(target)&lt;/code&gt; pode ser aplicado ao objeto de destino usando &lt;code&gt;Object.defineProperty&lt;/code&gt; e não emitirá uma exceção. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.defineProperty()</code> &lt;/td&gt; &lt;td&gt; <code>Object.defineProperty()</code>&lt;br /&gt;<code>Reflect.defineProperty()</code> &lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt; Uma propriedade não pode ser adicionada se o objeto de destino não for extensível. &lt;/li&gt; &lt;li&gt; Uma propriedade não pode ser adicionada como ou modificada para não ser configurável, se não existir como uma propriedade própria não configurável do objeto de destino. &lt;/li&gt; &lt;li&gt; Uma propriedade pode não ser não configurável, se existir uma propriedade configurável correspondente do objeto de destino. &lt;/li&gt; &lt;li&gt; Se uma propriedade tiver uma propriedade de objeto de destino correspondente &lt;code&gt;Object.defineProperty(target, prop, descriptor)&lt;/code&gt; não lançará uma exceção. &lt;/li&gt; &lt;li&gt; No modo estrito, um valor de retorno &lt;code&gt;false&lt;/code&gt; do manipulador &lt;code&gt;defineProperty&lt;/code&gt; manipulador lançará um <code>TypeError</code> exceção. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.has()</code> &lt;/td&gt; &lt;td&gt; Property query: &lt;code&gt;foo in proxy&lt;/code&gt;&lt;br /&gt;Inherited property query: &lt;code&gt;foo in Object.create(proxy)&lt;/code</p>
+<blockquote>&lt;br /&gt;<code>Reflect.has()</code></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt; Uma propriedade não pode ser relatada como inexistente, se existir como uma propriedade própria não configurável do objeto de destino. &lt;/li&gt; &lt;li&gt; Uma propriedade não pode ser relatada como inexistente, se existir como uma propriedade própria do objeto de destino e o objeto de destino não for extensível. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.get()</code> &lt;/td&gt; &lt;td&gt; &lt;!-- markdownlint-disable MD011 --&gt;1 Property access: &lt;code&gt;proxy[foo]&lt;/code&gt;and &lt;code&gt;proxy.bar&lt;/code</p>
+<blockquote>&lt;br /&gt;Inherited property access: &lt;code&gt;Object.create(proxy)[foo]&lt;/code</blockquote>
+<blockquote>&lt;br /&gt;<code>Reflect.get()</code></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt; O valor relatado para uma propriedade deve ser igual ao valor da propriedade do objeto de destino correspondente se a propriedade do objeto de destino for uma propriedade de dados não gravável e não configurável. &lt;/li&gt; &lt;li&gt; O valor relatado para uma propriedade deve ser indefinido se a propriedade do objeto de destino correspondente for uma propriedade acessora não configurável que tenha sido indefinida como seu atributo [[Get]]. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.set()</code> &lt;/td&gt; &lt;td&gt; Property assignment: &lt;code&gt;proxy[foo] = bar&lt;/code&gt; and &lt;code&gt;proxy.foo = bar&lt;/code&gt;&lt;br /&gt;Inherited property assignment: &lt;code&gt;Object.create(proxy)[foo] = bar&lt;/code</p>
+<blockquote>&lt;br /&gt;<code>Reflect.set()</code></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt; Não é possível alterar o valor de uma propriedade para ser diferente do valor da propriedade do objeto de destino correspondente se a propriedade do objeto de destino correspondente for uma propriedade de dados não gravável e não configurável. &lt;/li&gt; &lt;li&gt; Não é possível definir o valor de uma propriedade se a propriedade do objeto de destino correspondente for uma propriedade acessadora não configurável que tenha &lt;code&gt;undefined&lt;/code&gt; como seu atributo [[Set]]. &lt;/li&gt; &lt;li&gt; No modo estrito, um valor de retorno &lt;code&gt;false&lt;/code&gt; do manipulador &lt;code&gt;set&lt;/code&gt; lançará uma exceção <code>TypeError</code>. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.deleteProperty()</code> &lt;/td&gt; &lt;td&gt; Property deletion: &lt;code&gt;delete proxy[foo]&lt;/code&gt; and &lt;code&gt;delete proxy.foo&lt;/code</p>
+<blockquote>&lt;br /&gt;<code>Reflect.deleteProperty()</code></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Uma propriedade não pode ser excluída, se existir como uma propriedade própria não configurável do objeto de destino. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;code&gt;handler.enumerate()&lt;/code&gt; &lt;/td&gt; &lt;td&gt; Property enumeration / for...in: &lt;code&gt;for (var name in proxy) {...}&lt;/code</p>
+<blockquote>&lt;br /&gt;&lt;code&gt;Reflect.enumerate()&lt;/code&gt;</blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt;O método &lt;code&gt;enumerate&lt;/code&gt; deve retornar um objeto.&lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.ownKeys()</code> &lt;/td&gt; &lt;td&gt; <code>Object.getOwnPropertyNames()</code>&lt;br /&gt;<code>Object.getOwnPropertySymbols()</code>&lt;br /&gt;<code>Object.keys()</code>&lt;br /&gt;<code>Reflect.ownKeys()</code> &lt;/td&gt; &lt;td&gt; &lt;ul style=&quot;padding-left: 20px; margin: 5px&quot;&gt; &lt;li&gt;O resultado de &lt;code&gt;ownKeys&lt;/code&gt; é uma lista.&lt;/li&gt; &lt;li&gt; O tipo de cada elemento da lista de resultados é <code>String</code> ou <code>Symbol</code>. &lt;/li&gt; &lt;li&gt; A lista de resultados deve conter as chaves de todas as propriedades próprias não configuráveis do objeto de destino. &lt;/li&gt; &lt;li&gt; Se o objeto de destino não for extensível, a Lista de resultados deverá conter todas as chaves das próprias propriedades do objeto de destino e nenhum outro valor. &lt;/li&gt; &lt;/ul&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.apply()</code> &lt;/td&gt; &lt;td&gt; &lt;code&gt;proxy(..args)&lt;/code</p>
+<blockquote>&lt;br /&gt;<code>Function.prototype.apply()</code> and</blockquote>
+<p><code>Function.prototype.call()</code>&lt;br /&gt;<code>Reflect.apply()</code> &lt;/td&gt; &lt;td&gt; &lt;p&gt;Não há invariantes para o método &lt;code&gt;handler.apply&lt;/code&gt;&lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; <code>handler.construct()</code> &lt;/td&gt; &lt;td&gt; &lt;code&gt;new proxy(...args)&lt;/code</p>
+<blockquote>&lt;br /&gt;<code>Reflect.construct()</code></blockquote>
+<p>&lt;/td&gt; &lt;td&gt;O resultado deve ser um &lt;code&gt;Object&lt;/code&gt;.&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;</p>
+<h3>Proxy Revogável</h3>
+<p>O método <code>Proxy.revocable()</code> é utilizado para criar um objeto Proxy revogável. Isso significa que o proxy pode ser revogado através da função <code>revoke</code>, desligando-o. Depois disso, qualquer operação com o proxy lançará um <code>TypeError</code>.</p>
+<pre><code>var revocable = Proxy.revocable(
+  {},
+  {
+    get: function (target, name) {
+      return "[[" + name + "]]";
+    },
+  },
+);
+var proxy = revocable.proxy;
+console.log(proxy.foo); // "[[foo]]"
+
+revocable.revoke();
+
+console.log(proxy.foo); // TypeError é lançado
+proxy.foo = 1; // TypeError novamente
+delete proxy.foo; // ainda um TypeError
+typeof proxy; // "object", typeof não desencadeia nenhuma trap</code></pre>
+<h3>Reflexão</h3>
+<p><code>Reflect</code> é um objeto embutido que contém métodos que permitem a criação de operações interceptáveis em JavaScript. Os métodos são iguais àqueles de <code>proxy handlers</code>. <code>Reflect</code> não é um objeto do tipo function.</p>
+<p><code>Reflect</code> auxilia no encaminhamento de operações padrão do handler para o target.</p>
+<p><code>Reflect.has()</code>, por exemplo, tem o mesmo efeito prático que o operador in, com a facilidade de ser utilizado como uma função:</p>
+<pre><code>Reflect.has(Object, "assign"); // true</code></pre>
+<h4>Uma função <code>apply</code> melhorada</h4>
+<p>Em ES5, você normalmente utiliza o método <code>Function.prototype.apply()</code> para invocar uma função com um dado valor para <code>this</code> e <code>arguments</code> fornecido como um array (ou um <a href="../javascript/guide-indexed_collections.html">objeto parecido com um array</a>).</p>
+<pre><code>Function.prototype.apply.call(Math.floor, undefined, [1.75]);</code></pre>
+<p>Com <code>Reflect.apply</code> essa operação se torna menos verbosa e mais fácil de compreender:</p>
+<pre><code>Reflect.apply(Math.floor, undefined, [1.75]);
+// 1;
+
+Reflect.apply(String.fromCharCode, undefined, [104, 101, 108, 108, 111]);
+// "hello"
+
+Reflect.apply(RegExp.prototype.exec, /ab/, ["confabulation"]).index;
+// 4
+
+Reflect.apply("".charAt, "ponies", [3]);
+// "i"</code></pre>
+<h4>Verificando se a definição da propriedade obteve sucesso</h4>
+<p>Com <code>Object.defineProperty</code>, a qual retorna um <code>object</code> em caso de sucesso ou lança um <code>TypeError</code> em caso contrário, você utilizaria um bloco <code>try...catch</code> para capturar qualquer erro que tenha ocorrido ao definir uma propriedade. Devido ao fato de <code>Reflect.defineProperty</code> retornar um status do tipo <code>Boolean</code>, você pode simplesmente utilizar aqui um bloco <code>if...else</code>:</p>
+<pre><code>if (Reflect.defineProperty(target, property, attributes)) {
+  // success
+} else {
+  // failure
+}</code></pre></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

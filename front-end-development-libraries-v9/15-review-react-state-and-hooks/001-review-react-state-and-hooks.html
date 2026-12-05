@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de State e Hooks do React</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Revisão: react state and hooks <span class="mut">(86 de 529)</span></div><h1>Revisão de State e Hooks do React</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de State e Hooks do React</h2>
+<h3>Trabalhando com Eventos em React</h3>
+<ul>
+<li><strong>Sistema de Evento Sintético</strong>: Esta é a forma do React de lidar com eventos. Ele funciona como um invólucro em torno dos eventos nativos como os eventos <code>click</code>, <code>keydown</code> e <code>submit</code>. Os manipuladores de eventos no React usam a convenção de nomenclatura em camel case. (Ex. <code>onClick</code>, <code>onSubmit</code>, etc)</li>
+</ul>
+<p>Aqui está um exemplo de uso do atributo <code>onClick</code> para um elemento <code>button</code> no React:</p>
+<pre><code>function handleClick() {
+  console.log("Button clicked!");
+}
+
+&lt;button onClick={handleClick}&gt;Click Me&lt;/button&gt;;</code></pre>
+<p>No React, funções manipuladoras de eventos geralmente começam com o prefixo <code>handle</code> para indicar que são responsáveis por lidar com eventos, como <code>handleClick</code> e <code>handleSubmit</code>.</p>
+<p>Quando uma ação do usuário dispara um evento, o React passa um objeto Synthetic Event para o seu manipulador. Esse objeto se comporta de forma muito semelhante ao objeto Event nativo do JavaScript puro, fornecendo propriedades como <code>type</code>, <code>target</code> e <code>currentTarget</code>.</p>
+<p>Para evitar comportamentos padrão como o refresh do navegador durante um evento <code>onSubmit</code>, por exemplo, você pode chamar o método <code>preventDefault()</code>:</p>
+<pre><code>function handleSubmit(event) {
+  event.preventDefault();
+  console.log("Form submitted!");
+}
+
+&lt;form onSubmit={handleSubmit}&gt;
+  &lt;input type="text" /&gt;
+  &lt;button&gt;Submit&lt;/button&gt;
+&lt;/form&gt;;</code></pre>
+<p>Você também pode envolver uma função handler em uma função arrow assim:</p>
+<pre><code>function handleDelete(id) {
+  console.log("Deleting item:", id);
+}
+
+&lt;button onClick={() =&gt; handleDelete(1)}&gt;Delete Item&lt;/button&gt;;</code></pre>
+<h3>Trabalhando com State e o Hook <code>useState</code></h3>
+<ul>
+<li><strong>Definição para state</strong>: Em React, state é um objeto que contém dados para um componente. Quando o state é atualizado, o componente será re-renderizado. React trata o state como imutável, o que significa que você não deve modificá-lo diretamente.</li>
+<li><strong>Hook <code>useState()</code></strong>: O hook <code>useState</code> é uma função que permite declarar variáveis de estado em componentes funcionais. Aqui está a sintaxe básica:</li>
+</ul>
+<pre><code>const [stateVariable, setStateFunction] = useState(initialValue);</code></pre>
+<p>Na variável de estado você tem o seguinte:</p>
+<ul>
+<li><code>stateVariable</code> mantém o valor do estado atual</li>
+<li><code>setStateFunction</code> (a função setter) atualiza a variável de estado</li>
+<li><code>initialValue</code> define o estado inicial</li>
+</ul>
+<p>Aqui está um exemplo completo para um componente <code>Counter</code>:</p>
+<pre><code>import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{count}&lt;/h2&gt;
+
+      &lt;button onClick={() =&gt; setCount(count - 1)}&gt;Decrement&lt;/button&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;Increment&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Counter;</code></pre>
+<h3>Renderização e Componentes React</h3>
+<ul>
+<li><strong>Definição</strong>: No React, renderizar é o processo pelo qual os componentes aparecem na interface do usuário (UI), geralmente no navegador. O processo de renderização consiste em três etapas: trigger, render e commit.</li>
+</ul>
+<p>A fase de gatilho ocorre quando o React detecta que algo mudou e a interface do usuário (UI) pode precisar ser atualizada. Essa mudança geralmente ocorre devido a uma atualização no state ou props.</p>
+<p>Quando o gatilho acontece, o React entra na fase de renderização. Aqui, o React reavalia seus componentes e decide o que exibir. Para isso, o React usa uma cópia leve do DOM &quot;real&quot; chamada DOM virtual. Com o DOM virtual, o React pode verificar rapidamente o que precisa mudar no componente.</p>
+<p>A etapa de commit é onde o React pega as mudanças preparadas do virtual DOM e as aplica no DOM real. Em outras palavras, esta é a etapa onde você vê o resultado final na tela.</p>
+<h3>Atualizando Objetos e Arrays no State</h3>
+<ul>
+<li><strong>Atualizando Objetos no State</strong>: Se você precisar atualizar um objeto no state, então você deve criar um novo objeto ou copiar um objeto existente primeiro, depois definir o state para esse novo objeto. Qualquer objeto colocado no state deve ser considerado somente leitura. Aqui está um exemplo de como definir o nome, idade e cidade de um usuário. A função <code>handleChange</code> é usada para lidar com as atualizações das informações do usuário:</li>
+</ul>
+<pre><code>import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({ name: "John Doe", age: 31, city: "LA" });
+
+  const handleChange = (e) =&gt; {
+    const { name, value } = e.target;
+
+    setUser((prevUser) =&gt; ({...prevUser, [name]: value}));
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;User Profile&lt;/h1&gt;
+      &lt;p&gt;Name: {user.name}&lt;/p&gt;
+      &lt;p&gt;Age: {user.age}&lt;/p&gt;
+      &lt;p&gt;City: {user.city}&lt;/p&gt;
+
+      &lt;h2&gt;Update User Age &lt;/h2&gt;
+      &lt;input type="number" name="age" value={user.age} onChange={handleChange} /&gt;
+
+      &lt;h2&gt;Update User Name &lt;/h2&gt;
+      &lt;input type="text" name="name" value={user.name} onChange={handleChange} /&gt;
+
+      &lt;h2&gt;Update User City &lt;/h2&gt;
+      &lt;input type="text" name="city" value={user.city} onChange={handleChange} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Profile;</code></pre>
+<ul>
+<li><strong>Atualizando Arrays no State</strong>: Ao atualizar arrays no state, é importante não modificar diretamente o array usando métodos como <code>push()</code> ou <code>pop()</code>. Em vez disso, você deve criar um novo array ao atualizar o state:</li>
+</ul>
+<pre><code>const addItem = () =&gt; {
+  const newItem = {
+    id: items.length + 1,
+    name: `Item ${items.length + 1}`,
+  };
+
+  // Creates a new array
+  setItems((prevItems) =&gt; [...prevItems, newItem]);
+};</code></pre>
+<p>Se você quiser remover itens de um array, deve usar o método <code>filter()</code>, que retorna um novo array após filtrar o que você deseja remover:</p>
+<pre><code>const removeItem = (id) =&gt; {
+  setItems((prevItems) =&gt; prevItems.filter((item) =&gt; item.id !== id));
+};</code></pre>
+<h3>Referenciando Valores Usando Refs</h3>
+<ul>
+<li><strong>Atributo <code>ref</code></strong>: Você pode acessar um nó DOM no React usando o atributo <code>ref</code>. Aqui está um exemplo para mostrar um <code>ref</code> para focar um elemento <code>input</code>. A propriedade <code>current</code> é usada para acessar o valor atual desse <code>ref</code>:</li>
+</ul>
+<pre><code>import { useRef } from "react";
+
+const Focus = () =&gt; {
+  const inputRef = useRef(null);
+
+  const handleFocus = () =&gt; {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;input ref={inputRef} type="text" placeholder="Enter text" /&gt;
+      &lt;button onClick={handleFocus}&gt;Focus Input&lt;/button&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default Focus;</code></pre>
+<h3>Trabalhando com o Hook <code>useEffect</code></h3>
+<ul>
+<li><strong>Hook <code>useEffect()</code></strong>: No React, um efeito é qualquer coisa que acontece fora do processo de renderização do componente. Ou seja, algo que o React não gerencia diretamente como parte da renderização da interface do usuário. Exemplos comuns incluem buscar dados, atualizar o título da aba do navegador, ler ou gravar no armazenamento local do navegador, obter a localização do usuário e muito mais. Essas operações interagem com o mundo fora do React e são conhecidas como efeitos colaterais. O React oferece o hook <code>useEffect</code> para você lidar com esses efeitos colaterais. O <code>useEffect</code> permite executar uma função depois que o componente renderiza ou atualiza.</li>
+</ul>
+<pre><code>import { useEffect } from "react";
+
+useEffect(() =&gt; {
+ // Your side effect logic (usually a function) goes here
+}, [dependencies]);</code></pre>
+<p>A função de efeito é executada após o componente renderizar, enquanto o argumento opcional <code>dependencies</code> controla quando o efeito é executado.</p>
+<p>Observe que <code>dependencies</code> pode ser um array de &quot;valores reativos&quot; (state, props, functions, variables e assim por diante), um array vazio ou ser omitido completamente. Aqui está como todas essas opções controlam como <code>useEffect</code> funciona:</p>
+<ul>
+<li>Se <code>dependencies</code> for um array que inclui um ou mais valores reativos, o efeito será executado sempre que eles mudarem.</li>
+<li>Se <code>dependencies</code> for um array vazio, <code>useEffect</code> executa apenas uma vez quando o componente é renderizado pela primeira vez.</li>
+<li>Se você omitir <code>dependencies</code>, o efeito será executado toda vez que o componente renderizar ou atualizar.</li>
+</ul>
+<h3>Como Criar Hooks Personalizados</h3>
+<ul>
+<li><strong>Custom Hooks</strong>: Um hook customizado permite que você extraia lógica reutilizável de componentes, como busca de dados, gerenciamento de estado, alternância e efeitos colaterais como monitoramento do status online. No React, todos os hooks internos começam com a palavra <code>use</code>, então seu hook customizado deve seguir a mesma convenção.</li>
+</ul>
+<p>Aqui está um exemplo de como criar um hook <code>useDebounce</code>:</p>
+<pre><code>function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() =&gt; {
+    const handler = setTimeout(() =&gt; {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () =&gt; {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
+export { useDebounce };</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de estado e hooks do React.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/review-react-state-and-hooks/review-react-state-and-hooks" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../14-lab-one-time-password-generator/001-build-a-one-time-password-generator.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/15-review-react-state-and-hooks/001-review-react-state-and-hooks.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/15-review-react-state-and-hooks/001-review-react-state-and-hooks.md" data-next="../16-quiz-react-state-and-hooks/001-quiz-react-state-and-hooks.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

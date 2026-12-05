@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais São Alguns Modificadores Comuns de Expressão Regular Usados para Pesquisa?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with regular expressions <span class="mut">(692 de 1406)</span></div><h1>Quais São Alguns Modificadores Comuns de Expressão Regular Usados para Pesquisa?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Quais São Alguns Modificadores Comuns de Expressão Regular Usados para Pesquisa?</h2>
+<p>Modificadores, frequentemente chamados de &quot;flags&quot;, alteram o comportamento de uma expressão regular.</p>
+<h3>A flag <code>i</code>: correspondência sem diferenciação de maiúsculas e minúsculas</h3>
+<p>Vamos relembrar nosso exemplo de uma lição anterior:</p>
+<pre><code>const regex = /freeCodeCamp/;
+console.log(regex.test("freeCodeCamp")); // true
+console.log(regex.test("freeCodeCamp is great")); // true
+console.log(regex.test("I love freeCodeCamp")); // true
+console.log(regex.test("freecodecamp")); // false
+console.log(regex.test("FREECODECAMP")); // false
+console.log(regex.test("free")); // false
+console.log(regex.test("code")); // false
+console.log(regex.test("camp")); // false</code></pre>
+<p>Se você lembrar, as strings <code>freeCodeCamp</code> totalmente em minúsculas e totalmente em maiúsculas não corresponderam ao padrão. Isso ocorre porque, por padrão, expressões regulares são sensíveis a maiúsculas e minúsculas.</p>
+<p>Mas e se pudéssemos dizer à expressão regular para ser case-insensitive? Bem, existe um modificador para isso. A flag <code>i</code> faz com que uma regex ignore maiúsculas e minúsculas. Como podemos usá-lo? As flags vão depois da barra final em uma expressão regular:</p>
+<pre><code>const regex = /freeCodeCamp/i;</code></pre>
+<p>Observe a mudança na expressão regular na primeira linha. Agora podemos verificar como isso muda as coisas:</p>
+<pre><code>const regex = /freeCodeCamp/i;
+
+console.log(regex.test("freeCodeCamp")); // true
+console.log(regex.test("freeCodeCamp is great")); // true
+console.log(regex.test("I love freeCodeCamp")); // true
+console.log(regex.test("freecodecamp")); // true
+console.log(regex.test("FREECODECAMP")); // true
+console.log(regex.test("free")); // false
+console.log(regex.test("code")); // false
+console.log(regex.test("camp")); // false</code></pre>
+<p>Porque nossa expressão regular agora é case-insensitive, as strings totalmente em minúsculas e totalmente em maiúsculas &quot;passaram&quot; no teste. Isso também pode funcionar para uma string com uma mistura aleatória de letras maiúsculas e minúsculas:</p>
+<pre><code>const regex = /freeCodeCamp/i;
+
+console.log(regex.test("dO yOu LoVe fReEcOdEcAmP?")); // true</code></pre>
+<h3>A flag <code>g</code>: correspondência global</h3>
+<p>Existem vários outros flags que você pode usar. A flag <code>g</code>, ou modificador global, permite que sua expressão regular corresponda a um padrão mais de uma vez.</p>
+<p>Vamos ver como isso afeta nosso código. Você vai notar que mantivemos a flag <code>i</code>: uma expressão regular pode usar múltiplas flags (quantas forem necessárias) para alcançar o comportamento desejado:</p>
+<pre><code>const regex = /freeCodeCamp/gi;</code></pre>
+<p>Espere um segundo... o que é isso? Parece que o modificador global está fazendo com que algumas de nossas strings que deveriam passar falhem em vez disso:</p>
+<pre><code>const regex = /freeCodeCamp/gi;
+
+console.log(regex.test("freeCodeCamp")); // true
+console.log(regex.test("freeCodeCamp is great")); // false
+console.log(regex.test("I love freeCodeCamp")); // true
+console.log(regex.test("freecodecamp")); // false
+console.log(regex.test("FREECODECAMP")); // true
+console.log(regex.test("free")); // false
+console.log(regex.test("code")); // false
+console.log(regex.test("camp")); // false</code></pre>
+<p>Why? Bem, o modificador global torna sua expressão regular com estado. Isso significa que ele mantém o controle de onde já correspondeu a um padrão anteriormente. Então, quando ele encontra a primeira string <code>freeCodeCamp</code>, ele lembra que encontrou uma correspondência começando no índice <code>0</code>.</p>
+<p>Testamos então contra <code>freeCodeCamp is great</code>, mas não começa no índice <code>0</code>. A expressão regular &quot;sabe&quot; que encontrou uma correspondência no índice <code>0</code> já, então mesmo que esta seja uma string diferente, ela começa a partir do índice final da correspondência.</p>
+<p><code>freeCodeCamp</code> tem <code>12</code> caracteres, então uma correspondência em <code>0</code> termina no índice <code>11</code>. A correspondência será retomada no índice <code>12</code>. E como <code>is great</code> não corresponde a <code>freeCodeCamp</code>, ele retorna <code>false</code>.</p>
+<p>Então, porque não encontra uma correspondência, ele &quot;perde&quot; seu estado e inicia a correspondência seguinte de volta em <code>0</code>.</p>
+<p>Se invertermos nossos logs para que uma string com a correspondência em <code>0</code> seja seguida imediatamente por uma string que tenha uma correspondência depois do índice <code>11</code>:</p>
+<pre><code>const regex = /freeCodeCamp/gi;
+
+console.log(regex.test("freeCodeCamp")); // true
+console.log(regex.test("I loooooooove freeCodeCamp")); // true</code></pre>
+<p>Quando uma expressão regular é global, ela recebe uma nova propriedade chamada <code>lastIndex</code>. Pegando nosso código anterior, vamos ver como essa propriedade funciona:</p>
+<pre><code>const regex = /freeCodeCamp/gi;
+
+console.log(regex.lastIndex); // 0
+console.log(regex.test("freeCodeCamp")); // true
+console.log(regex.lastIndex); // 12
+console.log(regex.test("freeCodeCamp is great")); // false
+console.log(regex.lastIndex); // 0
+console.log(regex.test("I love freeCodeCamp")); // true
+console.log(regex.lastIndex); // 19
+console.log(regex.test("freecodecamp")); // false
+console.log(regex.lastIndex); // 0
+console.log(regex.test("FREECODECAMP")); // true
+console.log(regex.lastIndex); // 12
+console.log(regex.test("free")); // false
+console.log(regex.lastIndex); // 0
+console.log(regex.test("code")); // false
+console.log(regex.lastIndex); // 0
+console.log(regex.test("camp")); // false</code></pre>
+<p>Olhando para este exemplo, você pode ver como o estado da expressão regular muda a cada chamada de teste usando o <code>lastIndex</code> para rastrear suas correspondências anteriores.</p>
+<p>A flag global é ótima quando você precisa obter múltiplas correspondências de uma única string. Mas se você estiver testando múltiplas strings com a mesma expressão regular é melhor deixar a flag <code>g</code> desligada.</p>
+<p>Assim como com um padrão simples, você também pode criar uma expressão regular com flags usando o construtor <code>RegExp</code>. O construtor aceita as flags como um segundo argumento opcional:</p>
+<pre><code>const pattern = "freeCodeCamp";
+const regex = new RegExp(pattern, "gi");</code></pre>
+<p>Isso é equivalente a escrever <code>/freeCodeCamp/gi</code> diretamente. Vamos confirmar que eles se comportam da mesma forma:</p>
+<pre><code>const regex = new RegExp("freeCodeCamp", "gi");
+
+console.log(regex.test("freeCodeCamp")); // true
+console.log(regex.test("FREECODECAMP")); // false</code></pre>
+<h3>Âncoras: correspondendo ao início e ao fim de uma string</h3>
+<p>Antes de aprender sobre a próxima flag, você precisa aprender sobre âncoras. A âncora caret (<code>^</code>), no início da expressão regular, indica &quot;corresponder ao início da string&quot;:</p>
+<pre><code>const start = /^freecodecamp/i;</code></pre>
+<p>O símbolo de cifrão (<code>$</code>), no final da expressão regular, indica &quot;corresponder ao fim da string&quot;:</p>
+<pre><code>const end = /freecodecamp$/i;</code></pre>
+<p>Reserve um momento para comparar as saídas à direita:</p>
+<pre><code>const start = /^freecodecamp/i;
+const end = /freecodecamp$/i;
+console.log(start.test("freecodecamp")); // true
+console.log(end.test("freecodecamp")); // true
+console.log(start.test("freecodecamp is great")); // true
+console.log(end.test("freecodecamp is great")); // false
+console.log(start.test("i love freecodecamp")); // false
+console.log(end.test("i love freecodecamp")); // true
+console.log(start.test("have met freecodecamp's founder")); // false
+console.log(end.test("have met freecodecamp's founder")); // false</code></pre>
+<p>Veja como o âncora de início só corresponde ao começo da string, e o âncora de fim só corresponde ao final da string? Mas e quanto a corresponder em várias linhas? Vamos dar uma olhada nisso:</p>
+<pre><code>const start = /^freecodecamp/i;
+const end = /freecodecamp$/i;
+const string = `I really love
+freecodecamp
+it's my favorite`;
+console.log(start.test(string)); // false
+console.log(end.test(string)); // false</code></pre>
+<p>Mesmo que <code>freecodecamp</code> esteja lá em sua própria linha, ele falha em ambos os testes. Isso ocorre porque, por padrão, os anchors procuram o início e o fim de toda a string.</p>
+<h3>A flag <code>m</code>: correspondência multilinha</h3>
+<p>Mas você pode fazer uma regex lidar com múltiplas linhas com a flag <code>m</code> ou o modificador multi-line. Vamos adicionar isso às nossas expressões regulares para ver o que obtemos:</p>
+<pre><code>const start = /^freecodecamp/im;
+const end = /freecodecamp$/im;
+const string = `I really love
+freecodecamp
+it's my favorite`;
+console.log(start.test(string)); // true
+console.log(end.test(string)); // true</code></pre>
+<p>Agora ambos correspondem! Porque o <code>freecodecamp</code> está inteiramente em sua própria linha, o âncora de início corresponde ao começo dessa linha e o âncora de fim corresponde ao final dessa linha.</p>
+<h3>A flag <code>d</code>: índices de correspondência</h3>
+<p>Finalmente, você tem a flag <code>d</code>, ou modificador de índices. Lembre-se de que a flag <code>i</code> é para insensibilidade a maiúsculas e minúsculas, então o modificador de índices precisava de uma flag diferente.</p>
+<p>A flag <code>d</code> expande as informações que você obtém em um objeto de correspondência. Vamos adicioná-lo à nossa expressão regular:</p>
+<pre><code>const regex = /freecodecamp/di;
+const string = "we love freecodecamp isn't freecodecamp great?";
+console.log(string.match(regex));</code></pre>
+<p>E o resultado é:</p>
+<pre><code>// [
+//   'freecodecamp',
+//   index: 8,
+//   input: "we love freecodecamp isn't freecodecamp great?",
+//   groups: undefined,
+//   indices: [
+//     0: [8, 20],
+//     groups: undefined
+//   ]
+// ]</code></pre>
+<p>Nosso objeto match recebe uma nova propriedade <code>indices</code>! Esta propriedade é um array de dois números, o primeiro sendo o índice na string original onde a correspondência começa e o segundo sendo o índice após a correspondência terminar. Este array também possui uma propriedade extra <code>groups</code>, que é também para grupos de captura nomeados.</p>
+<h3>Outras flags: unicode, sticky e single-line</h3>
+<p>Existem algumas outras flags que você deve saber que estão disponíveis para você, mas são menos comuns em códigos típicos.</p>
+<p>O primeiro é o modificador unicode, ou a flag <code>u</code>. Isso expande a funcionalidade de uma expressão regular para permitir que ela corresponda a caracteres unicode especiais.</p>
+<p>Você aprenderá mais sobre classes de caracteres em uma lição futura, mas a flag <code>u</code> dá acesso a classes especiais como <code>Extended_Pictographic</code> para corresponder à maioria dos emojis:</p>
+<pre><code>const regex = /🍎/u;
+
+const str = "I have an apple 🍎";
+console.log(regex.test(str)); // true</code></pre>
+<p>Também existe uma flag <code>v</code>, que expande ainda mais a funcionalidade da correspondência unicode.</p>
+<p>O segundo é o modificador sticky, ou a flag <code>y</code>. O modificador sticky se comporta de forma muito semelhante ao modificador global, mas com algumas exceções.</p>
+<p>A maior diferença é que uma expressão regular global começará a partir de <code>lastIndex</code> e buscará em todo o restante da string por outra correspondência, mas uma expressão regular sticky retornará <code>null</code> e resetará o <code>lastIndex</code> para <code>0</code> se não houver uma correspondência imediatamente no <code>lastIndex</code> anterior.</p>
+<p>E a última é o modificador single-line, ou a flag <code>s</code>. Lembre-se que o modificador multi-line permite que os âncoras de início e fim correspondam ao começo e ao fim de uma linha, em vez de toda a string.</p>
+<p>O modificador single-line permite que um caractere curinga, representado por um ponto (<code>.</code>) na regex, corresponda a quebras de linha, tratando efetivamente a string como uma única linha de texto.</p>
+<p>Existem vários desses modificadores, mas as flags <code>i</code> e <code>g</code> são as que você usará com mais frequência e são as mais importantes para lembrar.</p>
+<h3>Perguntas</h3>
+<p>Qual seria a saída do seguinte código?</p>
+<pre><code>const regex = /freecodecamp/i;
+console.log(regex.test("I love FREECODECAMP!"));
+console.log(regex.test("freeCodoCamp"));
+console.log(regex.test("We went freeCodeCamping."));</code></pre>
+<pre><code>true
+true
+true</code></pre>
+<pre><code>true
+false
+true</code></pre>
+<pre><code>true
+true
+false</code></pre>
+<pre><code>false
+false
+false</code></pre>
+<p>Quando você NÃO gostaria de usar a flag global (<code>g</code>) em uma expressão regular?</p>
+<p>Quando você quer corresponder a um padrão várias vezes dentro de uma única string.</p>
+<p>Quando você quiser que a correspondência comece do zero a cada novo teste.</p>
+<p>Quando você quiser tornar o regex case-insensitive.</p>
+<p>Quando você está testando múltiplas strings e não precisa rastrear o estado da correspondência.</p>
+<p>O que o modificador multi-linha (<code>m</code>) faz em uma expressão regular?</p>
+<p>Ele permite que os anchors (<code>^</code> e <code>$</code>) correspondam ao início e ao fim de cada linha, não apenas à string inteira.</p>
+<p>Ele torna a expressão regular case-insensitive.</p>
+<p>Ele permite que a expressão regular corresponda a quebras de linha.</p>
+<p>Ele faz com que a expressão regular corresponda globalmente.</p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-regular-expressions/what-are-some-common-regular-expression-modifiers-used-for-searching" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../149-lecture-working-with-regular-expressions/001-what-are-regular-expressions-and-what-are-some-common-method.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/149-lecture-working-with-regular-expressions/002-what-are-some-common-regular-expression-modifiers-used-for-s.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/149-lecture-working-with-regular-expressions/002-what-are-some-common-regular-expression-modifiers-used-for-s.md" data-next="../149-lecture-working-with-regular-expressions/003-how-can-you-match-and-replace-all-occurrences-in-a-string.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

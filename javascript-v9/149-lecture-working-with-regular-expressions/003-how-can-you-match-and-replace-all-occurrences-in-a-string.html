@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como você pode corresponder e substituir todas as ocorrências em uma string?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with regular expressions <span class="mut">(693 de 1406)</span></div><h1>Como você pode corresponder e substituir todas as ocorrências em uma string?</h1><div class="lic"><p>Vamos aprender como encontrar ou substituir todas as ocorrências de um padrão em uma string.</p>
+<p>Você já aprendeu sobre os métodos <code>replace()</code> e <code>match()</code>, assim como o modificador global <code>g</code>. Agora você pode combinar esse conhecimento para lidar com todos os padrões em uma string. Vamos relembrar nosso código de correspondência original:</p>
+<pre><code>const regex = /freeCodeCamp/;
+const match = "freeCodeCamp".match(regex);
+console.log(match);</code></pre>
+<p>E nosso objeto de correspondência resultante:</p>
+<pre><code>// [
+//   'freeCodeCamp',
+//   index: 0,
+//   input: 'freeCodeCamp',
+//   groups: undefined
+// ]</code></pre>
+<h3>Correspondendo múltiplas ocorrências</h3>
+<p>Mas e se tivermos uma string com múltiplas ocorrências de <code>freecodecamp</code> para corresponder? Vamos dar uma olhada em como <code>match()</code> se comporta com isso. Também vamos incluir nosso antigo exemplo de <code>replace()</code>, só para comparar:</p>
+<pre><code>const regex = /freecodecamp/;
+const str = "freecodecamp is the best we love freecodecamp";
+const matched = str.match(regex);
+const replaced = str.replace(regex, "freeCodeCamp");
+console.log(matched);
+console.log(replaced);</code></pre>
+<p>E o resultado é este:</p>
+<pre><code>// [
+//   'freecodecamp',
+//   index: 0,
+//   input: 'freecodecamp is the best we love freecodecamp',
+//   groups: undefined
+// ]
+// freeCodeCamp is the best we love freecodecamp</code></pre>
+<p>Ah não! <code>match()</code> retornou apenas a primeira correspondência e <code>replace()</code> substituiu apenas a primeira correspondência. Isso ocorre porque, por padrão, <code>match()</code> e <code>replace()</code> operam apenas contra a primeira ocorrência do padrão.</p>
+<h3>Usando o modificador global</h3>
+<p>Felizmente, você pode evitar isso usando o modificador global na sua expressão regular. Vamos adicionar isso ao nosso:</p>
+<pre><code>const regex = /freecodecamp/g;
+const str = "freecodecamp is the best we love freecodecamp";
+const matched = str.match(regex);
+const replaced = str.replace(regex, "freeCodeCamp");
+console.log(matched);
+console.log(replaced);</code></pre>
+<p>E confirme o resultado:</p>
+<pre><code>// [ 'freecodecamp', 'freecodecamp' ]
+// freeCodeCamp is the best we love freeCodeCamp</code></pre>
+<p>Funcionou! Nossa chamada de replace substituiu todas as strings minúsculas <code>freecodecamp</code> e nosso método <code>match()</code> correspondeu a ambas.</p>
+<p>O que é interessante aqui é que quando você usa o modificador global com <code>match()</code>, você perde as informações extras sobre grupos de captura e índices de string que viriam no array de correspondência.</p>
+<h3>Os métodos <code>matchAll()</code> e <code>replaceAll()</code></h3>
+<p>Felizmente, a atualização do ECMAScript de 2019 nos trouxe dois novos métodos: <code>matchAll()</code> e <code>replaceAll()</code>. Como seus equivalentes no singular, esses métodos aceitam uma string ou expressão regular e <code>replaceAll()</code> também aceita um segundo argumento como a string para substituir.</p>
+<p>Mas ao contrário dos métodos anteriores, <code>replaceAll()</code> e <code>matchAll()</code> lançarão um erro se você passar para eles uma expressão regular sem o modificador global. Vamos atualizar nosso código para usar esses novos métodos:</p>
+<pre><code>const pattern = "freecodecamp";
+const str = "freecodecamp is the best we love freecodecamp";
+const matched = str.matchAll(pattern);
+const replaced = str.replaceAll(pattern, "freeCodeCamp");
+console.log(matched);
+console.log(replaced);</code></pre>
+<p>E nosso resultado:</p>
+<pre><code>// {}
+// freeCodeCamp is the best we love freeCodeCamp</code></pre>
+<p>Boas notícias! Nosso <code>replaceAll()</code> funcionou exatamente como queríamos: ele substituiu todas as ocorrências de <code>freecodecamp</code> em minúsculas pela versão em camelcase adequada.</p>
+<h3>Trabalhando com o iterador <code>matchAll()</code></h3>
+<p>Mas o que é aquele objeto vazio? Bem, <code>matchAll()</code> retorna um tipo especial de objeto chamado <code>Iterator</code>, que o console do freeCodeCamp não está preparado para lidar.</p>
+<p>Se olharmos no console do navegador, o <code>Iterator</code> tem um método <code>next()</code>, que podemos chamar para obter o próximo valor:</p>
+<pre><code>// RegExpStringIterator {  }
+//  &lt;prototype&gt;: RegExp String Iterator {
+//    next: ƒ next(),
+//    Symbol(Symbol.toStringTag): "RegExp String Iterator"
+//    &lt;prototype&gt;: Object { ... }
+//  }</code></pre>
+<p>Vamos em frente e chamar <code>matched.next()</code>, e registrar o resultado:</p>
+<pre><code>// {
+//   "done": false,
+//   "value": [
+//     0: "freecodecamp"
+//     groups: undefined
+//     index: 0
+//     input: "freecodecamp is the best we love freecodecamp"
+//   ]
+// }</code></pre>
+<p>Aqui está nosso array de correspondência! <code>next()</code> nos dá um objeto com dois valores: <code>done</code>, que é <code>false</code> quando há mais elementos disponíveis no iterador, e <code>value</code> que é o valor que acabamos de iterar. Então, se chamarmos isso mais uma vez:</p>
+<pre><code>const regex = /freecodecamp/g;
+const str = "freecodecamp is the best we love freecodecamp";
+const matched = str.matchAll(regex);
+const replaced = str.replaceAll(regex, "freeCodeCamp");
+console.log(matched);
+console.log(replaced);
+console.log(matched.next());
+console.log(matched.next());</code></pre>
+<pre><code>// {
+//   "done": false,
+//   "value": Array [ "freecodecamp"]
+// }
+//
+// {
+//   "done": false,
+//   "value": Array [ "freecodecamp"]
+// }</code></pre>
+<p>Espera, por que diz que <code>done</code> ainda está <code>false</code>? Deveria haver apenas dois matches no array, certo? Vamos chamar pela terceira vez e ver o que obtemos:</p>
+<pre><code>// {
+//   "done": false,
+//   "value": Array [ "freecodecamp"]
+// }
+//
+// {
+//   "done": false,
+//   "value": Array [ "freecodecamp"]
+// }
+//
+// {
+//   "done": true,
+//   "value": undefined
+// }</code></pre>
+<p><code>done</code> finalmente é <code>true</code>, mas por que esse valor é <code>undefined</code>? Bem, como acontece, o iterador <code>matchAll()</code> é preguiçoso. Ele não encontra todas as suas correspondências de uma vez. Ele só encontra uma correspondência quando você manda chamando <code>next()</code>.</p>
+<p>Enquanto encontrar uma correspondência, não estará <code>done</code>. Uma vez que não encontra uma correspondência e retorna <code>undefined</code>, está <code>done</code>. Isso pode parecer inconveniente, mas pode ser bastante útil quando sua expressão regular é computacionalmente cara.</p>
+<h3>Convertendo o iterador para um array</h3>
+<p>Se o seu exemplo for menos assim, como o nosso, você pode pular esse recurso e extrair todas as correspondências de uma vez convertendo-o em um array. Isso é alcançado chamando <code>Array.from()</code> e passando seu iterador como argumento.</p>
+<p>Vamos atualizar nosso código para usar isso: vamos limpar nossas chamadas de <code>replaceAll</code> já que sabemos que funcionam:</p>
+<pre><code>const regex = /freecodecamp/g;
+const str = "freecodecamp is the best we love freecodecamp";
+const matched = str.matchAll(regex);
+console.log(Array.from(matched));</code></pre>
+<p>E finalmente obtemos nosso array de matches:</p>
+<pre><code>// [
+//   'freecodecamp',
+//   index: 0,
+//   input: 'freecodecamp is the best we love freecodecamp',
+//   groups: undefined
+// ]
+//
+// [
+//   'freecodecamp',
+//   index: 33,
+//   input: 'freecodecamp is the best we love freecodecamp',
+//   groups: undefined
+// ]</code></pre>
+<p>Esses métodos poderosos podem ajudar você a manipular e extrair dados de strings sem precisar sacrificar desempenho ou legibilidade.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/149-lecture-working-with-regular-expressions/003-how-can-you-match-and-replace-all-occurrences-in-a-string.md">
+<fieldset class="q"><legend>1.</legend><p>Qual modificador deve ser adicionado a uma expressão regular para corresponder a todas as ocorrências de um padrão em uma string?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>/i</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>/m</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>/g</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>/a</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a principal diferença entre os métodos <code>match()</code> e <code>matchAll()</code> quando usados com uma expressão regular global?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>match()</code> retorna um array, enquanto <code>matchAll()</code> retorna um Iterator.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>matchAll()</code> é mais rápido que <code>match()</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>match()</code> só pode encontrar a primeira ocorrência, enquanto <code>matchAll()</code> encontra todas as ocorrências.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Não há diferença, eles são intercambiáveis.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>De acordo com a lição, como você pode converter o resultado de <code>matchAll()</code> em um array contendo todas as correspondências?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Usando um loop <code>for...of</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Ao chamar o método <code>toArray()</code> no resultado.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Ao usar <code>Array.from()</code> com o resultado como argumento.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Distribuindo o resultado em um literal de array.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-regular-expressions/how-can-you-match-and-replace-all-occurrences-in-a-string" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../149-lecture-working-with-regular-expressions/002-what-are-some-common-regular-expression-modifiers-used-for-s.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/149-lecture-working-with-regular-expressions/003-how-can-you-match-and-replace-all-occurrences-in-a-string.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/149-lecture-working-with-regular-expressions/003-how-can-you-match-and-replace-all-occurrences-in-a-string.md" data-next="../149-lecture-working-with-regular-expressions/004-what-are-character-classes-and-what-are-some-common-examples.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

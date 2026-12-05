@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbol.match</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Symbol.match</h1><div class="lic"><p>O símbolo <strong><code>Symbol.match</code></strong> é conhecido por especificar a compatibilidade de uam expressão regular contra uma string. Essa função é chamada pelo método <code>String.prototype.match()</code>.</p>
+<pre><code>const regexp1 = /foo/;
+// console.log('/foo/'.startsWith(regexp1));
+// Expected output (Chrome): Error: First argument to String.prototype.startsWith must not be a regular expression
+// Expected output (Firefox): Error: Invalid type: first can't be a Regular Expression
+// Expected output (Safari): Error: Argument to String.prototype.startsWith cannot be a RegExp
+
+regexp1[Symbol.match] = false;
+
+console.log("/foo/".startsWith(regexp1));
+// Expected output: true
+
+console.log("/baz/".endsWith(regexp1));
+// Expected output: false</code></pre>
+<h3>Descrição</h3>
+<p>Essa função também é usada para identificar se um objeto tem o comportamento de uma expressão regular. Por exemplo, os métodos <code>String.prototype.startsWith()</code>, <code>String.prototype.endsWith()</code> e <code>String.prototype.includes()</code>, verificar se o primeiro agumento é uma expressão regular e irá lançar um <code>TypeError</code> se eles forém. Agora, se o símbolo <code>match</code> é configurado para <code>false</code> (ou um valor <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Falsy" target="_blank" rel="noopener">Falsy</a> ), ele indica que o objeto não tem intensão de ser usado como um ojbeto de expressão regular</p>
+<h3>Exemplos</h3>
+<h4>Desativando a verificação <code>isRegExp</code></h4>
+<p>O seguinte código vai lançar um <code>TypeError</code>:</p>
+<pre><code>"/bar/".startsWith(/bar/);
+
+// Lança um TypeError, como /bar/ é uma expressão regular
+// não Symbol.match não é modificado.</code></pre>
+<p>Entretanto, se você configurar <code>Symbol.match</code> para <code>false</code>, a verificação <code>isRegExp</code> (que usa a propriedade <code>match</code> ) que o objeto não é uma expressão regular. O método <code>startsWith</code> e <code>endsWith</code> não vão lançar um <code>TypeError</code> como consequência.</p>
+<pre><code>var re = /foo/;
+re[Symbol.match] = false;
+"/foo/".startsWith(re); // true
+"/baz/".endsWith(re); // false</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Symbol.replace</code></li>
+<li><code>Symbol.search</code></li>
+<li><code>Symbol.split</code></li>
+<li><code>RegExp.prototype[@@match]()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

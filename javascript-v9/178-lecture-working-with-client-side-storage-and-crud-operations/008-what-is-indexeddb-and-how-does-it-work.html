@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é IndexedDB e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with client side storage and crud operations <span class="mut">(946 de 1406)</span></div><h1>O que é IndexedDB e como ele funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que é IndexedDB e como ele funciona?</h2>
+<p><code>IndexedDB</code> é uma ferramenta para armazenar dados estruturados no navegador. Isso está incorporado nos navegadores modernos, permitindo que aplicativos web armazenem e recuperem objetos JavaScript de forma eficiente.</p>
+<p>Ao contrário de outros mecanismos de armazenamento como <code>localStorage</code>, que é limitado a armazenar strings, <code>IndexedDB</code> pode armazenar objetos JavaScript, arquivos e praticamente qualquer outro tipo de dado. Isso facilita para aplicações web que precisam trabalhar com estruturas de dados grandes e complexas.</p>
+<p>Agora, vamos ver como o <code>IndexedDB</code> funciona.</p>
+<p>O primeiro passo é abrir um banco de dados. Aqui está um exemplo:</p>
+<pre><code>let request = indexedDB.open("Sample DB", 1);
+
+request.onerror = function(event) {
+  console.log("Error opening database");
+};
+
+request.onsuccess = function(event) {
+  let db = event.target.result;
+  console.log("Database opened successfully");
+};</code></pre>
+<p>Neste código, estamos abrindo um banco de dados chamado <code>&quot;Sample DB&quot;</code> com a versão 1. Fornecemos duas funções de callback: uma para tratar erros e outra para quando o banco de dados é aberto com sucesso. O objeto <code>db</code> que recebemos no callback de sucesso é o que usaremos para interagir com o banco de dados.</p>
+<p>Se você verificar a interface do aplicativo das ferramentas de desenvolvimento do navegador, verá que seu <code>Sample DB</code> na seção <code>IndexedDb</code> foi aberto. Depois de abrir seu banco de dados, você pode começar a trabalhar com object stores.</p>
+<p>Armazenamentos de objetos em IndexedDB são semelhantes a tabelas em bancos de dados tradicionais. Eles armazenam os dados reais que você deseja guardar. Aqui está como criar um object store:</p>
+<pre><code>let request = indexedDB.open("Sample DB", 1);
+
+request.onupgradeneeded = function(event) {
+  let db = event.target.result;
+  let objectStore = db.createObjectStore("customers", { keyPath: "id" });
+};</code></pre>
+<p>Este código cria um objeto store chamado <code>&quot;customers&quot;</code> com <code>&quot;id&quot;</code> como seu caminho de chave. O caminho da chave é como uma chave primária em um banco de dados tradicional - é usado para identificar exclusivamente cada registro.</p>
+<p>Para adicionar dados ao nosso armazenamento de objetos, faríamos algo assim. O <code>db</code> neste exemplo representa a instância do banco de dados <code>IndexedDB</code>.</p>
+<pre><code>let transaction = db.transaction(["customers"], "readwrite");
+let objectStore = transaction.objectStore("customers");
+let request = objectStore.add({ id: 1, name: "John Doe", email: "john@example.com" });
+
+request.onerror = function(event) {
+  console.log("Error adding data");
+};
+
+request.onsuccess = function(event) {
+  console.log("Data added successfully");
+};</code></pre>
+<p>Este código adiciona um novo cliente ao nosso armazenamento de objetos <code>&quot;customers&quot;</code>. Iniciamos uma transação (que é como agrupamos operações de banco de dados), obtemos uma referência para nossa object store e então adicionamos nossos dados.</p>
+<p>Recuperar dados funciona de maneira semelhante. Iniciamos uma transação, obtemos nossa object store e então usamos métodos como <code>get</code> para recuperar dados:</p>
+<pre><code>let transaction = db.transaction(["customers"]);
+let objectStore = transaction.objectStore("customers");
+let request = objectStore.get(1);
+
+request.onerror = function(event) {
+  console.log("Error retrieving data");
+};
+
+request.onsuccess = function(event) {
+  console.log("Customer:", request.result);
+};</code></pre>
+<p>Este código recupera o cliente com <code>id</code> igual a <code>1</code> do nosso armazenamento de objetos <code>&quot;customers&quot;</code>.</p>
+<p>Uma das principais características do <code>IndexedDB</code> é que ele é assíncrono.</p>
+<p>Isso significa que quando você interage com <code>IndexedDB</code>, as operações não bloqueiam a thread principal da aplicação web. Isso garante que sua aplicação web permaneça responsiva mesmo ao lidar com grandes quantidades de dados.</p>
+<p>Embora <code>IndexedDB</code> ofereça capacidades poderosas, ele tem uma curva de aprendizado mais íngreme em comparação com outras opções de API de armazenamento mais simples, o que pode ser desafiador para iniciantes. No entanto, para aplicações que precisam lidar com grandes quantidades de dados estruturados no lado do cliente, <code>IndexedDB</code> oferece capacidades incomparáveis.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/178-lecture-working-with-client-side-storage-and-crud-operations/008-what-is-indexeddb-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é uma característica chave das operações do <code>IndexedDB</code>?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Eles são sempre síncronos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Eles são sempre assíncronos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Eles funcionam apenas com dados do tipo string.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Eles exigem uma conexão constante com a internet.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a principal vantagem de usar <code>IndexedDB</code> em vez de <code>localStorage</code>?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>IndexedDB</code> é mais fácil de usar.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>IndexedDB</code> suporta armazenar objetos complexos JavaScript diretamente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>IndexedDB</code> é síncrono.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>IndexedDB</code> é suportado em navegadores mais antigos.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>No <code>IndexedDB</code>, a que um object store é mais semelhante em bancos de dados relacionais tradicionais?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Um banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Uma tabela.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Uma linha.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Uma coluna.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-client-side-storage-and-crud-operations/what-is-indexeddb-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../178-lecture-working-with-client-side-storage-and-crud-operations/007-how-can-you-use-cookies-to-store-arbitrary-data-normally-con.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/178-lecture-working-with-client-side-storage-and-crud-operations/008-what-is-indexeddb-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/178-lecture-working-with-client-side-storage-and-crud-operations/008-what-is-indexeddb-and-how-does-it-work.md" data-next="../178-lecture-working-with-client-side-storage-and-crud-operations/009-what-are-cache-service-workers-and-how-do-they-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

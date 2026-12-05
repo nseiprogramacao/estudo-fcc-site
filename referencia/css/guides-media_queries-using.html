@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usando Media Queries</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; CSS</div><h1>Usando Media Queries</h1><div class="lic"><p>Uma <strong>media query</strong> consiste de um _media type_ e pelo menos uma expressão que limita o escopo das folhas de estilo usando _media features_, tal como largura, altura e cor. _Media queries_, adicionadas no <a href="https://developer.mozilla.org/pt-BR/docs/CSS/CSS3" target="_blank" rel="noopener">CSS3</a>, deixam a apresentação do conteúdo adaptado a uma gama especifica de dispositivos não precisando mudar o conteúdo em si.</p>
+<h3>Sintaxe</h3>
+<p>_Media queries_ consistem de um _<a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS/@media" target="_blank" rel="noopener">media type</a>_ e podem, a partir de uma especificação CSS3, contendo uma ou mais expressões, expressa em _media features_, que determinam ou verdadeiro ou falso. Os resultados da _query_ são verdadeiros se o _media type_ especificado na _media query_ corresponde ao tipo do documento exibido no dispositivo e todas as expressões na _media query_ são verdadeiras.</p>
+<pre><code>&lt;!-- CSS media query em um elemento de link --&gt;
+&lt;link rel="stylesheet" media="(max-width: 800px)" href="example.css" /&gt;</code></pre>
+<pre><code>/* CSS media query dentro de um stylesheet */
+@media (max-width: 600px) {
+  .facet_sidebar {
+    display: none;
+  }
+}</code></pre>
+<p>Quando uma _media query_ é verdadeira, a camada de estilo ou as regras de estilos correspondentes são aplicadas, seguindo o padrão de regras de cascatas. Camadas de estilos com _media queries_ ligadas a tag \&lt;link&gt; <a href="http://scottjehl.github.com/CSS-Download-Tests/" target="_blank" rel="noopener">vão fazer download</a> mesmo se suas _medias queries_ retornarem falso (eles não se aplicam, no entanto).</p>
+<p>A menos que você use os operadores <code>not</code> ou <code>only</code>, o _media type_ é opcional e o tipo <code>all</code> será implícito.</p>
+<h4>Operadores lógicos</h4>
+<p>Você pode compor _media queries_ complexos usando operadores lógicos, incluindo <code>not</code>, <code>and</code>, e <code>only</code>. O operador <code>and</code> é usado para combinar múltiplas _media features_ em uma mesma _media query_, requerendo que cada sequência de características, retorne verdadeiro na ordem para que a _query_ seja verdadeiro. O operador <code>not</code> é usado para negar uma _media query_ inteira. O operador <code>only</code> é usado para aplicar um estilo apenas se a _query_ inteira for igual, útil para previnir que navegadores antigos apliquem os estilos selecionados. Se você usar os operadores <code>not</code> ou <code>only</code>, você tem que especificar um tipo de _media_ explícito.</p>
+<p>Você também pode combinar múltiplas _medias queries_ em uma lista separadas por vírgulas, se qualquer uma das _media queries_ na lista é verdadeira, toda a instrução retorna verdadeira. Isto é equivalente a um operador <code>or</code>.</p>
+<h5>and</h5>
+<p>A palavra-chave <code>and</code> é usada para combinar múltiplas _media features_, bem como combinar _media features_ com _media types_. Uma _media query_ básica, uma _media feature_ simples com a _media type_ <code>all</code>, pode parecer com isso:</p>
+<pre><code>@media (min-width: 700px) { ... }</code></pre>
+<p>Se, no entanto, você desejar que isso se aplique apenas para telas em landscape, você pode usar o operador <code>and</code> para deixar todas as _media features_ juntas.</p>
+<pre><code>@media (min-width: 700px) and (orientation: landscape) { ... }</code></pre>
+<p>Agora, a _media query_ acima vai apenas retorna verdadeira se o viewport for 700px, _wide_ ou _wider_ e a tela estiver em _landscape_. Se, no entanto, você deseja apenas que isso seja aplicado se a tela em questão for _media type_ TV, você pode encadear essas _features_ com a _media type_ usando o operador <code>and</code>.</p>
+<pre><code>@media tv and (min-width: 700px) and (orientation: landscape) { ... }</code></pre>
+<p>Agora, a _media query_ acima vai ser aplicada apenas se a _media type_ for TV, o _viewport_ for 700px _wide_ ou _wider_, e a tela estiver em paisagem.</p>
+<h5>Listas separadas por vírgula</h5>
+<p>Listas separadas por vírgulas comportam-se como o operador <code>or</code> quando utilizadas em _media queries_. Quando utilizamos _media queries_ com uma lista separada por vírgulas, se qualquer _media queries_ retornar verdadeiro, os estilos ou folhas de estilos serão aplicadas. Cada _media query_ em um lista separa por vírgulas é tratada como uma _query_ individual, e qualquer operador aplica em uma _media query_ não afeta os outros. Isto significa que _media queries_ separadas por vírgulas podem ter objetivos diferentes de _media_ _features_, _types_ e _states_.</p>
+<p>Por exemplo, se você quiser aplicar um conjunto de estilos se o dispositivo de visualização tiver um largura mínima de 700px ou estiver sendo segurando em paisagem, você pode escrever o seguinte:</p>
+<pre><code>@media (min-width: 700px), handheld and (orientation: landscape) { ... }</code></pre>
+<p>Acima, se eu estivesse em um dispositivo <code>screen</code> com um _viewport_ largura de 800px, a afirmação retorna verdadeiro por que a primeira parte, interpretada como <code>@media all and (min-width: 700px)</code> será aplicada no meu dispositivo e portanto retorna verdadeiro, apesar do fato que meu dispositivo <code>screen</code> iria falhar no _media type_ <code>handheld</code> na segunda _media query_. Do mesmo modo, se eu estivesse segurando um dispositivo em paisagem com um _viewport_ de largura de 500px, enquanto a primeira media query falha devido a largura do _viewport_, a segunda _media query_ teria sucesso e assim o _media statement_ retorna verdadeiro.</p>
+<h5>not</h5>
+<p>A palavra chave <code>not</code> se aplica em toda a _media query_ e retorna verdadeiro, caso contrário retorna falso (tal como monochrome como cor de tela ou uma tela de largura de 600px com um <code>min-width: 700px</code> recurso consultado). Um not vai apenas negar a _media query_ que é aplicada, de modo não toda a _media query_ que apresente uma _media querie_ com uma lista separada por vírgulas. A palavra chave <code>not</code> não pode ser usada para negar uma característica individual da _query_, apenas uma _media query_ inteira. Por exemplo, o <code>not</code> é avaliado por último na _query_ seguinte:</p>
+<pre><code>@media not all and (monochrome) { ... }</code></pre>
+<p>Isto significa que a _query_ é avaliada assim:</p>
+<pre><code>@media not (all and (monochrome)) { ... }</code></pre>
+<p>... em vez disso:</p>
+<pre><code>@media (not all) and (monochrome) { ... }</code></pre>
+<p>Um outro exemplo, veja a _media query_ seguinte:</p>
+<pre><code>@media not screen and (color), print and (color) { ... }</code></pre>
+<p>É avalida desta forma:</p>
+<pre><code>@media (not (screen and (color))), print and (color) { ... }</code></pre>
+<h5>only</h5>
+<p>A palavra chave _<code>only</code>_ previne que navegadores antigos que não suportam media queries com media features de aplicar os estilos dados:</p>
+<pre><code>&lt;link rel="stylesheet" media="only screen and (color)" href="example.css" /&gt;</code></pre>
+<h4>Pseudo-BNF</h4>
+<pre><code>media_query_list: &lt;media_query&gt; [, &lt;media_query&gt; ]*
+media_query: [[only | not]? &lt;media_type&gt; [ and &lt;expression&gt; ]*]
+  | &lt;expression&gt; [ and &lt;expression&gt; ]*
+expression: ( &lt;media_feature&gt; [: &lt;value&gt;]? )
+media_type: all | aural | braille | handheld | print |
+  projection | screen | tty | tv | embossed
+media_feature: width | min-width | max-width
+  | height | min-height | max-height
+  | device-width | min-device-width | max-device-width
+  | device-height | min-device-height | max-device-height
+  | aspect-ratio | min-aspect-ratio | max-aspect-ratio
+  | device-aspect-ratio | min-device-aspect-ratio | max-device-aspect-ratio
+  | color | min-color | max-color
+  | color-index | min-color-index | max-color-index
+  | monochrome | min-monochrome | max-monochrome
+  | resolution | min-resolution | max-resolution
+  | scan | grid</code></pre>
+<p>_Media queries_ são _case insensitive_. _Media queries_ envolvidas em _media types_ desconhecidos serão sempre falsas.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Parenteses são obrigatórios em volta de expressões; a falta deles é um erro.</blockquote>
+<h3>Características de mídia</h3>
+<p>A maioria das _media features_ podem ter prefixo &quot;min-&quot; ou &quot;max-&quot; para expressar as restrições &quot;maior ou igual&quot; ou &quot;menor ou igual&quot;. Isto evita o uso dos símbolos &quot;&lt;&quot; e &quot;&gt;&quot; , que entrem em conflito com HTML e XML. Se você usar uma _media feature_ sem especificar um valor, a expressão retorna verdadeiro, se o valor da _feature_ for diferente de zero.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Se uma media feature não se aplicar ao dispositivo onde o navegador esta sendo executado, as expressões que envolvem essa media feature são sempre falsas. Por exemplo, consultar um aspecto de um dispositivo sonoro, sempre resulta em falso.</blockquote>
+<h4>cor</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;color&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Indica o número de bits por componente de cor no dispositivo de saída. Se o dispositivo não é um dispositivo de cor, o valor é zero.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Se os componentes de cor têm diferentes números de bits por componente de cor, o menor valor é utilizado. Por exemplo, se o display usa 5 bits para azul e vermelho e 6 bits para verde, então o dispositivo considera 5 bits por componente de cor. Se o dispositivo usar cores indexadas, o menor número de bits por componente de cor na tabela de cores é usado.</blockquote>
+<h5>Exemplos</h5>
+<p>Aplicar uma folha de estilo a todos dispositivos:</p>
+<pre><code>@media all and (color) { ... }</code></pre>
+<p>Aplicar uma folha de estilo a todos dispositivos com no mínimo 4 bits de color componente:</p>
+<pre><code>@media all and (min-color: 4) { ... }</code></pre>
+<h4>color-index</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> Sim</p>
+<p>Indica o número de entradas na tabela de consulta de cores para o dispositivo de saída.</p>
+<h5>Exemplos</h5>
+<p>Para indicar que uma folha de estilo deve ser aplicada para todos os dispositivos que usam cores indexadas, você pode fazer:</p>
+<pre><code>@media all and (color-index) { ... }</code></pre>
+<p>Para aplicar uma folha de estilo em um dispositivo com cores indexadas menor que 256 cores:</p>
+<pre><code>&lt;link
+  rel="stylesheet"
+  media="all and (min-color-index: 256)"
+  href="http://foo.bar.com/stylesheet.css" /&gt;</code></pre>
+<h4>aspect-ratio</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;ratio&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code>, <code>Media/Tactile</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Descreve o aspecto da relação da área do display do dispositivo de saída. Este valor consiste de dois inteiros positivos separados por um caractere barra (&quot;/&quot;). Isto representa a relação entre pixels horizontais (primeiro termo) para pixels verticais (segundo termo).</p>
+<h5>Exemplo</h5>
+<p>A seguir selecionamos uma folha de estilo especial para usarmos quando a área do display é pelo menos mais larga do que alta.</p>
+<pre><code>@media screen and (min-aspect-ratio: 1/1) { ... }</code></pre>
+<p>Isto seleciona o estilo quando a relação de aspecto seja 1:1 ou maior. Em outras palavras, estes estilos serão aplicados apenas quando a área de visualização for quadrada ou paisagem.</p>
+<h4>device-aspect-ratio</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;ratio&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code>, <code>Media/Tactile</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Descreve a relação de aspecto do dispositivo de saída. Este valor consiste de dois inteiros positivos separados pelo carácter barra (&quot;/&quot;). Isto representa a relação de pixels horizontais (primeiro termo) por pixels verticais (segundo termo).</p>
+<h5>Exemplo</h5>
+<p>A seguir, selecionamos uma folha de estilo especial para usar em telas widescreen.</p>
+<pre><code>@media screen and (device-aspect-ratio: 16/9), screen and (device-aspect-ratio: 16/10) { ... }</code></pre>
+<p>Isso seleciona o estilo quando a relação de aspecto é 16:9 ou 16:10.</p>
+<h4>device-height</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;length&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code>, <code>Media/Tactile</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Descreve a altura do dispositivo de saída( ou seja, toda a tela ou página, em vez de apenas a área de renderização, tal como a janela do documento).</p>
+<h5>Exemplo</h5>
+<p>Para aplicar uma folha de estilo a um documento quando exibido em uma tela menor que 800 pixels de altura, você pode usar isso:</p>
+<pre><code>&lt;link rel="stylesheet" media="screen and (max-device-height: 799px)" /&gt;</code></pre>
+<h4>device-width</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;length&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code>, <code>Media/Tactile</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Descreve a largura do dispositivo e saída (ou seja, toda a tela ou página, em vez de apenas a área de renderização, tal como a janela do documento).</p>
+<h5>Exemplo</h5>
+<p>Para aplicar uma folha de estilo a um documento quando exibido em uma tela menor que 800px de largura, você pode usar isso:</p>
+<pre><code>&lt;link rel="stylesheet" media="screen and (max-device-width: 799px)" /&gt;</code></pre>
+<h4>grid</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> todas <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Determina se o dispositivo de saída é um dispositivo grade ou um dispositivo bitmap. Se o dispositivo é baseado em grade(tal como um terminal TTY ou uma tela de telefone com apenas um tipo de letra), o valor é 1. De outro modo é zero.</p>
+<h5>Exemplo</h5>
+<p>Para aplicar um estilo a dispositivos postáteis com 15-carácteres ou uma tela mais estreita:</p>
+<pre><code>@media handheld and (grid) and (max-width: 15em) { ... }</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>A unidade &quot;em&quot; tem um significado especial para dispositivos de grade, uma vez que a exata largura de um &quot;em&quot; não pode ser determinada, 1em é assumido para ser a largura de uma célula da grade horizontalmente, e a altura de uma célula verticalmente.</blockquote>
+<h4>height</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;length&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code>, <code>Media/Tactile</code> <strong>Aceita prefixos min/max:</strong> yes</p>
+<p>A característica <code>height</code> descreve a altura da superfície de renderização do dispositivo de saída (tal como a altura do viewport ou da caixa de página em uma impressora).</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Como o usuário redimensiona a janela, o Firefox muda as folhas de estilo como apropriado, com base nas media queries, usando as media features <code>width</code> e <code>height</code>.</blockquote>
+<h4>monochrome</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Indica o número de bits por pixel em um dispositivo monocromático (greyscale). Se o dispositivo não for monocromático, o valor é 0.</p>
+<h5>Exemplos</h5>
+<p>Para aplicar uma folha de estilo em todos os dispositivos monocromáticos:</p>
+<pre><code>@media all and (monochrome) { ... }</code></pre>
+<p>Para aplicar uma folha de estilo em dispositivos monocromáticos com pelo menos 8 bits por pixel:</p>
+<pre><code>@media all and (min-monochrome: 8) { ... }</code></pre>
+<h4>orientation</h4>
+<p><strong>Valor:</strong> <code>landscape</code> | <code>portrait</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Indica se o _viewport_ é modo _landscape_ (o visor é mais largo do que mais alto) ou _portrait_ (o visor é mais alto do que mais largo).</p>
+<h5>Exemplo</h5>
+<p>Para aplicar a folha de estilo apenas em orientação _portrait_:</p>
+<pre><code>@media all and (orientation: portrait) { ... }</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Este valor não corresponde com a orientação real do dispositivo. Abrindo o teclado virtual na maioria dos dispositivos na orientação retrato fará com que o viewport torne-se mais largo do que alto, fazendo assim que o navegador use estilos de paisagem em vez de retrato.</blockquote>
+<h4>resolution</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;resolution&amp;gt;</code> <strong>Mídia:</strong> <code>bitmap</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Indica a resolução (densidade de pixel) da saída do dispositivo. A resolução pode ser especificada em pontos por inch(dpi) ou pontos por centímetro(dpcm).</p>
+<h5>Exemplos</h5>
+<p>Para aplicar a folha de estilo em dispositivos com resolução de pelo menos 300 pontos por inch:</p>
+<pre><code>@media print and (min-resolution: 300dpi) { ... }</code></pre>
+<p>Para substituir a antiga sintaxe (min-device-pixel-ratio: 2):</p>
+<pre><code>@media screen and (min-resolution: 2dppx) { ... }</code></pre>
+<h4>scan</h4>
+<p><strong>Valor:</strong> <code>progressive</code> | <code>interlace</code> <strong>Mídia:</strong> <code>Media/TV</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Descreve o processo de digitalização de dispositivos saída de televisão.</p>
+<h5>Exemplo</h5>
+<p>Para aplicar uma folha de estilo apenas para televisores de varredura progressiva:</p>
+<pre><code>@media tv and (scan: progressive) { ... }</code></pre>
+<h4>width</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;length&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code>, <code>Media/Tactile</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>A _media feature_ <code>width</code> descreve a largura da superficie de renderização do dispositivo de saída (tal como a largura da janela do documento, ou a largura da caixa de página em uma impressora).</p>
+<p><strong>Nota:</strong> Como o usuário redimensiona a janela, o Firefox muda as folhas de estilos como apropriado baseado em _media queries_ usando media features <code>width</code> e <code>height</code>.</p>
+<h5>Exemplos</h5>
+<p>Se você quiser especificar uma folha de estilo para dispositivos portáteis, ou dispositivos screen com uma largura maior que 20em, você pode usar essa _query_:</p>
+<pre><code>@media handheld and (min-width: 20em), screen and (min-width: 20em) { ... }</code></pre>
+<p>Essa _media query_ especifica uma folha de estilo que aplica-se para mídias impressas maiores que 8.5 inches.</p>
+<pre><code>&lt;link
+  rel="stylesheet"
+  media="print and (min-width: 8.5in)"
+  href="http://foo.com/mystyle.css" /&gt;</code></pre>
+<p>Essa _query_ especifica uma folha de estilo que é usada quano o viewport está entre 500 e 800 pixels de largura:</p>
+<pre><code>@media screen and (min-width: 500px) and (max-width: 800px) { ... }</code></pre>
+<h3>Especificação da Mozilla para mídias características</h3>
+<p>Mozilla oferece várias _media features_ para específicos _Gecko_ . Algumas dessas podem ser sugeridas como _media features_ oficiais.</p>
+<h4>-moz-images-in-menus</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se o dispositivo permite aparecer imagens nos menus, o valor é 1; caso contrário, o valor é 0. Isto corresponde ao <code>:-moz-system-metric(images-in-menus)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-mac-graphite-theme</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong>no</p>
+<p>Se o usuário tenha configurado seu dispositivo para usar a aparência _&quot;Graphite&quot;_ no _Mac OS X_, o valor é 1. Se o usuário está usando a aparência padrão _blue_, ou não está num _Mac OS X_, o valor é 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(mac-graphite-theme)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-maemo-classic</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se o usuário está usando _Maemo_ com o tema original, o valor é 1; Se está usando o mais novo tema _Fremantle_, o valor é 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(maemo-classic)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-device-pixel-ratio</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;number&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> sim</p>
+<p>Dar o número de pixels do dispositivo por pixels do CSS.</p>
+<p><strong>Não use este recurso.</strong></p>
+<p>Em vez disso, use o recurso _<code>resolution</code>_ com a unidade <code>dppx</code>.</p>
+<p><code>-moz-device-pixel-ratio</code> pode ser usada para compatibilidade com Firefox mais velho que a versão 16 e <code>-webkit-device-pixel-ratio</code> com navegadores baseados no WebKit que não suportam <code>dppx</code>.</p>
+<p>Exemplo:</p>
+<pre><code>@media (-webkit-min-device-pixel-ratio: 2), /* Navegadores baseados no Webkit */
+       (min--moz-device-pixel-ratio: 2),    /* Navegadores mais antigos do Firefox (antes do Firefox 16) */
+       (min-resolution: 2dppx),             /* Forma padrão */
+       (min-resolution: 192dpi)             /* dppx fallback */</code></pre>
+<p>Veja este artigo <a href="https://www.w3.org/blog/CSS/2012/06/14/unprefix-webkit-device-pixel-ratio/" target="_blank" rel="noopener">CSSWG</a> para ccompatibilidade de boas práticas em relação a _<code>resolution</code>_ e _<code>dppx</code>_.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Esta _media feature_ é também implementada pelo Webkit e pelo [IE 11 para Windows Phone 8.1](&lt;https://msdn.microsoft.com/en-us/library/ie/dn760733(v=vs.85).aspx&gt;)como -webkit-device-pixel-ratio. Os prefixos min e max implementados pelo Gecko são nomeados min--moz-device-pixel-ratio e max--moz-device-pixel-ratio; mas os mesmos prefixos implementados pelo Webkit são chamados -webkit-min-device-pixel-ratio e -webkit-max-device-pixel-ratio.</blockquote>
+<h4>-moz-os-version</h4>
+<p><strong>Valor:</strong> <code>windows-xp</code> | <code>windows-vista</code> | <code>windows-win7</code> | <code>windows-win8</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Indica qual versão do sistema operacional está sendo usado atualmente. Atualmente apenas implementada no Windows. Possíveis valores são:</p>
+<ul>
+<li><code>windows-xp</code></li>
+<li><code>windows-vista</code></li>
+<li><code>windows-win7</code></li>
+<li><code>windows-win8</code></li>
+</ul>
+<p>Isto é fornecido pelas _skins das aplicações_ e outros códigos do chrome para serem capazes de se adaptar para funcionar bem com a versão atual do sistema operacional.</p>
+<h4>-moz-scrollbar-end-backward</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se a interface do usuário do dispositivo exibe uma seta para trás no final da barra de rolagem, o valor é 1. Caso contrário, é 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(scrollbar-end-backward)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-scrollbar-end-forward</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se a interface do usuário do dispositivo a forward arrow button at the end of scrollbars, this is 1. Otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(scrollbar-end-forward)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-scrollbar-start-backward</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se a interface do usuário do dispositivo a backward arrow button at the beginning of scrollbars, this is 1. Otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(scrollbar-start-backward)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-scrollbar-start-forward</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se a interface do usuário do dispositivo a forward arrow button at the beginning of scrollbars, this is 1. Otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(scrollbar-start-forward)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-scrollbar-thumb-proportional</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Se a interface do usuário do dispositivo the thumb of scrollbars proportionally (that is, sized based on the percentage of the document that is visible), this is 1. Otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(scrollbar-thumb-proportional)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-touch-enabled</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>If the device supports touch events (for a touch screen), this is 1. Otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(touch-enabled)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h5>Exemplo</h5>
+<p>You might use this to render your buttons slightly larger, for example, if the user is on a touch-screen device, to make them more finger-friendly.</p>
+<h4>-moz-windows-classic</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>If the user is using Windows unthemed (in classic mode instead of using uxtheme), this is 1; otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(windows-classic)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-windows-compositor</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>If the user is using Windows with the DWM compositor, this is 1; otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(windows-compositor)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-windows-default-theme</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>If the user is currently using one of the default Windows themes (Luna, Royale, Zune, or Aero (including Vista Basic, Vista Advanced, and Aero Glass), this is 1. Otherwise it&#x27;s 0.</p>
+<p>Isto corresponde ao <code>:-moz-system-metric(windows-default-theme)</code> CSS <a href="../css/reference-selectors-pseudo-classes.html">pseudo-class</a>.</p>
+<h4>-moz-windows-glass</h4>
+<p><strong>Valor:</strong> <code>&amp;lt;integer&amp;gt;</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>If the user is using Windows Glass theme, this is 1; otherwise it&#x27;s 0. Note that this only exists for Windows 7 and earlier.</p>
+<h4>-moz-windows-theme</h4>
+<p><strong>Valor:</strong> <code>aero</code> | <code>luna-blue</code> | <code>luna-olive</code> | <code>luna-silver</code> | <code>royale</code> | <code>generic</code> | <code>zune</code> <strong>Mídia:</strong> <code>Media/Visual</code> <strong>Aceita prefixos min/max:</strong> não</p>
+<p>Indicates which Windows theme is currently being used. Only available on Windows. Possible values are:</p>
+<ul>
+<li><code>aero</code></li>
+<li><code>luna-blue</code></li>
+<li><code>luna-olive</code></li>
+<li><code>luna-silver</code></li>
+<li><code>royale</code></li>
+<li><code>generic</code></li>
+<li><code>zune</code></li>
+</ul>
+<p>Isto é previsto para _skins_ de aplicativo e outro código de aplicações de chrome a ser capaz de se adaptar a funcionar bem com o actual tema do Windows.</p>
+<h3>See also</h3>
+<ul>
+<li><a href="https://www.w3.org/TR/css3-mediaqueries/" target="_blank" rel="noopener">CSS 3 media query specification</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS/@media" target="_blank" rel="noopener">Media types</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS/CSS_media_queries/Testing_media_queries" target="_blank" rel="noopener">Using media queries from code</a></li>
+<li><a href="http://i-skool.co.uk/mobile-development/web-design-for-mobiles-and-tablets-viewport-sizes/" target="_blank" rel="noopener">List of mobile and tablet viewport sizes with pixel ratios and physical sizes</a></li>
+<li><a href="https://davidwalsh.name/animate-media-queries" target="_blank" rel="noopener">CSS Animations Between Media Queries</a> by David Walsh</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

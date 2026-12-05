@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.matchAll()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.matchAll()</h1><div class="lic"><p>O método <code>matchAll()</code> retorna um iterador de todos os resultados correspondentes a uma string em relação a uma <a href="../javascript/guide-regular_expressions.html">expressão regular</a>, incluindo <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences" target="_blank" rel="noopener">grupos de captura</a>.</p>
+<pre><code>const regexp = /t(e)(st(\d?))/g;
+const str = "test1test2";
+
+const array = [...str.matchAll(regexp)];
+
+console.log(array[0]);
+// Expected output: Array ["test1", "e", "st1", "1"]
+
+console.log(array[1]);
+// Expected output: Array ["test2", "e", "st2", "2"]</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>str.matchAll(regexp)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>regexp</code> — Um objeto de expressão regular.</li>
+</ul>
+<p>Se um objeto _<code>obj</code>_ não-RegExp for passado, ele será convertido implicitamente em um <code>RegExp</code> usando <code>new RegExp(obj)</code>.</p>
+<p>O objeto <code>RegExp</code> deve ter o sinalizador (flag) <code>/g</code>, caso contrário, um <code>TypeError</code> será retornado.</p>
+<h4>Valor retornado</h4>
+<p>Um <a href="../javascript/guide-iterators_and_generators.html">iterador</a> (que não é um iterável reinicializável).</p>
+<h3>Exemplos</h3>
+<h4>Regexp.exec() e matchAll()</h4>
+<p>Antes da adição do <code>matchAll()</code> ao JavaScript, era possível usar chamadas <a href="../javascript/reference-global_objects-regexp-exec.html">regexp.exec</a> (e regexes com a sinalização (flag) <code>/g</code>) em um loop para obter todas as correspondências:</p>
+<pre><code>const regexp = RegExp("foo[a-z]*", "g");
+const str = "table football, foosball";
+let match;
+
+while ((match = regexp.exec(str)) !== null) {
+  console.log(
+    `Encontrou ${match[0]} início=${match.index} fim=${regexp.lastIndex}.`,
+  );
+  // retorna "Encontrou football início=6 fim=14."
+  // retorna "Encontou foosball início=16 fim=24."
+}</code></pre>
+<p>Com o <code>matchAll()</code> disponível, você pode evitar o loop <code>while</code> e executar com <code>g</code>.</p>
+<p>Em vez disso, usando o <code>matchAll()</code>, você obtém um iterador para usar com o mais conveniente <code>for...of</code>, <code>array spread</code> ou construções <code>Array.from()</code>:</p>
+<pre><code>const regexp = RegExp("foo[a-z]*", "g");
+const str = "table football, foosball";
+const matches = str.matchAll(regexp);
+
+for (const match of matches) {
+  console.log(
+    `Encontrou ${match[0]} início=${match.index} fim=${
+      match.index + match[0].length
+    }.`,
+  );
+}
+// retorna "Encontrou football início=6 fim=14."
+// retorna "Encontrou foosball início=16 fim=24."
+
+// O iterador de correspondências se esgota após a iterção for..of
+// Chame matchAll novamente para criar um novo iterador
+Array.from(str.matchAll(regexp), (m) =&gt; m[0]);
+// Array [ "football", "foosball" ]</code></pre>
+<p><code>matchAll()</code> retornará uma exceção se o sinalizador (flag) <code>g</code> estiver ausente.</p>
+<pre><code>const regexp = RegExp("[a-c]", "");
+const str = "abc";
+str.matchAll(regexp);
+// retorna TypeError</code></pre>
+<p><code>matchAll()</code> cria internamente um clone da <code>regexp</code> - portanto, ao contrário de <code>regexp.exec()</code>, o <code>lastIndex</code> não muda conforme a string é verificada.</p>
+<pre><code>const regexp = RegExp("[a-c]", "g");
+regexp.lastIndex = 1;
+const str = "abc";
+Array.from(str.matchAll(regexp), (m) =&gt; `${regexp.lastIndex} ${m[0]}`);
+// Array [ "1 b", "1 c" ]</code></pre>
+<h4>Melhor acesso para capturar grupos (do que String.prototype.match())</h4>
+<p>Outra razão convincente para usar <code>matchAll()</code> é o acesso aprimorado para capturar grupos.</p>
+<p>Os grupos de captura são ignorados ao usar <code>match()</code> com o sinalizador global <code>/g</code>:</p>
+<pre><code>let regexp = /t(e)(st(\d?))/g;
+let str = "test1test2";
+
+str.match(regexp);
+// Array ['test1', 'test2']</code></pre>
+<p>Usando o <code>matchAll()</code>, você pode acessar os grupos de captura facilmente:</p>
+<pre><code>let array = [...str.matchAll(regexp)];
+
+array[0];
+// ['test1', 'e', 'st1', '1', index: 0, input: 'test1test2', length: 4]
+array[1];
+// ['test2', 'e', 'st2', '2', index: 5, input: 'test1test2', length: 4]</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>String.prototype.match()</code></li>
+<li><a href="../javascript/guide-regular_expressions.html">Using regular expressions in JavaScript</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences" target="_blank" rel="noopener">Capturing groups</a></li>
+<li><code>RegExp</code></li>
+<li><code>RegExp.prototype.exec()</code></li>
+<li><code>RegExp.prototype.test()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais São Alguns Estados ARIA Comuns Usados em Elementos de Controle Personalizados?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding aria expanded aria live and common aria states <span class="mut">(633 de 1406)</span></div><h1>Quais São Alguns Estados ARIA Comuns Usados em Elementos de Controle Personalizados?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Quais São Alguns Estados ARIA Comuns Usados em Elementos de Controle Personalizados?</h2>
+<p>Elementos de controle de formulário semânticos como <code>input</code>, <code>select</code>, <code>textarea</code>, <code>button</code> e <code>fieldset</code> possuem estados incorporados que são transmitidos para tecnologias assistivas.</p>
+<p>Por exemplo, você pode usar o atributo <code>disabled</code> para desabilitar um botão ou o atributo <code>checked</code> para indicar que uma caixa de seleção está marcada.</p>
+<p>Mas se você estiver criando um elemento de controle personalizado, precisa usar atributos ARIA para transmitir o estado do controle às tecnologias assistivas.</p>
+<p>Nesta lição, discutiremos alguns estados ARIA comuns que você pode usar em elementos de controle personalizados.</p>
+<h3>O estado <code>aria-selected</code></h3>
+<p>O primeiro estado ARIA que discutiremos é <code>aria-selected</code>. Este estado é usado para indicar que um elemento está selecionado. Você pode usar esse estado em controles personalizados como uma interface com abas, uma listbox ou uma grid.</p>
+<p>Aqui está um exemplo de como você pode usar <code>aria-selected</code> em um controle de abas personalizado:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;div role="tablist"&gt;
+  &lt;button role="tab" aria-selected="true"&gt;Tab 1&lt;/button&gt;
+  &lt;button role="tab" aria-selected="false"&gt;Tab 2&lt;/button&gt;
+  &lt;button role="tab" aria-selected="false"&gt;Tab 3&lt;/button&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>[role="tablist"] {
+  display: flex;
+  border-bottom: 2px solid #ddd;
+  gap: 0.25rem;
+  font-family: system-ui, sans-serif;
+}
+
+[role="tab"] {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #444;
+  border-radius: 4px 4px 0 0;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+[role="tab"]:hover {
+  background-color: #f3f3f3;
+}
+
+[role="tab"][aria-selected="true"] {
+  background-color: #fff;
+  color: #0078d4;
+  border: 2px solid #0078d4;
+  border-bottom: 2px solid #fff; 
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+[role="tab"]:focus {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}</code></pre>
+<pre><code>document.addEventListener("click", (event) =&gt; {
+  const clickedTab = event.target.closest('[role="tab"]');
+  if (!clickedTab) return;
+
+  const tablist = clickedTab.closest('[role="tablist"]');
+  const tabs = tablist.querySelectorAll('[role="tab"]');
+
+  tabs.forEach((tab) =&gt; {
+    const isSelected = tab === clickedTab;
+    tab.setAttribute("aria-selected", isSelected);
+    tab.tabIndex = isSelected ? 0 : -1;
+  });
+});
+
+document.addEventListener("keydown", (event) =&gt; {
+  const activeTab = document.activeElement;
+  if (activeTab.getAttribute("role") !== "tab") return;
+
+  const tablist = activeTab.closest('[role="tablist"]');
+  const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  const index = tabs.indexOf(activeTab);
+
+  let newIndex = index;
+  if (event.key === "ArrowRight") newIndex = (index + 1) % tabs.length;
+  if (event.key === "ArrowLeft") newIndex = (index - 1 + tabs.length) % tabs.length;
+
+  if (newIndex !== index) {
+    tabs[newIndex].focus();
+    tabs[newIndex].click();
+  }
+});</code></pre>
+<p>As abas são usadas para exibir múltiplos painéis de conteúdo em um espaço limitado. O estado <code>aria-selected</code> é usado para indicar qual aba está atualmente selecionada.</p>
+<p>Quando o usuário seleciona uma aba, o estado <code>aria-selected</code> da aba selecionada é definido como <code>true</code> e o estado <code>aria-selected</code> das outras abas é definido como <code>false</code>.</p>
+<h3>O estado <code>aria-disabled</code></h3>
+<p>Outro estado ARIA comum é <code>aria-disabled</code>. Este estado é usado para indicar que um elemento está desabilitado apenas para pessoas que utilizam tecnologias assistivas, como leitores de tela. É importante notar que <code>aria-disabled</code> na verdade não desabilita o elemento. Cabe a você, o desenvolvedor, fazer com que pareça e funcione como um elemento desabilitado. Este atributo também é comumente usado em elementos HTML nativos no lugar do atributo <code>disabled</code>. Qual você escolher dependerá do contexto em que o botão está sendo usado.</p>
+<p>Aqui está um exemplo de como você pode usar <code>aria-disabled</code> em um botão de edição personalizado:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;div role="button" tabindex="-1" aria-disabled="true"&gt;Edit&lt;/div&gt;</code></pre>
+<pre><code>[role="button"] {
+  display: inline-block;
+  background-color: #0078d4;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+}
+
+[role="button"]:not([aria-disabled="true"]):hover {
+  background-color: #005fa3;
+}
+
+[role="button"]:not([aria-disabled="true"]):focus {
+  outline: 2px solid #005fa3;
+  outline-offset: 2px;
+}
+
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+[role="button"][aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+  background-color: #b0b0b0;
+  color: #f2f2f2;
+}</code></pre>
+<p>O atributo <code>aria-disabled</code> é usado para informar aos usuários de leitores de tela que o botão de edição está desativado e não pode ser interagido. Novamente, isso não desativa realmente o botão. Ao usar <code>aria-disabled</code>, você precisará aplicar estilos e JavaScript para fazer com que o controle pareça e se comporte como um botão desabilitado.</p>
+<p>Na maioria dos casos, você provavelmente usará o elemento nativo button, mas há casos em que pode ser necessário usar um controle personalizado. Portanto, é essencial saber como transmitir o estado do controle para tecnologias assistivas.</p>
+<h3>O estado <code>aria-haspopup</code></h3>
+<p>O próximo estado ARIA que discutiremos é <code>aria-haspopup</code>. Este estado é usado para indicar que um elemento interativo acionará um elemento popup quando ativado. Você só pode usar o atributo <code>aria-haspopup</code> quando o popup tiver um dos seguintes papéis: <code>menu</code>, <code>listbox</code>, <code>tree</code>, <code>grid</code> e <code>dialog</code>. O valor de <code>aria-haspopup</code> deve ser um destes papéis ou <code>true</code>, que por padrão é o papel <code>menu</code>.</p>
+<p>Aqui está um exemplo de um menu de editor de arquivos que usa <code>aria-haspopup</code>:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;button id="menubutton" aria-haspopup="menu" aria-controls="filemenu" aria-expanded="false"&gt;File&lt;/button&gt;
+&lt;ul id="filemenu" role="menu" aria-labelledby="menubutton" hidden&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;Open&lt;/li&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;New&lt;/li&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;Save&lt;/li&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;Delete&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+<pre><code>#menubutton {
+  background-color: #0078d4;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  position: relative;
+}
+
+#menubutton:hover,
+#menubutton:focus {
+  background-color: #005ea2;
+  outline: none;
+}
+
+#filemenu {
+  list-style: none;
+  padding: 4px 0;
+  margin: 4px 0 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #fff;
+  width: 160px;
+  position: absolute;
+  z-index: 1000;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+#filemenu[hidden] {
+  display: none;
+}
+
+#filemenu [role="menuitem"] {
+  display: block;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+#filemenu [role="menuitem"]:hover,
+#filemenu [role="menuitem"]:focus {
+  background-color: #e5f1fb;
+  outline: none;
+}
+
+#filemenu [role="menuitem"]:focus-visible {
+  box-shadow: inset 0 0 0 2px #0078d4;
+}</code></pre>
+<p>O estado <code>aria-haspopup</code> é usado para indicar que o botão do menu <code>File</code> abrirá um menu popup quando ativado. Usuários de leitor de tela podem ouvir esta informação adicional quando navegarem até o botão.</p>
+<p>Você precisará usar JavaScript para mostrar e esconder o menu popup e para implementar o suporte adequado ao teclado para interagir com o menu. Além disso, observe que o papel ARIA <code>menu</code> se refere a um tipo muito específico de menu. Geralmente se refere a uma lista de ações que o usuário pode invocar, semelhante a um menu em uma aplicação desktop. Não inclui usos mais comuns do que normalmente nos referimos como &quot;menus&quot;, como menus de navegação. Na prática, a maioria dos &quot;menus&quot; que você cria na web não serão menus ARIA e você não usará <code>aria-haspopup</code> com eles.</p>
+<h3>O estado <code>aria-required</code></h3>
+<p>O próximo estado ARIA que discutiremos é <code>aria-required</code>. O atributo <code>aria-required</code> é usado para indicar que um campo precisa ser preenchido antes que o formulário seja enviado.</p>
+<p>Aqui está um exemplo de como trabalhar com o atributo <code>aria-required</code> para um controle de formulário personalizado.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;div id="name-label"&gt;Full Name*&lt;/div&gt;
+&lt;div role="textbox" contenteditable aria-labelledby="name-label" aria-required="true" id="name"&gt;&lt;/div&gt;</code></pre>
+<pre><code>#name-label {
+  font-family: system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: #333;
+}
+
+[role="textbox"] {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #ccc;
+  border-radius: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  color: #222;
+  background-color: #fff;
+  line-height: 1.4;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+[role="textbox"]:hover {
+  border-color: #999;
+}
+
+[role="textbox"]:focus {
+  outline: none;
+  border-color: #0078d4;
+  box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.25);
+}
+
+[role="textbox"]:empty::before {
+  content: attr(data-placeholder);
+  color: #aaa;
+  pointer-events: none;
+}
+
+[role="textbox"][aria-required="true"] {
+  border-left: 3px solid #e81123;
+  padding-left: calc(0.75rem - 3px);
+}</code></pre>
+<p>Precisamos usar o atributo <code>contenteditable</code> para que os usuários possam digitar sua entrada. Também estamos usando o atributo <code>aria-required</code> definido como <code>true</code> para indicar que este controle de formulário personalizado é obrigatório.</p>
+<p>Para fazer o controle do formulário parecer um controle de formulário normal, você precisaria adicionar CSS. Você também precisaria adicionar JavaScript para evitar que o formulário seja enviado sem conteúdo.</p>
+<p>Se o rótulo já contém a palavra <code>required</code>, então você deve omitir o atributo <code>aria-required</code>. Isso garante que os leitores de tela anunciem a palavra necessária apenas uma vez.</p>
+<p>Na maioria dos casos, você provavelmente usará os elementos nativos <code>label</code> e <code>form</code> com o atributo <code>required</code>. Mas se você precisar criar um controle de formulário personalizado, então é importante adicionar o atributo <code>aria-required</code> quando necessário.</p>
+<p>Além disso, o atributo <code>aria-required</code> também pode ser usado em inputs nativos de formulário, como os elementos <code>input</code>, <code>textarea</code> e <code>select</code>. Isso é frequentemente preferido ao atributo nativo required, já que o atributo required pode ter potenciais problemas de usabilidade e acessibilidade, particularmente com o tratamento de erros padrão fornecido pelo navegador. No final, você precisará testar para determinar qual atributo é melhor para a sua situação.</p>
+<h3>O estado <code>aria-checked</code></h3>
+<p>O último estado ARIA que discutiremos é <code>aria-checked</code>. Este atributo é usado para indicar se um elemento está no estado checked. É mais comumente usado ao criar caixas de seleção personalizadas, botões de opção, interruptores e caixas de lista.</p>
+<p>Aqui está um exemplo de como você pode usar <code>aria-checked</code> em um controle de caixa de seleção personalizado:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;div role="checkbox" aria-checked="true" tabindex="0"&gt;Checkbox&lt;/div&gt;</code></pre>
+<pre><code>[role="checkbox"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+  user-select: none;
+  color: #222;
+}
+
+[role="checkbox"]::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #666;
+  border-radius: 4px;
+  background-color: #fff;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+[role="checkbox"]:hover::before {
+  border-color: #0078d4;
+}
+
+[role="checkbox"]:focus::before {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}
+
+[role="checkbox"][aria-checked="true"]::before {
+  background-color: #0078d4;
+  border-color: #0078d4;
+  background-image: url("data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'&gt;&lt;path fill='white' d='M5.2 10.4L2 7.2l1.1-1.1 2.1 2.1L10.9 2.5 12 3.6z'/&gt;&lt;/svg&gt;");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+[role="checkbox"][aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}</code></pre>
+<p>Elementos nativos de checkbox possuem um estado <code>checked</code> embutido que é transmitido para tecnologias assistivas. Mas se você estiver criando um controle de caixa de seleção personalizado, será necessário usar o atributo <code>aria-checked</code> para indicar seu estado.</p>
+<p>Quando o usuário interage com o controle de caixa de seleção personalizada, você precisará usar o estado <code>aria-checked</code> para refletir o novo estado da caixa de seleção. Quando a caixa de seleção está marcada, o atributo <code>aria-checked</code> é definido como <code>true</code>. Quando não está marcado, é definido como <code>false</code>.</p>
+<h3>Resumo</h3>
+<p>Elementos nativos normalmente têm melhor suporte e recursos de acessibilidade integrados.</p>
+<p>No entanto, se você precisar criar controles personalizados, usar atributos ARIA é essencial para transmitir o estado desses controles para tecnologias assistivas de forma eficaz.</p>
+<p>Como sempre, teste seu trabalho para garantir que os atributos ARIA sejam aplicados corretamente e que o controle personalizado funcione de uma maneira que seja acessível e fácil de usar.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/004-what-are-some-common-aria-states-used-on-custom-control-elem.md">
+<fieldset class="q"><legend>1.</legend><p>Qual estado ARIA você usaria para indicar que uma aba está atualmente selecionada?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>aria-disabled</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>aria-selected</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>aria-haspopup</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>aria-checked</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>No contexto de controles personalizados, qual estado ARIA é usado para indicar que um elemento está atualmente desabilitado?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>aria-checked</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>aria-disabled</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>aria-selected</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>aria-haspopup</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Quando você quer indicar que um item de menu possui um submenu, qual estado ARIA deve ser usado?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>aria-checked</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>aria-disabled</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>aria-haspopup</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>aria-selected</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-aria-expanded-aria-live-and-common-aria-states/what-are-some-common-aria-states-used-on-custom-control-elements" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/003-what-is-the-aria-live-attribute.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/004-what-are-some-common-aria-states-used-on-custom-control-elem.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/004-what-are-some-common-aria-states-used-on-custom-control-elem.md" data-next="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/005-what-is-the-aria-controls-attribute.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

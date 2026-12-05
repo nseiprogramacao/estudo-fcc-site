@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é DNS e Como Ele Funciona em um Nível Alto?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding how http dns tcpip work <span class="mut">(33 de 112)</span></div><h1>O que é DNS e Como Ele Funciona em um Nível Alto?</h1><div class="lic"><p>Quando você visita um site, a primeira coisa que faz é digitar um endereço web no seu navegador.</p>
+<p>Por exemplo, para acessar o freeCodeCamp, você deve digitar <code>freecodecamp.org</code> na barra de endereços do seu navegador.</p>
+<p>Isto é conhecido como um nome de domínio. É um identificador exclusivo legível por humanos para esse recurso na internet.</p>
+<p>Nomes de domínio estão muito relacionados ao conceito de DNS, que é o tema principal desta lição. Vamos começar falando um pouco sobre a hierarquia de nomes de domínio, para que você possa entender como um DNS funciona nos bastidores.</p>
+<p>A hierarquia do nome de domínio é lida da direita para a esquerda, movendo-se da categoria mais geral para a mais específica.</p>
+<p>A estrutura principal de um nome de domínio é, da direita para a esquerda:</p>
+<ul>
+<li><strong>Domínio de Nível Superior (TLD):</strong> o último segmento do nome de domínio, localizado à direita. No caso de <code>freecodecamp.org</code>, isso seria <code>.org</code>. Outros exemplos incluem <code>.com</code> e <code>.edu</code>.</li>
+<li><strong>Domínio de Segundo Nível (SLD):</strong> o nome registrado pela pessoa ou organização. Esse seria <code>freecodecamp</code> em <code>freecodecamp.org</code>. Isso é o que você geralmente percebe primeiro quando vê um endereço web.</li>
+<li><strong>Domínio de Terceiro Nível (Subdomínio):</strong> usado para identificar uma seção específica do domínio principal. Por exemplo, <code>www</code>, que significa “World Wide Web.” Hoje em dia, servidores web modernos lidam automaticamente com o roteamento de domínios, então você pode acessar um site com ou sem digitar <code>www</code>. Outros exemplos de subdomínios incluem <code>blog.</code>, <code>shop.</code>, <code>support.</code> e <code>api.</code>.</li>
+</ul>
+<p>Nomes de domínio são muito úteis para nós, humanos, porque são fáceis de lembrar e digitar em um navegador. No entanto, como você sabe, computadores trabalham com números. Seu navegador precisa transformar o nome de domínio que você digitou em algo conhecido como um endereço IP para encontrar o site que você está procurando.</p>
+<p>Um <strong>endereço IP</strong> é uma sequência única de números que identifica um computador em uma rede, como a internet.</p>
+<p>Endereços IP são essenciais para permitir que clientes enviem solicitações aos servidores corretos e obtenham as respostas apropriadas. Um exemplo de endereço IPv4 é <code>127.0.0.1</code>. O endereço IP equivalente em um padrão mais recente chamado IPv6 seria <code>0:0:0:0:0:0:0:1</code>.</p>
+<p>Há muito para aprender sobre endereços IP e você pode querer explorá-los com mais profundidade à medida que continuar aprendendo. Mas, por enquanto, você só precisa entender que eles são os endereços numéricos únicos usados para identificar computadores em uma rede.</p>
+<p>A partir dos conceitos de nomes de domínio e endereços IP, agora podemos chegar ao conceito de DNS.</p>
+<p>DNS significa <strong>Domain Name System</strong>. Isso geralmente é referido como a “lista telefônica” da internet.</p>
+<p>O DNS traduz o nome de domínio que você digita no seu navegador para o seu endereço IP correspondente. É um sistema de nomes hierárquico e descentralizado para computadores e dispositivos que estão conectados à internet ou a uma rede específica.</p>
+<p>Quando o usuário digita um nome de domínio no navegador, como <code>freecodecamp.org</code>, o DNS mapeia esse nome para o endereço IP do seu servidor correspondente. Uma vez que o servidor foi identificado, a solicitação do cliente é enviada para o servidor. O servidor processa essa solicitação com base em como foi programado e finalmente envia uma resposta para o cliente. Isso completa o ciclo de solicitação-resposta.</p>
+<p>Tudo isso é possível graças ao DNS que realizou aquela conversão inicial para o endereço IP de destino.</p>
+<p>Vamos mergulhar nos detalhes do processo de resolução de DNS.</p>
+<h3>O Processo de Resolução DNS</h3>
+<ul>
+<li>A resolução de DNS funciona enviando uma consulta através de uma cadeia de servidores DNS.</li>
+<li>Quando você (o usuário) digita um nome de domínio no navegador, o <strong>client</strong> envia uma solicitação para um servidor DNS local. Esse servidor DNS local é conhecido como o <strong>Recursive Resolver</strong>. Geralmente, ele é gerenciado pelo seu provedor de serviços de internet (ISP).</li>
+<li>O Recursive Resolver encaminha essa solicitação para os <strong>Root Servers</strong>. Estes são servidores gerais que não possuem informações diretas sobre endereços IP. Eles funcionam direcionando o Recursive Resolver para um servidor mais específico, especificamente para o Top-Level Domain (TLD) Server do domínio de nível superior da solicitação. Por exemplo, o servidor responsável por todos os domínios <code>.org</code>.</li>
+<li>O Recursive Resolver então consulta o <strong>Servidor de Domínio de Nível Superior (TLD)</strong>. Este servidor retorna o endereço do Servidor de Nomes Autoritativo específico que possui os registros para o domínio solicitado (por exemplo, <code>freecodecamp.org</code>).</li>
+<li>O Recursive Resolver inicia uma consulta final para o correspondente <strong>Authoritative Name Server.</strong> Se o <strong>DNS record</strong> for encontrado, ele é retornado para o Recursive Resolver.</li>
+<li>Quando o Recursive Resolver recebe o Endereço IP, ele o entrega ao cliente, para que você possa começar a navegar no site.</li>
+</ul>
+<p>O Servidor de Nomes Autorizado retorna <strong>Registros DNS</strong>, não apenas endereços IP. Os Registros DNS são entradas de texto estruturadas que contêm informações importantes sobre um domínio, como informações de subdomínio, por quanto tempo a informação deve ser armazenada em cache e informações necessárias para executar o serviço solicitado.</p>
+<p>Para otimizar o processo, o Recursive Resolver armazena em cache temporariamente o DNS Record para acelerar o processo. Dessa forma, você não fará a mesma solicitação repetidamente em um curto período de tempo. Isso torna o processo geral muito mais eficiente.</p>
+<p>Como você pode ver, os Servidores DNS são essenciais porque fornecem a etapa inicial e crítica de traduzir nomes de domínio em endereços IP. Esse processo de tradução permite que cada cliente localize e se conecte ao servidor correto. Sem esse sistema de diretório, o modelo cliente-servidor, a espinha dorsal da web moderna, não seria funcional.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/15-lecture-understanding-how-http-dns-tcpip-work/002-what-is-dns-and-how-does-it-work-at-a-high-level.md">
+<fieldset class="q"><legend>1.</legend><p>O Sistema de Nomes de Domínio (DNS) é frequentemente comparado a qual serviço do mundo real?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Um Catálogo de Biblioteca</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Uma Lista Telefônica ou Diretório</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Um Sistema de Posicionamento Global (GPS)</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Um Leitor de Código de Barras</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é o principal problema que o Domain Name System (DNS) foi criado para resolver para os usuários da internet?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para criptografar toda a comunicação entre um cliente e um servidor para segurança.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para comprimir arquivos do site para que carreguem mais rápido em conexões lentas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para hospedar todos os arquivos e conteúdos do site em um único servidor centralizado.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para permitir que humanos usem nomes de domínio fáceis de lembrar em vez de endereços IP numéricos complicados.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual componente no processo de resolução DNS é responsável por realizar as múltiplas consultas iterativas para encontrar o endereço IP final?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>O Servidor Raiz</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>O Servidor TLD</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>O Resolvedor Recursivo</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>O Servidor de Nomes Autorizado</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-how-http-dns-tcpip-work/what-is-dns-and-how-does-it-work-at-a-high-level" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../15-lecture-understanding-how-http-dns-tcpip-work/001-what-is-a-server-and-how-does-it-work-on-a-higher-level.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/15-lecture-understanding-how-http-dns-tcpip-work/002-what-is-dns-and-how-does-it-work-at-a-high-level.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/15-lecture-understanding-how-http-dns-tcpip-work/002-what-is-dns-and-how-does-it-work-at-a-high-level.md" data-next="../15-lecture-understanding-how-http-dns-tcpip-work/003-what-are-tcp-ip-and-http-and-what-is-the-basic-syntax-for-ht.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 3, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

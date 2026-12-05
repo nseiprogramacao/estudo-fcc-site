@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.isSealed()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.isSealed()</h1><div class="lic"><p>O método <strong><code>Object.isSealed()</code></strong> determina se um objeto está selado.</p>
+<pre><code>const object1 = {
+  property1: 42,
+};
+
+console.log(Object.isSealed(object1));
+// Expected output: false
+
+Object.seal(object1);
+
+console.log(Object.isSealed(object1));
+// Expected output: true</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>Object.isSealed(obj)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O objeto que deverá ser verificado.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>Um <code>Boolean</code> indicando se o objeto fornecido está ou não selado.</p>
+<h3>Descrição</h3>
+<p>Retorna <code>true</code> se o objeto está selado, senão <code>false</code>. Um objeto está selado se ele for &quot;não <code>extensible</code>&quot; e se todas as suas propriedades estão como &quot;não configuráveis&quot; e assim sendo &quot;não removíveis&quot; (mas não necessariamente &quot;não escrevíveis&quot;).</p>
+<h3>Exemplos</h3>
+<pre><code>// Objetos não são selados por padrão.
+var empty = {};
+Object.isSealed(empty); // === false
+
+// Se você fizer um objeto não extensível vazio,
+// ele estará vagamente selado.
+Object.preventExtensions(empty);
+Object.isSealed(empty); // === true
+
+// O mesmo não é verdadeiro em um objeto "não vazio",
+// a não ser que todas as suas propriedades sejam "não configuráveis".
+var hasProp = { fee: "fie foe fum" };
+Object.preventExtensions(hasProp);
+Object.isSealed(hasProp); // === false
+
+// Mas torne-os todos "não configuráveis"
+// e o objeto se tornará selado.
+Object.defineProperty(hasProp, "fee", {
+  configurable: false,
+});
+Object.isSealed(hasProp); // === true
+
+// O jeito mais fácil de selar um objeto, com certeza,
+// é Object.seal.
+var sealed = {};
+Object.seal(sealed);
+Object.isSealed(sealed); // === true
+
+// Um objeto selado é, por definição, não extensível.
+Object.isExtensible(sealed); // === false
+
+// Um objeto selado pode estar congelado,
+// mas não precisa estar.
+Object.isFrozen(sealed); // === true
+// (todas as propriedades também não escrevíveis)
+
+var s2 = Object.seal({ p: 3 });
+Object.isFrozen(s2); // === false
+// ('p' continua "escrevível")
+
+var s3 = Object.seal({
+  get p() {
+    return 0;
+  },
+});
+Object.isFrozen(s3); // === true
+// (somente a configurabilidade importa nos assessores de propriedade)</code></pre>
+<h3>Notas</h3>
+<p>No ES5, se o argumento para esse método não é um objeto (um primitivo), então ele irá causar um <code>TypeError</code>. No ES2015, um argumento que não seja objeto irá ser tratado como se fosse um objeto selado qualquer, simplesmente retornando <code>true</code>.</p>
+<pre><code>Object.isSealed(1);
+// TypeError: 1 is not an object (ES5 code)
+
+Object.isSealed(1);
+// true                          (ES2015 code)</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Object.seal()</code></li>
+<li><code>Object.preventExtensions()</code></li>
+<li><code>Object.isExtensible()</code></li>
+<li><code>Object.freeze()</code></li>
+<li><code>Object.isFrozen()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor de desafios</title>
+<style>
+:root{--bg:#1b1b32;--bg2:#2a2a40;--bg3:#0a0a23;--fg:#f5f6f7;--mut:#a6a8b8;--ok:#3ec46d;--err:#ff6b6b;--warn:#f1be32;--ac:#99c9ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:260px 1fr;grid-template-rows:100%}
+body.embed{grid-template-columns:1fr}body.embed aside,body.embed header{display:none}
+body.embed main{grid-template-rows:1fr}
+aside{background:var(--bg3);overflow:auto;padding:10px;border-right:1px solid #3b3b4f}
+aside input,aside select{width:100%;margin-bottom:8px;padding:6px;background:var(--bg2);color:var(--fg);border:1px solid #5a5a70;border-radius:4px}
+aside a{display:block;padding:4px 6px;color:var(--fg);text-decoration:none;border-radius:3px}
+aside a:hover{background:var(--bg2)}aside a.at{background:#3b3b4f}aside a.ok::after{content:" ✓";color:var(--ok)}
+main{display:grid;grid-template-rows:auto 1fr;min-height:0;min-width:0}
+header{padding:8px 14px;background:var(--bg2)}header h1{font-size:16px;margin:0}
+#corpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,38%);min-height:0}
+#dir{display:grid;grid-template-rows:auto 1fr auto;min-height:0;min-width:0;border-right:1px solid #3b3b4f}
+#tabs{display:flex;gap:4px;padding:4px 6px;background:var(--bg3);min-height:6px}
+#tabs button{background:#3b3b4f;color:var(--fg);font-weight:400;padding:4px 10px}#tabs button.at{background:var(--ac);color:#1b1b32}
+#ed{min-height:0;background:#0a0a23}
+#barra{display:flex;gap:8px;align-items:center;padding:10px;background:var(--bg2);flex-wrap:wrap}
+button{background:#feac32;color:#1b1b32;border:0;padding:8px 14px;border-radius:3px;font-weight:700;cursor:pointer;font-family:inherit}
+button.s{background:#3b3b4f;color:var(--fg);font-weight:500}
+#verif{font-size:15px;padding:10px 18px}
+#con{display:flex;flex-direction:column;min-height:0;min-width:0;background:#000}
+#cabcon{display:flex;gap:6px;padding:6px;background:var(--bg3)}
+#cabcon button{background:#3b3b4f;color:var(--fg);font-weight:500;padding:5px 12px}#cabcon button.at{background:var(--fg);color:#0a0a23}
+#conteudo{flex:1;min-height:0;position:relative;overflow:auto}
+#vc{padding:12px}
+#res{margin:0 0 10px;font-weight:600}
+#ul{padding:0;margin:0}#ul li{margin:0 0 8px;list-style:none;padding-left:22px;position:relative}
+#ul li::before{position:absolute;left:0;content:"•";color:var(--mut)}
+#ul li.p::before{content:"✓";color:var(--ok)}#ul li.f::before{content:"✗";color:var(--err)}#ul li.u::before{content:"!";color:var(--warn)}
+#ul code{background:#2a2a40;padding:0 4px;border-radius:3px}
+.er{color:var(--err);font-size:12px;display:block;white-space:pre-wrap}.un{color:var(--warn);font-size:12px;display:block}
+pre#out{margin:0;white-space:pre-wrap;color:#d0d0e0}
+#prev{width:100%;height:100%;border:0;background:#fff}
+#prev.fora{position:absolute;left:-9999px;top:0;width:800px;height:600px}
+@media(max-width:700px){#corpo{grid-template-columns:1fr;grid-template-rows:60% 40%}}
+</style></head><body>
+<aside><input id="busca" placeholder="Buscar bloco..."><select id="bl" size="1"></select><div id="lst"></div></aside>
+<main>
+<header><h1 id="tit">Escolha um desafio</h1></header>
+<div id="corpo">
+<section id="dir"><div id="tabs"></div><div id="ed"></div>
+<div id="barra"><button id="verif">Verifique seu código</button><button id="rodar" class="s">Executar</button>
+<button id="reset" class="s" title="Voltar ao código inicial">↺</button><button id="marcar" class="s">Marcar concluído</button></div></section>
+<section id="con"><div id="cabcon"><button data-v="c" class="at">Console</button><button data-v="p" id="bprev">Prévia</button></div>
+<div id="conteudo"><div id="vc"><p id="res"></p><ul id="ul"></ul><pre id="out"></pre></div><iframe id="prev" class="fora" sandbox="allow-scripts allow-same-origin"></iframe></div></section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chai/4.3.10/chai.min.js"></script>
+<script src="indice.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+<script>
+if(/[?&]embed=1/.test(location.search))document.body.classList.add("embed");
+function avisarPai(){try{if(parent!==window)parent.postMessage({fcc:"ok",bloco:bloco,nome:des.n},"*")}catch(e){}}
+const $=s=>document.querySelector(s), MV="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs";
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const ML={js:"javascript",py:"python",python:"python",html:"html",css:"css"};
+let monaco,bloco,lista=[],des=null,modelos=[],pyodide=null,pyBuf=[];
+
+function vista(v){
+  $("#vc").hidden=v!=="c";$("#prev").className=v==="p"?"":"fora";
+  document.querySelectorAll("#cabcon button").forEach(b=>b.classList.toggle("at",b.dataset.v===v));
+}
+function chave(t){return "fcc:"+bloco+"/"+des.n+":"+t}
+function carregarBloco(b){return new Promise((ok,er)=>{
+  if(window.EDITOR_DADOS&&EDITOR_DADOS[b])return ok(EDITOR_DADOS[b]);
+  const s=document.createElement("script");s.src="dados/"+b+".js";
+  s.onload=()=>ok(EDITOR_DADOS[b]);s.onerror=()=>er(new Error("Nao carreguei dados/"+b+".js"));document.head.appendChild(s)})}
+function listar(){
+  $("#lst").innerHTML=lista.map(d=>`<a href="#${bloco}/${d.n}" class="${LS.get("fcc:"+bloco+"/"+d.n+":ok")?"ok":""} ${des&&des.n===d.n?"at":""}">${esc(d.t)}</a>`).join("");
+}
+function montarSelect(filtro){
+  const f=(filtro||"").toLowerCase();
+  $("#bl").innerHTML=EDITOR_INDICE.filter(x=>x.b.includes(f)).map(x=>`<option value="${x.b}" ${x.b===bloco?"selected":""}>${x.b} (${x.n})</option>`).join("");
+}
+async function abrir(b,n){
+  if(b!==bloco){bloco=b;lista=await carregarBloco(b);montarSelect($("#busca").value)}
+  des=lista.find(d=>d.n===n)||lista[0];if(!des)return;
+  modelos.forEach(m=>m.dispose());modelos=[];
+  des.f.forEach((f,i)=>{
+    const salvo=LS.get(chave("c"+i));
+    modelos.push(monaco.editor.createModel(salvo!==null?salvo:f[1],ML[f[0]]||"plaintext"));
+    modelos[i].onDidChangeContent(()=>LS.set(chave("c"+i),modelos[i].getValue()));
+  });
+  $("#tabs").innerHTML=des.f.length>1?des.f.map((f,i)=>`<button data-i="${i}">${f[0]}</button>`).join(""):"";
+  $("#tabs").querySelectorAll("button").forEach(bt=>bt.onclick=()=>aba(+bt.dataset.i));
+  aba(0);$("#tit").textContent=des.t;location.hash=b+"/"+des.n;
+  $("#ul").innerHTML=des.T.map(t=>`<li class="${t[2]?"":"u"}">${md(t[0])}${t[2]?"":'<span class="un">precisa de ferramenta do freeCodeCamp que ainda não temos: marque manualmente</span>'}</li>`).join("");
+  $("#res").textContent=des.T.length?"Clique em “Verifique seu código” para rodar os testes.":"Este desafio não tem testes.";
+  $("#out").textContent="";$("#bprev").hidden=eh();vista("c");listar();
+}
+function aba(i){editor.setModel(modelos[i]);$("#tabs").querySelectorAll("button").forEach((b,j)=>b.classList.toggle("at",i===j))}
+const eh=()=>des.f.some(f=>f[0]==="py"||f[0]==="python");
+function principal(){return codigo("html")||codigo("js")||codigo("css")}
+function codigo(l){const i=des.f.findIndex(f=>f[0]===l);return i<0?"":modelos[i].getValue()}
+
+function docWeb(comTeste){
+  let html=codigo("html");const css=codigo("css"),js=codigo("js");
+  html=html.replace(/<link[^>]+href=["'](?!https?:)[^"']*["'][^>]*>/gi,"").replace(/<script[^>]+src=["'](?!https?:)[^"']*["'][^>]*>\s*<\/script>/gi,"");
+  const cap=`<script>window.__logs=[];window.logSpy={calls:[]};['log','info','warn','error'].forEach(k=>{const o=console[k];console[k]=(...a)=>{__logs.push(a.map(String).join(' '));if(k==='log')logSpy.calls.push(a);o.apply(console,a)}});window.getLogs=()=>window.__logs;window.addEventListener('error',e=>window.__logs.push('Erro: '+e.message));<\/script>`;
+  const run=`<script>window.__rodar=async(src,code)=>{const A=Object.getPrototypeOf(async function(){}).constructor;await new A('assert','code','getLogs','logSpy',src)(parent.chai.assert,code,window.getLogs,window.logSpy)};<\/script>`;
+  const extra=`<style>${css}</style>`;
+  const sc=js?`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script>`:"";
+  return `<!DOCTYPE html>`+(/<head/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+cap+extra):cap+extra+html)+sc+(comTeste?run:"");
+}
+function frame(doc,visivel){return new Promise(ok=>{const f=$("#prev");vista(visivel?"p":"c");f.onload=()=>setTimeout(()=>ok(f.contentWindow),60);f.srcdoc=doc})}
+
+async function iniciarPy(){
+  if(pyodide)return;
+  if(!window.loadPyodide)await new Promise((ok,er)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=()=>er(new Error("Pyodide nao carregou (sem internet?)"));document.head.appendChild(s)});
+  $("#res").textContent="Carregando Python (só na primeira vez)...";
+  pyodide=await loadPyodide();pyodide.setStdout({batched:s=>pyBuf.push(s)});pyodide.setStderr({batched:s=>pyBuf.push(s)});
+}
+function novoEscopo(cod){const g=pyodide.globals.get("dict")();g.set("_code",cod);return g}
+async function rodar(){
+  if(!des)return;
+  if(eh()){
+    try{await iniciarPy()}catch(e){$("#res").textContent="Erro: "+e.message;return}
+    pyBuf=[];const g=novoEscopo(codigo("py")||codigo("python"));
+    try{pyodide.runPython(codigo("py")||codigo("python"),{globals:g})}catch(e){pyBuf.push(String(e.message||e))}
+    vista("c");$("#out").textContent=pyBuf.join("\n")||"(sem saída)";$("#res").textContent="";
+  }else{await frame(docWeb(false),true)}
+}
+function marcarLi(i,cls,msg){const li=$("#ul").children[i];li.className=cls;li.querySelectorAll(".er").forEach(e=>e.remove());if(msg){const s=document.createElement("span");s.className="er";s.textContent=msg;li.appendChild(s)}}
+async function testar(){
+  if(!des||!des.T.length)return;
+  let ok=0,fa=0,un=0,win=null;
+  vista("c");
+  try{
+    if(eh()){await iniciarPy()}else{win=await frame(docWeb(true),false)}
+    for(let i=0;i<des.T.length;i++){
+      const [,src,sup]=des.T[i];
+      if(!sup){un++;marcarLi(i,"u");continue}
+      try{
+        if(win){await win.__rodar(src,principal())}
+        else{
+          pyBuf=[];const cod=codigo("py")||codigo("python"),g=novoEscopo(cod);
+          try{pyodide.runPython(cod,{globals:g})}catch(e){throw new Error("Seu código deu erro: "+e.message)}
+          const runPython=s=>pyodide.runPython(s,{globals:g});
+          let r;try{r=new Function("runPython","assert","code","return ("+src+"\n)")(runPython,chai.assert,cod)}catch(e){if(!(e instanceof SyntaxError))throw e;r=new Function("runPython","assert","code",src)(runPython,chai.assert,cod)}
+          if(r&&typeof r.test==="function")await r.test();
+        }
+        ok++;marcarLi(i,"p")
+      }catch(e){fa++;marcarLi(i,"f",String(e.message||e).split("\n").slice(-3).join("\n"))}
+    }
+  }catch(e){$("#res").textContent="Erro: "+e.message;return}
+  const tudo=!fa&&!un;
+  $("#res").textContent=`${ok} passaram, ${fa} falharam`+(un?`, ${un} não verificáveis`:"")+(tudo?" — tudo certo!":"");
+  if(tudo){LS.set(chave("ok"),"1");listar();avisarPai()}
+}
+$("#rodar").onclick=rodar;$("#verif").onclick=testar;
+document.querySelectorAll("#cabcon button").forEach(b=>b.onclick=()=>vista(b.dataset.v));
+$("#marcar").onclick=()=>{if(des){if(LS.get(chave("ok")))localStorage.removeItem(chave("ok"));else{LS.set(chave("ok"),"1");avisarPai()}listar()}};
+$("#reset").onclick=()=>{if(des&&confirm("Voltar ao código inicial?"))des.f.forEach((f,i)=>modelos[i].setValue(f[1]))};
+$("#busca").oninput=e=>montarSelect(e.target.value);
+$("#bl").onchange=e=>{location.hash=e.target.value+"/"};
+function rota(){const [b,n]=decodeURIComponent(location.hash.slice(1)).split("/");if(b&&EDITOR_INDICE.some(x=>x.b===b))abrir(b,n)}
+window.addEventListener("hashchange",rota);
+let editor;
+require.config({paths:{vs:MV}});
+window.MonacoEnvironment={getWorkerUrl:()=>URL.createObjectURL(new Blob([`self.MonacoEnvironment={baseUrl:'${MV}/'};importScripts('${MV}/base/worker/workerMain.js');`],{type:"text/javascript"}))};
+require(["vs/editor/editor.main"],()=>{
+  monaco=window.monaco;editor=monaco.editor.create($("#ed"),{theme:"vs-dark",automaticLayout:true,minimap:{enabled:false},fontSize:14});
+  montarSelect("");rota();
+});
+</script></body></html>

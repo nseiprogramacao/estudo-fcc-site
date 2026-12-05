@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é a arquitetura pub/sub?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding websockets <span class="mut">(84 de 112)</span></div><h1>O que é a arquitetura pub/sub?</h1><div class="lic"><p>Pub/Sub significa <strong>Publish/Subscribe</strong>.</p>
+<p>É uma arquitetura de mensagens que permite que diferentes partes de um sistema se comuniquem sem conhecerem-se diretamente.</p>
+<p>À primeira vista, isso pode parecer complicado, mas você já viu sistemas semelhantes no dia a dia.</p>
+<p>Pense no YouTube.</p>
+<p>Quando um criador/admin de canal faz upload de um novo vídeo, ele não envia diretamente para cada inscrito. Em vez disso, publica o vídeo no canal. Quem se inscreveu naquele canal recebe uma notificação sobre o novo upload.</p>
+<p>O criador não precisa saber quem são os inscritos, e os inscritos não precisam contatar o criador diretamente. A plataforma cuida de tudo que acontece no meio.</p>
+<h3>As três partes principais de uma arquitetura Pub/Sub</h3>
+<p>O Pub/Sub funciona de forma parecida. Existem três partes principais envolvidas:</p>
+<ul>
+<li>Publishers</li>
+<li>Topics (ou canais, ou grupos, como no WhatsApp)</li>
+<li>Subscribers</li>
+</ul>
+<p>Um <strong>publisher</strong> envia mensagens. Um <strong>subscriber</strong> recebe mensagens. Um <strong>topic</strong> atua como intermediário entre eles.</p>
+<p>O fluxo é assim:</p>
+<ol>
+<li>Um assinante se inscreve em um tópico.</li>
+<li>Um publicador envia uma mensagem para esse tópico.</li>
+<li>O sistema de mensagens entrega a mensagem para todos os assinantes desse tópico.</li>
+</ol>
+<h3>Separação de responsabilidades em uma arquitetura Pub/Sub</h3>
+<p>Por exemplo, imagine uma aplicação de notícias esportivas. Usuários podem se inscrever em um topic ou no time de sua escolha, digamos <code>football-updates</code> ou <code>chelsea fc</code>.</p>
+<p>Sempre que ocorre um evento da partida, como um gol ou cartão vermelho, o sistema publica uma mensagem naquele topic. Quando o Chelsea FC marca ou sofre um gol, todo usuário inscrito em <code>chelsea fc</code> recebe a atualização imediatamente.</p>
+<p>O publisher não precisa saber quem são os subscribers. Ele só precisa saber onde publicar a mensagem.</p>
+<p>Essa separação é uma das maiores vantagens da arquitetura Pub/Sub. Sem Pub/Sub, sistemas geralmente se comunicam diretamente. O fluxo poderia ser assim:</p>
+<p><code>Application A → Application B</code></p>
+<p>Isso funciona, mas cria uma dependência desnecessária entre as aplicações. Se a aplicação B mudar ou ficar indisponível, a aplicação A pode parar de funcionar adequadamente.</p>
+<p>Com Pub/Sub, o fluxo muda para:</p>
+<p><code>Application A → Topic → Subscribers</code></p>
+<p>Agora a aplicação A só publica mensagens. Não precisa saber quem as recebe.</p>
+<h3>Manutenção, expansão e escalabilidade</h3>
+<p>Outro exemplo é um app de chat com várias salas ou grupos. Usuários na Sala A se inscrevem em <code>room-a</code>. Usuários na Sala B se inscrevem em <code>room-b</code>.</p>
+<p>Quando alguém envia uma mensagem na Sala A, o app publica essa mensagem em <code>room-a</code>. Só os subscribers de <code>room-a</code> recebem a mensagem, e os da Sala B nunca a veem.</p>
+<p>Assim, os sistemas ficam mais fáceis de manter, expandir e escalar.</p>
+<p>Essa é uma das razões pelas quais Pub/Sub aparece com frequência em apps de chat, jogos multiplayer, sistemas de notificação, dashboards ao vivo e aplicações orientadas a eventos.</p>
+<h3>Pub/Sub vs. WebSockets</h3>
+<p>Também é importante entender que Pub/Sub e WebSockets não são a mesma coisa. WebSockets fornecem o canal de comunicação que permite que dados se movam entre cliente e servidor em tempo real. Pub/Sub fornece o padrão de mensagens que determina quem deve receber mensagens específicas.</p>
+<p>Você pode pensar assim:</p>
+<ul>
+<li>WebSockets são a estrada.</li>
+<li>Pub/Sub é o sistema de trânsito que decide para onde os veículos devem ir.</li>
+</ul>
+<p>Muitas aplicações modernas em tempo real usam as duas tecnologias juntas. WebSockets mantêm a conexão aberta, enquanto Pub/Sub garante que as mensagens cheguem aos subscribers certos.</p>
+<p>A ideia principal do Pub/Sub é que publishers enviam mensagens para topics, e subscribers escutam os topics. O sistema de mensagens cuida da entrega entre eles.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/41-lecture-understanding-websockets/002-what-is-the-pub-sub-architecture.md">
+<fieldset class="q"><legend>1.</legend><p>Quais são as três partes principais envolvidas em uma arquitetura de mensagens Pub/Sub?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Remetentes, filas e consumidores.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Produtores, corretores e ouvintes.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Clientes, servidores e bancos de dados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Publicadores, tópicos e assinantes.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a principal vantagem de usar Pub/Sub em vez de comunicação direta entre aplicações?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Reduz o número total de mensagens enviadas pela rede.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Elimina a dependência entre publisher e subscriber.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Criptografa automaticamente todos os dados transmitidos.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Requer menos memória no lado do servidor.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Como Pub/Sub e WebSockets diferem em uma aplicação em tempo real?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>WebSockets fornecem o canal de comunicação, e Pub/Sub fornece o padrão de mensagens.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>WebSockets cuidam da autenticação, enquanto Pub/Sub cuida do armazenamento de dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Pub/Sub é para apps móveis, e WebSockets são só para navegadores desktop.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>São tecnologias idênticas com nomes diferentes.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-websockets/what-is-the-pub-sub-architecture" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../41-lecture-understanding-websockets/001-what-are-websockets-and-how-do-they-differ-from-http.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/41-lecture-understanding-websockets/002-what-is-the-pub-sub-architecture.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/41-lecture-understanding-websockets/002-what-is-the-pub-sub-architecture.md" data-next="../41-lecture-understanding-websockets/003-working-with-websockets-in-nodejs.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 1, 0], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

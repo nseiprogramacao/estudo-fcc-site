@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estrutura de dados do Javascript</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Estrutura de dados do Javascript</h1><div class="lic"><p>Todas as linguagens de programação têm estruturas de dados embutidas, mas geralmente diferem de uma linguagem para outra. Este artigo tenta listar as estruturas de dados internas disponíveis em JavaScript e quais propriedades elas possuem. Estes podem ser usados para construir outras estruturas de dados. Sempre que possível, são feitas comparações com outras línguas.</p>
+<h3>Tipagem dinâmica e fraca</h3>
+<p>JavaScript é uma linguagem <a href="https://en.wikipedia.org/wiki/Dynamic_programming_language" target="_blank" rel="noopener">dinâmica</a> com <a href="https://en.wikipedia.org/wiki/Type_system#DYNAMIC" target="_blank" rel="noopener">tipos dinâmicos</a>. As variáveis em JavaScript não estão diretamente associadas a nenhum tipo de valor específico, e qualquer variável pode receber (e reatribuir) valores de todos os tipos:</p>
+<pre><code>let foo = 42; // foo agora é um número
+foo = "bar"; // foo agora é uma string
+foo = true; // foo agora é um booleano</code></pre>
+<p>JavaScript também é uma linguagem <a href="https://en.wikipedia.org/wiki/Strong_and_weak_typing" target="_blank" rel="noopener">de tipagem fraca</a>, o que significa que permite a conversão implícita de tipo quando uma operação envolve tipos incompatíveis, em vez de gerar erros de tipo.</p>
+<pre><code>const foo = 42; //foo é um número
+const result = foo + "1"; // JavaScript coage foo para uma string, então ela pode ser concatenada com o outro operando
+console.log(resultado); // 421</code></pre>
+<p>Coerções implícitas são muito convenientes, mas podem ser uma arma em potencial se os desenvolvedores não pretendem fazer a conversão ou pretendem converter na outra direção (por exemplo, string para número em vez de número para string). Para symbols e BigInts, o JavaScript desativou intencionalmente certas conversões de tipo implícito.</p>
+<h3>Tipos em JavaScript</h3>
+<p>O conjunto de tipos na linguagem JavaScript consiste em _primitive values_ e _objects_.</p>
+<ul>
+<li>Valores primitivos (dados imutáveis representados diretamente no nível mais baixo do idioma)</li>
+<li>tipo Boolean</li>
+<li>Tipo Null</li>
+<li>Tipo Undefined</li>
+<li>Tipo Number</li>
+<li>tipo BigInt</li>
+<li>tipo String</li>
+<li>Tipo Symbol</li>
+</ul>
+<ul>
+<li>Objetos (coleções de propriedades)</li>
+</ul>
+<h3>Valores primitivos</h3>
+<p>Todos os tipos, exceto objetos, definem valores imutáveis (ou seja, valores que não podem ser alterados). Por exemplo, Strings são imutáveis. Referimo-nos a valores desses tipos como &quot;_valores primitivos_&quot;.</p>
+<h4>Tipo Boolean</h4>
+<p>Boolean representa uma entidade lógica e pode ter dois valores: <code>true</code> e <code>false</code>. Consulte <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Boolean" target="_blank" rel="noopener">Boolean</a> e <code>Boolean</code> para obter mais detalhes.</p>
+<h4>Tipo Null</h4>
+<p>O tipo Null tem exatamente um valor: <code>null</code>. Consulte <a href="../javascript/reference-operators-null.html"><code>null</code></a> e <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Null" target="_blank" rel="noopener">Null</a> para obter mais detalhes.</p>
+<h4>Tipo Undefined</h4>
+<p>Uma variável que não recebeu um valor tem o valor <code>undefined</code>. Consulte <code>undefined</code> e <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Undefined" target="_blank" rel="noopener">Undefined</a> para mais detalhes.</p>
+<h4>Tipos numéricos</h4>
+<p>ECMAScript tem dois tipos numéricos integrados: Number e BigInt — junto com o valor relacionado NaN.</p>
+<h5>Tipo Number</h5>
+<p>O tipo Number é um <a href="https://en.wikipedia.org/wiki/Double_precision_floating-point_format" target="_blank" rel="noopener">valor IEEE 754 de formato binário de 64 bits de precisão dupla</a>. É capaz de armazenar números de ponto flutuante positivos entre 2^-1074 (<code>Number.MIN_VALUE</code>) e 2^1024 (<code>Number.MAX_VALUE</code>), bem como números de ponto flutuante negativos entre -(2^-1074) e -(2^1024), mas só pode armazenar com segurança inteiros no intervalo -(2^53 − 1) (<code>Number.MIN_SAFE_INTEGER</code>) para 2^53 − 1 (<code>Number.MAX_SAFE_INTEGER</code>).</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Você pode verificar se um número está dentro do intervalo de inteiros seguros usando <code>Number.isSafeInteger()</code>. Fora do intervalo de <code>Number.MIN_SAFE_INTEGER</code> a <code>Number.MAX_SAFE_INTEGER</code>, o JavaScript não pode mais representar inteiros com segurança; eles serão representados por uma aproximação de ponto flutuante de precisão dupla.</blockquote>
+<p>Valores fora do intervalo ±(2^-1074 a 2^1024) são convertidos automaticamente:</p>
+<ul>
+<li>Valores positivos maiores que <code>Number.MAX_VALUE</code> são convertidos em <code>+Infinity</code>.</li>
+<li>Valores positivos menores que <code>Number.MIN_VALUE</code> são convertidos em <code>+0</code>.</li>
+<li>Valores negativos menores que -<code>Number.MAX_VALUE</code> são convertidos para <code>-Infinity</code>.</li>
+<li>Valores negativos maiores que -<code>Number.MIN_VALUE</code> são convertidos para <code>-0</code>.</li>
+</ul>
+<p><code>+Infinity</code> e <code>-Infinity</code> se comportam de forma semelhante ao infinito matemático, mas com algumas pequenas diferenças; veja <code>Number.POSITIVE_INFINITY</code> e <code>Number.NEGATIVE_INFINITY</code> para detalhes.</p>
+<p>O tipo Number tem apenas um inteiro com múltiplas representações: <code>0</code> é representado como <code>-0</code> e <code>+0</code> (onde <code>0</code> é um alias para <code>+0</code>). Na prática, quase não há diferença entre as diferentes representações; por exemplo, <code>+0 === -0</code> é <code>true</code>. No entanto, você pode perceber isso quando divide por zero:</p>
+<pre><code>console.log(42 / +0); // Infinity
+console.log(42 / -0); // -Infinity</code></pre>
+<p>Embora um número geralmente represente apenas seu valor, o JavaScript fornece <a href="../javascript/guide-expressions_and_operators.html">operadores bitwise</a>.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Embora os operadores bit a bit _podem_ ser usados para representar vários valores booleanos em um único número usando <a href="https://en.wikipedia.org/wiki/Mask_%28computing%29" target="_blank" rel="noopener">mascaramento de bits</a>, isso geralmente é considerada uma má prática. JavaScript oferece outros meios para representar um conjunto de booleanos (como uma matriz de booleanos ou um objeto com valores booleanos atribuídos a propriedades nomeadas). O mascaramento de bits também tende a tornar o código mais difícil de ler, entender e manter.</blockquote>
+<p>Pode ser necessário usar essas técnicas em ambientes muito restritos, como ao tentar lidar com as limitações do armazenamento local ou em casos extremos (como quando cada bit na rede conta). Esta técnica só deve ser considerada quando for a última medida que pode ser tomada para otimizar o tamanho.</p>
+<h5>Tipo BigInt</h5>
+<p>O tipo BigInt é uma primitiva numérica em JavaScript que pode representar inteiros com precisão arbitrária. Com BigInts, você pode armazenar e operar com segurança em grandes números inteiros, mesmo além do limite de números inteiros seguros.</p>
+<p>Um BigInt é criado anexando <code>n</code> ao final de um inteiro ou chamando o construtor.</p>
+<p>Você pode obter o maior valor seguro que pode ser incrementado com Numbers usando a constante <code>Number.MAX_SAFE_INTEGER</code>. Com a introdução do BigInts, você pode operar com números além do <code>Number.MAX_SAFE_INTEGER</code>.</p>
+<p>Este exemplo demonstra, onde incrementar o <code>Number.MAX_SAFE_INTEGER</code> retorna o resultado esperado:</p>
+<pre><code>// BigInt
+const x = BigInt(Number.MAX_SAFE_INTEGER); // 9007199254740991n
+x + 1n === x + 2n; // false porque 9007199254740992n e 9007199254740993n são desiguais
+
+// Number
+Number.MAX_SAFE_INTEGER + 1 === Number.MAX_SAFE_INTEGER + 2; // true porque ambos são 9007199254740992</code></pre>
+<p>Você pode usar os operadores <code>+</code>, <code>*</code>, <code>-</code>, <code>**</code> e <code>%</code> com BigInts — assim como com Numbers. Um BigInt não é estritamente igual a um Number, mas é vagamente assim.</p>
+<p>Um BigInt se comporta como um Number nos casos em que é convertido em booleano: <code>if</code>, <code>||</code>, <code>&amp;&amp;</code>, <code>Boolean</code>, <code>!</code>.</p>
+<p><code>BigInt</code>s não podem ser operados de forma intercambiável com Numbers. Em vez disso, um <code>TypeError</code> será lançado.</p>
+<h5>NaN</h5>
+<p><code>NaN</code> (&quot;<strong>N</strong>ot a <strong>N</strong>umber&quot;) é normalmente encontrado quando o resultado de uma operação aritmética não pode ser expresso como um número. É também o único valor em JavaScript que não é igual a si mesmo.</p>
+<h4>Tipo String</h4>
+<p>O tipo String do JavaScript é usado para representar dados textuais. É um conjunto de &quot;elementos&quot; de valores inteiros sem sinal de 16 bits. Cada elemento na String ocupa uma posição na String. O primeiro elemento está no índice <code>0</code>, o próximo no índice <code>1</code> e assim por diante. O comprimento de uma String é o número de elementos nela.</p>
+<p>As strings JavaScript são imutáveis. Isso significa que uma vez que uma string é criada, não é possível modificá-la.</p>
+<p>No entanto, ainda é possível criar outra string com base em uma operação na string original. Por exemplo:</p>
+<ul>
+<li>Uma substring do original escolhendo letras individuais ou usando <a href="../javascript/reference-global_objects-string-substring.html"><code>substring()</code></a>.</li>
+<li>Uma concatenação de duas strings usando o operador de concatenação (<code>+</code>) ou <a href="../javascript/reference-global_objects-string-concat.html"><code>concat()</code></a>.</li>
+</ul>
+<h5>Cuidado com a tipagem do seu código!</h5>
+<p>Pode ser tentador usar strings para representar dados complexos. Fazer isso traz benefícios a curto prazo:</p>
+<ul>
+<li>É fácil construir strings complexas com concatenação.</li>
+<li>Strings são fáceis de depurar (o que você vê impresso é sempre o que está na string).</li>
+<li>Strings são o denominador comum de muitas APIs (<a href="https://developer.mozilla.org/pt-BR/docs/Web/API/HTMLInputElement" target="_blank" rel="noopener">campos de entrada</a>, valores de <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Web_Storage_API" target="_blank" rel="noopener">armazenamento local</a> , <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/XMLHttpRequest" target="_blank" rel="noopener"><code>XMLHttpRequest</code></a> respostas ao usar <code>responseText</code>, etc.) e pode ser tentador trabalhar apenas com strings.</li>
+</ul>
+<p>Com convenções, é possível representar qualquer estrutura de dados em uma string. Isso não faz com que seja uma boa ideia. Por exemplo, com um separador, pode-se emular uma lista (enquanto um array JavaScript seria mais adequado). Infelizmente, quando o separador é usado em um dos elementos da &quot;lista&quot;, a lista é quebrada. Um caractere de escape pode ser escolhido, etc. Tudo isso requer convenções e cria uma carga de manutenção desnecessária.</p>
+<p>Use strings para dados textuais. Ao representar dados complexos, _parse_ strings e use a abstração apropriada.</p>
+<h4>Tipo Symbol</h4>
+<p>Um Symbol é um valor primitivo <strong>único</strong> e <strong>imutável</strong> e pode ser usado como a chave de uma propriedade Object (veja abaixo). Em algumas linguagens de programação, os símbolos são chamados de &quot;átomos&quot;.</p>
+<p>Para mais detalhes veja a página de referência <code>Symbol</code>.</p>
+<h3>Objetos</h3>
+<p>Na ciência da computação, um objeto é um valor na memória que possivelmente é referenciado por um <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Identifier" target="_blank" rel="noopener">identificador</a>.</p>
+<h4>Propriedades</h4>
+<p>Em JavaScript, os objetos podem ser vistos como uma coleção de propriedades. Com a <a href="../javascript/guide-grammar_and_types.html">sintaxe literal de objeto</a>, um conjunto limitado de propriedades é inicializado; então as propriedades podem ser adicionadas e removidas. Os valores de propriedade podem ser valores de qualquer tipo, incluindo outros objetos, o que permite construir estruturas de dados complexas. As propriedades são identificadas usando valores _key_. Um valor _key_ é um String value ou um <a href="../javascript/reference-global_objects-symbol.html">Symbol value</a>.</p>
+<p>Existem dois tipos de propriedades de objeto: A _data_ property e a _accessor_ property. Cada propriedade tem _attributes_ correspondentes. Cada atributo é acessado internamente pelo mecanismo JavaScript, mas você pode defini-los por meio de <code>Object.defineProperty()</code> ou lê-los por meio de <code>Object.getOwnPropertyDescriptor()</code>. Você pode ler mais sobre as várias nuances na página <code>Object.defineProperty()</code>.</p>
+<h5>Propriedade de dados</h5>
+<p>As propriedades de dados associam uma chave a um valor. Pode ser descrito pelos seguintes atributos:</p>
+<ul>
+<li><code>value</code> — O valor recuperado por um acesso get da propriedade. Pode ser qualquer valor JavaScript.</li>
+<li><code>gravável</code> — Um valor booleano que indica se a propriedade pode ser alterada com uma atribuição.</li>
+<li><code>enumerável</code> — Um valor booleano que indica se a propriedade pode ser enumerada por um loop <a href="../javascript/reference-statements-for...in.html"><code>for...in</code></a>. Consulte também <a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerabilidade e propriedade de propriedades</a> para saber como a enumerabilidade interage com outras funções e sintaxes.</li>
+<li><code>configurável</code> — Um valor booleano que indica se a propriedade pode ser excluída, pode ser alterada para uma propriedade acessora e pode ter seus atributos alterados.</li>
+</ul>
+<h5>Propriedade do acessor</h5>
+<p>Associa uma chave com uma das duas funções de acesso (<code>get</code> e <code>set</code>) para recuperar ou armazenar um valor.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>É importante reconhecer que é o acessor _property_ — não o acessor _method_. Podemos fornecer acessores semelhantes a classes a um objeto JavaScript usando uma função como valor — mas isso não torna o objeto uma classe.</blockquote>
+<p>Uma propriedade do acessor tem os seguintes atributos:</p>
+<ul>
+<li><code>get</code> — Uma função chamada com uma lista de argumentos vazia para recuperar o valor da propriedade sempre que um acesso de obtenção ao valor for executado. Consulte também <a href="../javascript/reference-functions-get.html">getters</a>. Pode ser <code>indefinido</code>.</li>
+<li><code>definir</code> — Uma função chamada com um argumento que contém o valor atribuído. Executado sempre que se tenta alterar uma propriedade especificada. Consulte também <a href="../javascript/reference-functions-set.html">setters</a>. Pode ser <code>indefinido</code>.</li>
+<li><code>enumerável</code> — Um valor booleano que indica se a propriedade pode ser enumerada por um loop <a href="../javascript/reference-statements-for...in.html"><code>for...in</code></a>. Consulte também <a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerabilidade e propriedade de propriedades</a> para saber como a enumerabilidade interage com outras funções e sintaxes.</li>
+<li><code>configurável</code> — Um valor booleano que indica se a propriedade pode ser excluída, pode ser alterada para uma propriedade de dados e pode ter seus atributos alterados.</li>
+</ul>
+<h4>Objetos e funções &quot;normais&quot;</h4>
+<p>Um objeto JavaScript é um mapeamento entre _keys_ e _values_. Chaves são strings (ou símbolos), e _values_ pode ser qualquer coisa. Isso torna os objetos um ajuste natural para <a href="https://en.wikipedia.org/wiki/Hash_table" target="_blank" rel="noopener">hashmaps</a>.</p>
+<p>Funções são objetos regulares com a capacidade adicional de serem _callable_.</p>
+<h4>Datas</h4>
+<p>Ao representar datas, a melhor opção é usar o <a href="../javascript/reference-global_objects-date.html">utilitário <code>Date</code></a> integrado em JavaScript.</p>
+<h4>Coleções indexadas: Arrays e Arrays tipados</h4>
+<p><a href="../javascript/reference-global_objects-array.html">Arrays</a> são objetos regulares para os quais existe uma relação específica entre propriedades de chave inteira e a propriedade <code>length</code>.</p>
+<p>Além disso, arrays herdam de <code>Array.prototype</code>, que fornece a eles um punhado de métodos convenientes para manipular arrays. Por exemplo, <a href="../javascript/reference-global_objects-array-indexof.html"><code>indexOf()</code></a> (pesquisando um valor no array) ou [<code>push()</code>](/en- US/docs/Web/JavaScript/Reference/Global_Objects/Array/push) (adicionando um elemento à matriz) e assim por diante. Isso torna os Arrays um candidato perfeito para representar listas ou conjuntos.</p>
+<p><a href="../javascript/guide-typed_arrays.html">Typed Arrays</a> apresentam uma visão semelhante a um array de um buffer de dados binários subjacente e oferecem muitos métodos que têm semântica semelhante aos equivalentes de array. &quot;Typed array&quot; é um termo abrangente para uma variedade de estruturas de dados, incluindo <code>Int8Array</code>, <code>Float32Array</code>, etc. Verifique a página <a href="../javascript/guide-typed_arrays.html">typed array</a> para obter mais informações .</p>
+<h4>Coleções chaveadas: Maps, Sets, WeakMaps, WeakSets</h4>
+<p>Essas estruturas de dados usam referências de objetos como chaves. <code>Set</code> e <code>WeakSet</code> representante reenviam um conjunto de objetos, enquanto <code>Map</code> e <code>WeakMap</code> associam um valor a um objeto.</p>
+<p>A diferença entre <code>Map</code>s e <code>WeakMap</code>s é que no primeiro, as chaves de objeto podem ser enumeradas. Isso permite otimizações de coleta de lixo no último caso.</p>
+<p>Você pode implementar <code>Map</code>s e <code>Set</code>s você mesmo. No entanto, como os objetos não podem ser comparados (no sentido de <code>&lt;</code> &quot;menor que&quot;, por exemplo), nem o mecanismo expõe sua função de hash para objetos, o desempenho da pesquisa seria necessariamente linear. Implementações nativas deles (incluindo <code>WeakMap</code>s) podem ter um desempenho de pesquisa que é aproximadamente logarítmico para tempo constante.</p>
+<p>Normalmente, para vincular dados a um nó DOM, pode-se definir propriedades diretamente no objeto ou usar atributos <code>data-*</code>. Isso tem a desvantagem de que os dados estão disponíveis para qualquer script em execução no mesmo contexto. <code>Map</code>s e <code>WeakMap</code>s facilitam _privately_ vincular dados a um objeto.</p>
+<h4>Dados estruturados: JSON</h4>
+<p>JSON (<strong>J</strong>ava<strong>S</strong>cript <strong>O</strong>bject <strong>N</strong>otation) é um formato leve de intercâmbio de dados, derivado do JavaScript, mas usado por muitas linguagens de programação. JSON cria estruturas de dados universais.</p>
+<p>Consulte <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/JSON" target="_blank" rel="noopener">JSON</a> e <code>JSON</code> para obter mais detalhes.</p>
+<h4>Mais objetos na biblioteca padrão</h4>
+<p>JavaScript tem uma biblioteca padrão de objetos internos.</p>
+<p>Por favor, dê uma olhada na <a href="../javascript/reference-global_objects.html">referência</a> para saber mais sobre objetos.</p>
+<h3>Determinando tipos usando o operador <code>typeof</code></h3>
+<p>O operador <code>typeof</code> pode ajudá-lo a encontrar o tipo de sua variável.</p>
+<p>Leia a <a href="../javascript/reference-operators-typeof.html">página de referência</a> para obter mais detalhes e casos extremos.</p>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://github.com/trekhleb/javascript-algorithms" target="_blank" rel="noopener">Estruturas de dados e algoritmos JavaScript por Oleksii Trekhleb</a></li>
+<li><a href="https://github.com/humanwhocodes/computer-science-in-javascript" target="_blank" rel="noopener">Coleção de Nicholas Zakas de estrutura de dados comum e algoritmos comuns em JavaScript.</a></li>
+<li><a href="https://github.com/monmohan/dsjslib" target="_blank" rel="noopener">Search Tre(i)es implementados em JavaScript</a></li>
+<li><a href="https://tc39.es/ecma262/#sec-ecmascript-data-types-and-values" target="_blank" rel="noopener">Tipos de dados e valores na especificação ECMAScript</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

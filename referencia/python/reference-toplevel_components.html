@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Componentes de Alto Nível</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="top-level-components">
+<span id="top-level"></span><h1 class="translated"><span class="section-number">9. </span>Componentes de Alto Nível</h1>
+<p class="translated" id="index-0">O interpretador Python pode receber suas entradas de uma quantidade de fontes: de um script passado a ele como entrada padrão ou como um argumento do programa, digitado interativamente, de um arquivo fonte de um módulo, etc. Este capítulo mostra a sintaxe usada nesses casos.</p>
+<section id="complete-python-programs">
+<span id="programs"></span><h2 class="translated"><span class="section-number">9.1. </span>Programas Python completos</h2>
+<p class="translated" id="index-2"><span id="index-1"></span>Ainda que uma especificação de linguagem não precise prescrever como o interpretador da linguagem é invocado, é útil ter uma noção de um programa Python completo. Um programa Python completo é executado em um ambiente minimamente inicializado: todos os módulos embutidos e padrões estão disponíveis, mas nenhum foi inicializado, exceto por <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#module-sys" title="sys: Access system-specific parameters and functions."><code class="xref py py-mod docutils literal notranslate"><span class="pre">sys</span></code></a> (serviços de sistema diversos), <a class="reference internal" href="library-builtins.html#module-builtins" title="builtins: The module that provides the built-in namespace."><code class="xref py py-mod docutils literal notranslate"><span class="pre">builtins</span></code></a> (funções embutidas, exceções e <code class="docutils literal notranslate"><span class="pre">None</span></code>) e <a class="reference internal" href="library-__main__.html#module-__main__" title="__main__: The environment where top-level code is run. Covers command-line interfaces, import-time behavior, and ``__name__ == '__main__'``."><code class="xref py py-mod docutils literal notranslate"><span class="pre">__main__</span></code></a>. O último é usado para fornecer o espaço de nomes global e local para execução de um programa completo.</p>
+<p class="translated">A sintaxe para um programa Python completo é esta para uma entrada de arquivo, descrita na próxima seção.</p>
+<p class="translated" id="index-3">O interpretador também pode ser invocado no modo interativo; neste caso, ele não lê e executa um programa completo, mas lê e executa uma instrução (possivelmente composta) por vez. O ambiente inicial é idêntico àquele de um programa completo; cada instrução é executada no espaço de nomes de <a class="reference internal" href="library-__main__.html#module-__main__" title="__main__: The environment where top-level code is run. Covers command-line interfaces, import-time behavior, and ``__name__ == '__main__'``."><code class="xref py py-mod docutils literal notranslate"><span class="pre">__main__</span></code></a>.</p>
+<p class="translated" id="index-4">Um programa completo pode ser passado ao interpretador de três formas: com a opção de linha de comando <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-c"><code class="xref std std-option docutils literal notranslate"><span class="pre">-c</span></code></a> <em>string</em>, como um arquivo passado como o primeiro argumento da linha de comando, ou como uma entrada padrão. Se o arquivo ou a entrada padrão é um dispositivo tty, o interpretador entra em modo interativo; caso contrário, ele executa o arquivo como um programa completo.</p>
+</section>
+<section id="file-input">
+<span id="id1"></span><h2 class="translated"><span class="section-number">9.2. </span>Entrada de arquivo</h2>
+<p class="translated">Toda entrada lida de arquivos não-interativos têm a mesma forma:</p>
+<pre class="highlight">
+<strong id="grammar-token-python-grammar-file_input">file_input</strong>: (NEWLINE | <a class="reference internal" href="reference-compound_stmts.html#grammar-token-python-grammar-statement"><code class="xref docutils literal notranslate"><span class="pre">statement</span></code></a>)* ENDMARKER
+</pre>
+<p class="translated">Essa sintaxe é usada nas seguintes situações:</p>
+<ul class="simple">
+<li><p class="translated">quando analisando um programa Python completo (a partir de um arquivo ou de uma string);</p></li>
+<li><p class="translated">quando analisando um módulo;</p></li>
+<li><p class="translated">quando analisando uma string passada à função <a class="reference internal" href="builtins-functions.html#exec" title="exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">exec()</span></code></a>;</p></li>
+</ul>
+</section>
+<section id="interactive-input">
+<span id="interactive"></span><h2 class="translated"><span class="section-number">9.3. </span>Entrada interativa</h2>
+<p class="translated">A entrada em modo interativo é analisada usando a seguinte gramática:</p>
+<pre class="highlight">
+<strong id="grammar-token-python-grammar-interactive_input">interactive_input</strong>: [<a class="reference internal" href="reference-compound_stmts.html#grammar-token-python-grammar-stmt_list"><code class="xref docutils literal notranslate"><span class="pre">stmt_list</span></code></a>] NEWLINE | <a class="reference internal" href="reference-compound_stmts.html#grammar-token-python-grammar-compound_stmt"><code class="xref docutils literal notranslate"><span class="pre">compound_stmt</span></code></a> NEWLINE | ENDMARKER
+</pre>
+<p class="translated">Note que uma instrução composta (de alto-nível) deve ser seguida por uma linha em branco no modo interativo; isso é necessário para ajudar o analisador sintático a detectar o fim da entrada.</p>
+</section>
+<section id="expression-input">
+<span id="id2"></span><h2 class="translated"><span class="section-number">9.4. </span>Entrada de expressão</h2>
+<p class="translated" id="index-6"><span id="index-5"></span>A função <a class="reference internal" href="builtins-functions.html#eval" title="eval"><code class="xref py py-func docutils literal notranslate"><span class="pre">eval()</span></code></a> é usada para uma entrada de expressão. Ela ignora espaços à esquerda. O argumento em string para <code class="xref py py-func docutils literal notranslate"><span class="pre">eval()</span></code> deve ter a seguinte forma:</p>
+<pre class="highlight">
+<strong id="grammar-token-python-grammar-eval_input">eval_input</strong>: <a class="reference internal" href="reference-expressions.html#grammar-token-python-grammar-expression_list"><code class="xref docutils literal notranslate"><span class="pre">expression_list</span></code></a> NEWLINE* ENDMARKER
+</pre>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

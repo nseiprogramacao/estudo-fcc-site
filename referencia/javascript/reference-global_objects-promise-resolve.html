@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promise.resolve()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Promise.resolve()</h1><div class="lic"><p>O método <strong><code>Promise.resolve(value)</code></strong> retorna um objeto <code>Promise</code> que é resolvido com o valor passado. Se o valor for _thenable_ (ex: tiver um método <code>then</code>), a promise retornada irá &quot;seguir&quot; esse _thenable_, adotando seu estado final; se o valor for uma promise, o objeto será o resultado da chamada Promise.resolve; do contrário a promise será realizada com o valor.</p>
+<h3>Sintaxe</h3>
+<pre><code>Promise.resolve(value);
+Promise.resolve(promise);
+Promise.resolve(thenable);</code></pre>
+<h4>Parametros</h4>
+<ul>
+<li>value — Argumento a ser resolvido pela <code>Promise</code>. Pode também ser uma <code>Promise</code> ou um thenable a resolver.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>A <code>Promise</code> que será resolvida com o valor passado ou com a <code>Promise</code> passada como valor, caso o valor seja um objeto <code>Promise</code></p>
+<h3>Descrição</h3>
+<p>A função estática <code>Promise.resolve</code> retorna uma <code>Promise</code> de que será resolvida.</p>
+<h3>Examples</h3>
+<h4>Usando o método estático <code>Promise.resolve</code></h4>
+<pre><code>Promise.resolve("Success").then(
+  function (value) {
+    console.log(value); // "Success"
+  },
+  function (value) {
+    // not called
+  },
+);</code></pre>
+<h4>Resolvendo um array</h4>
+<pre><code>var p = Promise.resolve([1, 2, 3]);
+p.then(function (v) {
+  console.log(v[0]); // 1
+});</code></pre>
+<h4>Resolvendo outra <code>Promise</code></h4>
+<pre><code>var original = Promise.resolve(true);
+var cast = Promise.resolve(original);
+cast.then(function (v) {
+  console.log(v); // true
+});</code></pre>
+<p>A ordem invertida dos logs acontece devido ao fato de que os handlers são chamados assincronamente. Veja como o <code>then</code> funciona <a href="../javascript/reference-global_objects-promise-then.html">aqui</a>.</p>
+<h4>Resolvendo thenables e disparando Errors</h4>
+<pre><code>// Resolving a thenable object
+var p1 = Promise.resolve({
+  then: function (onFulfill, onReject) {
+    onFulfill("fulfilled!");
+  },
+});
+console.log(p1 instanceof Promise); // true, object casted to a Promise
+
+p1.then(
+  function (v) {
+    console.log(v); // "fulfilled!"
+  },
+  function (e) {
+    // not called
+  },
+);
+
+// Thenable throws before callback
+// Promise rejects
+var thenable = {
+  then: function (resolve) {
+    throw new TypeError("Throwing");
+    resolve("Resolving");
+  },
+};
+
+var p2 = Promise.resolve(thenable);
+p2.then(
+  function (v) {
+    // not called
+  },
+  function (e) {
+    console.log(e); // TypeError: Throwing
+  },
+);
+
+// Thenable throws after callback
+// Promise resolves
+var thenable = {
+  then: function (resolve) {
+    resolve("Resolving");
+    throw new TypeError("Throwing");
+  },
+};
+
+var p3 = Promise.resolve(thenable);
+p3.then(
+  function (v) {
+    console.log(v); // "Resolving"
+  },
+  function (e) {
+    // not called
+  },
+);</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Promise</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

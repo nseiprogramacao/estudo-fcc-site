@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORS_habilitar_imagens</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; HTML</div><h1>CORS_habilitar_imagens</h1><div class="lic"><p>The HTML specification introduces a <a href="../html/reference-elements-img.html"><code>crossorigin</code></a> attribute for images that, in combination with an appropriate CORS header, allows images defined by the <code>&lt;img&gt;</code> element that are loaded from foreign origins to be used in canvas as if they were being loaded from the current origin.</p>
+<p>See <a href="https://developer.mozilla.org/pt-BR/docs/HTML/CORS_settings_attributes" target="_blank" rel="noopener">CORS settings attributes</a> for details on how the <code>crossorigin</code> attribute is used.</p>
+<h3>O que é um &quot;contaminado&quot; canvas?</h3>
+<p>Embora você possa usar imagens sem aprovação do CORS em seu canvas, criando contaminação ao canvas. Uma vez o canvas tenhya sido &quot;contaminado&quot; você não pode mais &quot;puxar&quot; informações do canvas.Por exemplo, você pode não mais usar os métodos canvas toBlob(), toDataURL(), ou getImageData(), fazendo isto você irá lançar um erro de sergurança.</p>
+<p>Esta proteção de usuário tem tido dados expostos por uso de informações de imagens de site web remoto sem permissão.</p>
+<h3>Exemplo: Armazenando uma imagem de uma origem estrangeira</h3>
+<p>Você precisa ter um servidor hospedando as imagenscom o apropriado Access-Control-Allow-Origin cabeçalho. Adicionando atributos crossOrigin faz uma requisição ao cabeçalho. Você pode usar este exemplo das <a href="https://github.com/h5bp/server-configs-apache/blob/fc379c45f52a09dd41279dbf4e60ae281110a5b0/src/.htaccess#L36-L53" target="_blank" rel="noopener">Configurações Apache Server HTML5 Boilerplate</a> para aproximadamente responder com este cabeçalho de resposta.</p>
+<pre><code>&lt;IfModule mod_setenvif.c&gt;
+    &lt;IfModule mod_headers.c&gt;
+        &lt;FilesMatch "\.(cur|gif|ico|jpe?g|png|svgz?|webp)$"&gt;
+            SetEnvIf Origin ":" IS_CORS
+            Header set Access-Control-Allow-Origin "*" env=IS_CORS
+        &lt;/FilesMatch&gt;
+    &lt;/IfModule&gt;
+&lt;/IfModule&gt;</code></pre>
+<p>Dado que está tudo classificado, você permiti salvar àquelas imagens no <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Web_Storage_API" target="_blank" rel="noopener">Armazenamento DOM</a></p>
+<pre><code>var img = new Image(),
+  canvas = document.createElement("canvas"),
+  ctx = canvas.getContext("2d"),
+  src = "http://example.com/image"; // insert image url here
+
+img.crossOrigin = "Anonymous";
+
+img.onload = function () {
+  canvas.width = img.width;
+  canvas.height = img.height;
+  ctx.drawImage(img, 0, 0);
+  localStorage.setItem("savedImageData", canvas.toDataURL("image/png"));
+};
+img.src = src;
+// make sure the load event fires for cached images too
+if (img.complete || img.complete === undefined) {
+  img.src =
+    "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  img.src = src;
+}</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://blog.chromium.org/2011/07/using-cross-domain-images-in-webgl-and.html" target="_blank" rel="noopener">Usando imagens de Cross-domínio em WebGL e Chrome 13</a></li>
+<li><a href="http://whatwg.org/html#attr-img-crossorigin" target="_blank" rel="noopener">Especificações HTML - o atributo crossorigin</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

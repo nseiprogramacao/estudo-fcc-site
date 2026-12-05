@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o express.Router funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding routing in express js <span class="mut">(54 de 112)</span></div><h1>Como o express.Router funciona?</h1><div class="lic"><h3>O que é <code>express.Router()</code>?</h3>
+<p>No Express, <code>express.Router()</code> é um recurso poderoso que ajuda a organizar suas rotas em partes menores e modulares. Isso é especialmente útil conforme sua aplicação cresce.</p>
+<p>Em vez de definir todas as suas rotas em um único arquivo grande, você pode dividi-las em arquivos separados usando roteadores. Isso mantém seu código mais fácil de ler, manter e escalar.</p>
+<p>O método <code>express.Router()</code> cria um novo objeto roteador.</p>
+<p>Um roteador funciona como uma mini aplicação Express. Ele pode lidar com suas próprias rotas e middleware, mas não é uma aplicação Express completa. Depois de definir rotas em um roteador, você pode montá-lo na sua aplicação principal usando <code>app.use()</code>.</p>
+<p>Em outras palavras, um roteador permite agrupar rotas relacionadas e depois integrá-las na sua aplicação principal.</p>
+<h3>Benefícios de usar roteadores</h3>
+<p>Usar roteadores tem várias vantagens:</p>
+<p><strong>Separação de responsabilidades</strong></p>
+<p>Você pode definir rotas em arquivos separados, o que melhora a organização e a legibilidade da sua aplicação.</p>
+<p><strong>Reutilização de código</strong> Roteadores podem ser reutilizados em diferentes partes de uma aplicação ou até mesmo em projetos diferentes.</p>
+<p><strong>Arquivo principal mais limpo</strong> Em vez de encher seu arquivo principal <code>app.js</code> ou <code>server.js</code> com muitas definições de rota, você pode movê-las para roteadores e manter seu arquivo principal focado em configuração e inicialização.</p>
+<h3>Exemplo: roteando requisições para <code>/users</code></h3>
+<p>Vamos ver um exemplo simples onde usamos <code>express.Router()</code> para definir rotas para o caminho <code>/users</code>.</p>
+<p>Primeiro, aqui está o arquivo <code>app.js</code>:</p>
+<pre><code>const express = require("express");
+const app = express();
+const port = 3000;
+
+// Importing the user routes
+const userRoutes = require("./userRoutes");
+
+// Using the userRoutes router for /users path
+app.use("/users", userRoutes);
+
+app.listen(port, () =&gt; {
+  console.log(`Server running at http://localhost:${port}`);
+});</code></pre>
+<p>E aqui está <code>userRoutes.js</code>:</p>
+<pre><code>const express = require("express");
+const router = express.Router();
+
+// GET request for /users
+router.get("/", (req, res) =&gt; {
+  res.send("List of users");
+});
+
+// POST request for /users
+router.post("/", (req, res) =&gt; {
+  res.send("Creating a new user");
+});
+
+// GET request for /users/:id
+router.get("/:id", (req, res) =&gt; {
+  const userId = req.params.id;
+  res.send(`User details for user with id: ${userId}`);
+});
+
+module.exports = router;</code></pre>
+<h3>Como o exemplo funciona</h3>
+<p>Agora vamos analisar mais de perto como tudo funciona.</p>
+<p>No <code>app.js</code>, importamos <code>express</code> e criamos uma instância da aplicação Express, atribuindo-a a uma variável chamada <code>app</code>.</p>
+<p>Em seguida, importamos o roteador <code>userRoutes</code> do <code>userRoutes.js</code> e usamos <code>app.use(&quot;/users&quot;, userRoutes)</code> para montar o roteador. Isso informa ao Express que, se uma requisição começar com <code>/users</code>, ela deve ser passada para o roteador <code>userRoutes</code>.</p>
+<p>Depois, no <code>userRoutes.js</code>, criamos um novo roteador usando <code>express.Router()</code> e definimos rotas usando <code>router.get()</code>, <code>router.post()</code> e <code>router.get(&quot;/:id&quot;)</code>.</p>
+<p>Note que as rotas definidas aqui são relativas a <code>/users</code> porque é onde o roteador está montado. Então:</p>
+<ul>
+<li><code>router.get(&quot;/&quot;)</code> → <code>GET /users</code>: responde com uma lista de usuários</li>
+<li><code>router.post(&quot;/&quot;)</code> → <code>POST /users</code>: responde com uma mensagem sobre criar um novo usuário</li>
+<li><code>router.get(&quot;/:id&quot;)</code> → <code>GET /users/:id</code>: responde com detalhes do usuário para um dado id</li>
+</ul>
+<h3>Organizando aplicações maiores</h3>
+<p>Usar <code>express.Router()</code> mantém seu arquivo principal limpo e focado em configuração. Todas as rotas relacionadas a usuários ficam agrupadas em <code>userRoutes.js</code>.</p>
+<p>Conforme sua aplicação cresce, você pode criar roteadores adicionais para outras seções, como <code>/products</code>, <code>/orders</code> ou <code>/auth</code>.</p>
+<p>Cada seção fica organizada em seu próprio arquivo, facilitando a manutenção e a escalabilidade da aplicação.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/22-lecture-understanding-routing-in-express-js/007-how-does-expressrouter-work.md">
+<fieldset class="q"><legend>1.</legend><p>O que <code>express.Router()</code> faz?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Cria uma nova instância da aplicação Express.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Define middleware para uma rota específica.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Cria um objeto roteador para lidar com rotas.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Inicia o servidor.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Como você integra um roteador na aplicação principal?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Chamando <code>app.use()</code> e passando o roteador.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Chamando <code>app.get()</code> diretamente dentro do roteador.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Usando <code>router.listen()</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Importando o roteador e chamando <code>router.start()</code>.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é o benefício de usar <code>express.Router()</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Ajuda a lidar com arquivos estáticos.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Permite agrupar manipuladores de rota e aplicar middleware a caminhos específicos.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Habilita o gerenciamento da conexão com o banco de dados.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Inicia automaticamente o servidor Express.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-routing-in-express-js/how-does-expressrouter-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../22-lecture-understanding-routing-in-express-js/006-how-can-you-create-chainable-route-handlers-using-approute.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/22-lecture-understanding-routing-in-express-js/007-how-does-expressrouter-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/22-lecture-understanding-routing-in-express-js/007-how-does-expressrouter-work.md" data-next="../22-lecture-understanding-routing-in-express-js/008-how-can-you-serve-static-files-in-express.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function.prototype.call()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Function.prototype.call()</h1><div class="lic"><h3>Introdução</h3>
+<p>O método <strong><code>call()</code></strong> invoca uma função com um dado valor <code>this</code> e argumentos passados individualmente.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Apesar de a sintaxe desta função ser quase idêntica à de <code>apply()</code>, a principal diferença é que <code>call()</code> aceita uma <strong>lista de argumentos</strong>, enquanto <code>apply()</code> aceita <strong>um único array de argumentos.</strong></blockquote>
+<h3>Sintaxe</h3>
+<pre><code>fun.call(thisArg[, arg1[, arg2[, ...]]])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>thisArg</code> — O valor de <code>this</code> proveu a chamada para _<code>fun</code>_. Note que <code>this</code> pode não ser o valor atual visto pelo método: se esse método é uma função em <code>non-strict mode</code> code, <code>null</code> e <code>undefined</code> serão reescritos com o objeto global, e valores primitivos serão encaixados.</li>
+<li><code>arg1, arg2, ...</code> — Argumentos para o objeto.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Você pode atribuir um objeto <code>this</code> diferente quando executar uma função existente. <code>this</code> refere-se ao objeto atual, o objeto em execução. Com <code>call</code>, você pode escrever um método uma vez e então herdá-lo em outro objeto, sem ter que reescrever o método para o novo objeto.</p>
+<h3>Exemplos</h3>
+<h4>Exemplo: Usando <code>call</code> para encadear construtores para um objeto</h4>
+<p>Você pode usar <code>call</code> para encadear construtores para um objeto, similar ao Java. No seguinte exemplo, o construtor do objeto <code>Product</code> é definido com dois parâmetros, <code>name</code> e <code>price</code>. Outras duas funções <code>Food</code> e <code>Toy</code> executam <code>Product</code> passando <code>this</code>, <code>name</code> e <code>price</code>. O Produto inicializa as propriedades <code>name</code> e <code>price</code>, ambos definem o <code>category</code>.</p>
+<pre><code>function Product(name, price) {
+  this.name = name;
+  this.price = price;
+
+  if (price &lt; 0) {
+    throw RangeError(
+      "Cannot create product " + this.name + " with a negative price",
+    );
+  }
+
+  return this;
+}
+
+function Food(name, price) {
+  Product.call(this, name, price);
+  this.category = "food";
+}
+
+Food.prototype = Object.create(Product.prototype);
+
+function Toy(name, price) {
+  Product.call(this, name, price);
+  this.category = "toy";
+}
+
+Toy.prototype = Object.create(Product.prototype);
+
+var cheese = new Food("feta", 5);
+var fun = new Toy("robot", 40);</code></pre>
+<h4>Exemplo: Usando o <code>call</code> para chamar funções anônimas</h4>
+<p>Neste exemplo, criamos uma função anônima que usa o <code>call</code> para executá-lo em todos os objetos em um array(vetor). O principal propósito da função anônima aqui é adicionar uma função print para todo o objeto, que está disponível para imprimir o índice correto do objeto no array. Não foi necessário passar o valor do objeto como <code>this</code> , mas isso foi feito apenas para explicação.</p>
+<pre><code>var animais = [
+  { especie: "Lion", nome: "King" },
+  { especie: "Whale", nome: "Fail" },
+];
+
+for (var i = 0; i &lt; animais.length; i++) {
+  (function (i) {
+    this.print = function () {
+      console.log("#" + i + " " + this.especie + ": " + this.nome);
+    };
+    this.print();
+  }).call(animais[i], i);
+}</code></pre>
+<h4>Usando <code>call</code> para chamar a função e especificar o contexto de &#x27;this&#x27;</h4>
+<p>No exemplo abaixo, quando vamos chamar a apresentação, o valor de this será associado ao objeto i.</p>
+<pre><code>function apresentacao() {
+  var resposta = [this.pessoa, 'é um excelente', this.funcao].join(' ');
+  console.log(resposta);
+}
+
+var i = {
+  pessoa: 'Douglas Crockford', funcao: 'Desenvolvedor Javascript'
+};
+
+apresentacao.call(i); // Douglas Crockford é um excelente Desenvolvedor Javascript</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Function.prototype.bind()</code></li>
+<li><code>Function.prototype.apply()</code></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects" target="_blank" rel="noopener">Introdução à JavaScript Orientado à Objetos</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para que servem os arquivos dotenv e .env?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding security and privacy in web applications <span class="mut">(99 de 112)</span></div><h1>Para que servem os arquivos dotenv e .env?</h1><div class="lic"><p>O arquivo <code>.env</code> e a biblioteca <code>dotenv</code> são ferramentas usadas no desenvolvimento de software moderno para separar dados sensíveis de configuração do código da aplicação.</p>
+<p>Um arquivo <code>.env</code> é um arquivo de texto simples colocado na raiz do diretório de um projeto que armazena configurações e segredos como pares chave-valor.</p>
+<p>Em vez de codificar diretamente no código fonte chaves de API, senhas de banco de dados ou números de porta e correr o risco de expô-los se o código for enviado para um repositório público como o GitHub, os desenvolvedores os salvam localmente nesse arquivo.</p>
+<p>A estrutura de um arquivo <code>.env</code> é simples:</p>
+<pre><code>PORT=3000
+DB_HOST=localhost
+API_KEY=xyz123secretkey</code></pre>
+<p>Como esse arquivo contém chaves altamente sensíveis, é prática padrão adicionar <code>.env</code> ao arquivo <code>.gitignore</code> do projeto para que ele nunca seja rastreado pelo Git.</p>
+<p>O pacote <code>dotenv</code> é um módulo leve que conecta o arquivo <code>.env</code> à sua aplicação.</p>
+<p>Quando seu programa inicia, o <code>dotenv</code> lê o arquivo <code>.env</code>, analisa as chaves e as injeta no ambiente de execução. Em uma aplicação Node.js, por exemplo, você inicializa o pacote no topo do seu arquivo de entrada. Uma vez carregadas, as variáveis ficam acessíveis globalmente através do objeto <code>process.env</code>.</p>
+<pre><code>const express = require('express');
+const app = express();
+
+// initialize and configure dotenv
+require('dotenv').config();
+
+// access the variables securely from the environment
+const port = process.env.PORT || 5000;
+const apiKey = process.env.API_KEY;
+
+app.get('/', (req, res) =&gt; {
+  res.send(`Connected successfully using API Key: ${apiKey}`);
+});
+
+app.listen(port, () =&gt; {
+  console.log(`Server running on port ${port}`);
+});</code></pre>
+<p>Usar essa configuração oferece dois grandes benefícios. Primeiro, melhora a segurança ao manter credenciais privadas fora do código fonte. Segundo, oferece flexibilidade ao permitir que a mesma base de código se comporte de forma diferente nos ambientes de desenvolvimento, teste e produção simplesmente trocando o arquivo <code>.env</code> local em cada respectivo servidor de hospedagem.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/46-lecture-understanding-security-and-privacy-in-web-applications/010-what-are-the-dotenv-and-env-files-used-for.md">
+<fieldset class="q"><legend>1.</legend><p>Como a biblioteca dotenv torna as variáveis de ambiente acessíveis dentro de uma aplicação Node.js?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ela armazena as variáveis no armazenamento local do navegador para acesso no lado do cliente.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Ela lê o arquivo .env e injeta as chaves no objeto <code>process.env</code>.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ela criptografa todos os dados sensíveis e os armazena em um banco de dados remoto.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ela cria um novo objeto global chamado <code>config</code> com todos os valores.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é o principal propósito de usar um arquivo <code>.env</code> no desenvolvimento de software moderno?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Manter credenciais sensíveis e configurações separadas do código fonte.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Armazenar todos os logs da aplicação para depuração e rastreamento de erros.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Implantar automaticamente aplicações em plataformas de hospedagem na nuvem.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Compilar código fonte em arquivos binários prontos para produção.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual benefício chave o uso de um arquivo <code>.env</code> oferece além da segurança em diferentes ambientes de implantação?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Elimina a necessidade de quaisquer arquivos de configuração em ambientes de produção.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Exige bases de código separadas para servidores de desenvolvimento, teste e produção.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Escala automaticamente as aplicações com base nas variáveis de ambiente definidas.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Permite que a mesma base de código se comporte de forma diferente trocando o arquivo .env por ambiente.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-security-and-privacy-in-web-applications/what-are-the-dotenv-and-env-files-used-for" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../46-lecture-understanding-security-and-privacy-in-web-applications/009-what-are-some-examples-of-regional-privacy-laws-and-how-can-.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/46-lecture-understanding-security-and-privacy-in-web-applications/010-what-are-the-dotenv-and-env-files-used-for.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/46-lecture-understanding-security-and-privacy-in-web-applications/010-what-are-the-dotenv-and-env-files-used-for.md" data-next="../47-review-security-and-privacy/001-review-security-and-privacy.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 0, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

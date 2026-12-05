@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são getters e setters?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding object oriented programming and encapsulation <span class="mut">(319 de 591)</span></div><h1>O que são getters e setters?</h1><div class="lic"><h3>O que são getters e setters?</h3>
+<p>Getters e setters são métodos que permitem controlar como os atributos de uma classe são acessados e modificados. Com getters você recupera um valor e com setters você define um valor.</p>
+<h3>O que são propriedades?</h3>
+<p>Essas ações são feitas através do que é conhecido como propriedades. Elas são o que conectam getters e setters e permitem o acesso aos dados.</p>
+<p>Propriedades agem como atributos mas se comportam como métodos nos bastidores. Pense nelas como dados que você define como métodos mas funcionam como atributos. Isso significa que você pode acessar propriedades com notação de ponto em vez de parênteses.</p>
+<p>A principal função das propriedades é executar lógica extra nos bastidores quando você obtém, define ou exclui valores com elas. Isso as torna a escolha perfeita quando você quer acessar ou manipular dados dentro de objetos.</p>
+<p>Então por que usar propriedades para isso em vez de métodos? É principalmente uma questão de legibilidade e convenção. Elas tornam seu código mais limpo e fácil de ler.</p>
+<p>Quando você usa um método, sempre precisa chamá-lo com parênteses. Mas com uma propriedade, você pode acessá-la como um atributo normal usando a notação de ponto. Isso faz seu código parecer simples mesmo quando está realizando trabalho extra nos bastidores.</p>
+<p>Por exemplo, você pode querer calcular um valor ou verificar se um novo valor é válido antes de salvá-lo. Em vez de chamar um método para isso, você pode usar uma forma semelhante a um atributo para fazer isso.</p>
+<h3>Criando propriedades com o decorador <code>@property</code></h3>
+<p>Em Python, um decorator é uma function que modifica as funcionalidades de outras functions ou classes, sem alterar seu code original.</p>
+<p>Embora seja possível criar decoradores personalizados, isso está além do escopo desta lição. Apenas saiba que, para criar uma propriedade, você define um método e coloca o decorador <code>@property</code> acima dele. Isso transforma o método em uma propriedade, para que ele possa ser acessado como um atributo enquanto internamente faz a chamada do método decorado.</p>
+<h3>Criando um getter</h3>
+<p>Isso nos leva aos getters. Veja como criar um com o decorador <code>@property</code>:</p>
+<pre><code>class Circle:
+    def __init__(self, radius):
+        self._radius = radius
+
+    @property
+    def radius(self): # A getter to get the radius
+        return self._radius
+  
+    @property
+    def area(self):  # A getter to calculate area
+        return 3.14 * (self._radius ** 2)
+
+my_circle = Circle(3)
+
+print(my_circle.radius) # 3
+print(my_circle.area) # 28.26</code></pre>
+<p>Este exemplo obtém um raio e a área de um círculo.</p>
+<p>Repare como usamos <code>_radius</code> em vez de <code>radius</code> dentro da classe. O underscore é uma convenção comum em Python para indicar que um atributo é privado. Ou seja, significa que é para uso interno e não deve ser acessado diretamente de fora da classe.</p>
+<h3>Criando um setter</h3>
+<p>Para criar um setter para definir o raio, por exemplo, você precisa definir outro método com o mesmo nome e usar <code>@&lt;property_name&gt;.setter</code> acima dele:</p>
+<p>Usar <code>self.radius</code> dentro de <code>__init__</code> garante que o setter seja executado durante a criação do objeto, então valores inválidos de radius são detectados imediatamente.</p>
+<pre><code>class Circle:
+    def __init__(self, radius):
+        self.radius = radius # Calling the setter
+
+    @property
+    def radius(self):  # A getter to get the radius
+        return self._radius
+
+    @radius.setter
+    def radius(self, value):  # A setter to set the radius
+        if value &lt;= 0:
+            raise ValueError('Radius must be positive')
+        self._radius = value
+
+my_circle = Circle(3)
+print('Initial radius:', my_circle.radius) # Initial radius: 3
+
+my_circle.radius = 8
+print('After modifying the radius:', my_circle.radius) # After modifying the radius: 8</code></pre>
+<p>Neste exemplo, o setter do radius não está apenas atribuindo o radius para o círculo; ele também executa uma validação que garante que o radius seja positivo.</p>
+<h3>Como o Python chama getters e setters</h3>
+<p>Depois que você define getters e setters, o Python os chama automaticamente nos bastidores sempre que você usa a sintaxe normal de atributo:</p>
+<pre><code>my_circle.radius # This will call the getter
+my_circle.radius = 4 # This will call the setter</code></pre>
+<p>Note que dentro do setter, você não pode usar o mesmo nome da propriedade ao atribuir um novo valor. Isso porque <code>self.radius = value</code> chamaria o setter dentro do próprio método setter, causando recursão infinita e um <code>RecursionError</code>. Então você deve sempre usar a forma com underscore <code>self._radius = value</code>.</p>
+<h3>Criando um deleter</h3>
+<p>Assim como você pode controlar como um atributo é acessado por um getter e como ele é modificado por um setter, você também pode controlar como ele é excluído usando um deleter.</p>
+<p>Um deleter executa lógica personalizada quando você usa a declaração <code>del</code> em uma propriedade. Para criar um, você usa o decorador <code>@&lt;property_name&gt;.deleter</code>:</p>
+<pre><code>class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    # Getter
+    @property
+    def radius(self):
+        return self._radius
+
+    # Setter
+    @radius.setter
+    def radius(self, value):
+        if value &lt;= 0:
+            raise ValueError("Radius must be positive")
+        self._radius = value
+
+    # Deleter
+    @radius.deleter
+    def radius(self):
+        print("Deleting radius...")
+        del self._radius</code></pre>
+<p>Aqui está como o deleter pode ser utilizado:</p>
+<pre><code># Create circle object with a radius
+my_circle = Circle(33)
+print("Initial radius:", my_circle.radius)  # Initial radius: 33
+
+# Delete the radius
+# This calls the deleter
+del my_circle.radius # Deleting radius...
+print("Radius deleted!") # Radius deleted!
+
+# Try to access radius after deletion
+try:
+    print(my_circle.radius)
+except AttributeError as e:
+    print("Error:", e) # Error: 'Circle' object has no attribute '_radius'</code></pre>
+<h3>Resumo</h3>
+<p>A lição disso é que:</p>
+<ul>
+<li>Getters permitem que você recupere um valor ou até mesmo calcule um valor dinamicamente.</li>
+<li>Setters permitem que você modifique os valores com segurança executando verificações antes da atribuição.</li>
+<li>Propriedades são o que conectam esses getters e setters para que você possa escrever lógica enquanto ainda usa a notação de ponto.</li>
+<li>Deleters permitem que você defina o que acontece quando um atributo é deletado.</li>
+</ul>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/45-lecture-understanding-object-oriented-programming-and-encapsulation/002-what-are-getters-and-setters.md">
+<fieldset class="q"><legend>1.</legend><p>O que permite que você execute lógica nos bastidores enquanto obtém ou define o valor de um atributo?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Importando módulos externos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Herança de classe.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Propriedades</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Acesso direto a atributos.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>O que une getters e setters para que você possa executar lógica mantendo o acesso por notação de ponto?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Propriedades</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Decoradores</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Herança de classe</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Chamadas diretas de método</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Quais dois decoradores são usados para criar getters e setters para uma propriedade?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>@getter</code> e <code>@setter</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>@attr.get</code> e <code>@attr.set</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>@compute</code> e <code>@assign</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>@property</code> e <code>@&lt;property_name&gt;.setter</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-object-oriented-programming-and-encapsulation/what-are-getters-and-setters" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../45-lecture-understanding-object-oriented-programming-and-encapsulation/001-what-is-object-oriented-programming-and-how-does-encapsulati.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/45-lecture-understanding-object-oriented-programming-and-encapsulation/002-what-are-getters-and-setters.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/45-lecture-understanding-object-oriented-programming-and-encapsulation/002-what-are-getters-and-setters.md" data-next="../46-workshop-salary-tracker/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

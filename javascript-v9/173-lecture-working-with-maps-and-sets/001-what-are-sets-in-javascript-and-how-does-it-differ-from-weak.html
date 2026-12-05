@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são sets em JavaScript e como eles diferem dos WeakSets?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with maps and sets <span class="mut">(902 de 1406)</span></div><h1>O que são sets em JavaScript e como eles diferem dos WeakSets?</h1><div class="lic"><p>Em JavaScript, <code>Set</code> é um objeto embutido para gerenciar coleções de dados. Ele permite armazenar valores únicos de qualquer tipo, sejam primitivos ou referências a objetos. <code>Set</code> garante que cada valor nele apareça apenas uma vez, tornando-o útil para eliminar duplicatas de um array ou lidar com coleções de valores distintos.</p>
+<p>Quanto ao <code>WeakSet</code>, ele é um tipo especial de <code>Set</code> com menos recursos que permite armazenar referências a objetos e símbolos mantidos de forma fraca. Diferente do <code>Set</code>, <code>WeakSet</code> não suporta primitivos como números ou strings.</p>
+<p>Diferente de um <code>Set</code> comum, um <code>WeakSet</code> armazena apenas objetos, e as referências a esses objetos são &quot;fracas&quot;, o que significa que WeakSets não impedem que os objetos armazenados sejam coletados pelo garbage collector se não houver outras referências a eles. Em termos mais simples, se o objeto não estiver sendo usado em nenhuma outra parte do seu código, ele é removido automaticamente para liberar memória.</p>
+<h3>Criando um <code>Set</code></h3>
+<p>Para criar um <code>Set</code>, você usa o construtor <code>Set</code> e o atribui a uma variável:</p>
+<pre><code>const myFirstSet = new Set();</code></pre>
+<p>Você também pode inicializar o <code>Set</code> com valores:</p>
+<pre><code>const treeSet = new Set(["Baobab", "Jackalberry", "Mopane Tree", "Breadfruit"]);</code></pre>
+<p>Se você registrar o <code>Set</code> no console, a saída será assim:</p>
+<pre><code>/*
+Set(4) {"Baobab", "Jackalberry", "Mopane Tree", "Breadfruit"}
+  [[Entries]]
+  0: "Baobab"
+    value: "Baobab"
+  1: "Jackalberry"
+    value: "Jackalberry"
+  2: "Mopane Tree"
+    value: "Mopane Tree"
+  3: "Breadfruit"
+    value: "Breadfruit"
+  size: 4
+  [[Prototype]]: Set
+*/</code></pre>
+<h3>Adicionando itens a um <code>Set</code></h3>
+<p>Se você não inicializou o <code>Set</code> com valores, pode usar o método <code>add()</code> para adicionar um item ao <code>Set</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");</code></pre>
+<p>O resultado e a aparência no console permanecem os mesmos.</p>
+<p>Não esqueça que itens duplicados serão ignorados no <code>Set</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+treeSet.add("Baobab"); //duplicate item will be ignored
+
+console.log(treeSet);
+// Set(4) {"Baobab", "Jackalberry", "Mopane Tree", "Breadfruit"}</code></pre>
+<h3>Métodos e propriedades do <code>Set</code></h3>
+<p>Os outros métodos que você pode usar para manipular um <code>Set</code> são:</p>
+<ul>
+<li><code>delete()</code></li>
+<li><code>clear()</code></li>
+<li><code>has()</code></li>
+<li><code>entries()</code></li>
+<li><code>forEach()</code></li>
+<li><code>keys()</code></li>
+<li><code>values()</code></li>
+</ul>
+<p>Vamos ver como esses métodos funcionam um por um. <code>delete()</code> remove um item especificado do <code>Set</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+console.log(treeSet); // Set(3) {"Baobab", "Jackalberry", "Mopane Tree"}</code></pre>
+<p><code>has()</code> verifica se um valor especificado existe no <code>Set</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+console.log(treeSet.has("Breadfruit")); // false</code></pre>
+<p><code>entries()</code> retorna um iterador <code>Set</code> contendo um array dos valores em formato <code>[value, value]</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+console.log(treeSet.entries());
+// SetIterator {"Baobab" =&gt; "Baobab", "Jackalberry" =&gt; "Jackalberry", "Mopane Tree" =&gt; "Mopane Tree"}</code></pre>
+<p><code>keys()</code> e <code>values()</code> mostram os valores no <code>Set</code>. <code>keys()</code> é apenas um alias para o método <code>values()</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+console.log("Keys: ", treeSet.keys());
+console.log("Values: ", treeSet.values());
+// Keys: SetIterator {"Baobab", "Jackalberry", "Mopane Tree"}
+// Values: SetIterator {"Baobab", "Jackalberry", "Mopane Tree"}</code></pre>
+<p><code>forEach()</code> permite iterar através do <code>Set</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+treeSet.forEach((tree) =&gt; console.log(tree));
+/*
+Baobab
+Jackalberry
+Mopane Tree
+*/</code></pre>
+<p><code>clear()</code> remove todos os itens do array:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+treeSet.clear();
+
+console.log(treeSet); // Set(0) {size: 0}</code></pre>
+<p>Também vale mencionar que existe uma propriedade <code>size</code> que retorna o número de itens no <code>Set</code>:</p>
+<pre><code>const treeSet = new Set();
+
+// Add items to the treeSet
+treeSet.add("Baobab");
+treeSet.add("Jackalberry");
+treeSet.add("Mopane Tree");
+treeSet.add("Breadfruit");
+
+treeSet.delete("Breadfruit");
+
+console.log(treeSet.size); // 3</code></pre>
+<h3>Trabalhando com um <code>WeakSet</code></h3>
+<p>Assim como <code>Set</code>, também existe um construtor <code>WeakSet</code> que você pode usar para criar um <code>WeakSet</code>:</p>
+<pre><code>const treeWeakSet = new WeakSet();</code></pre>
+<p><code>WeakSet</code> também possui os métodos <code>add()</code>, <code>delete()</code> e <code>has()</code>:</p>
+<pre><code>const treeWeakSet = new WeakSet();
+
+const baobab = { name: "Baobab" };
+const jackalberry = { name: "Jackalberry" };
+const mopaneTree = { name: "Mopane Tree" };
+const breadfruit = { name: "Breadfruit" };
+
+treeWeakSet.add(baobab);
+treeWeakSet.add(jackalberry);
+treeWeakSet.add(mopaneTree);
+treeWeakSet.add(breadfruit);
+
+treeWeakSet.delete(jackalberry);
+console.log(treeWeakSet.has(jackalberry)); // false
+
+console.log(treeWeakSet);</code></pre>
+<p>Na saída, o conteúdo do <code>WeakSet</code> aparece assim:</p>
+<pre><code>/*
+WeakSet {{…}, {…}, {…}}
+  [[Entries]]
+    0: value: {name: "Mopane Tree"}
+    1: value: {name: "Baobab"}
+    2: value: {name: "Breadfruit"}
+  [[Prototype]]: WeakSet
+*/</code></pre>
+<p>O conteúdo é visível aqui porque as variáveis dos objetos ainda mantêm referências fortes, mantendo esses objetos na memória. Lembre-se que WeakSets não são iteráveis, então não há como iterar sobre suas entradas ou acessá-las programaticamente. O que você vê na saída é apenas uma ajuda para depuração.</p>
+<p>Não esqueça que apenas símbolos e objetos com chaves e valores bem definidos são suportados. Adicionar um primitivo, como números ou strings, resultará em um erro:</p>
+<pre><code>treeWeakSet.add("Alan Smith");
+
+console.log(treeWeakSet); // Invalid value used in weak set
+//    at WeakSet.add (&lt;anonymous&gt;)</code></pre>
+<h3>Diferenças entre <code>Set</code> e <code>WeakSet</code></h3>
+<p>A principal diferença entre um <code>Set</code> e um <code>WeakSet</code> é que um <code>Set</code> armazena qualquer valor, enquanto um <code>WeakSet</code> pode armazenar apenas objetos.</p>
+<p>Aqui estão algumas outras diferenças notáveis entre um <code>Set</code> e um <code>WeakSet</code>:</p>
+<table><thead><tr><th>Recurso</th><th>Set</th><th>WeakSet</th></tr></thead><tbody><tr><td>Tipo de valores armazenados</td><td>Armazena qualquer tipo de dado</td><td>Armazena apenas objetos</td></tr><tr><td>Referência</td><td>Referência forte</td><td>Referência fraca</td></tr><tr><td>Iteração</td><td>Suporta iteração com <code>forEach</code> e loops</td><td>Não suporta iteração</td></tr><tr><td>Métodos e propriedades</td><td><code>add()</code>, <code>delete()</code>, <code>has()</code>, <code>keys()</code>, <code>values()</code>, <code>size</code> e mais</td><td>Apenas <code>add()</code>, <code>delete()</code> e <code>has()</code></td></tr><tr><td>Caso de uso</td><td>Coleção geral de valores únicos e remoção de duplicatas de arrays</td><td>Rastreamento eficiente de memória para referências a objetos</td></tr></tbody></table>
+<p>Você pode ver as diferenças nos tipos de valores que os dois tipos de sets podem armazenar, seu suporte para iterar sobre os objetos armazenados e seus casos de uso ideais. Reserve um momento para ler o conteúdo desta tabela.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/173-lecture-working-with-maps-and-sets/001-what-are-sets-in-javascript-and-how-does-it-differ-from-weak.md">
+<fieldset class="q"><legend>1.</legend><p>Como um <code>Set</code> difere de um <code>WeakSet</code> em relação aos dados que ambos suportam?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Um <code>Set</code> permite referências a objetos mantidas de forma fraca, enquanto um <code>WeakSet</code> suporta tanto objetos quanto primitivos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Um <code>Set</code> armazena qualquer tipo, incluindo primitivos, enquanto um <code>WeakSet</code> permite apenas referências a objetos mantidas de forma fraca.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Um <code>Set</code> tem menos recursos que um <code>WeakSet</code>.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Um <code>Set</code> é exclusivamente para objetos, enquanto um <code>WeakSet</code> é para números.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Como você cria um <code>Set</code> ou um <code>WeakSet</code> em JavaScript?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Chamando <code>Set()</code> ou <code>WeakSet()</code> sem a palavra-chave <code>new</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Usando literais de objeto <code>{}</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Usando literais de array <code>[]</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Usando o construtor <code>Set</code> ou <code>WeakSet</code> com a palavra-chave <code>new</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Quais métodos estão disponíveis tanto para um <code>Set</code> quanto para um <code>WeakSet</code> em JavaScript?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>keys()</code>, <code>values()</code>, <code>size()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>add()</code>, <code>delete()</code>, <code>has()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>clear()</code>, <code>entries()</code>, <code>forEach()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>set()</code>, <code>get()</code>, <code>remove()</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-maps-and-sets/what-are-sets-in-javascript-and-how-does-it-differ-from-weaksets" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../172-lab-drum-machine/001-build-drum-machine.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/173-lecture-working-with-maps-and-sets/001-what-are-sets-in-javascript-and-how-does-it-differ-from-weak.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/173-lecture-working-with-maps-and-sets/001-what-are-sets-in-javascript-and-how-does-it-differ-from-weak.md" data-next="../173-lecture-working-with-maps-and-sets/002-what-is-the-map-object-and-how-does-it-differ-from-weakmaps.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 3, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

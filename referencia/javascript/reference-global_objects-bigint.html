@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BigInt</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>BigInt</h1><div class="lic"><p><code>BigInt</code> é um objeto nativo que fornece um modo de representar números inteiros maiores que 2^53, que é o maior número que o JavaScript consegue, com exatidão, representar com o tipo primitivo <code>Number</code>.</p>
+<h3>Sintaxe</h3>
+<pre><code>BigInt(value);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>value</code> — O valor numérico do objeto que está sendo criado. Pode ser uma _string_ ou um número inteiro.</li>
+</ul>
+<blockquote>[!NOTE]</blockquote>
+<blockquote><strong>Observação</strong>: <code>BigInt()</code> não é usado com o operador <code>new</code>.</blockquote>
+<h3>Descrição</h3>
+<p>Um <code>BigInt</code> é criado com a acrescentação de <code>n</code> ao final de um inteiro literal — <code>10n</code> — ou chamando a função <code>BigInt()</code>.</p>
+<pre><code>const theBiggestInt = 9007199254740991n;
+
+const alsoHuge = BigInt(9007199254740991);
+// ↪ 9007199254740991n
+
+const hugeString = BigInt("9007199254740991");
+// ↪ 9007199254740991n
+
+const hugeHex = BigInt("0x1fffffffffffff");
+// ↪ 9007199254740991n
+
+const hugeBin = BigInt(
+  "0b11111111111111111111111111111111111111111111111111111",
+);
+// ↪ 9007199254740991n</code></pre>
+<p>Isso é parecido com um <code>Number</code> em algumas partes, mas difere-se em alguns assuntos importantes — ele não pode ser usado com métodos no objeto <code>Math</code> e não pode ser misturado em operações ou qualquer instância de <code>Number</code>.</p>
+<blockquote>[!WARNING]</blockquote>
+<blockquote><code>Number</code> e <code>BigInt</code> não podem ser misturados em operações — eles devem ser manipulados com o mesmo tipo.</blockquote>
+<blockquote></blockquote>
+<blockquote>Tenha cuidado com a conversão e desconversão de valores, visto que a precisão de <code>BigInt</code> pode ser perdida com a conversào para <code>Number</code>.</blockquote>
+<h4>Informações do tipo</h4>
+<p>Quando testado com <code>typeof</code> , um <code>BigInt</code> vai devolver &quot;bigint&quot;:</p>
+<pre><code>typeof 1n === "bigint"; // true
+typeof BigInt("1") === "bigint"; // true</code></pre>
+<p>Quando envolvido em um <code>Object</code>, um <code>BigInt</code> vai ser considerado como um tipo normal de &quot;object&quot;.</p>
+<pre><code>typeof Object(1n) === "object"; // true</code></pre>
+<h4>Operadores</h4>
+<p>Os seguintes operadores podem ser usados com <code>BigInt</code>s (ou com <code>BigInt</code>s envolvidos em objetos): <code>+</code>, <code>*</code>, <code>-</code>, <code>**</code>, <code>%</code>.</p>
+<pre><code>const previousMaxSafe = BigInt(Number.MAX_SAFE_INTEGER);
+// ↪ 9007199254740991
+
+const maxPlusOne = previousMaxSafe + 1n;
+// ↪ 9007199254740992n
+
+const theFuture = previousMaxSafe + 2n;
+// ↪ 9007199254740993n, isso funciona agora!
+
+const multi = previousMaxSafe * 2n;
+// ↪ 18014398509481982n
+
+const subtr = multi - 10n;
+// ↪ 18014398509481972n
+
+const mod = multi % 10n;
+// ↪ 2n
+
+const bigN = 2n ** 54n;
+// ↪ 18014398509481984n
+
+bigN * -1n;
+// ↪ -18014398509481984n</code></pre>
+<p>O operador <code>/</code> também funciona com o esperado com números inteiros. No entanto, desde que esses sejam <code>BigInt</code>s e não <code>BigDecimal</code>s, essa operação vai arredondar para 0, o que significa que não vai retornar qualquer valor fracional.</p>
+<blockquote>[!WARNING]</blockquote>
+<blockquote>Uma operação com um resultado fracional será arredondado com <code>BigInt.</code></blockquote>
+<pre><code>const expected = 4n / 2n;
+// ↪ 2n
+
+const rounded = 5n / 2n;
+// ↪ 2n, e não 2.5n</code></pre>
+<h4>Comparações</h4>
+<p>Um <code>BigInt</code> não é estritamente igual a um <code>Number</code>, mas é mais ou menos assim.</p>
+<pre><code>0n === 0;
+// ↪ false
+
+0n == 0;
+// ↪ true</code></pre>
+<p>Um <code>Number</code> e um <code>BigInt</code> podem ser comparado normalmente.</p>
+<pre><code>1n &lt; 2;
+// ↪ true
+
+2n &gt; 1;
+// ↪ true
+
+2 &gt; 2;
+// ↪ false
+
+2n &gt; 2;
+// ↪ false
+
+2n &gt;= 2;
+// ↪ true</code></pre>
+<p>Eles podem ser misturados em _arrays_ e ordenados.</p>
+<pre><code>const mixed = [4n, 6, -12n, 10, 4, 0, 0n];
+// ↪  [4n, 6, -12n, 10, 4, 0, 0n]
+
+mixed.sort();
+// ↪ [-12n, 0, 0n, 10, 4n, 4, 6]</code></pre>
+<p>Observe que comparações com <code>BigInt</code>s envolvidos em <code>Object</code> atuam com outros objetos, indicando somente a igualdade onde a mesma instância do objeto é comparada.</p>
+<pre><code>0n === Object(0n); // false
+Object(0n) === Object(0n); // false
+
+const o = Object(0n);
+o === o; // true</code></pre>
+<h4>Condicionais</h4>
+<p>A <code>BigInt</code> comporta-se como <code>Number</code> nos casos onde ele é convertido para um <code>Boolean</code>: através da função <code>Boolean</code>; quando usado com operadores lógicos <code>Logical Operators</code> <code>||</code>, <code>&amp;&amp;</code>, e <code>!</code>; ou dentro de um teste condicional como um <code>if statement</code>.</p>
+<pre><code>if (0n) {
+  console.log("Olá de um if!");
+} else {
+  console.log("Olá de um else!");
+}
+
+// ↪ "Olá de um else!"
+
+0n || 12n;
+// ↪ 12n
+
+0n &amp;&amp; 12n;
+// ↪ 0n
+
+Boolean(0n);
+// ↪ false
+
+Boolean(12n);
+// ↪ true
+
+!12n;
+// ↪ false
+
+!0n;
+// ↪ true</code></pre>
+<h3>Métodos</h3>
+<ul>
+<li><strong><code>BigInt.asIntN()</code></strong> — Limita um BigInt entre -2expoente-1 e 2expoente-1-1</li>
+<li><code>BigInt.asUintN()</code> — Limita um BigInt entre 0 e 2expoente-1</li>
+</ul>
+<h3>Propriedades</h3>
+<ul>
+<li><code>BigInt</code> — Permite a adição de propriedades a um objeto <code>BigInt</code>.</li>
+</ul>
+<h3>Instâncias <code>BigInt</code></h3>
+<p>Todas as instâncias <code>BigInt</code> são herdades de BigInt.prototype. O protótipo do objeto do construtor do BigInt pode ser modificado para afetar todas as instâncias de <code>BigInt</code>.</p>
+<h4>Métodos</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/BigInt/prototype&#x27;, &#x27;Methods&#x27;) --&gt;</p>
+<h3>Exemplos</h3>
+<h4>Calculando números primos</h4>
+<pre><code>function isPrime(p) {
+  for (let i = 2n; i * i &lt;= p; i++) {
+    if (p % i === 0n) return false;
+  }
+  return true;
+}
+
+// Toma um BigInt como argumento e retorna um BigInt
+function nthPrime(nth) {
+  let maybePrime = 2n;
+  let prime = 0n;
+
+  while (nth &gt;= 0n) {
+    if (isPrime(maybePrime)) {
+      nth -= 1n;
+      prime = maybePrime;
+    }
+    maybePrime += 1n;
+  }
+
+  return prime;
+}
+
+nthPrime(20n);
+// ↪ 73n</code></pre></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

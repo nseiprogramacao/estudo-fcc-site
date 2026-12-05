@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataView</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>DataView</h1><div class="lic"><p>O <strong><code>DataView</code></strong> provê uma interface de baixo nível para leitura e escrita de múltiplos tipos de número em um <code>ArrayBuffer</code>, independentemente da <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Endianness" target="_blank" rel="noopener">extremidade (_endianness_) da plataforma</a>.</p>
+<pre><code>// Create an ArrayBuffer with a size in bytes
+const buffer = new ArrayBuffer(16);
+
+// Create a couple of views
+const view1 = new DataView(buffer);
+const view2 = new DataView(buffer, 12, 4); // From byte 12 for the next 4 bytes
+view1.setInt8(12, 42); // Put 42 in slot 12
+
+console.log(view2.getInt8(0));
+// Expected output: 42</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>new DataView(buffer [, byteOffset [, byteLength]])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>buffer</code> — <code>ArrayBuffer</code> ou <code>SharedArrayBuffer</code>  existente para usar como armazenamento de um novo objeto <code>DataView</code>.</li>
+<li><code>byteOffset</code>  — A mudança, em bytes, do primeiro byte determinado em um buffer, que será referenciado pela nova view. Se não for especificado, a view do buffer começará no primeiro byte.</li>
+<li><code>byteLength</code>  — O número de elementos no array de bytes. Se não especificado, o tamanho da view será do mesmo tamanho do buffer.</li>
+</ul>
+<h4>Retorno</h4>
+<p>Um novo objeto <code>DataView</code> que representa o buffer de dados especificado. (Provavelmente não foi uma descrição muito útil.)</p>
+<p>Você pode pensar nesse objeto retornado como um &quot;intérprete&quot; de um array buffer de bytes - ele sabe como converter números para inserir em um buffer corretamente, tanto ao ler quanto ao gravar. Isso significa lidar com conversões _integer,_ _float,_ _endianness_ e outros detalhes da representação de números em formato binário.</p>
+<h4>Exceções</h4>
+<ul>
+<li>`<code>RangeError</code><code> — Lançado se o </code>byteOffset<code> ou </code>byteLength` especificados ultrapassarem o final do buffer.</li>
+</ul>
+<p>Por exemplo, se o buffer tem 16 bytes de comprimento, o <code>byteOffset</code> é 8 e o <code>byteLength</code> é 10, esse erro será lançado porque a view resultante tenta estender 2 bytes acima do comprimento total do buffer.</p>
+<h3>Descrição</h3>
+<h4>_Endianness_</h4>
+<p>Formatos de números _Multi-byte_ são representados de maneira diferente na memória, dependendo da arquitetura da máquina, veja Endianness para mais informações. Assessores de <code>DataView</code> fornecem controle explícito de como o dado será acessado, independente do _endianness_ da arquitetura em execução.</p>
+<pre><code>var littleEndian = (function () {
+  var buffer = new ArrayBuffer(2);
+  new DataView(buffer).setInt16(0, 256, true /* littleEndian */);
+  // Int16Array uses the platform's endianness.
+  return new Int16Array(buffer)[0] === 256;
+})();
+console.log(littleEndian); // true or false</code></pre>
+<h4>Valores inteiros de 64 bits</h4>
+<p>Como JavaScript atualmente não inclui suporte padrão para valores inteiros de 64 bits, <code>DataView</code> não oferece operações nativas de 64 bits. Como solução alternativa, você poderia implementar sua própria função getUint64() para obter um valor com a precisão de <code>Number.MAX_SAFE_INTEGER</code>, o que pode ser bom para determinados casos.</p>
+<pre><code>function getUint64(dataview, byteOffset, littleEndian) {
+  // split 64-bit number into two 32-bit (4-byte) parts
+  const left = dataview.getUint32(byteOffset, littleEndian);
+  const right = dataview.getUint32(byteOffset + 4, littleEndian);
+
+  // combine the two 32-bit values
+  const combined = littleEndian
+    ? left + 2 ** 32 * right
+    : 2 ** 32 * left + right;
+
+  if (!Number.isSafeInteger(combined))
+    console.warn(combined, "exceeds MAX_SAFE_INTEGER. Precision may be lost");
+
+  return combined;
+}</code></pre>
+<p>Como alternativa, se você precisar de um intervalo completo de 64 bits, poderá criar um <code>BigInt</code>.</p>
+<pre><code>function getUint64BigInt(dataview, byteOffset, littleEndian) {
+  // split 64-bit number into two 32-bit (4-byte) parts
+  const left = dataview.getUint32(byteOffset, littleEndian);
+  const right = dataview.getUint32(byteOffset + 4, littleEndian);
+
+  // combine the two 32-bit values as their hex string representations
+  const combined = littleEndian
+    ? right.toString(16) + left.toString(16).padStart(8, "0")
+    : left.toString(16) + right.toString(16).padStart(8, "0");
+
+  return BigInt(`0x${combined}`);
+}</code></pre>
+<h3>Propriedades</h3>
+<p>Todas as instâncias de <code>DataView</code> herdam <code>DataView</code> e permitem a adição de propriedades a todos os objetos DataView.</p>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;en-US/Web/JavaScript/Reference/Global_Objects/DataView/prototype&#x27;,&#x27;Properties&#x27;) --&gt;</p>
+<h3>Métodos</h3>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;en-US/Web/JavaScript/Reference/Global_Objects/DataView/prototype&#x27;,&#x27;Methods&#x27;) --&gt;</p>
+<h3>Exemplo</h3>
+<pre><code>var buffer = new ArrayBuffer(16);
+var dv = new DataView(buffer, 0);
+
+dv.setInt16(1, 42);
+dv.getInt16(1); //42</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Notas de compatibilidade</h3>
+<p>Começando com o Firefox 40, <code>DataView</code> deve ser construído com o operador <code>new</code> . Chamando <code>DataView()</code> como uma função sem o <code>new</code>, irá lançar um <code>TypeError</code> de agora em diante.</p>
+<pre><code>var dv = DataView(buffer, 0);
+// TypeError: calling a builtin DataView constructor without new is forbidden</code></pre>
+<pre><code>var dv = new DataView(buffer, 0);</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://github.com/jDataView/jDataView" target="_blank" rel="noopener">jDataView</a>: Biblioteca javascript que faz o polyfill e extende a API do <code>DataView</code> para todos os browsers e para o Node.js.</li>
+<li><code>ArrayBuffer</code></li>
+<li><code>SharedArrayBuffer</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

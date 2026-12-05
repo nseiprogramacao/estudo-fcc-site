@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conceitos básicos de layout de grade</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; CSS</div><h1>Conceitos básicos de layout de grade</h1><div class="lic"><p>O <a href="../css/guides-grid_layout.html">layout de grade CSS</a> introduz um sistema de grade bidimensional ao CSS. As grades podem ser usadas para dispor áreas maiores da página ou pequenos elementos da interface da pessoa usuária. Este artigo apresenta o layout de grade CSS e a nova terminologia que faz parte da especificação Layout de Grade CSS Nível 1. Os recursos mostrados nesta visão geral serão então explicados em maiores detalhes nas demais seções deste guia.</p>
+<h3>O que é uma grade?</h3>
+<p>Uma grade é um conjunto de linhas horizontais e verticais que se cruzam definindo colunas e linhas. Elementos podem ser colocados na grade dentro dessas linhas e colunas. O layout de grade CSS tem os seguintes recursos:</p>
+<h4>Tamanhos de trilha fixos e flexíveis</h4>
+<p>Você pode criar uma grade com tamanhos de trilha fixos – usando pixels, por exemplo. Isso define a grade com os pixels especificados que cabem no layout desejado. Você também pode criar uma grade com tamanhos flexíveis com porcentagens ou com a unidade <code>fr</code> criada para essa finalidade.</p>
+<h4>Posicionamento de itens</h4>
+<p>Você pode posicionar itens na grade com precisão usando números de linha, nomes ou selecionando uma área da grade. A grade também contém um algoritmo para controlar o posicionamento de itens que não possuem uma posição explícita na grade.</p>
+<h4>Criação de trilhas adicionais para armazenar conteúdo</h4>
+<p>Você pode definir uma grade explícita com um layout de grade. A especificação do layout de grade é flexível o suficiente para adicionar linhas e colunas adicionais quando necessário. Recursos como adicionar &quot;quantas colunas couberem em um contêiner&quot; estão incluídos.</p>
+<h4>Controle de alinhamento</h4>
+<p>A grade contém recursos de alinhamento para que possamos controlar como os itens se alinham uma vez colocados em uma área da grade e como toda a grade é alinhada.</p>
+<h4>Controle de conteúdo sobreposto</h4>
+<p>Mais de um item podem ser posicionados em uma célula ou área da grade e eles podem se sobrepor parcialmente. Essa disposição em camadas pode então ser controlada com a propriedade <code>z-index</code>.</p>
+<p>A grade é uma especificação poderosa que, quando combinada com outras partes do CSS, como <a href="../css/guides-flexible_box_layout.html">flexbox</a>, pode ajudar você a criar layouts que antes eram impossíveis de construir com CSS. Tudo começa criando uma grade no seu <strong>contêiner de grade</strong>.</p>
+<h3>Contêiner de grade</h3>
+<p>Criamos um _contêiner de grade_ declarando <code>display: grid</code> ou <code>display: inline-grid</code> em um elemento. Assim que fazemos isso, todos os _filhos diretos_ desse elemento se tornam _itens de grade_.</p>
+<p>Neste exemplo, temos um elemento div contentor com uma classe wrapper e, dentro, há cinco elementos filhos.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>Vamos tornar o <code>.wrapper</code> um contêiner de grade.</p>
+<pre><code>.wrapper {
+  display: grid;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<p>Todos os elementos filhos diretos agora são itens de grade. Em um navegador web, você não verá nenhuma diferença em relação a como esses itens eram exibidos antes de transformá-los em uma grade, pois a grade criou uma grade de coluna única para os itens. Neste ponto, você pode achar útil trabalhar com o <a href="https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/examine_grid_layouts/index.html" target="_blank" rel="noopener">Inspetor de Grade</a>, disponível como parte das Ferramentas da Pessoa Desenvolvedora do Firefox. Se você visualizar este exemplo no Firefox e inspecionar a grade, verá um pequeno ícone ao lado do valor <code>grid</code>. Clique nele e a grade neste elemento será sobreposta na janela do navegador.</p>
+<p>Conforme você aprende e então trabalha com o layout de grade CSS, esta ferramenta lhe dará uma ideia melhor do que está acontecendo com suas grades visualmente.</p>
+<p>Se quisermos começar a tornar isso mais parecido com uma grade, precisamos adicionar trilhas de coluna.</p>
+<h3>Trilhas de grade</h3>
+<p>Definimos linhas e colunas em nossa grade com as propriedades <code>grid-template-rows</code> e <code>grid-template-columns</code>. Elas definem as trilhas de grade. Uma _trilha de grade_ é o espaço entre quaisquer duas linhas adjacentes na grade. A imagem abaixo mostra uma trilha destacada – esta é a trilha da primeira linha em nossa grade.</p>
+<p>As trilhas de grade são definidas na grade explícita usando as propriedades <code>grid-template-columns</code> e <code>grid-template-rows</code> ou as propriedades abreviadas <code>grid</code> ou <code>grid-template</code>. As trilhas também são criadas na grade implícita posicionando um item de grade fora das trilhas criadas na grade explícita.</p>
+<h4>Exemplo básico</h4>
+<p>Podemos incrementar o nosso exemplo anterior adicionando a propriedade <code>grid-template-columns</code> e, em seguida, definindo o tamanho das trilhas de coluna.</p>
+<p>Agora criamos uma grade com três trilhas de coluna de 200 pixels de largura. Os itens filhos serão dispostos nesta grade, um em cada célula da grade.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: 200px 200px 200px;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<h4>A unidade <code>fr</code></h4>
+<p>As trilhas podem ser definidas usando qualquer unidade de comprimento. A grade também introduz uma unidade de comprimento adicional para nos ajudar a criar trilhas de grade flexíveis. A nova unidade <code>fr</code> representa uma fração do espaço disponível no contêiner da grade. A definição de grade a seguir cria três trilhas de largura igual que aumentam e diminuem de acordo com o espaço disponível.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<h4>Tamanhos desiguais</h4>
+<p>No próximo exemplo, criamos uma definição com uma trilha de <code>2fr</code> e depois duas trilhas de <code>1fr</code>. O espaço disponível é dividido em quatro. Duas partes são dadas à primeira trilha e uma parte para cada uma das duas trilhas seguintes.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<h4>Misturando tamanhos flexíveis e absolutos</h4>
+<p>Neste último exemplo, misturamos trilhas de tamanho absoluto com unidades <code>fr</code>. A primeira trilha tem 500 pixels, então a largura fixa é retirada do espaço disponível. O espaço restante é dividido em três e atribuído em proporção às duas trilhas flexíveis.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: 500px 1fr 2fr;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<h4>Listagens de trilhas com a notação repeat()</h4>
+<p>Grades grandes com muitas trilhas podem usar a notação <code>repeat()</code> para repetir toda ou uma seção da listagem de trilhas. Por exemplo, a definição da grade:</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}</code></pre>
+<p>Também pode ser escrita como:</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}</code></pre>
+<p>A notação de repetição pode ser usada para uma parte da listagem de trilhas. No próximo exemplo, criamos uma grade com uma trilha inicial de 20 pixels, depois uma seção de repetição de 6 trilhas de <code>1fr</code>, e por fim uma trilha final de 20 pixels.</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: 20px repeat(6, 1fr) 20px;
+}</code></pre>
+<p>A notação de repetição recebe a listagem de trilhas e a usa para criar um padrão de repetição de trilhas. No próximo exemplo, nossa grade consistirá de 10 trilhas, uma trilha de <code>1fr</code> e, em seguida, uma trilha de <code>2fr</code>. Este padrão será repetido cinco vezes.</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr 2fr);
+}</code></pre>
+<h4>Grades implícitas e explícitas</h4>
+<p>Ao criar nossa grade de exemplo, definimos especificamente nossas trilhas de coluna com a propriedade <code>grid-template-columns</code>, mas a grade também criou linhas por conta própria. Essas linhas são parte da grade implícita. Enquanto a grade explícita consiste em quaisquer linhas e colunas definidas com <code>grid-template-columns</code> ou <code>grid-template-rows</code>.</p>
+<p>Se você colocar algo fora da grade definida — ou devido à quantidade de conteúdo, mais trilhas de grade forem necessárias — então a grade cria linhas e colunas na grade implícita. Essas trilhas serão dimensionadas automaticamente por padrão, fazendo com que seu tamanho seja baseado no conteúdo que está dentro delas.</p>
+<p>Você também pode definir um tamanho padrão para trilhas criadas na grade implícita com as propriedades <code>grid-auto-rows</code> e <code>grid-auto-columns</code>.</p>
+<p>No exemplo abaixo, usamos <code>grid-auto-rows</code> para garantir que as trilhas criadas na grade implícita tenham 200 pixels de altura.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 200px;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<h4>Dimensionamento de trilha e minmax</h4>
+<p>Ao configurar uma grade explícita ou definir o dimensionamento para linhas ou colunas criadas automaticamente, podemos querer dar às trilhas um tamanho mínimo, mas também garantir que elas se expandam para o tamanho necessário do conteúdo adicionado. Por exemplo, podemos querer que nossas linhas nunca colapsem para menos de 100 pixels, mas se o nosso conteúdo se estender até 300 pixels de altura, então gostaríamos que a linha se estendesse para essa altura.</p>
+<p>A grade tem uma solução para isso com a função <code>minmax()</code>. No próximo exemplo, estamos usando <code>minmax()</code> no valor de <code>grid-auto-rows</code>. Isso significa que as linhas criadas automaticamente terão no mínimo 100 pixels de altura e no máximo <code>auto</code>. Usar <code>auto</code> significa que o tamanho observará o tamanho do conteúdo e se estenderá para dar espaço para o item mais alto em uma célula, nesta linha.</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(100px, auto);
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;
+    Two
+    &lt;p&gt;I have some more content in.&lt;/p&gt;
+    &lt;p&gt;This makes me taller than 100 pixels.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<h3>Linhas de grade</h3>
+<p>Devemos notar que quando definimos uma grade, definimos as trilhas da grade, não as linhas. A grade então nos dá linhas numeradas para usar ao posicionar itens. Em nossa grade de três colunas e duas linhas, temos quatro linhas de coluna.</p>
+<p>As linhas são numeradas de acordo com a forma de escrita do documento. Em um idioma da esquerda para a direita, a linha 1 fica no lado esquerdo da grade. Em um idioma da direita para a esquerda, fica no lado direito da grade. As linhas também podem ser nomeadas, e veremos como fazer isso em um guia posterior desta série.</p>
+<h4>Posicionando itens em relação às linhas</h4>
+<p>Exploraremos o posicionamento baseado em linhas em detalhes em um artigo posterior. O exemplo a seguir demonstra como fazer isso de uma forma simples. Ao posicionar um item, focamos a linha — em vez da trilha.</p>
+<p>No exemplo a seguir, estamos posicionando os dois primeiros itens em nossa grade de trilha de três colunas, usando as propriedades <code>grid-column-start</code>, <code>grid-column-end</code>, <code>grid-row-start</code> e <code>grid-row-end</code>. Trabalhando da esquerda para a direita, o primeiro item é posicionado em relação à linha da coluna 1 e se estende até a linha da coluna 4, que no nosso caso é a linha mais à direita na grade. Ele começa na linha da linha 1 e termina na linha da linha 3, portanto, abrangendo duas trilhas de linha.</p>
+<p>O segundo item começa na linha da coluna 1 da grade e abrange uma trilha. Este é o padrão, então não precisamos especificar a linha final. Ele também abrange duas trilhas de linha da linha 3 até a linha 5. Os outros itens serão colocados em espaços vazios na grade.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div class="box1"&gt;One&lt;/div&gt;
+  &lt;div class="box2"&gt;Two&lt;/div&gt;
+  &lt;div class="box3"&gt;Three&lt;/div&gt;
+  &lt;div class="box4"&gt;Four&lt;/div&gt;
+  &lt;div class="box5"&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 100px;
+}
+
+.box1 {
+  grid-column-start: 1;
+  grid-column-end: 4;
+  grid-row-start: 1;
+  grid-row-end: 3;
+}
+
+.box2 {
+  grid-column-start: 1;
+  grid-row-start: 3;
+  grid-row-end: 5;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Não se esqueça que você pode usar o <a href="https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/examine_grid_layouts/index.html" target="_blank" rel="noopener">Inspetor de Grade</a> nas Ferramentas da Pessoa Desenvolvedora do Firefox para ver como os itens são posicionados em relação às linhas da grade.</blockquote>
+<h4>Atalhos de posicionamento de linha</h4>
+<p>Os valores longos usados acima podem ser compactados em uma linha para colunas com <code>grid-column</code> e uma linha para linhas com <code>grid-row</code>. O exemplo a seguir resultaria no mesmo posicionamento do código anterior, mas com muito menos CSS. O valor antes do caractere de barra (<code>/</code>) é a linha inicial, o valor após é a linha final.</p>
+<p>Você pode omitir o valor final se a área abranger apenas uma trilha.</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 100px;
+}
+
+.box1 {
+  grid-column: 1 / 4;
+  grid-row: 1 / 3;
+}
+
+.box2 {
+  grid-column: 1;
+  grid-row: 3 / 5;
+}</code></pre>
+<h3>Células de grade</h3>
+<p>Uma _célula de grade_ é a menor unidade em uma grade. Conceitualmente, é como uma célula de tabela. Como vimos em nossos exemplos anteriores, uma vez que uma grade é definida como pai, os itens filhos serão organizados cada um em uma célula da grade definida. Na imagem abaixo, temos destacada a primeira célula da grade.</p>
+<h3>Áreas de grade</h3>
+<p>Os itens podem abranger uma ou mais células, tanto por linha quanto por coluna, e isso cria uma _área de grade_. As áreas de grade devem ser retangulares – não é possível criar uma área em forma de L, por exemplo. A área de grade destacada abrange duas trilhas de linha e duas de coluna.</p>
+<h3>Calhas</h3>
+<p>_Calhas_ ou _becos_ entre células de grade podem ser criados usando as propriedades <code>column-gap</code> e <code>row-gap</code>, ou a forma resumida <code>gap</code>. No exemplo abaixo, estamos criando uma lacuna de 10 pixels entre colunas e uma lacuna de <code>1em</code> entre linhas.</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 10px;
+  row-gap: 1em;
+}</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Quando a grade foi lançada em navegadores, <code>column-gap</code>, <code>row-gap</code> e <code>gap</code> eram prefixados com o prefixo <code>grid-</code> como <code>grid-column-gap</code>, <code>grid-row-gap</code> e <code>grid-gap</code>, respectivamente.</blockquote>
+<blockquote></blockquote>
+<blockquote>Todos os navegadores agora suportam valores não prefixados, no entanto, as versões prefixadas serão mantidas como apelidos, tornando-as seguras para uso.</blockquote>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div&gt;One&lt;/div&gt;
+  &lt;div&gt;Two&lt;/div&gt;
+  &lt;div&gt;Three&lt;/div&gt;
+  &lt;div&gt;Four&lt;/div&gt;
+  &lt;div&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  column-gap: 10px;
+  row-gap: 1em;
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.wrapper &gt; div {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<p>Qualquer espaço usado por lacunas será contabilizado antes que o espaço seja atribuído às trilhas de comprimento flexível <code>fr</code>, e as lacunas agem para fins de dimensionamento como uma trilha de grade normal, no entanto, você não pode colocar nada em uma lacuna. Em termos de posicionamento baseado em linha, a lacuna age como uma linha grossa.</p>
+<h3>Grades aninhadas</h3>
+<p>Um item de grade pode se tornar um contêiner de grade. No exemplo a seguir, temos a grade de três colunas que criamos anteriormente, com nossos dois itens posicionados. Neste caso, o primeiro item tem alguns subitens. Como esses itens não são filhos diretos da grade, eles não participam do layout da grade e, portanto, são exibidos em um fluxo normal de documento.</p>
+<h4>Aninhamento sem subgrade</h4>
+<p>Se definirmos <code>box1</code> como <code>display: grid</code>, poderemos dar a ela uma definição de trilha e ela também se tornará uma grade. Os itens então são dispostos nessa nova grade.</p>
+<pre><code>.box1 {
+  grid-column-start: 1;
+  grid-column-end: 4;
+  grid-row-start: 1;
+  grid-row-end: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}</code></pre>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div class="box box1"&gt;
+    &lt;div class="nested"&gt;a&lt;/div&gt;
+    &lt;div class="nested"&gt;b&lt;/div&gt;
+    &lt;div class="nested"&gt;c&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="box box2"&gt;Two&lt;/div&gt;
+  &lt;div class="box box3"&gt;Three&lt;/div&gt;
+  &lt;div class="box box4"&gt;Four&lt;/div&gt;
+  &lt;div class="box box5"&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  gap: 3px;
+  background-color: #fff4e6;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.box {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}
+
+.box1 {
+  grid-column: 1 / 4;
+}
+
+.nested {
+  border: 2px solid #ffec99;
+  border-radius: 5px;
+  background-color: #fff9db;
+  padding: 1em;
+}</code></pre>
+<p>Neste caso, a grade aninhada não tem relação com o pai. Como você pode ver no exemplo, ela não herdou o <code>gap</code> do pai e as linhas na grade aninhada não estão alinhadas às linhas na grade pai.</p>
+<h4>Subgrade</h4>
+<p>Além das grades comuns, a _subgrade_ nos permite criar grades aninhadas que usam a definição de trilha da grade pai.</p>
+<p>Para usá-las, editamos o exemplo de grade aninhada acima para alterar a definição de trilha de <code>grid-template-columns: repeat(3, 1fr)</code>, para <code>grid-template-columns: subgrid</code>. A grade aninhada então usa as trilhas da grade pai para dispor os itens.</p>
+<pre><code>.box1 {
+  grid-column-start: 1;
+  grid-column-end: 4;
+  grid-row-start: 1;
+  grid-row-end: 3;
+  display: grid;
+  grid-template-columns: subgrid;
+}</code></pre>
+<h3>Sobreposição de itens com z-index</h3>
+<p>Itens de grade podem ocupar a mesma célula e, neste caso, podemos usar a propriedade <code>z-index</code> para controlar a ordem em que os itens sobrepostos são empilhados.</p>
+<h4>Sobreposição sem z-index</h4>
+<p>Se retornarmos ao nosso exemplo com itens posicionados por número de linha, podemos alterá-lo para fazer dois itens se sobreporem.</p>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div class="box box1"&gt;One&lt;/div&gt;
+  &lt;div class="box box2"&gt;Two&lt;/div&gt;
+  &lt;div class="box box3"&gt;Three&lt;/div&gt;
+  &lt;div class="box box4"&gt;Four&lt;/div&gt;
+  &lt;div class="box box5"&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 100px;
+}
+
+.box1 {
+  grid-column-start: 1;
+  grid-column-end: 4;
+  grid-row-start: 1;
+  grid-row-end: 3;
+}
+
+.box2 {
+  grid-column-start: 1;
+  grid-row-start: 2;
+  grid-row-end: 4;
+}</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.box {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<p>O item <code>box2</code> agora está sobrepondo <code>box1</code>, ele é exibido no topo, pois vem depois na ordem do código.</p>
+<h4>Controlando a ordem</h4>
+<p>Podemos controlar a ordem em que os itens são empilhados usando a propriedade <code>z-index</code> - assim como itens posicionados. Se dermos a <code>box2</code> um <code>z-index</code> menor que <code>box1</code>, ele será exibido abaixo de <code>box1</code> na pilha.</p>
+<pre><code>.wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 100px;
+}
+
+.box1 {
+  grid-column-start: 1;
+  grid-column-end: 4;
+  grid-row-start: 1;
+  grid-row-end: 3;
+  z-index: 2;
+}
+
+.box2 {
+  grid-column-start: 1;
+  grid-row-start: 2;
+  grid-row-end: 4;
+  z-index: 1;
+}</code></pre>
+<pre><code>&lt;div class="wrapper"&gt;
+  &lt;div class="box box1"&gt;One&lt;/div&gt;
+  &lt;div class="box box2"&gt;Two&lt;/div&gt;
+  &lt;div class="box box3"&gt;Three&lt;/div&gt;
+  &lt;div class="box box4"&gt;Four&lt;/div&gt;
+  &lt;div class="box box5"&gt;Five&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+.wrapper {
+  border: 2px solid #f76707;
+  border-radius: 5px;
+  background-color: #fff4e6;
+}
+
+.box {
+  border: 2px solid #ffa94d;
+  border-radius: 5px;
+  background-color: #ffd8a8;
+  padding: 1em;
+  color: #d9480f;
+}</code></pre>
+<h3>Próximos passos</h3>
+<p>Neste artigo, demos uma olhada rápida nas possibilidades dos layouts de grade. Explore e brinque com os exemplos de código e, em seguida, passe para <a href="../css/guides-grid_layout-relationship_with_other_layout_methods.html">a próxima parte deste guia</a>, onde realmente começaremos a nos aprofundar nos detalhes do layout de grade CSS.</p></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

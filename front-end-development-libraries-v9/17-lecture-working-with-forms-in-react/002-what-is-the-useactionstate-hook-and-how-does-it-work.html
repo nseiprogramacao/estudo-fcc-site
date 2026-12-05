@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o hook useActionState e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with forms in react <span class="mut">(89 de 529)</span></div><h1>O que é o hook useActionState e como ele funciona?</h1><div class="lic"><p>O React 19 veio com dois novos recursos notáveis chamados server components e server actions.</p>
+<p>A partir dessa versão, os componentes de servidor se tornaram o padrão em frameworks como Next.js que os suportam prontamente.</p>
+<h3>Ações do servidor</h3>
+<p>As ações do servidor, por outro lado, são funções que são executadas no servidor para permitir o manuseio de formulários diretamente no servidor sem a necessidade de endpoints de API.</p>
+<p>Uma ação de servidor se parece com isto:</p>
+<pre><code>"use server";
+
+async function submitForm(formData) {
+  const name = formData.get("name");
+  return { message: `Hello, ${name}!` };
+}</code></pre>
+<p>Esta ação do servidor extrai um campo <code>name</code> de um formulário e retorna uma string saudando esse nome.</p>
+<h3>O hook <code>useActionState</code></h3>
+<p>Para simplificar o gerenciamento de estado para ações do servidor e eliminar a necessidade de JavaScript no lado do cliente para formulários simples, a equipe do React introduziu o hook <code>useActionState</code> na versão 19.</p>
+<p>Vamos dar uma olhada mais de perto neste hook e ver como ele funciona.</p>
+<p>A documentação do React descreve o hook <code>useActionState</code> como um hook que &quot;permite atualizar o estado com base no resultado de uma ação de formulário.&quot;</p>
+<p>Mas isso não significa que você pode usar o hook <code>useActionState</code> apenas com formulários. Você também pode usá-lo para gerenciar cliques em botões e outros eventos, desde que você tenha uma ação configurada.</p>
+<p>E lembre-se de que, como <code>useActionState</code> é um hook, você não pode usá-lo dentro de um componente de servidor.</p>
+<h4>Sintaxe básica</h4>
+<p>Aqui está a sintaxe básica do hook <code>useActionState</code>:</p>
+<pre><code>const [state, action, isPending] = useActionState(actionFunction, initialState, permalink);</code></pre>
+<ul>
+<li><code>state</code> é o estado atual que a ação retorna.</li>
+<li><code>action</code> é a função que dispara a ação do servidor.</li>
+<li><code>isPending</code> é um booleano que indica se a ação está sendo executada no momento ou não.</li>
+<li>O parâmetro <code>actionFunction</code> é a própria ação do servidor.</li>
+<li><code>initialState</code> é o parâmetro que representa o ponto de partida para o estado antes da execução da ação.</li>
+<li><code>permalink</code> é uma string opcional que contém a URL única da página que o formulário modifica.</li>
+</ul>
+<h3>Usando o hook <code>useActionState</code></h3>
+<p>Para usar o hook <code>useActionState</code>, certifique-se de que você tenha uma action configurada primeiro. Vamos usar a ação do exemplo anterior para isso, com uma pequena variação:</p>
+<pre><code>"use server";
+
+export async function submitForm(_, formData) {
+  const name = formData.get("name");
+
+  const hour = new Date().getHours();
+  let greeting;
+
+  if (hour &lt; 12) {
+    greeting = "Good morning";
+  } else if (hour &lt; 18) {
+    greeting = "Good afternoon";
+  } else {
+    greeting = "Good evening";
+  }
+
+  return { message: `${greeting}, ${name}` };
+}</code></pre>
+<p>No seu componente, você precisa importar o hook <code>useActionState</code> e chamá-lo no nível superior do corpo do componente (antes da declaração return) assim como outros hooks. Você também deve importar a action:</p>
+<pre><code>"use client";
+
+// Import the useActionState hook
+import { useActionState } from "react";
+
+// Import the submitForm action
+import { submitForm } from "./actions/submitForm";
+
+const Greeter = () =&gt; {
+
+ // Initialize the hook
+ const [state, submit, isPending] = useActionState(submitForm, {
+   message: "",
+ });
+
+  return (
+    &lt;div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6"&gt;
+      {/* Rest of component */}
+    &lt;/div&gt;
+  );
+};
+
+export default Greeter;</code></pre>
+<h4>Um exemplo completo de formulário</h4>
+<p>Aqui está como o código completo fica com um pouco de estilo:</p>
+<pre><code>"use client";
+
+import { useActionState } from "react";
+import { submitForm } from "./actions/submitForm";
+
+const Greeter = () =&gt; {
+  const [state, submit, isPending] = useActionState(submitForm, {
+    message: "",
+  });
+
+  return (
+    &lt;div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6"&gt;
+      &lt;form
+        action={submit}
+        className="bg-white p-6 rounded-2xl shadow-md w-full max-w-md"
+      &gt;
+        &lt;h2 className="text-2xl text-center font-semibold text-gray-700 mb-4"&gt;
+          Greet Someone
+        &lt;/h2&gt;
+
+        &lt;input
+          type="text"
+          name="name"
+          placeholder="Enter your name"
+          required
+          className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400"
+        /&gt;
+
+        &lt;button
+          type="submit"
+          disabled={isPending}
+          className="w-full mt-4 p-3 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 disabled:bg-gray-400 transition-all"
+        &gt;
+          {isPending ? "Greeting..." : "Greet"}
+        &lt;/button&gt;
+
+        {state.message &amp;&amp; (
+          &lt;p className="mt-4 text-green-600 text-center font-medium"&gt;
+            {state.message}
+          &lt;/p&gt;
+        )}
+      &lt;/form&gt;
+    &lt;/div&gt;
+  );
+};
+
+export default Greeter;</code></pre>
+<p>No navegador, você veria o botão do seu formulário mudar de <code>Greet</code> para <code>Greeting...</code> enquanto a ação <code>isPending</code> está em andamento - e a saudação mostraria <code>Good morning, {name}</code>, <code>Good afternoon, {name}</code> ou <code>Good evening, {name}</code>, dependendo da hora do dia em que o formulário foi enviado.</p>
+<h3>Usando <code>useActionState</code> fora de um formulário</h3>
+<p>Lembra como mencionamos que você também pode usar o hook <code>useActionState</code> fora de um formulário?</p>
+<p>Neste exemplo, vamos buscar cinco usuários do JSONPlaceholder com um clique no botão:</p>
+<pre><code>"use server";
+
+export async function getUsers() {
+  const res = await fetch(
+    "https://jsonplaceholder.typicode.com/users?_start=0&amp;_limit=5/"
+  );
+  return await res.json();
+}</code></pre>
+<p>Aqui está a interface estilizada:</p>
+<pre><code>"use client";
+
+import { useActionState } from "react";
+import { getUsers } from "./actions/getUsers";
+
+export default function FetchUsers() {
+  const [users, fetchAction, isPending] = useActionState(getUsers, []);
+
+  return (
+    &lt;div className="p-6 max-w-lg mx-auto"&gt;
+      &lt;button
+        onClick={fetchAction}
+        disabled={isPending}
+        className="px-4 py-2 cursor-pointer bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:bg-gray-400 font-bold"
+      &gt;
+        {isPending ? "Fetching Users..." : "Fetch Users"}
+      &lt;/button&gt;
+
+      &lt;ul className="mt-4 space-y-2"&gt;
+        {users.map((user) =&gt; (
+          &lt;li key={user.id} className="p-3 bg-gray-100 rounded-lg"&gt;
+            &lt;p className="font-semibold"&gt;{user.name}&lt;/p&gt;
+            &lt;p className="text-sm text-gray-600"&gt;{user.email}&lt;/p&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<h4>Corrigindo <code>isPending</code> com <code>startTransition</code></h4>
+<p>No navegador, você veria que o texto do botão nunca é atualizado para <code>Fetching Users...</code> depois que ele é clicado.</p>
+<p>Isso acontece porque o React trata a busca de dados e a renderização como uma prioridade maior do que o estado <code>isPending</code>, que bloqueia o <code>isPending</code> no processo e gera um erro.</p>
+<p>Para corrigir esse problema, você precisa envolver a ação em <code>startTransition</code>:</p>
+<pre><code>"use client";
+
+// import startTransition from React
+import { useActionState, startTransition } from "react";
+import { getUsers } from "./actions/getUsers";
+
+export default function FetchUsers() {
+  const [users, fetchAction, isPending] = useActionState(getUsers, []);
+
+  return (
+    &lt;div className="p-6 max-w-lg mx-auto"&gt;
+      &lt;button
+        {/* wrap fetchAction in startTransition */}
+        onClick={() =&gt; startTransition(() =&gt; fetchAction())}
+        disabled={isPending}
+        className="px-4 py-2 bg-green-500 font-bold cursor-pointer text-white rounded-lg hover:bg-green-600 disabled:bg-gray-400"
+      &gt;
+        {isPending ? 'Fetching Users...' : 'Fetch Users'}
+      &lt;/button&gt;
+
+      &lt;ul className="mt-4 space-y-2"&gt;
+        {users.map((user) =&gt; (
+          &lt;li key={user.id} className="p-3 bg-gray-100 rounded-lg"&gt;
+            &lt;p className="font-semibold"&gt;{user.name}&lt;/p&gt;
+            &lt;p className="text-sm text-gray-600"&gt;{user.email}&lt;/p&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>Se você está se perguntando o que é <code>startTransition</code>, é uma função que informa ao React que uma atualização de estado é de baixa prioridade e pode ser interrompida. Isso mantém a interface do usuário responsiva enquanto lida com atualizações assíncronas como server actions.</p>
+<p>É assim que se usa o hook <code>useActionState</code> dentro e fora de um formulário.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/17-lecture-working-with-forms-in-react/002-what-is-the-useactionstate-hook-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito do hook <code>useActionState</code> no React?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ele gerencia o estado com base no resultado de uma ação, incluindo envios de formulário, cliques em botões e outras atualizações acionadas por eventos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Ele atualiza o estado somente quando um formulário é enviado e não suporta outros tipos de ações como cliques em botões ou manipuladores de eventos personalizados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ele gerencia o estado global em vários componentes, tornando-se uma substituição para bibliotecas de gerenciamento de estado como Redux ou Zustand.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele substitui completamente o hook <code>useState</code> ao fornecer uma forma integrada de gerenciar tanto o estado local quanto o global sem dependências adicionais.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que você não pode usar o hook <code>useActionState</code> dentro de um componente de servidor?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Porque os componentes do servidor não suportam gerenciamento de estado, tornando <code>useActionState</code> incompatível.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Porque <code>useActionState</code> requer uma conexão com o banco de dados, que está disponível apenas em componentes cliente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Porque <code>useActionState</code> é um hook do React e hooks só podem ser usados dentro de componentes cliente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Porque <code>useActionState</code> depende de APIs do navegador que não estão disponíveis no servidor.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual versão do React introduziu server components e server actions?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>React 17</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>React 18</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>React 19</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>React 16</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-forms-in-react/what-is-the-useactionstate-hook-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../17-lecture-working-with-forms-in-react/001-how-do-forms-work-in-react.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/17-lecture-working-with-forms-in-react/002-what-is-the-useactionstate-hook-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/17-lecture-working-with-forms-in-react/002-what-is-the-useactionstate-hook-and-how-does-it-work.md" data-next="../18-workshop-superhero-application-form/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 2, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

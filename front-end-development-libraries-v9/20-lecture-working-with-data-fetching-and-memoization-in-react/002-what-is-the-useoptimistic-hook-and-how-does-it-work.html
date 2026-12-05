@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o hook useOptimistic e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with data fetching and memoization in react <span class="mut">(113 de 529)</span></div><h1>O que é o hook useOptimistic e como ele funciona?</h1><div class="lic"><p>Versões recentes do React introduziram server components e server actions para transferir algumas das responsabilidades de renderização e lógica para o servidor.</p>
+<p>Junto com essas atualizações, o React adicionou um novo hook chamado <code>useOptimistic</code> para manter as interfaces responsivas enquanto espera que uma ação assíncrona seja concluída em segundo plano.</p>
+<p>Embora isso seja frequentemente usado para buscar dados de um servidor, não se limita a isso. O hook é geralmente útil para lidar com operações assíncronas, garantindo que a UI permaneça fluida e interativa enquanto a ação é executada.</p>
+<p>Vamos dar uma olhada no que é o hook <code>useOptimistic</code> e como ele contribui para criar interfaces rápidas e responsivas.</p>
+<h3>O hook <code>useOptimistic</code></h3>
+<p>O hook <code>useOptimistic</code> ajuda a gerenciar &quot;atualizações otimistas&quot; na UI, uma estratégia na qual você fornece atualizações imediatas para a UI com base no resultado esperado de uma ação, como aguardar a resposta de um servidor.</p>
+<h4>Sintaxe básica</h4>
+<p>Aqui está a sintaxe básica do hook <code>useOptimistic</code>:</p>
+<pre><code>const [optimisticState, addOptimistic] = useOptimistic(actualState, updateFunction);</code></pre>
+<ul>
+<li><code>optimisticState</code> é o estado temporário que é atualizado imediatamente para uma melhor experiência do usuário.</li>
+<li><code>addOptimistic</code> é a função que aplica a atualização otimista antes das mudanças reais no estado.</li>
+<li><code>actualState</code> é o valor real do estado que vem do resultado de uma ação, como buscar dados de um servidor.</li>
+<li><code>updateFunction</code> é a função que determina como o estado otimista deve ser atualizado quando chamada.</li>
+</ul>
+<h3>Atualizações otimistas vs. estados de carregamento</h3>
+<p>À primeira vista, pode parecer que o hook <code>useOptimistic</code> é apenas mais uma forma de lidar com estados de carregamento no React. Mas é mais do que isso.</p>
+<p>Um estado de carregamento controla se você vê um spinner, mensagem ou algum outro indicador na UI enquanto algo acontece em segundo plano.</p>
+<p>No entanto, o hook <code>useOptimistic</code> atualiza a UI instantaneamente com base em um resultado esperado, mesmo antes de você, por exemplo, fazer uma chamada para uma API. Este hook oferece a você a oportunidade de mostrar um indicador ou mensagem de carregamento, lidar com erros potenciais de forma elegante e mostrar um feedback instantâneo para tornar a interface do usuário mais ágil.</p>
+<p>Isso ficará mais claro à medida que passarmos por alguns exemplos mostrando como o hook <code>useOptimistic</code> funciona.</p>
+<h3>Construindo um exemplo</h3>
+<p>Aqui está uma ação que simula salvar uma tarefa em um servidor. Ele retorna a tarefa após um atraso de 1 segundo, como poderia acontecer com uma requisição de API do mundo real:</p>
+<pre><code>export async function saveTask(task) {
+  await new Promise((res) =&gt; setTimeout(res, 1000));
+
+  return task;
+}</code></pre>
+<h4>Configurando o hook</h4>
+<p>Aqui está o código que configura o hook <code>useOptimistic</code> importando e inicializando-o, com uma função <code>handleSubmit</code> que envia uma entrada para a action:</p>
+<pre><code>"use client";
+
+import { useOptimistic } from "react";
+
+export default function TaskList({ tasks, addTask }) {
+  const [optimisticTasks, addOptimisticTask] = useOptimistic(
+    tasks,
+    (state, newTask) =&gt; [...state, { text: newTask, pending: true }]
+  );
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+
+    addOptimisticTask(formData.get("task"));
+
+    addTask(formData);
+    e.target.reset();
+  }
+
+  return &lt;&gt;{/* UI */}&lt;/&gt;;
+}</code></pre>
+<p>No código, o hook <code>useOptimistic</code> mantém uma lista temporária de tarefas que atualiza imediatamente quando você adiciona uma nova tarefa.</p>
+<p>A linha <code>(state, newTask) =&gt; [...state, { text: newTask, pending: true }]</code> garante que uma nova tarefa apareça com status pendente mesmo antes do servidor confirmar que algo está vindo do formulário.</p>
+<p>Quando o formulário é enviado, a função <code>handleSubmit</code> extrai a tarefa e a adiciona &quot;otimisticamente&quot; com o parâmetro <code>addOptimisticTask</code>. Então <code>addTask</code> é passado como uma prop que envia a tarefa para o servidor. Finalmente, o formulário é resetado chamando <code>e.target.reset()</code>.</p>
+<h4>O componente <code>TaskList</code></h4>
+<p>Aqui está o componente <code>TaskList</code>:</p>
+<pre><code>"use client";
+import { useOptimistic, startTransition } from "react";
+
+export default function TaskList({ tasks, addTask }) {
+  const [optimisticTasks, addOptimisticTask] = useOptimistic(
+    tasks,
+    (state, newTask) =&gt; [...state, { text: newTask, pending: true }]
+  );
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+
+    startTransition(() =&gt; {
+      addOptimisticTask(formData.get("task"));
+    });
+
+    addTask(formData);
+    e.target.reset();
+  }
+
+  return (
+    &lt;div className="max-w-md mx-auto p-4"&gt;
+      &lt;h3 className="text-xl font-medium mb-3"&gt;Tasks&lt;/h3&gt;
+
+      &lt;ul className="space-y-2 mb-4"&gt;
+        {optimisticTasks.map((task, index) =&gt; (
+          &lt;li key={index} className="p-2 border-b"&gt;
+            {task.text}
+            {task.pending &amp;&amp; (
+              &lt;small className="ml-2 text-gray-500 text-sm"&gt;
+                Adding Task...
+              &lt;/small&gt;
+            )}
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+
+      &lt;form onSubmit={handleSubmit} className="flex gap-2"&gt;
+        &lt;input
+          type="text"
+          name="task"
+          placeholder="Type in a task..."
+          className="flex-1 p-2 border"
+        /&gt;
+        &lt;button type="submit" className="bg-gray-200 px-3 py-2 cursor-pointer"&gt;
+          Submit
+        &lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>Aqui, estamos percorrendo o parâmetro <code>optimisticTask</code> para exibir a tarefa. Quando <code>task.pending</code> é <code>true</code>, o texto <code>Adding Task...</code> é exibido ao lado da tarefa, confirmando que a tarefa foi adicionada de forma otimista antes do servidor confirmá-la.</p>
+<h4>O componente <code>Tasks</code></h4>
+<p>Aqui está o componente <code>Task</code> que gerencia o estado do formulário. Ele chama a função <code>saveTask</code> da action para que ela possa adicionar a tarefa e anexa a nova tarefa assim que ela for recebida pelo servidor:</p>
+<pre><code>"use client";
+
+import { useState } from "react";
+import TaskList from "./TaskList";
+import { saveTask } from "./actions";
+
+export default function Tasks() {
+  const [tasks, setTasks] = useState([]);
+
+  async function addTask(formData) {
+    const newTaskText = formData.get("task");
+
+    const savedTask = await saveTask(newTaskText);
+    setTasks((prev) =&gt; [...prev, { text: savedTask, pending: false }]);
+  }
+
+  return &lt;TaskList tasks={tasks} addTask={addTask} /&gt;;
+}</code></pre>
+<p>Isso garante atualizações rápidas da UI mostrando feedback instantâneo em vez de esperar por uma resposta. Uma vez que a tarefa é salva, a propriedade <code>pending</code> é removida e a lista final de tarefas é atualizada de acordo.</p>
+<h3>Corrigindo problemas comuns</h3>
+<p>Na interface do usuário, estão acontecendo duas coisas que não deveriam acontecer. Primeiro, você não consegue ver o texto <code>Adding Task...</code> porque ele aparece e desaparece rápido demais. Em seguida, ocorre um erro após adicionar a tarefa.</p>
+<p>Há duas coisas que precisamos fazer para resolver esses problemas.</p>
+<p>Primeiro, precisamos importar <code>startTransition</code> do React e usá-lo para envolver a linha <code>addOptimisticTask(formData.get(&#x27;task&#x27;))</code>:</p>
+<pre><code>startTransition(() =&gt; {
+  addOptimisticTask(formData.get("task"));
+});</code></pre>
+<p>Em segundo lugar, precisamos tornar o texto <code>Adding Task...</code> visível por algum tempo antes de desaparecer.</p>
+<p>Para fazer isso, podemos modificar a função <code>addTask</code> com um estado pendente e simular um atraso de alguns segundos antes de marcar a tarefa como concluída. <code>setTimeout()</code> é ideal para isso:</p>
+<pre><code>async function addTask(formData) {
+  const newTaskText = formData.get("task");
+
+  // Add an optimistic task with a pending state
+  const tempTask = { id: Date.now(), text: newTaskText, pending: true };
+  setTasks((prev) =&gt; [...prev, tempTask]);
+
+  // Simulate a 3 seconds delay before marking the task as completed
+  setTimeout(async () =&gt; {
+    const savedTask = await saveTask(newTaskText);
+
+    setTasks((prev) =&gt;
+      prev.map((task) =&gt;
+        task.id === tempTask.id
+          ? { ...task, text: savedTask, pending: false }
+          : task
+      )
+    );
+  }, 3000);
+}</code></pre>
+<p>E uma vez que você fizer isso, tudo funciona bem.</p>
+<h3>Perguntas</h3>
+<p>Qual é o propósito do hook <code>useOptimistic</code>?</p>
+<p>Ele permite que os componentes busquem dados do servidor antes de renderizar a UI.</p>
+<p>Ele ajuda a gerenciar atualizações otimistas atualizando a UI imediatamente enquanto espera por uma operação assíncrona, como uma resposta do servidor.</p>
+<p>Ele permite o tratamento automático de erros e rollback para requisições de API falhadas em aplicações React.</p>
+<p>Ele otimiza as atualizações de estado agrupando-as para melhorar o desempenho.</p>
+<p>Como o hook <code>useOptimistic</code> é diferente de um estado de carregamento?</p>
+<p>Um estado de carregamento mostra feedback da interface enquanto espera por uma resposta, enquanto <code>useOptimistic</code> atualiza a interface imediatamente com base em um resultado esperado.</p>
+<p>Um estado de carregamento modifica os dados do servidor instantaneamente enquanto <code>useOptimistic</code> apenas atualiza a interface do cliente.</p>
+<p>O hook <code>useOptimistic</code> é usado para lidar com erros, enquanto um estado de carregamento é apenas para mostrar spinners.</p>
+<p>Ambos são iguais, mas <code>useOptimistic</code> fornece tentativas automáticas para requisições falhadas.</p>
+<p>O que <code>addOptimistic</code> faz na sintaxe do hook <code>useOptimistic</code> abaixo?</p>
+<pre><code>const [optimisticState, addOptimistic] = useOptimistic(actualState, updateFunction);</code></pre>
+<p>Ele aplica a atualização otimista antes das mudanças reais no estado, proporcionando uma experiência do usuário mais fluida.</p>
+<p>Ele busca o estado real do servidor e atualiza a UI de acordo.</p>
+<p>Ele substitui o estado atual por um estado temporário após receber uma resposta do servidor.</p>
+<p>Ele valida os dados do servidor antes de aplicar a atualização otimista na UI.</p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-data-fetching-and-memoization-in-react/what-is-the-useoptimistic-hook-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../20-lecture-working-with-data-fetching-and-memoization-in-react/001-how-does-data-fetching-work-in-react.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/002-what-is-the-useoptimistic-hook-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/002-what-is-the-useoptimistic-hook-and-how-does-it-work.md" data-next="../20-lecture-working-with-data-fetching-and-memoization-in-react/003-what-is-memoization-and-how-does-the-usememo-hook-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

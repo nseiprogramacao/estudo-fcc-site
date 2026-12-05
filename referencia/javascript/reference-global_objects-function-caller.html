@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function.caller</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Function.caller</h1><div class="lic"><p>A propriedade <strong><code>function.caller</code></strong> retorna a função que invocou a função especificada.</p>
+<h3>Descrição</h3>
+<p>Se a função <code>f</code> foi invocada pelo codigo mais alto nível, o valor de <code>f.caller</code> é <code>null</code>, caso contrario, o valor será a função a qual invocou <code>f</code>.</p>
+<p>Esta propriedade substitui a propriedade obsoleta <code>arguments.caller</code> do objeto <code>arguments</code>.</p>
+<p>A propriedade especial <code>__caller__</code>, a qual retornou o objeto de ativação do chamador, permitindo assin reconstruir o stack, foi removido por motivo de segurança.</p>
+<h4>Notas</h4>
+<p>Note que no caso de recurção, você não pode reconstruir o stack de chamadas usando esta propriedade. Considere:</p>
+<pre><code>function f(n) {
+  g(n - 1);
+}
+function g(n) {
+  if (n &gt; 0) {
+    f(n);
+  } else {
+    stop();
+  }
+}
+f(2);</code></pre>
+<p>No momento em que <code>stop()</code> é chamado o stack será:</p>
+<pre><code>f(2) -&gt; g(1) -&gt; f(1) -&gt; g(0) -&gt; stop()</code></pre>
+<p>O seguinte é true:</p>
+<pre><code>stop.caller === g &amp;&amp; f.caller === g &amp;&amp; g.caller === f;</code></pre>
+<p>então se você tentou recuperar o stack trace na função <code>stop()</code> assim:</p>
+<pre><code>var f = stop;
+var stack = "Stack trace:";
+while (f) {
+  stack += "\n" + f.name;
+  f = f.caller;
+}</code></pre>
+<p>o loop nunca irá parar.</p>
+<h3>Exemplos</h3>
+<h4>Verificando o valor da propriedade <code>caller</code> de uma função</h4>
+<p>O código a seguir verifica o valor da propriedade <code>caller</code> de uma função.</p>
+<pre><code>function myFunc() {
+  if (myFunc.caller == null) {
+    return "The function was called from the top!";
+  } else {
+    return "This function's caller was " + myFunc.caller;
+  }
+}</code></pre>
+<h3>Especificações</h3>
+<p>Não faz parte de nenhuma especificação. Implementado no JavaScript 1.5.</p>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Ver também</h3>
+<ul>
+<li>Implementation bug for SpiderMonkey <a href="https://bugzil.la/65683" target="_blank" rel="noopener">Erro do Firefox 65683</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são Grupos de Captura e Backreferences e Como Eles Funcionam?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with regular expressions <span class="mut">(697 de 1406)</span></div><h1>O que são Grupos de Captura e Backreferences e Como Eles Funcionam?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que são Grupos de Captura e Backreferences e Como Eles Funcionam?</h2>
+<h3>O que são grupos de captura?</h3>
+<p>Um grupo de captura permite que você &quot;capture&quot; uma parte da string correspondente para usar da maneira que precisar. Grupos de captura são definidos por parênteses contendo o padrão a ser capturado, sem caracteres iniciais como um lookahead.</p>
+<p>Vamos capturar o <code>code</code> da nossa expressão regular <code>freeCodeCamp</code>. Para fazer isso, vamos colocar <code>code</code> entre parênteses e defini-lo como um grupo de captura:</p>
+<pre><code>const regex = /free(code)camp/i;</code></pre>
+<p>Para confirmar o comportamento, podemos testá-lo contra uma string <code>freecodecamp</code>:</p>
+<pre><code>const regex = /free(code)camp/i;
+console.log(regex.test("freecodecamp")); // true</code></pre>
+<p>Mas isso na verdade não faz uso do nosso grupo capturado. Em vez disso, vamos dar uma olhada no resultado de usar <code>match</code>:</p>
+<pre><code>const regex = /free(code)camp/i;
+console.log("freecodecamp".match(regex));
+// [
+//   'freecodecamp',
+//   'code', &lt;--
+//   index: 0,
+//   input: 'freecodecamp',
+//   groups: undefined
+// ]</code></pre>
+<p>Aqui podemos ver que nosso array <code>match</code> tem um segundo elemento, que é a parte da string que foi capturada pelo nosso grupo de captura.</p>
+<p>Observe como o grupo de captura corresponde ao padrão exato <code>code</code>, onde uma classe de caracteres corresponderia a um único caractere da lista <code>c</code>, <code>o</code>, <code>d</code> e <code>e</code>.</p>
+<h3>Usando referências retroativas em <code>replace()</code></h3>
+<p>Mas como podemos realmente usar isso? Bem, grupos de captura são frequentemente usados ao substituir conteúdos de uma string. Vamos configurar um código para fazer isso. Vamos transformar <code>freecodecamp</code> em <code>paidcodeworld</code>:</p>
+<pre><code>const regex = /free(code)camp/i;
+console.log("freecodecamp".replace(regex, "paidcodeworld"));</code></pre>
+<p>Isso funciona sozinho, mas e se não soubéssemos quantos <code>o</code>&#x27;s há em <code>code</code>? Se precisarmos de um quantificador para um ou mais <code>o</code>s:</p>
+<pre><code>const regex = /free(co+de)camp/i;
+console.log("freecoooooooodecamp".replace(regex, "paidcodeworld"));</code></pre>
+<p>Estamos obtendo <code>paidcodeworld</code> como nosso resultado. Queremos preservar o número de <code>o</code>&#x27;s, então precisamos reutilizar o que foi capturado pela expressão regular.</p>
+<p>É aqui que uma referência retroativa entra em cena. Em vez de codificar rigidamente a parte <code>code</code> da nossa string de substituição, podemos referenciar diretamente o grupo capturado.</p>
+<p>Em uma chamada <code>replace</code>, você obtém uma retroreferência usando um cifrão (<code>$</code>) seguido pelo número do grupo de captura a ser usado. No nosso caso, isso seria <code>$1</code>, já que <code>code</code> é capturado no primeiro grupo de captura:</p>
+<pre><code>const regex = /free(co+de)camp/i;
+console.log("freecoooooooodecamp".replace(regex, "paid$1world")); // paidcoooooooodeworld</code></pre>
+<h3>Referências retroativas dentro de uma expressão regular</h3>
+<p>Agora preservamos com sucesso um número desconhecido de caracteres <code>o</code> ao converter <code>freecodecamp</code> em <code>paidcodeworld</code>. Mas as referências retroativas não se limitam apenas à chamada replace. Você pode realmente usá-los diretamente em uma expressão regular.</p>
+<p>Isso permitiria que você correspondesse a um padrão capturado anteriormente mais tarde na expressão regular.</p>
+<p>Digamos que queremos corresponder <code>freecodecamp</code> duas vezes, com o mesmo número de <code>o</code>&#x27;s, mas em qualquer lugar da string.</p>
+<p>Primeiro, precisamos separá-los com nosso caractere curinga e permitir que qualquer número de caracteres corresponda a esse curinga:</p>
+<pre><code>const regex = /free(co+de)camp.*free(co+de)camp/i;</code></pre>
+<p>Esta expressão atual não garantirá que o número de caracteres <code>o</code> seja o mesmo, no entanto. Para conseguir isso, precisamos substituir o segundo grupo de captura por uma referência ao primeiro.</p>
+<p>Dentro de uma expressão regular, uma retroreferência é denotada com uma barra invertida seguida pelo número do grupo de captura:</p>
+<pre><code>const regex = /free(co+de)camp.*free\1camp/i;
+console.log(regex.test("freecooooodecamp is great i love freecooooodecamp")); // true
+console.log(regex.test("freecooooodecamp is great i love freecodecamp")); // false</code></pre>
+<p>E com isso, podemos ver que uma string com o número correto de <code>o</code>s corresponde, enquanto uma string com dois números diferentes de <code>o</code>s não corresponde.</p>
+<h3>Grupos de captura nomeados e referências retroativas</h3>
+<p>Essa sintaxe é ótima, mas pode rapidamente se tornar confusa quando você está referenciando múltiplos grupos de captura. Felizmente, em vez de usar números, você pode dar nomes aos seus grupos.</p>
+<p>Para definir um grupo de captura nomeado, você adiciona um ponto de interrogação (<code>?</code>) seguido do nome entre sinais de menor e maior no início do grupo. Vamos nomear nosso grupo de captura <code>code</code>:</p>
+<pre><code>const regex = /free(?&lt;code&gt;co+de)camp.*free\1camp/i;</code></pre>
+<p>Agora podemos atualizar nossa referência na expressão regular para se referir a esse grupo. Uma referência nomeada começa com uma barra invertida seguida da letra <code>k</code> em JavaScript. Depois, você adiciona o nome, novamente entre sinais de menor (<code>&lt;</code>) e maior (<code>&gt;</code>). Vamos dar uma olhada nisso:</p>
+<pre><code>const regex = /free(?&lt;code&gt;co+de)camp.*free\k&lt;code&gt;camp/i;</code></pre>
+<p>Agora, se verificarmos nossa chamada <code>test()</code>, podemos ver que ainda passamos:</p>
+<pre><code>const regex = /free(?&lt;code&gt;co+de)camp.*free\k&lt;code&gt;camp/i;
+console.log(regex.test("freecooooodecamp is freecooooodecamp")); // true</code></pre>
+<p>Para usar nosso grupo de captura nomeado em uma chamada <code>replace()</code>, inserimos um cifrão na string, seguido pelo nome entre os sinais de menor e maior:</p>
+<pre><code>const regex = /free(?&lt;code&gt;co+de)camp/i;
+console.log("freecooooodecamp".replace(regex, "paid$&lt;code&gt;camp")); // paidcooooodecamp</code></pre>
+<h3>Grupos não capturantes</h3>
+<p>Finalmente, às vezes você quer criar um grupo de caracteres, mas não precisa do resultado capturado.</p>
+<p>Digamos que queremos corresponder a <code>freecodecamp</code> ou <code>freecandycamp</code>. Você pode criar dois padrões separados por uma asserção OR:</p>
+<pre><code>const regex = /freecodecamp|freecandycamp/i;</code></pre>
+<p>Mas isso pode se tornar bastante extenso para expressões regulares em larga escala. Em vez disso, você pode criar um grupo não capturante ao redor dos caracteres que você precisa usar com OR:</p>
+<pre><code>const regex = /free(?:code|candy)camp/i;</code></pre>
+<p>Um grupo não capturante não armazena a correspondência <code>code|candy</code> separadamente na memória. Mas pode ser útil para criar padrões alternativos sem sacrificar a legibilidade ou o desempenho.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/149-lecture-working-with-regular-expressions/007-what-are-capturing-groups-and-backreferences-and-how-do-they.md">
+<fieldset class="q"><legend>1.</legend><p>Como você cria um grupo de captura nomeado em uma expressão regular?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>(name:pattern)</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>(?&lt;name&gt;pattern)</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>(?name:pattern)</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>(name=&gt;pattern)</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Em um método <code>replace()</code>, como você faria referência ao primeiro grupo de captura na string de substituição?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>\1</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>$1</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>{1}</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>[1]</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é o propósito de um grupo não capturante em uma expressão regular?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Para capturar um grupo sem armazená-lo na memória</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Para criar padrões alternativos sem sacrificar a legibilidade ou o desempenho</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Para nomear um grupo de captura</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Para referenciar um grupo capturado anteriormente</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-regular-expressions/what-are-capturing-groups-and-backreferences-and-how-do-they-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../149-lecture-working-with-regular-expressions/006-what-are-regex-quantifiers-and-how-do-they-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/149-lecture-working-with-regular-expressions/007-what-are-capturing-groups-and-backreferences-and-how-do-they.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/149-lecture-working-with-regular-expressions/007-what-are-capturing-groups-and-backreferences-and-how-do-they.md" data-next="../150-workshop-spam-filter/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

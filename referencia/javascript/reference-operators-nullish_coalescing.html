@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operador de coalescência nula</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Operador de coalescência nula</h1><div class="lic"><p>O <strong>operador de coalescência nula (<code>??</code>)</strong> é um operador lógico que retorna o seu operando do lado direito quando o seu operador do lado esquerdo é <code>null</code> ou <code>undefined</code>. Caso contrário, ele retorna o seu operando do lado esquerdo.</p>
+<p>Ao contrário do [operador lógico OR (<code>||</code>)](&lt;/pt-BR/docs/Web/JavaScript/Reference/Operators/Operadores_Logicos#OR_Lógico_()&gt;), o operando esquerdo é retornado se houver um valor _<a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Operators/Operadores_Logicos#Short-Circuit_Evaluation" target="_blank" rel="noopener">falsy</a>_ (falso) que não seja <code>null</code> ou <code>undefined</code>. Em outras palavras, se você usar <code>||</code> para obter algum valor padrão para outra variável <code>foo</code>, você pode enfrentar comportamentos inesperados se você considerar algum valor falseável como utilizável (eg. <code>&#x27;&#x27;</code> ou <code>0</code>). Veja abaixo alguns exemplos:</p>
+<pre><code>const foo = null ?? "default string";
+console.log(foo);
+// Expected output: "default string"
+
+const baz = 0 ?? 42;
+console.log(baz);
+// Expected output: 0</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>exprEsq ?? exprDir</code></pre>
+<h3>Descrição</h3>
+<p>O operador de coalescência nula retorna os resultados da expressão de seu lado direito se a expressão de seu lado esquerdo for <code>null</code> ou <code>undefined</code>.</p>
+<h4>Endereçando um valor padrão à variável</h4>
+<p>Inicialmente, quando se deseja endereçar um valor padrão à variável, um padrão comum é utilizar o operador lógico OR ([<code>||</code>](&lt;/pt-BR/docs/Web/JavaScript/Reference/Operators/Operadores_Logicos#OR_Lógico_()&gt;)):</p>
+<pre><code>let foo;
+
+//  foo nunca é endereçado a nenhum valor, portanto, ainda está indefinido
+let someDummyText = foo || "Hello!";</code></pre>
+<p>Entretanto, devido ao <code>||</code> ser um operador lógico booleano, o operando do lado esquerdo é coagido para um valor booleano para sua avaliação e qualquer valor _falseável_ (<code>0</code>, <code>&#x27;&#x27;</code>, <code>NaN</code>, <code>null</code>, <code>undefined</code>) não é retornado. Este comportamento pode causar consequencias inesperadas se você considerar <code>0</code>, <code>&#x27;&#x27;</code>, ou <code>NaN</code> como valores válidos.</p>
+<pre><code>let count = 0;
+let text = "";
+
+let qty = count || 42;
+let message = text || "Olá!";
+console.log(qty); // 42 e não 0
+console.log(message); // "Olá!" e não ""</code></pre>
+<p>O operador de coalescência nula evita esta cilada pois retorna o segundo operando apenas quando o primeiro é avaliado entre os valores <code>null</code> ou <code>undefined</code> (mas nehum outro valor falseável):</p>
+<pre><code>let myText = ""; // Uma string vazia (que também é um valor falseável)
+
+let notFalsyText = myText || "Olá mundo";
+console.log(notFalsyText); // Olá mundo
+
+let preservingFalsy = myText ?? "Olá vizinhança";
+console.log(preservingFalsy); // '' (Pois myText não é undefined e nem null)</code></pre>
+<h4>Curto-circuito</h4>
+<p>Assim como os operadores lógicos OR e AND, a expressão do lado direito não é avaliada se o lado esquerdo não for avaliado entre <code>null</code> e nem <code>undefined</code>.</p>
+<pre><code>function A() {
+  console.log("A foi chamado");
+  return undefined;
+}
+function B() {
+  console.log("B foi chamado");
+  return false;
+}
+function C() {
+  console.log("C foi chamado");
+  return "foo";
+}
+
+console.log(A() ?? C());
+// Imprime "A foi chamado" então "C foi chamado" e por fim "foo"
+// Como A() retornou undefined então ambas expressões foram avaliadas
+
+console.log(B() ?? C());
+// Imprime "B foi chamado" então "false"
+// Como B() retornou false (e não null ou undefined), a expressão
+// do lado direito não foi avaliada.</code></pre>
+<h4>Sem encadeamento com os operadores AND e OR</h4>
+<p>Não é possível encadear ambos operadores AND (<code>&amp;&amp;</code>) e OR (<code>||</code>) diretamente com o <code>??</code>. Um <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/SyntaxError" target="_blank" rel="noopener"><code>SyntaxError</code></a> será disparado nesse tipo de caso.</p>
+<pre><code>null || undefined ?? "foo"; // Dispara um SyntaxError
+true || undefined ?? "foo"; // Dispara um SyntaxError</code></pre>
+<p>Entretanto, explicitar diretamente a precedência por meio de parênteses resulta no comportamento correto:</p>
+<pre><code>(null || undefined) ?? "foo"; // retorna "foo"</code></pre>
+<h4>Relacionamento com o operador de encadeamento opcional (<code>?.</code>)</h4>
+<p>O operador de coalescêcia nula trata <code>undefined</code> e <code>null</code> como valores específicos e então executa o <a href="../javascript/reference-operators-optional_chaining.html">operador de encadeamento opcional (<code>?.</code>)</a> o qual é útil para acessar uma propriedade de um objeto, o qual pode ser <code>null</code> ou <code>undefined</code>.</p>
+<pre><code>let foo = { someFooProp: "oi" };
+
+console.log(foo.someFooProp?.toUpperCase()); // "OI"
+console.log(foo.someBarProp?.toUpperCase()); // undefined</code></pre>
+<h3>Exemplo</h3>
+<p>Neste exemplo, nós iremos prover valores padrão, mas manter valores que não sejam (advinha???) <code>null</code> ou <code>undefined</code>.</p>
+<pre><code>const nullValue = null;
+const emptyText = ""; // falseável (falsy)
+const someNumber = 42;
+
+const valA = nullValue ?? "padrão para A";
+const valB = emptyText ?? "padrão para B";
+const valC = someNumber ?? 0;
+
+console.log(valA); // "padrão para A"
+console.log(valB); // "" (pois a string vazia não é null ou undefined)
+console.log(valC); // 42</code></pre>
+<h3>Especificações</h3>
+<table><thead><tr><th>Especificação</th><th>Status</th><th>comentário</th></tr></thead><tbody><tr><td><a href="https://tc39.es/proposal-nullish-coalescing/#top" target="_blank" rel="noopener">Proposal for the &quot;nullish coalescing&quot; operator</a></td><td>Stage 4</td><td></td></tr></tbody></table>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-operators-optional_chaining.html">The optional chaining operator</a></li>
+<li>[The logical OR (<code>||</code>) operator](&lt;/pt-BR/docs/Web/JavaScript/Reference/Operators/Operadores_Logicos#OR_Lógico_()&gt;)</li>
+<li><a href="../javascript/reference-functions-default_parameters.html">Default parameters in functions</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

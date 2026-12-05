@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function.prototype.bind()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Function.prototype.bind()</h1><div class="lic"><p>O método <strong><code>bind()</code></strong> cria uma nova função que, quando chamada, tem sua palavra-chave <code>this</code> definida com o valor fornecido, com uma sequência determinada de argumentos precedendo quaisquer outros que sejam fornecidos quando a nova função é chamada.</p>
+<pre><code>const module = {
+  x: 42,
+  getX: function () {
+    return this.x;
+  },
+};
+
+const unboundGetX = module.getX;
+console.log(unboundGetX()); // The function gets invoked at the global scope
+// Expected output: undefined
+
+const boundGetX = unboundGetX.bind(module);
+console.log(boundGetX());
+// Expected output: 42</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>function.bind(thisArg[, arg1[, arg2[, ...]]])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>thisArg</code> — O valor a ser passado como parâmetro <code>this</code> para a função de destino quando a função vinculada é chamada. O valor é ignorado se a função ligada é construída usando o operador <code>new</code>.</li>
+<li><code>arg1, arg2, ...</code> — Argumentos que precedem outros argumentos fornecidos para a função vinculada ao invocar a função de destino.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>Uma cópia da função fornecida com o valor <code>this</code> especificado e argumentos iniciais.</p>
+<h3>Descrição</h3>
+<p>A função <code>bind()</code> cria uma nova <strong>função vinculada</strong> (_bound function_). Uma função vinculada é um <strong>objeto de função exótico</strong> (termo da <strong>ECMAScript 2015</strong>) que encapsula o objeto de função original. Chamar uma função vinculada geralmente resulta na execução de sua <strong>função encapsulada</strong>.</p>
+<p>Uma função vinculada tem as seguintes propriedades internas:</p>
+<ul>
+<li><strong>\[\[BoundTargetFunction]]</strong> - o objeto de função encapsulado;</li>
+<li><strong>\[\[BoundThis]]</strong> - o valor que sempre é passado como <code>this</code> quando se chama a função encapsulada;</li>
+<li><strong>\[\[BoundArguments]]</strong> - uma lista de valores cujos elementos são usados como os primeiros argumentos para qualquer chamada da função encapsulada;</li>
+<li><strong>\[\[Call]]</strong> - executa código associado com este objeto. Invocado através de uma expressão de chamada de função. Os argumentos para o método interno são um valor <code>this</code> e uma lista contendo os argumentos passados para a função por uma expressão de chamada.</li>
+</ul>
+<p>Quando a função vinculada é chamada, ela chama seu método interno <strong>\[\[Call]]</strong> na <strong>\[\[BoundTargetFunction]],</strong> na forma <code>Call(boundThis, args)</code>, onde <code>boundThis</code> é <strong>\[\[BoundThis]]</strong> e <code>args</code> é <strong>\[\[BoundArguments]]</strong> seguido pelos argumentos passados pela chamada de função.</p>
+<p>Uma função vinculada também pode ser construída usando-se o operador <code>new</code>; ao fazê-lo, o resultado é o mesmo que seria se a função alvo tivesse sido construída. O valor de <code>this</code> fornecido é ignorado, porém os argumentos precedentes são fornecidos à função emulada.</p>
+<h3>Exemplos</h3>
+<h4>Criando uma função vinculada</h4>
+<p>O uso mais simples de <code>bind()</code> é fazer com que uma função que, independentemente da chamada, é chamada com um determinado valor <code>this</code>. Um erro comum para programadores JavaScript novatos é extrair um método de um objeto e, em seguida, chamar essa função e esperar que ele use o objeto original como o seu <code>this</code> (por exemplo, usando esse método num código baseado em _callback_). Sem a devida atenção, no entanto, o objeto original é normalmente perdido. Criar uma função vinculada a partir da função, usando o objeto original, resolve perfeitamente esse problema:</p>
+<pre><code>this.x = 9; //this aqui se refere ao objeto global "window" do navegador
+var module = {
+  x: 81,
+  getX: function () {
+    return this.x;
+  },
+};
+
+module.getX(); // 81
+
+var retrieveX = module.getX;
+retrieveX();
+// retorna 9 - a função foi invocada no escopo global
+
+// Criando uma nova função com 'this' vinculada ao módulo
+// Programadores novatos podem confundir a variável x
+// global com a propriedade x do módulo
+var boundGetX = retrieveX.bind(module);
+boundGetX(); // 81</code></pre>
+<h4>Funções parcialmente aplicadas</h4>
+<p>O próximo uso mais simples de <code>bind()</code> é criar uma função com argumentos iniciais pré-especificados. Esses argumentos (caso existam) acompanham o valor <code>this</code> fornecido e então são inseridos no início dos argumentos passados para a função alvo, seguidos pelos argumentos passados para a função vinculada, sempre que a função vinculada é chamada.</p>
+<pre><code>function list() {
+  return Array.prototype.slice.call(arguments);
+}
+
+var list1 = list(1, 2, 3); // [1, 2, 3]
+
+// Cria uma função com um argumento principal predefinido
+var leadingThirtysevenList = list.bind(null, 37);
+
+var list2 = leadingThirtysevenList();
+// [37]
+
+var list3 = leadingThirtysevenList(1, 2, 3);
+// [37, 1, 2, 3]</code></pre>
+<h4>Com <code>setTimeout</code></h4>
+<p>Por padrão, dentro de <code>window.setTimeout()</code> a palavra-chave <code>this</code> vai ser definida com o objeto <code>window</code> (ou com o objeto <code>global</code>). Ao trabalhar com métodos de classes que requerem que <code>this</code> se refira à instâncias de classes, você pode vincular <code>this</code> explicitamente à função de _callback_, de modo a manter a instância.</p>
+<pre><code>function LateBloomer() {
+  this.petalCount = Math.ceil(Math.random() * 12) + 1;
+}
+
+// Declarar bloom depois de um intervalo de 1 segundo
+LateBloomer.prototype.bloom = function () {
+  window.setTimeout(this.declare.bind(this), 1000);
+};
+
+LateBloomer.prototype.declare = function () {
+  console.log("I am a beautiful flower with " + this.petalCount + " petals!");
+};
+
+var flower = new LateBloomer();
+flower.bloom();
+// depois de 1 segundo, ativa o método 'declare'</code></pre>
+<h4>Funções vinculadas usadas como construtores</h4>
+<blockquote>[!WARNING]</blockquote>
+<blockquote>Esta seção demonstra capacidades do JavaScript e documenta alguns casos de borda do método <code>bind()</code>. Os métodos mostrados abaixo não são os melhores jeitos de se fazer as coisas e provavelmente não deveriam ser usados em nenhum ambiente produtivo.</blockquote>
+<p>Funções vinculadas são automaticamente adequadas para uso com o operador <code>new</code> para construir novas instâncias criadas pela função alvo. Quando uma função vinculada é usada para construir um valor, o <code>this</code> fornecido é ignorado. Porém, argumentos fornecidos ainda são prefixados à chamada do construtor:</p>
+<pre><code>function Point(x, y) {
+  this.x = x;
+  this.y = y;
+}
+
+Point.prototype.toString = function () {
+  return this.x + "," + this.y;
+};
+
+var p = new Point(1, 2);
+p.toString(); // '1,2'
+
+// não suportado no polyfill abaixo,
+// funciona bem com o bind nativo:
+
+var YAxisPoint = Point.bind(null, 0 /*x*/);
+
+var emptyObj = {};
+var YAxisPoint = Point.bind(emptyObj, 0 /*x*/);
+
+var axisPoint = new YAxisPoint(5);
+axisPoint.toString(); // '0,5'
+
+axisPoint instanceof Point; // true
+axisPoint instanceof YAxisPoint; // true
+new Point(17, 42) instanceof YAxisPoint; // true</code></pre>
+<p>Note que você não precisa fazer nada de especial para criar uma função vinculada para usar com <code>new</code>. O corolário é que você não precisa fazer nada de especial para criar uma função vinculada que será chamada de forma clara, mesmo que você preferisse que a função vinculada fosse somente chamada usando-se <code>new</code>.</p>
+<pre><code>// Exemplo pode ser executado diretamente no seu console JavaScript
+// ...continuando o exemplo acima
+
+// Ainda pode ser chamada como uma função normal
+// (apesar de que isso geralmente não é desejado)
+YAxisPoint(13);
+
+emptyObj.x + "," + emptyObj.y;
+// &gt;  '0,13'</code></pre>
+<p>Se você quer suportar o uso de uma função vinculada somente através de <code>new</code>, ou somente a chamando, a função alvo deve impor essa restrição.</p>
+<h4>Criando atalhos</h4>
+<p><code>bind()</code> itambém é útil em casos onde você quer criar um atalho para uma função que requer um valor específico de <code>this</code>.</p>
+<p>Tome por exemplo <code>Array.prototype.slice</code>, que você quer usar para converter um objeto _array-like_ em um vetor verdadeiro. Você poderia criar um atalho assim:</p>
+<pre><code>var slice = Array.prototype.slice;
+
+// ...
+
+slice.apply(arguments);</code></pre>
+<p>Com <code>bind()</code>, isso pode ser simplificado. No seguinte trecho de código, <code>slice</code> é uma função vinculada à função <code>apply()</code> de <code>Function</code>, com o valor <code>this</code> definido com a função <code>slice()</code> de <code>Array</code>. Isso significa que chamadas adicionais de <code>apply()</code> podem ser eliminadas:</p>
+<pre><code>// mesmo que "slice" no exemplo anterior
+var unboundSlice = Array.prototype.slice;
+var slice = Function.prototype.apply.bind(unboundSlice);
+
+// ...
+
+slice(arguments);</code></pre>
+<h3>Polyfill</h3>
+<p>A função <code>bind</code> é uma adição à ECMA-262, 5ª. edição; como tal, pode não estar presente em todos os navegadores. Você pode contornar isso parcialmente inserindo o seguinte código no começo de seus _scripts_, permitindo o uso de muita parte da funcionalidade de <code>bind()</code> em implementações que não a suportam nativamente.</p>
+<pre><code>if (!Function.prototype.bind) {
+  Function.prototype.bind = function (oThis) {
+    if (typeof this !== "function") {
+      // mais próximo possível da função interna
+      // IsCallable da ECMAScript 5
+      throw new TypeError(
+        "Function.prototype.bind - what is trying to be bound is not callable",
+      );
+    }
+
+    var aArgs = Array.prototype.slice.call(arguments, 1),
+      fToBind = this,
+      fNOP = function () {},
+      fBound = function () {
+        return fToBind.apply(
+          this instanceof fNOP ? this : oThis,
+          aArgs.concat(Array.prototype.slice.call(arguments)),
+        );
+      };
+
+    fNOP.prototype = this.prototype;
+    fBound.prototype = new fNOP();
+
+    return fBound;
+  };
+}</code></pre>
+<p>Algumas das muitas diferenças (é bem possível que haja outras, já que esta lista não pretende seriamente ser completa) entre este algoritmo e o algoritmo especificado são:</p>
+<ul>
+<li>Esta implementação parcial depende dos métodos internos <code>Array.prototype.slice()</code>, <code>Array.prototype.concat()</code>, <code>Function.prototype.call()</code> e <code>Function.prototype.apply()</code> possuírem seus valores originais.</li>
+<li>Esta implementação parcial cria funções que não tem um <code>caller</code> imutável como &quot;mecanismo de defesa&quot; e propriedades <code>arguments</code> que lançam um <code>TypeError</code> ao usar _get_, _set_, ou ao deletar. (Isto pode ser adicionado se a implementação suporta <code>Object.defineProperty</code>, ou parcialmente implementado sem um comportamento _throw-on-delete_ se a implementação suporta as extensões <a href="../javascript/reference-global_objects-object-__definegetter__.html"><code>Object.prototype.__defineGetter__()</code></a> e <a href="../javascript/reference-global_objects-object-__definesetter__.html"><code>Object.prototype.__defineSetter__()</code></a>)</li>
+<li>Esta implementação parcial cria funções que tem uma propriedade <code>prototype</code>. (Funções vinculadas apropriadas não a tem.)</li>
+<li>Esta implementação parcial cria funções vinculadas cuja propriedade <code>length</code> não cumpre com a regra da ECMA-262: cria funções com comprimento zero, quando uma implementação completa, dependendo do comprimento da função alvo e do número de argumentos pre-especificados, pode retornar um comprimento não-nulo.</li>
+</ul>
+<p>Se você escolher utilizar esta implementação parcial, <strong>você não deve confiar em casos onde o comportamento é diferente da ECMA-262, 5ª. edição!</strong> Porém, com algum cuidado (e talvez com modificação adicional para atender necessidades específicas), esta implementação parcial pode ser uma ponte razoável para quando <code>bind()</code> for amplamente implementada de acordo com a especificação.</p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Function.prototype.apply()</code></li>
+<li><code>Function.prototype.call()</code></li>
+<li><code>Functions</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

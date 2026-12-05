@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparações de igualdade e uniformidade</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Comparações de igualdade e uniformidade</h1><div class="lic"><p>JavaScript fornece três diferentes operações de comparação de valores:</p>
+<ul>
+<li>igualdade estrita (ou &quot;três iguais&quot; ou &quot;identidade&quot;) usando <a href="../javascript/reference-operators.html">===</a>,</li>
+<li>igualdade ampla (&quot;dois iguais&quot;) usando <a href="../javascript/reference-operators.html">==</a>,</li>
+<li>e <a href="../javascript/reference-global_objects-object-is.html"><code>Object.is</code></a> (novo no ECMAScript 6).</li>
+</ul>
+<p>A escolha de qual operação usar depende da ordem de comparação que você está procurando executar.</p>
+<p>Em resumo, dois iguais irá realizar uma conversão de tipo ao comparar duas coisas; três iguais irá fazer a mesma comparação, sem conversão de tipo (simplesmente retornando false se os tipos forem diferentes); e <code>Object.is</code> irá se comportar da mesma forma que três iguais, mas com tratamento especial para <code>NaN</code> e <code>-0</code> e <code>+0</code> de modo que os dois últimos não são referidos como sendo o mesmo, enquanto <code>Object.is(NaN, NaN)</code> será <code>true</code>. (Comparando <code>NaN</code> com <code>NaN</code> ordinariamente - ou seja, usando tanto iguais duplo ou iguais triplo - avalia como <code>false</code>, porque IEEE 754 diz isso.) Note que a distinção entre todos eles têm a ver com seu manuseio dos primitivos; nenhum deles compara se os parâmetros são conceitualmente semelhante em estrutura. Para qualquer objetos não-primitivo x e y que têm a mesma estrutura, mas são objetos distintos entre si, todas as formas acima será avaliada como falsa.</p>
+<h3>Igualdade estrita usando <code>===</code></h3>
+<p>Igualdade estrita compara dois valores para a igualdade. Nenhum valor é convertido implicitamente para algum outro valor antes de serem comparados. Se os valores tem tipos diferentes, os valores são considerados não-iguais. Caso contrário, se os valores têm o mesmo tipo e não são números, eles são considerados iguais, se tiverem o mesmo valor. Finalmente, se ambos os valores são números, eles são considerados iguais se ambos não são <code>NaN</code> e são do mesmo valor, ou se um é <code>+0</code> e outro é <code>-0</code>.</p>
+<pre><code>var num = 0;
+var obj = new String("0");
+var str = "0";
+
+console.log(num === num); // true
+console.log(obj === obj); // true
+console.log(str === str); // true
+
+console.log(num === obj); // false
+console.log(num === str); // false
+console.log(obj === str); // false
+console.log(null === undefined); // false
+console.log(obj === null); // false
+console.log(obj === undefined); // false</code></pre>
+<p>Igualdade estrita é quase sempre a operação de comparação correta a se usar. Para todos os valores, exceto os números, ele usa a semântica óbvia: um valor é apenas igual a ele mesmo. Para os números que ele usa uma semântica ligeiramente diferente para encobrir dois casos extremamente diferentes. A primeira é que o zero de ponto flutuante é positiva ou negativamente assinada. Isso é útil em representar certas soluções matemáticas, mas como a maioria das situações não se preocupam com a diferença entre <code>+0</code> e <code>-0</code>, igualdade estrita trata-os como o mesmo valor. A segunda é que ponto flutuante inclui o conceito de um valor não-numérico, <code>NaN</code>, para representar a solução para certos problemas matemáticos mal definidos: infinito negativo adicionado ao infinito positivo, por exemplo. Igualdade estrita trata <code>NaN</code> como desigual a qualquer outro valor - incluindo o próprio. (O único caso em que <code>(x! == X)</code> é <code>true</code> é quando <code>x</code> é <code>NaN</code>.)</p>
+<h3>Igualdade ampla usando ==</h3>
+<p>Igualdade ampla compara dois valores para a igualdade, _após_ converter ambos os valores para um tipo comum. Após as conversões (um ou ambos os lados podem sofrer conversões), a comparação de igualdade final é realizada exatamente como <code>===</code> executa. Igualdade ampla é _simétrica_: <code>A == B</code> sempre tem semântica idêntica à <code>B == A</code> para quaisquer valores de <code>A</code> e <code>B</code>.</p>
+<p>A comparação de igualdade é realizado da seguinte forma para os operandos dos vários tipos:</p>
+<p>&lt;table class=&quot;standard-table&quot;&gt; &lt;thead&gt; &lt;tr&gt; &lt;th scope=&quot;row&quot;&gt;&lt;code&gt;&lt;/code&gt;&lt;/th&gt; &lt;th colspan=&quot;7&quot; scope=&quot;col&quot; style=&quot;text-align: center&quot;&gt; &lt;code&gt;Operand B&lt;/code&gt; &lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;th scope=&quot;row&quot;&gt;&lt;code&gt;&lt;/code&gt;&lt;/th&gt; &lt;td&gt;&lt;code&gt;&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;Undefined&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;Null&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;Number&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;String&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;Boolean&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;Object&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;th colspan=&quot;1&quot; rowspan=&quot;6&quot; scope=&quot;row&quot;&gt;Operand A&lt;/th&gt; &lt;td&gt;Undefined&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;true&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;true&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;IsFalsy(B)&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;Null&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;true&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;true&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;IsFalsy(B)&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;Number&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;A === B&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;A === ToNumber(B)&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;ToNumber(B) === A&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;ToPrimitive(B) == A&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;String&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;B === ToNumber(A)&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;A === B&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt; &lt;code&gt;ToNumber(A) === ToNumber(B)&lt;/code&gt; &lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;ToPrimitive(B) == A&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;Boolean&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;ToNumber(A) === B&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt; &lt;code&gt;ToNumber(A) === ToNumber(B)&lt;/code&gt; &lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;A === B&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;Object&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;IsFalsy(A)&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;IsFalsy(A)&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;ToPrimitive(A) == B&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;ToPrimitive(A) == B&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt;&lt;code&gt;false&lt;/code&gt;&lt;/td&gt; &lt;td style=&quot;text-align: center&quot;&gt; &lt;p&gt;&lt;code&gt;A === B&lt;/code&gt;&lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;</p>
+<p>Na tabela acima, <code>ToNumber(A)</code> tenta converter seu argumento para um número antes de comparação. Seu comportamento é equivalente a <code>+A</code> (o operador + unário). <code>ToPrimitive(A)</code> tenta converter seu argumento de objeto para um valor primitivo, tentando invocar sequências diferentes de <code>A.toString</code> e <code>A.valueOf</code> métodos em <code>A</code>.</p>
+<p>Tradicionalmente, e de acordo com ECMAScript, todos os objetos são amplamente desiguais a <code>undefined</code> e <code>null</code>. Mas a maioria dos navegadores permitem uma classe muito limitada de objetos (especificamente, o objeto <code>document.all</code> para qualquer página), em alguns contextos, para agir como se eles _emulassem_ o valor <code>undefined</code>. Igualdade ampla é um desses contexto. Portanto, o método <code>IsFalsy(A)</code> é avaliada como verdadeira se, e somente se, A for um objeto que _emula_ <code>undefined</code>. Em todos os outros casos, um objeto não é amplamente igual a <code>undefined</code> ou <code>null</code>.</p>
+<pre><code>var num = 0;
+var obj = new String("0");
+var str = "0";
+
+console.log(num == num); // true
+console.log(obj == obj); // true
+console.log(str == str); // true
+
+console.log(num == obj); // true
+console.log(num == str); // true
+console.log(obj == str); // true
+console.log(null == undefined); // true
+
+// both false, except in rare cases
+console.log(obj == null);
+console.log(obj == undefined);</code></pre>
+<p>Alguns desenvolvedores consideram que nunca é uma boa idéia, praticamente, usar a igualdade ampla. O resultado de uma comparação usando a igualdade estrita é mais fácil de prever, e como nenhum tipo de coerção ocorre, a avaliação pode ser mais rápida.</p>
+<h3>Igualdade de mesmo valor</h3>
+<p>Igualdade de mesmo valor aborda um caso de uso final: determinar se dois valores são _funcionalmente idêntico_ em todos os contextos. (Este caso de uso demonstra uma instância de <a href="http://en.wikipedia.org/wiki/Liskov_substitution_principle" target="_blank" rel="noopener">Liskove substitution principle</a>. Princípio de substituição de Liskove.) Uma instância ocorre quando é feita uma tentativa de transformar uma propriedade imutável:</p>
+<pre><code>// Add an immutable NEGATIVE_ZERO property to the Number constructor.
+Object.defineProperty(Number, "NEGATIVE_ZERO", {
+  value: -0,
+  writable: false,
+  configurable: false,
+  enumerable: false,
+});
+
+function attemptMutation(v) {
+  Object.defineProperty(Number, "NEGATIVE_ZERO", { value: v });
+}</code></pre>
+<p><code>Object.defineProperty</code> irá disparar uma exceção ao tentar alterar uma propriedade imutável que realmente iria alterá-lo, mas ele não faz nada se nenhuma mudança real for solicitada. Se <code>v</code> for <code>-0</code>, nenhuma mudança foi solicitada, e nenhum erro será disparado. Mas se <code>v</code> for <code>+0</code>, <code>Number.NEGATIVE_ZERO</code> não teria mais o seu valor imutável. Internamente, quando uma propriedade imutável é redefinida, o valor recém-especificado é comparado com o valor atual usando a igualdade de mesmo valor.</p>
+<p>Igualdade de mesmo valor é fornecida pelo método <code>Object.is.</code></p>
+<h3>Igualdade abstrata, igualdade estrita, e de mesmo valor na especificação</h3>
+<p>No ES5, a comparação efetuada por <code>==</code> é descrita em <a href="https://ecma-international.org/ecma-262/5.1/#sec-11.9.3" target="_blank" rel="noopener">Seção 11.9.3, O Algoritmo da Igualdade Abstrata</a>. A comparação <code>===</code> está em <a href="https://ecma-international.org/ecma-262/5.1/#sec-11.9.6" target="_blank" rel="noopener">11.9.6, O Algoritmo de Igualdade Estrita</a>. (Veja estes. Eles são breve e legível. Dica: leia o algoritmo de igualdade estrita primeiro.) ES5 também descreve, em <a href="https://ecma-international.org/ecma-262/5.1/#sec-9.12" target="_blank" rel="noopener">Seção 9.12, o Algoritmo de Mesmo Valor</a> para uso internamente pelo motor de JS. É em grande parte o mesmo que o Algoritmo de Igualdade Estrita, exceto que 11.9.6.4 e 9.12.4 diferem em manipulação do <a href="../javascript/reference-global_objects-number.html"><code>Number</code></a>. ES6 simplesmente se propõe a expor este algoritmo através de <a href="../javascript/reference-global_objects-object-is.html"><code>Object.is</code></a>.</p>
+<p>Podemos ver que com iguais duplos e triplos, com exceção de fazer uma verificação de tipo inicial 11.9.6.1, o Algoritmo de Igualdade Estrita é um subconjunto do Algoritmo Igualdade Abstrata, porque 11.9.6.2-7 correspondem a 11.9.3.1.a -f.</p>
+<h3>Um modelo para a compreensão comparações de igualdade?</h3>
+<p>Antes do ES6, você poderia dizer, de iguais duplos e iguais triplos, que um é uma versão &quot;melhorada&quot; do outro. Por exemplo, alguém poderia dizer que dois iguais é uma versão estendida de três iguais, porque o anterior faz tudo o que este último faz, mas com conversão de tipo nos seus operandos. Por exemplo, 6 == &quot;6&quot;. (Alternativamente, alguém poderia dizer que dois iguais é a linha de base, e três iguais são uma versão melhorada, porque requer dois operandos para ser do mesmo tipo, por isso adiciona uma restrição extra. Qual deles é o melhor modelo para compreensão depende como você optar por ver as coisas.)</p>
+<p>No entanto, esta forma de pensar sobre os operadores de igualdade embutida não é um modelo que pode ser esticado para permitir um lugar para <a href="../javascript/reference-global_objects-object-is.html">Object.is</a> de ES6 neste &quot;espectro&quot;. <a href="../javascript/reference-global_objects-object-is.html">Object.is</a> não é simplesmente &quot;mais frouxo&quot; que dois iguais ou &quot;mais rigorosa&quot; do que três iguais, nem se encaixa em algum lugar entre eles (ex: sendo tanto mais rigorosas que dois iguais, mas mais flexível do que três iguais). Podemos ver a partir da tabela de comparações de igualdade abaixo que isto é devido à forma que <a href="../javascript/reference-global_objects-object-is.html">Object.is</a> manipula <a href="../javascript/reference-global_objects-nan.html">NaN</a>. Observe que, se Object.is(NaN, NaN) avalia como false, nós _poderiamos_ dizer que ele se encaixa no espectro amplo/estrito como um forma ainda mais rigorosa das três iguais, um que distingue entre -0 e +0. A manipulação do <a href="../javascript/reference-global_objects-nan.html">NaN</a> significa que este é não-verdadeiro, entretanto. Infelizmente, <a href="../javascript/reference-global_objects-object-is.html">Object.is</a> simplesmente tem que ser pensado em termos de suas características específicas, ao invés de sua amplitude ou rigorosidade no que diz respeito aos operadores de igualdade.</p>
+<table><thead><tr><th>x</th><th>y</th><th>==</th><th>===</th><th>Object.is</th></tr></thead><tbody><tr><td><code>undefined</code></td><td><code>undefined</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>null</code></td><td><code>null</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>&quot;foo&quot;</code></td><td><code>&quot;foo&quot;</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>{ foo: &quot;bar&quot; }</code></td><td><code>x</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>0</code></td><td><code>0</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code></td></tr><tr><td><code>+0</code></td><td><code>-0</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td></tr><tr><td><code>0</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>&quot;&quot;</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>&quot;&quot;</code></td><td><code>0</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>&quot;0&quot;</code></td><td><code>0</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>&quot;17&quot;</code></td><td><code>17</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>[1,2]</code></td><td><code>&quot;1,2&quot;</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>new String(&quot;foo&quot;)</code></td><td><code>&quot;foo&quot;</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>null</code></td><td><code>undefined</code></td><td><code>true</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>null</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>undefined</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>{ foo: &quot;bar&quot; }</code></td><td><code>{ foo: &quot;bar&quot; }</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>new String(&quot;foo&quot;)</code></td><td><code>new String(&quot;foo&quot;)</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>0</code></td><td><code>null</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>0</code></td><td><code>NaN</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>&quot;foo&quot;</code></td><td><code>NaN</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr><tr><td><code>NaN</code></td><td><code>NaN</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td></tr></tbody></table>
+<h3>Quando usar <code>Object.is</code> ao invés de três iguais</h3>
+<p>Além da forma como trata <a href="../javascript/reference-global_objects-nan.html"><code>NaN</code></a>, geralmente, a única vez que o comportamento especial do <a href="../javascript/reference-global_objects-object-is.html">Object.is</a> em direção a zeros é provável que seja interessante é na busca de determinados regimes de meta-programação, especialmente em relação a descritores de propriedade quando é desejável para o seu trabalho para espelhar algumas das características de <a href="../javascript/reference-global_objects-object-defineproperty.html">Object.defineProperty</a>. Se o seu caso de uso não exige isso, sugere-se a evitar <a href="../javascript/reference-global_objects-object-is.html">Object.is</a> e usar <a href="../javascript/reference-operators.html">===</a> em vez disso. Mesmo se suas exigências envolvem comparações entre dois valores <a href="../javascript/reference-global_objects-nan.html">NaN</a> avaliarem para true, geralmente é mais fácil para caso especial o <a href="../javascript/reference-global_objects-nan.html">NaN</a> checar (usando o <a href="../javascript/reference-global_objects-isnan.html">isNaN</a> método disponível a partir de versões anteriores do ECMAScript) do que descobrir como cálculos circundantes podem afetar o sinal de todos os zeros que você encontra em sua comparação.</p>
+<p>Aqui está uma lista exaustiva de métodos e operadores integrados que pode causar uma distinção entre -0 e +0 a manifestar-se em seu código:</p>
+<ul>
+<li><a href="../javascript/reference-operators.html"><code>- (negação unário)</code></a> — É óbvio que negando 0 produz -0. Mas a abstração de uma expressão pode causar -0 a fluência em quanto você não percebe isso. Por exemplo, considere:</li>
+</ul>
+<pre><code>    let stoppingForce = obj.mass * -obj.velocity;</code></pre>
+<p>If obj.velocity is 0 (ou calcula para 0), um -0 é introduzido naquele lugar e propaga-se em stoppingForce.</p>
+<ul>
+<li><a href="../javascript/reference-global_objects-math-atan2.html"><code>Math.atan2</code></a></li>
+</ul>
+<p><a href="../javascript/reference-global_objects-math-ceil.html"><code>Math.ceil</code></a></p>
+<p><a href="../javascript/reference-global_objects-math-pow.html"><code>Math.pow</code></a></p>
+<p><a href="../javascript/reference-global_objects-math-round.html"><code>Math.round</code></a></p>
+<ul>
+<li>: É possível que um -0 para ser introduzido em uma expressão como um valor de retorno desses métodos, em alguns casos, mesmo quando nenhum -0 exista como um dos parâmetros. Por exemplo, usando <a href="../javascript/reference-global_objects-math-pow.html">Math.pow</a> para levantar -<a href="../javascript/reference-global_objects-infinity.html">Infinity</a> a potência de qualquer número, expoente ímpar negativo avaliada como -0. Consulte a documentação para os métodos individuais.</li>
+</ul>
+<ul>
+<li><a href="../javascript/reference-global_objects-math-floor.html"><code>Math.floor</code></a></li>
+</ul>
+<p><a href="../javascript/reference-global_objects-math-max.html"><code>Math.max</code></a></p>
+<p><a href="../javascript/reference-global_objects-math-min.html"><code>Math.min</code></a></p>
+<p><a href="../javascript/reference-global_objects-math-sin.html"><code>Math.sin</code></a></p>
+<p><a href="../javascript/reference-global_objects-math-sqrt.html"><code>Math.sqrt</code></a></p>
+<p><a href="../javascript/reference-global_objects-math-tan.html"><code>Math.tan</code></a></p>
+<ul>
+<li>: É possível obter um -0 valor de retorno para fora destes métodos em alguns casos em que um -0 existe como um dos parâmetros. Por exemplo, <code>Math.min(-0, +0)</code> resulte em -0. Consulte a documentação para os métodos individuais.</li>
+</ul>
+<ul>
+<li><a href="../javascript/reference-operators.html">\~</a></li>
+</ul>
+<p><a href="../javascript/reference-operators.html">&lt;&lt;</a></p>
+<p><a href="../javascript/reference-operators.html">&gt;&gt;</a></p>
+<ul>
+<li>: Cada um destes operadores usa o algoritmo ToInt32 internamente. Uma vez que existe apenas uma representação para 0 no tipo integer de 32 bits interno, -0 não vai sobreviver a uma ida e volta após uma operação inversa. Por exemplo, tanto <code>Object.is(~~(-0), -0)</code> e <code>Object.is(-0 &lt;&lt; 2 &gt;&gt; 2, -0)</code> avaliar como <code>false</code>.</li>
+</ul>
+<p>Baseando-se em <a href="../javascript/reference-global_objects-object-is.html"><code>Object.is</code></a> quando a sinalização de zeros não é levado em conta podem ser perigosos. Claro que, quando a intenção é fazer a distinção entre <code>-0</code> e <code>+0</code>, isso faz exatamente o que é desejado.</p>
+<h3>Veja também</h3>
+<ul>
+<li><a href="http://dorey.github.io/JavaScript-Equality-Table/" target="_blank" rel="noopener">Tabela de Comparação JS</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

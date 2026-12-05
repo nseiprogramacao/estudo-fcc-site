@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>encodeURIComponent()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>encodeURIComponent()</h1><div class="lic"><p>O método <strong><code>encodeURIComponent()</code></strong> codifica uma URI (Identificador recurso uniforme) substituindo cada ocorrência de determinados caracteres por um, dois, três, ou quatro seqüências de escape que representam a codificação UTF-8 do caractere (só será quatro seqüências de escape para caracteres compostos por dois caracteres &quot;substituto&quot;).</p>
+<h3>Syntaxe</h3>
+<pre><code>encodeURIComponent(str);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>str</code> — String. Uma sequência URI.</li>
+</ul>
+<h3>Descrição</h3>
+<p><code>encodeURIComponent</code> escapa todos os caracteres, exceto: alfabeto, dígitos decimais, <code>- _ . ! ~ * &#x27; ( )</code></p>
+<p>Note-se que um<code>URIError</code> será gerada se uma tentativas para codificar um substituto que não faz parte de um par de alta-baixa, por exemplo,</p>
+<pre><code>// high-low par ok
+console.log(encodeURIComponent("\uD800\uDFFF"));
+
+// lone high surrogate throws "URIError: malformed URI sequence"
+console.log(encodeURIComponent("\uD800"));
+
+// lone low surrogate throws "URIError: malformed URI sequence"
+console.log(encodeURIComponent("\uDFFF"));</code></pre>
+<p>Para previnir requisões inesperadas ao servidor, deve-se chamar <code>encodeURIComponent</code> ou qualquer parâmetro fornecido pelo usuário que será passado como parte da URI. Por exemplo, um usuário poderia digitar &quot;<code>Thyme &amp;time=again</code>&quot; para uma variável <code>commentario</code>. Ao não usar <code>encodeURIComponent</code> nessa variável irá ser obetido <code>commentario=Thyme%20&amp;time=again</code>. Note que o ampersa e o sinal de igual marcam um novo par de chave e valor. Então ao invés de ter um POST com a chave <code>commentario</code> igual a &quot;<code>Thyme &amp;time=again</code>&quot;, tem-se chaves em POST, uma igual a &quot;<code>Thyme</code>&quot; e outra (<code>time</code>) igual a <code>again</code>.</p>
+<p>Para <a href="https://www.whatwg.org/specs/web-apps/current-work/multipage/association-of-controls-and-forms.html#application/x-www-form-urlencoded-encoding-algorithm" target="_blank" rel="noopener"><code>application/x-www-form-urlencoded</code></a>, espaços são substituídos por &#x27;+&#x27;, então pode-se querer seguir um <code>encodeURIComponent</code> substituição com uma substituição adicional de &quot;%20&quot; com &quot;+&quot;.</p>
+<p>Para ser mais rigoroso à aderência da <a href="https://tools.ietf.org/html/rfc3986" target="_blank" rel="noopener">RFC 3986</a> (qual reserva !, &#x27;, (, ), e \*), mesmo que esses caracteres não tenham usos formalizados de delimitação de URI, o seguinte pode ser usado com segurança:</p>
+<pre><code>function ajustadoEncodeURIComponent(str) {
+  return encodeURIComponent(str).replace(/[!'()*]/g, function (c) {
+    return "%" + c.charCodeAt(0).toString(16);
+  });
+}</code></pre>
+<h3>Exemplos</h3>
+<p>O exemplo seguinte provê o encoding especial requerido pelo UTF-8 nos parâmetros <code>Content-Disposition</code> e <code>Link</code> no cabeçalho de uma Response (e.g., UTF-8 filenames):</p>
+<pre><code>var fileName = "my file(2).txt";
+var header =
+  "Content-Disposition: attachment; filename*=UTF-8''" +
+  encodeRFC5987ValueChars(fileName);
+
+console.log(header);
+// logs "Content-Disposition: attachment; filename*=UTF-8''my%20file%282%29.txt"
+
+function encodeRFC5987ValueChars(str) {
+  return (
+    encodeURIComponent(str)
+      // Note that although RFC3986 reserves "!", RFC5987 does not,
+      // so we do not need to escape it
+      .replace(/['()]/g, escape) // i.e., %27 %28 %29
+      .replace(/\*/g, "%2A")
+      // The following are not required for percent-encoding per RFC5987,
+      // so we can allow for a little better readability over the wire: |`^
+      .replace(/%(?:7C|60|5E)/g, unescape)
+  );
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>decodeURI</code></li>
+<li><code>encodeURI</code></li>
+<li><code>decodeURIComponent</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

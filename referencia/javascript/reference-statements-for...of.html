@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>for...of</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>for...of</h1><div class="lic"><p>O loop <strong><code>for...of</code></strong> percorre <a href="../javascript/reference-iteration_protocols.html">objetos iterativos</a> (incluindo <code>Array</code>, <code>Map</code>, <code>Set</code>, o objeto <a href="../javascript/reference-functions-arguments.html">arguments</a> e assim por diante), chamando uma função personalizada com instruções a serem executadas para o valor de cada objeto distinto.</p>
+<h3>Sintaxe</h3>
+<pre><code>for (variavel of iteravel) {
+  declaração
+}</code></pre>
+<ul>
+<li><code>variável</code> — A cada iteração, um valor de uma propriedade diferente é atribuido à _variável_.</li>
+<li><code>iteravel</code> — Objeto cujos atributos serão iterados.</li>
+</ul>
+<h3>Exemplos</h3>
+<h4>Iterando sobre um <code>Array</code></h4>
+<pre><code>let iterable = [10, 20, 30];
+
+for (let value of iterable) {
+  console.log(value);
+}
+// 10
+// 20
+// 30</code></pre>
+<p>Ao invés de <a href="../javascript/reference-statements-let.html"><code>let</code></a>, você pode usar <a href="../javascript/reference-statements-const.html"><code>const</code></a> se você não for modificar a variável dentro do bloco.</p>
+<pre><code>let iterable = [10, 20, 30];
+
+for (const value of iterable) {
+  console.log(value);
+}
+// 10
+// 20
+// 30</code></pre>
+<h4>Iterando sobre uma <code>String</code></h4>
+<pre><code>let iterable = "boo";
+
+for (let value of iterable) {
+  console.log(value);
+}
+// "b"
+// "o"
+// "o"</code></pre>
+<h4>Iterando sobre uma <code>TypedArray</code></h4>
+<pre><code>let iterable = new Uint8Array([0x00, 0xff]);
+
+for (let value of iterable) {
+  console.log(value);
+}
+// 0
+// 255</code></pre>
+<h4>Iterando sobre um <code>Map</code></h4>
+<pre><code>let iterable = new Map([["a", 1], ["b", 2], ["c", 3]]);
+
+for (let entry of iterable) {
+  console.log(entry);
+}
+// [a, 1]
+// [b, 2]
+// [c, 3]
+
+for (let [key, value] of iterable) {
+  console.log(value);
+}
+// 1
+// 2
+// 3</code></pre>
+<h4>Iterando sobre um <code>Set</code></h4>
+<pre><code>let iterable = new Set([1, 1, 2, 2, 3, 3]);
+
+for (let value of iterable) {
+  console.log(value);
+}
+// 1
+// 2
+// 3</code></pre>
+<h4>Iterando sobre um objeto <a href="../javascript/reference-functions-arguments.html">arguments</a></h4>
+<pre><code>(function() {
+  for (let argument of arguments) {
+    console.log(argument);
+  }
+})(1,2,3);
+
+// 1
+// 2
+// 3</code></pre>
+<h4>Iterando sobre uma coleção do DOM</h4>
+<p>Iterar sobre uma coleção do DOM como <code>NodeList</code>: o seguinte exemplo adiciona uma classe <code>read</code> aos parágrafos que são descendentes diretos de uma tag <code>article</code>:</p>
+<pre><code>// Nota: Isso irá funcionar somente em plataformas que tem
+// suporte ao NodeList.prototype[Symbol.iterator]
+let articleParagraphs = document.querySelectorAll("article &gt; p");
+
+for (let paragraph of articleParagraphs) {
+  paragraph.classList.add("read");
+}</code></pre>
+<h4>Iterando sobre generators</h4>
+<p>Você pode também iterar sobre <a href="../javascript/reference-statements-function_star_.html">generators</a>:</p>
+<pre><code>function* fibonacci() { // uma função geradora (generator)
+  let [prev, curr] = [1, 1];
+  while (true) {
+    [prev, curr] = [curr, prev + curr];
+    yield curr;
+  }
+}
+
+for (let n of fibonacci()) {
+  console.log(n);
+  // Trunca a sequência em 1000
+  if (n &gt;= 1000) {
+    break;
+  }
+}</code></pre>
+<h5>Não reuse generators</h5>
+<p>Generators não devem ser re-usados, mesmo se o loop <code>for...of</code> for terminado precocemente, por exemplo através da palavra-chave <code>break</code>. Enquanto em um loop ativo, o generator é fechado e tentar iterar novamente sobre ele não produz (yield) nenhum resultado adicional. O Firefox ainda não implementou este comportamento (o generator pode ser reutilizado, violando o padrão do ES2015 (<a href="https://www.ecma-international.org/ecma-262/6.0/#sec-13.7.5.13" target="_blank" rel="noopener">13.7.5.13, step 5m</a>), mas isso irá mudar uma vez que o <a href="https://bugzil.la/1147371" target="_blank" rel="noopener">Erro do Firefox 1147371</a> for resolvido.</p>
+<pre><code>var gen = (function *(){
+  yield 1;
+  yield 2;
+  yield 3;
+})();
+for (let o of gen) {
+  console.log(o);
+  break;  // Closes iterator
+}
+
+// O generator não deve ser reutilizado, o código a seguir não
+// faz sentido!
+for (let o of gen) {
+  console.log(o); // Nunca será chamado.
+}</code></pre>
+<h4>Iterando sobre outros objetos iteráveis</h4>
+<p>Você pode também iterar sobre um objeto que implementa explicitamente um protocolo <a href="../javascript/reference-iteration_protocols.html">iterável</a> protocol:</p>
+<pre><code>var iterable = {
+  [Symbol.iterator]() {
+    return {
+      i: 0,
+      next() {
+        if (this.i &lt; 3) {
+          return { value: this.i++, done: false };
+        }
+        return { value: undefined, done: true };
+      }
+    };
+  }
+};
+
+for (var value of iterable) {
+  console.log(value);
+}
+// 0
+// 1
+// 2</code></pre>
+<h4>Diferença entre <code>for...of</code> e <code>for...in</code></h4>
+<p>O loop <a href="../javascript/reference-statements-for...in.html"><code>for...in</code></a> irá iterar sobre todas as propriedades enumeráveis de um objeto.</p>
+<p>A sintaxe do <code>for...of</code> é específica para <strong>coleções</strong>, ao invés de todos os objetos. Ela irá iterar desta maneira sobre os elementos de qualquer coleção que tiver uma propriedade <code>[Symbol.iterator]</code>.</p>
+<p>O exemplo a seguir mostra a diferença entre um loop <code>for...of</code> e um loop <code>for...in</code>.</p>
+<pre><code>Object.prototype.objCustom = function () {};
+Array.prototype.arrCustom = function () {};
+
+let iterable = [3, 5, 7];
+iterable.foo = "hello";
+
+for (let i in iterable) {
+  console.log(i); // escreve 0, 1, 2, "foo", "arrCustom", "objCustom"
+}
+
+for (let i of iterable) {
+  console.log(i); // escreve 3, 5, 7
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Consulte também</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Statements/for_each...in" target="_blank" rel="noopener">for each...in</a> - uma declaração similar, mas que itera entre os valores dos atributos de um objeto, ao invés dos seus nomes (obsoleto).</li>
+<li><code>Array.prototype.forEach()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

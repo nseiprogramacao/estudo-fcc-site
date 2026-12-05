@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como funcionam o hook useCallback e o React.memo?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with data fetching and memoization in react <span class="mut">(115 de 529)</span></div><h1>Como funcionam o hook useCallback e o React.memo?</h1><div class="lic"><p>Na última aula, você aprendeu sobre memoização e como o hook <code>useMemo</code> funciona.</p>
+<p>Nesta lição, você aprenderá como o hook <code>useCallback</code> e o <code>React.memo</code> funcionam.</p>
+<p>Na última aula, também mencionamos que <code>useCallback</code> serve para memorizar referências de função.</p>
+<p>Para <code>React.memo</code>, ele permite que você memorize um componente para evitar re-renderizações desnecessárias quando sua prop não mudou.</p>
+<p>Aqui está a sintaxe básica do hook <code>useCallback</code>:</p>
+<pre><code>const handleClick = useCallback(() =&gt; {
+  // code goes here
+}, [dependency]);</code></pre>
+<p>E aqui está a sintaxe básica de <code>React.memo</code>:</p>
+<pre><code>const MemoizedComponent = React.memo(({ prop }) =&gt; {
+  return (
+    &lt;&gt;
+      {/* Presentation */}
+    &lt;/&gt;
+  )
+});</code></pre>
+<p>Vamos ver um exemplo do hook <code>useCallback</code>:</p>
+<pre><code>import { useState, useEffect } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  const handleClick = () =&gt; {
+    setCount((prevCount) =&gt; prevCount + 1);
+  };
+
+  useEffect(() =&gt; {
+    console.log("useEffect runs");
+  }, [handleClick]);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Count: {count}&lt;/p&gt;
+      &lt;button onClick={handleClick}&gt;Increment&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Counter;</code></pre>
+<p>No componente, o efeito é executado sempre que <code>handleClick</code> muda porque a função <code>handleClick</code> está sendo recriada a cada renderização.</p>
+<p>Para corrigir isso, você precisa dizer ao React para tratar a função <code>handleClick</code> como a mesma coisa entre as renderizações memorizando-a com o hook <code>useCallback</code>, para que ela não seja recriada:</p>
+<pre><code>import { useState, useEffect, useCallback } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  // Memoize the handleClick function with useCallback
+  const handleClick = useCallback(() =&gt; {
+    setCount((prevCount) =&gt; prevCount + 1);
+  }, []);
+
+  useEffect(() =&gt; {
+    console.log("useEffect runs");
+  }, [handleClick]);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Count: {count}&lt;/p&gt;
+      &lt;button onClick={handleClick}&gt;Increment&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Counter;</code></pre>
+<p>Agora a função <code>handleClick</code> não está sendo recriada a cada renderização.</p>
+<p>Para mostrar como a função de ordem superior <code>React.memo</code> (ou <code>memo</code>) e o hook <code>useCallback</code> funcionam em conjunto, aqui está um componente <code>Counter</code> com uma função <code>handleClick</code> que precisa do <code>useCallback</code> mas atualmente não está usando:</p>
+<pre><code>import { useState, useEffect, useCallback } from "react";
+import CounterChild from "./CounterChild";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  const [timer, setTimer] = useState(new Date().toLocaleTimeString());
+
+  const handleClick = () =&gt; {
+    setCount(count + 1);
+  };
+
+  useEffect(() =&gt; {
+    const interval = setInterval(() =&gt; {
+      setTimer(new Date().toLocaleTimeString());
+    }, 1000);
+
+    return () =&gt; clearInterval(interval);
+  }, []);
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Time: {timer}&lt;/h1&gt;
+      &lt;p&gt;Count: {count}&lt;/p&gt;
+      &lt;button onClick={handleClick}&gt;Increment&lt;/button&gt;
+      &lt;CounterChild onClick={handleClick} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Counter;</code></pre>
+<p>Esta função também possui um timer no estado que é atualizado a cada segundo. Isso faz com que o componente seja re-renderizado toda vez que o <code>timer</code> mudar, fazendo com que a função <code>handleClick</code> seja recriada a cada renderização.</p>
+<p>É por isso que o <code>handleClick</code> precisa ser memorizado com <code>useCallback</code>.</p>
+<p>Aqui está o componente <code>CounterChild</code>:</p>
+<pre><code>const CounterChild = ({ onClick }) =&gt; {
+  console.log("CounterChild component rendered");
+  return &lt;button onClick={onClick}&gt;Increment from Child&lt;/button&gt;;
+};
+
+export default CounterChild;</code></pre>
+<p>Este componente <code>CounterChild</code> recebe uma prop <code>onClick</code>, dando a você a capacidade de também incrementar o contador a partir dele.</p>
+<p>Como o componente <code>CounterChild</code> é um filho do componente <code>Counter</code>, ele também será renderizado sempre que o <code>Counter</code> re-renderizar devido à alteração do timer. Então, o <code>CounterChild</code> também precisa ser memoizado.</p>
+<p>Sem memoização, porque à medida que o componente é re-renderizado devido à atualização do timer a cada segundo, o componente <code>CounterChild</code> também é re-renderizado.</p>
+<p>Para evitar isso, você precisa memorizar o componente <code>CounterChild</code> com <code>React.memo</code>:</p>
+<pre><code>import React from "react";
+
+const CounterChild = React.memo(({ onClick }) =&gt; {
+  console.log("CounterChild component rendered");
+  return &lt;button onClick={onClick}&gt;Increment from Child&lt;/button&gt;;
+});
+
+export default CounterChild;</code></pre>
+<p>As coisas ainda não funcionam de forma otimizada mesmo após memorizar o <code>CounterChild</code> com <code>React.memo</code>.</p>
+<p>Isso acontece porque a função <code>handleClick</code> está sendo recriada a cada renderização, então ela também precisa ser memorizada com <code>useCallback</code>, para informar ao React que você precisa que a função permaneça a mesma entre as renderizações:</p>
+<pre><code>const handleClick = useCallback(() =&gt; {
+  setCount((prevCount) =&gt; prevCount + 1);
+}, [count]);</code></pre>
+<p>Agora, o componente só re-renderiza quando o estado <code>count</code> muda.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/004-how-do-the-usecallback-hook-and-react-memo-work.md">
+<fieldset class="q"><legend>1.</legend><p>O que o hook <code>useCallback</code> memoiza?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Valores computados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Referências de função.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>O componente renderiza.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Atualizações de estado.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual destas é a sintaxe correta para o hook <code>useCallback</code>?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><pre><code>const handleClick = useCallback(() =&gt; { /* code */ });</code></pre></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><pre><code>const handleClick = useCallback(() =&gt; { /* code */ }, dependency);</code></pre></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><pre><code>const handleClick = useCallback(() =&gt; { /* code */ }, [dependency]);</code></pre></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><pre><code>const handleClick = useCallback(() =&gt; { dependency }, {});</code></pre></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que o <code>React.memo</code> memoiza?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Referências de função.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Estado do componente.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>O componente renderiza com base em props inalteradas.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Elementos DOM.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-data-fetching-and-memoization-in-react/how-do-the-usecallback-hook-and-react-memo-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../20-lecture-working-with-data-fetching-and-memoization-in-react/003-what-is-memoization-and-how-does-the-usememo-hook-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/004-how-do-the-usecallback-hook-and-react-memo-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/004-how-do-the-usecallback-hook-and-react-memo-work.md" data-next="../21-workshop-shopping-list-app/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, null, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

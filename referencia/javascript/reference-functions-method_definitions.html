@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Definições de Método</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Definições de Método</h1><div class="lic"><p>No ECMAScript 2015 foi introduzida uma sintaxe reduzida para definição de métodos em inicializadores de objetos. É uma abreviação para uma função atribuída ao nome do método.</p>
+<pre><code>const obj = {
+  foo() {
+    return "bar";
+  },
+};
+
+console.log(obj.foo());
+// Expected output: "bar"</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>var obj = {
+  propriedade( parametros… ) {},
+  *generator( parametros… ) {},
+// também com chaves computadas:
+  [propriedade]( parameters… ) {},
+  *[generator]( parametros… ) {},
+// compare ES5 sintaxe para getter/setter:
+  get propriedade() {},
+  set propriedade(valor) {}
+};</code></pre>
+<h3>Descrição</h3>
+<p>A sintaxe reduzida é similar à da <a href="../javascript/reference-functions-get.html">getter</a> e <a href="../javascript/reference-functions-set.html">setter</a> introduzida no ECMAScript 5.</p>
+<p>Dado o seguinte código:</p>
+<pre><code>var obj = {
+  foo: function () {},
+  bar: function () {},
+};</code></pre>
+<p>Agora você pode reduzi-lo para isto:</p>
+<pre><code>var obj = {
+  foo() {},
+  bar() {},
+};</code></pre>
+<h4>Generator methods</h4>
+<p>Os <a href="../javascript/reference-statements-function_star_.html">generator methods</a> também podem ser definidos utilizando a sintaxe reduzida.</p>
+<ul>
+<li>Observe que o asterisco (\*) na sintaxe reduzida deve estar antes do nome da propriedade generator. Assim, <code>* g(){}</code> funcionará, porém <code>g *(){}</code> não.</li>
+<li>Se o método não for generator, sua definição não pode conter a palavra-chave <code>yield</code>. Dessa forma, <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Statements/Generator_function_legada" target="_blank" rel="noopener">generator functions legadas</a> também não funcionarão, lançando um <code>SyntaxError</code>. Sempre utilize <code>yield</code> em conjunto com o asterisco (\*)</li>
+</ul>
+<pre><code>// Utilizando a propriedade com nome (pre-ES6)
+var obj2 = {
+  g: function* () {
+    var indice = 0;
+    while (true) yield indice++;
+  },
+};
+
+// O mesmo objeto utilizando a sintaxe reduzida
+var obj2 = {
+  *g() {
+    var indice = 0;
+    while (true) yield indice++;
+  },
+};
+
+var coisa = obj2.g();
+console.log(coisa.next().value); // 0
+console.log(coisa.next().value); // 1</code></pre>
+<h4>Métodos assíncronos</h4>
+<p><code>Funções assíncronas</code> também podem ser definidas usando a sintaxe reduzida.</p>
+<pre><code>// Utilizando a propriedade com nome (pre-ES6)
+var obj3 = {
+  f: async function () {
+    await alguma_promise;
+  },
+};
+
+// O mesmo objeto com a sintaxe reduzida
+var obj3 = {
+  async f() {
+    await alguma_promise;
+  },
+};</code></pre>
+<h4>Generator methods assíncronos</h4>
+<p>Os <a href="../javascript/reference-statements-function_star_.html">generator methods</a> também podem ser <code>assíncronos</code></p>
+<pre><code>var obj4 = {
+  f: async function* () {
+    yield 1;
+    yield 2;
+    yield 3;
+  },
+};
+
+// O mesmo objeto com a sintaxe reduzida
+var obj4 = {
+  async *f() {
+    yield 1;
+    yield 2;
+    yield 3;
+  },
+};</code></pre>
+<h4>Métodos reduzidos não são construíveis</h4>
+<p>Métodos assim definidos não são construtores e lançarão um <code>TypeError</code> se você tentar instanciá-los.</p>
+<pre><code>var obj = {
+  metodo() {},
+};
+new obj.metodo(); // TypeError: obj.method is not a constructor
+
+var obj = {
+  *g() {},
+};
+new obj.g(); // TypeError: obj.g is not a constructor (modificado no ES2016)</code></pre>
+<h3>Exemplos</h3>
+<h4>Caso de teste simples</h4>
+<pre><code>var obj = {
+  a: "foo",
+  b() {
+    return this.a;
+  },
+};
+console.log(obj.b()); // "foo"</code></pre>
+<h4>Nome de propriedades computados</h4>
+<p>A sintaxe reduzida também suporta nome de propriedades computados.</p>
+<pre><code>var bar = {
+  foo0: function () {
+    return 0;
+  },
+  foo1() {
+    return 1;
+  },
+  ["foo" + 2]() {
+    return 2;
+  },
+};
+
+console.log(bar.foo0()); // 0
+console.log(bar.foo1()); // 1
+console.log(bar.foo2()); // 2</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-functions-get.html"><code>get</code></a></li>
+<li><a href="../javascript/reference-functions-set.html"><code>set</code></a></li>
+<li><a href="../javascript/reference-lexical_grammar.html">Gramática léxica</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

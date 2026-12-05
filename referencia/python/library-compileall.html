@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compileall — Compilar bibliotecas do Python para bytecode</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-compileall">
+<span id="compileall-byte-compile-python-libraries"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">compileall</span></code> — Compilar bibliotecas do Python para bytecode</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/compileall.py" rel="noopener" target="_blank">Lib/compileall.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Este módulo fornece algumas funções utilitárias para dar suporte à instalação de bibliotecas Python. Essas funções compilam arquivos fonte Python em uma árvore de diretórios. Este módulo pode ser usado para criar os arquivos de bytecodes em cache no momento da instalação da biblioteca, o que os torna disponíveis para uso mesmo por usuários que não têm permissão de gravação nos diretórios da biblioteca.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: not WASI.</p>
+<p class="translated">Este módulo não funciona ou não está disponível em WebAssembly. Veja <a class="reference internal" href="library-intro.html#wasm-availability"><span class="std std-ref">Plataformas WebAssembly</span></a> para mais informações.</p>
+</div>
+<section id="command-line-use">
+<span id="compileall-cli"></span><h2 class="translated">Uso na linha de comando</h2>
+<p class="translated">Este módulo pode funcionar como um script (usando <strong class="program">python -m compileall</strong>) para compilar fontes do Python.</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-arg-directory">
+<span class="sig-name descname"><span class="pre">directory</span></span><span class="sig-prename descclassname"> <span class="pre">...</span></span></dt>
+<dt class="sig sig-object std" id="cmdoption-compileall-arg-file">
+<span class="sig-name descname"><span class="pre">file</span></span><span class="sig-prename descclassname"> <span class="pre">...</span></span></dt>
+<dd><p class="translated">Argumentos posicionais são arquivos a serem compilados ou diretórios que contêm arquivos de origem, percorridos recursivamente. Se nenhum argumento for fornecido, comporta-se como se a linha de comando fosse  <code class="samp docutils literal notranslate"><span class="pre">-l</span> <em><span class="pre">&lt;diretórios</span> <span class="pre">do</span> <span class="pre">sys.path&gt;</span></em></code>.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-l">
+<span class="sig-name descname"><span class="pre">-l</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Não atua recursivamente em subdiretórios, apenas compila arquivos de código-fonte diretamente contidos nos diretórios nomeados ou implícitos.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-f">
+<span class="sig-name descname"><span class="pre">-f</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Força a recompilação, mesmo que os carimbos de data e hora estejam atualizados.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-q">
+<span class="sig-name descname"><span class="pre">-q</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Não imprime a lista de arquivos compilados. Se passado uma vez, as mensagens de erro ainda serão impressas. Se passado duas vezes (<code class="docutils literal notranslate"><span class="pre">-qq</span></code>), toda a saída é suprimida.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-d">
+<span class="sig-name descname"><span class="pre">-d</span></span><span class="sig-prename descclassname"> <span class="pre">destdir</span></span></dt>
+<dd><p class="translated">Diretório anexado ao caminho de cada arquivo que está sendo compilado. Isso aparecerá nos tracebacks em tempo de compilação e também será compilado no arquivo de bytecode, onde será usado em tracebacks e outras mensagens nos casos em que o arquivo de origem não exista no momento em que o arquivo de bytecode for executado.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-s">
+<span class="sig-name descname"><span class="pre">-s</span></span><span class="sig-prename descclassname"> <span class="pre">strip_prefix</span></span></dt>
+<dd><p class="translated">Remove o prefixo especificado dos caminhos gravados nos arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code>. Caminhos são tornados relativos ao prefixo.</p>
+<p class="translated">Esta opção pode ser usada com <code class="docutils literal notranslate"><span class="pre">-p</span></code>, mas não com <code class="docutils literal notranslate"><span class="pre">-d</span></code>.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-p">
+<span class="sig-name descname"><span class="pre">-p</span></span><span class="sig-prename descclassname"> <span class="pre">prepend_prefix</span></span></dt>
+<dd><p class="translated">Adiciona o prefixo fornecido aos caminhos registrados nos arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code>. Use <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">/</span></code> para tornar os caminhos absolutos.</p>
+<p class="translated">Esta opção pode ser usada com <code class="docutils literal notranslate"><span class="pre">-s</span></code>, mas não com <code class="docutils literal notranslate"><span class="pre">-d</span></code>.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-x">
+<span class="sig-name descname"><span class="pre">-x</span></span><span class="sig-prename descclassname"> <span class="pre">regex</span></span></dt>
+<dd><p class="translated">A expressão regular <code class="docutils literal notranslate"><span class="pre">regex</span></code> é usada para pesquisar o caminho completo para cada arquivo considerado para compilação e, se a <code class="docutils literal notranslate"><span class="pre">regex</span></code> produzir uma correspondência, o arquivo será ignorado.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-i">
+<span class="sig-name descname"><span class="pre">-i</span></span><span class="sig-prename descclassname"> <span class="pre">list</span></span></dt>
+<dd><p class="translated">Lê o arquivo <code class="docutils literal notranslate"><span class="pre">list</span></code> e adicione cada linha que ele contém à lista de arquivos e diretórios a serem compilados. Se <code class="docutils literal notranslate"><span class="pre">list</span></code> for <code class="docutils literal notranslate"><span class="pre">-</span></code>, lê as linhas do <code class="docutils literal notranslate"><span class="pre">stdin</span></code>.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-b">
+<span class="sig-name descname"><span class="pre">-b</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Escreve os arquivos de bytecode em seus locais e nomes legados, que podem sobrescrever arquivos de bytecode criados por outra versão do Python. O padrão é gravar arquivos em seus locais e nomes do <span class="target" id="index-8"></span><a class="pep reference external" href="https://peps.python.org/pep-3147/" rel="noopener" target="_blank"><strong>PEP 3147</strong></a>, o que permite que arquivos de bytecode de várias versões do Python coexistam.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-r">
+<span class="sig-name descname"><span class="pre">-r</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Controla o nível máximo de recursão para subdiretórios. Se isso for dado, a opção <code class="docutils literal notranslate"><span class="pre">-l</span></code> não será levada em consideração. <strong class="program">python -m compileall &lt;diretório&gt; -r 0</strong> é equivalente a <strong class="program">python -m compileall &lt;diretório&gt; -l</strong>.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-j">
+<span class="sig-name descname"><span class="pre">-j</span></span><span class="sig-prename descclassname"> <span class="pre">N</span></span></dt>
+<dd><p class="translated">Usa <em>N</em> workers para compilar os arquivos dentro do diretório especificado. Se <code class="docutils literal notranslate"><span class="pre">0</span></code> for usado, o resultado de <a class="reference internal" href="library-os.html#os.process_cpu_count" title="os.process_cpu_count"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.process_cpu_count()</span></code></a> será usado.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-invalidation-mode">
+<span class="sig-name descname"><span class="pre">--invalidation-mode</span></span><span class="sig-prename descclassname"> <span class="pre">[timestamp|checked-hash|unchecked-hash]</span></span></dt>
+<dd><p class="translated">Controla como os arquivos de bytecode gerados são invalidados no tempo de execução. O valor <code class="docutils literal notranslate"><span class="pre">timestamp</span></code> significa que os arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code> com o carimbo de data/hora do fonte e o tamanho incorporado serão gerados. Os valores <code class="docutils literal notranslate"><span class="pre">selected-hash</span></code> e <code class="docutils literal notranslate"><span class="pre">unchecked-hash</span></code> fazem com que os pycs baseados em hash sejam gerados. Arquivos pycs baseados em hash incorporam um hash do conteúdo do arquivo fonte em vez de um carimbo de data/hora. Veja <a class="reference internal" href="reference-import.html#pyc-invalidation"><span class="std std-ref">Invalidação de bytecode em cache</span></a> para obter mais informações sobre como o Python valida os arquivos de cache do bytecode em tempo de execução. O padrão é <code class="docutils literal notranslate"><span class="pre">timestamp</span></code> se a variável de ambiente <span class="target" id="index-9"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">SOURCE_DATE_EPOCH</span></code> não estiver configurada e <code class="docutils literal notranslate"><span class="pre">selected-hash</span></code> se a variável de ambiente <code class="docutils literal notranslate"><span class="pre">SOURCE_DATE_EPOCH</span></code> estiver configurada.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-o">
+<span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"> <span class="pre">level</span></span></dt>
+<dd><p class="translated">Compila com o nível de otimização fornecido. Pode ser usado várias vezes para compilar para vários níveis por vez (por exemplo, <code class="docutils literal notranslate"><span class="pre">compileall</span> <span class="pre">-o</span> <span class="pre">1</span> <span class="pre">-o</span> <span class="pre">2</span></code>).</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-e">
+<span class="sig-name descname"><span class="pre">-e</span></span><span class="sig-prename descclassname"> <span class="pre">dir</span></span></dt>
+<dd><p class="translated">Ignora links simbólicos que apontam para fora do diretório especificado.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-compileall-hardlink-dupes">
+<span class="sig-name descname"><span class="pre">--hardlink-dupes</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Se dois arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code> com nível de otimização diferente tiverem o mesmo conteúdo, usa links físicos para consolidar arquivos duplicados.</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionadas as opções <code class="docutils literal notranslate"><span class="pre">-i</span></code>, <code class="docutils literal notranslate"><span class="pre">-b</span></code> e <code class="docutils literal notranslate"><span class="pre">-h</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Adicionadas as opções <code class="docutils literal notranslate"><span class="pre">-j</span></code>, <code class="docutils literal notranslate"><span class="pre">-r</span></code> e <code class="docutils literal notranslate"><span class="pre">-qq</span></code>. A opção <code class="docutils literal notranslate"><span class="pre">-q</span></code> foi alterada para um valor multinível. <code class="docutils literal notranslate"><span class="pre">-b</span></code> sempre produzirá um arquivo de bytecodes que termina em <code class="docutils literal notranslate"><span class="pre">.pyc</span></code>, nunca em <code class="docutils literal notranslate"><span class="pre">.pyo</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>Adicionada a opção <code class="docutils literal notranslate"><span class="pre">--invalidation-mode</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Adicionadas as opções <code class="docutils literal notranslate"><span class="pre">-s</span></code>, <code class="docutils literal notranslate"><span class="pre">-p</span></code>, <code class="docutils literal notranslate"><span class="pre">-e</span></code> e <code class="docutils literal notranslate"><span class="pre">--hardlink-dupes</span></code>. Aumentado o limite de recursão padrão de 10 para <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.getrecursionlimit" title="sys.getrecursionlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.getrecursionlimit()</span></code></a>. Adicionada a possibilidade de especificar a opção <code class="docutils literal notranslate"><span class="pre">-o</span></code> várias vezes.</p>
+</div>
+<p class="translated">Não há opção na linha de comando para controlar o nível de otimização usado pela função <a class="reference internal" href="builtins-functions.html#compile" title="compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code></a> porque o próprio interpretador Python já fornece a opção: <strong class="program">python -O -m compileall</strong>.</p>
+<p class="translated">Da mesma forma, a função <a class="reference internal" href="builtins-functions.html#compile" title="compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code></a> respeita a configuração <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.pycache_prefix" title="sys.pycache_prefix"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.pycache_prefix</span></code></a>. O cache do bytecode gerado somente será útil se <code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code> for executado com o mesmo <code class="xref py py-data docutils literal notranslate"><span class="pre">sys.pycache_prefix</span></code> (se houver) que será usado em tempo de execução.</p>
+</section>
+<section id="public-functions">
+<h2 class="translated">Funções públicas</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="compileall.compile_dir">
+<span class="sig-prename descclassname"><span class="pre">compileall.</span></span><span class="sig-name descname"><span class="pre">compile_dir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlevels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">sys.getrecursionlimit()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invalidation_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">stripdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prependdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_sl_dest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hardlink_dupes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Desce recursivamente a árvore de diretórios nomeada por <em>dir</em>, compilando todos os arquivos <code class="file docutils literal notranslate"><span class="pre">.py</span></code> ao longo do caminho. Retorna um valor verdadeiro se todos os arquivos forem compilados com êxito e um valor falso caso contrário.</p>
+<p class="translated">O parâmetro <em>maxlevels</em> é usado para limitar a profundidade da recursão; o padrão é <code class="docutils literal notranslate"><span class="pre">sys.getrecursionlimit()</span></code>.</p>
+<p class="translated">Se <em>ddir</em> for fornecido, ele será anexado ao caminho de cada arquivo que está sendo compilado para uso em tracebacks em tempo de compilação e também será compilado no arquivo de bytecode, onde será usado em tracebacks e outras mensagens nos casos em que o arquivo de origem não existe no momento em que o arquivo de bytecode é executado.</p>
+<p class="translated">Se <em>force</em> for verdadeiro, os módulos serão recompilados, mesmo que os carimbos de data e hora estejam atualizados.</p>
+<p class="translated">Se <em>rx</em> for fornecido, seu método <code class="docutils literal notranslate"><span class="pre">search</span></code> será chamado no caminho completo para cada arquivo considerado para compilação e, se retornar um valor verdadeiro, o arquivo será ignorado. Isso pode ser usado para excluir arquivos correspondendo a uma expressão regular, dado como um objeto <a class="reference internal" href="library-re.html#re-objects"><span class="std std-ref">re.Pattern</span></a>.</p>
+<p class="translated">Se <em>quiet</em> for <code class="docutils literal notranslate"><span class="pre">False</span></code> ou <code class="docutils literal notranslate"><span class="pre">0</span></code> (o padrão), os nomes dos arquivos e outras informações serão impressos com o padrão. Definido como <code class="docutils literal notranslate"><span class="pre">1</span></code>, apenas os erros são impressos. Definido como <code class="docutils literal notranslate"><span class="pre">2</span></code>, toda a saída é suprimida.</p>
+<p class="translated">Se <em>legacy</em> for verdadeiro, os arquivos de bytecodes serão gravados em seus locais e nomes herdados, o que poderá sobrescrever arquivos de bytecodes criados por outra versão do Python. O padrão é gravar arquivos em seus locais e nomes do <span class="target" id="index-10"></span><a class="pep reference external" href="https://peps.python.org/pep-3147/" rel="noopener" target="_blank"><strong>PEP 3147</strong></a>, o que permite que arquivos de bytecodes de várias versões do Python coexistam.</p>
+<p class="translated"><em>optimize</em> especifica o nível de otimização para o compilador. Ele é passado para a função embutida <a class="reference internal" href="builtins-functions.html#compile" title="compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code></a>. Aceita também uma sequência de níveis de otimização que levam a várias compilações de um arquivo <code class="file docutils literal notranslate"><span class="pre">.py</span></code> em uma chamada.</p>
+<p class="translated">O argumento <em>workers</em> especifica quantos workers são usados para compilar arquivos em paralelo. O padrão é não usar vários workers. Se a plataforma não puder usar vários workers e o argumento <em>workers</em> for fornecido, a compilação sequencial será usada como reserva. Se <em>workers</em> for 0, o número de núcleos no sistema é usado. Se <em>workers</em> for menor que <code class="docutils literal notranslate"><span class="pre">0</span></code>, a <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> será levantada.</p>
+<p class="translated"><em>invalidation_mode</em> deve ser um membro de enum <a class="reference internal" href="library-py_compile.html#py_compile.PycInvalidationMode" title="py_compile.PycInvalidationMode"><code class="xref py py-class docutils literal notranslate"><span class="pre">py_compile.PycInvalidationMode</span></code></a> e controla como os pycs gerados são invalidados em tempo de execução.</p>
+<p class="translated">Os argumentos <em>stripdir</em>, <em>prependdir</em> e <em>limit_sl_dest</em> correspondem às opções <code class="docutils literal notranslate"><span class="pre">-s</span></code>, <code class="docutils literal notranslate"><span class="pre">-p</span></code> e <code class="docutils literal notranslate"><span class="pre">-e</span></code> descrita acima. eles podem ser especificados como <code class="docutils literal notranslate"><span class="pre">str</span></code> ou <a class="reference internal" href="library-os.html#os.PathLike" title="os.PathLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">os.PathLike</span></code></a>.</p>
+<p class="translated">Se <em>hardlink_dupes</em> for verdadeiro e dois arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code> com nível de otimização diferente tiverem o mesmo conteúdo, usa links físicos para consolidar arquivos duplicados.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado os parâmetros <em>legacy</em> e <em>optimize</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Adicionado o parâmetro <em>workers</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O parâmetro <em>quiet</em> foi alterado para um valor multinível.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O parâmetro <em>legacy</em> grava apenas arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code>, não os arquivos <code class="docutils literal notranslate"><span class="pre">.pyo</span></code>, independentemente do valor de <em>optimize</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>O parâmetro <em>invalidation_mode</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7.2: </span>O valor padrão do parâmetro <em>invalidation_mode</em> é atualizado para <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.8: </span>A definição de <em>workers</em> como 0 agora escolhe o número ideal de núcleos.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Adicionados os argumentos <em>stripdir</em>, <em>prependdir</em>, <em>limit_sl_dest</em> e <em>hardlink_dupes</em>. O valor padrão de <em>maxlevels</em> foi alterado de <code class="docutils literal notranslate"><span class="pre">10</span></code> para <code class="docutils literal notranslate"><span class="pre">sys.getrecursionlimit()</span></code></p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="compileall.compile_file">
+<span class="sig-prename descclassname"><span class="pre">compileall.</span></span><span class="sig-name descname"><span class="pre">compile_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fullname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invalidation_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">stripdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prependdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_sl_dest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hardlink_dupes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Compila o arquivo com o caminho <em>fullname</em>. Retorna um valor verdadeiro se o arquivo compilado com êxito e um valor falso caso contrário.</p>
+<p class="translated">Se <em>ddir</em> for fornecido, ele será anexado ao caminho do arquivo que está sendo compilado para uso em rastreamentos em tempo de compilação e também será compilado no arquivo de bytecode, onde será usado em tracebacks e outras mensagens nos casos em que o arquivo fonte não existe no momento em que o arquivo de bytecode é executado.</p>
+<p class="translated">Se <em>rx</em> for fornecido, seu método <code class="docutils literal notranslate"><span class="pre">search</span></code> passará o nome do caminho completo para o arquivo que está sendo compilado e, se retornar um valor verdadeiro, o arquivo não será compilado e <code class="docutils literal notranslate"><span class="pre">True</span></code> será retornado. Isso pode ser usado para excluir arquivos correspondendo a uma expressão regular, dado como um objeto <a class="reference internal" href="library-re.html#re-objects"><span class="std std-ref">re.Pattern</span></a>.</p>
+<p class="translated">Se <em>quiet</em> for <code class="docutils literal notranslate"><span class="pre">False</span></code> ou <code class="docutils literal notranslate"><span class="pre">0</span></code> (o padrão), os nomes dos arquivos e outras informações serão impressos com o padrão. Definido como <code class="docutils literal notranslate"><span class="pre">1</span></code>, apenas os erros são impressos. Definido como <code class="docutils literal notranslate"><span class="pre">2</span></code>, toda a saída é suprimida.</p>
+<p class="translated">Se <em>legacy</em> for verdadeiro, os arquivos de bytecodes serão gravados em seus locais e nomes herdados, o que poderá sobrescrever arquivos de bytecodes criados por outra versão do Python. O padrão é gravar arquivos em seus locais e nomes do <span class="target" id="index-11"></span><a class="pep reference external" href="https://peps.python.org/pep-3147/" rel="noopener" target="_blank"><strong>PEP 3147</strong></a>, o que permite que arquivos de bytecodes de várias versões do Python coexistam.</p>
+<p class="translated"><em>optimize</em> especifica o nível de otimização para o compilador. Ele é passado para a função embutida <a class="reference internal" href="builtins-functions.html#compile" title="compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code></a>. Aceita também uma sequência de níveis de otimização que levam a várias compilações de um arquivo <code class="file docutils literal notranslate"><span class="pre">.py</span></code> em uma chamada.</p>
+<p class="translated"><em>invalidation_mode</em> deve ser um membro de enum <a class="reference internal" href="library-py_compile.html#py_compile.PycInvalidationMode" title="py_compile.PycInvalidationMode"><code class="xref py py-class docutils literal notranslate"><span class="pre">py_compile.PycInvalidationMode</span></code></a> e controla como os pycs gerados são invalidados em tempo de execução.</p>
+<p class="translated">Os argumentos <em>stripdir</em>, <em>prependdir</em> e <em>limit_sl_dest</em> correspondem às opções <code class="docutils literal notranslate"><span class="pre">-s</span></code>, <code class="docutils literal notranslate"><span class="pre">-p</span></code> e <code class="docutils literal notranslate"><span class="pre">-e</span></code> descrita acima. eles podem ser especificados como <code class="docutils literal notranslate"><span class="pre">str</span></code> ou <a class="reference internal" href="library-os.html#os.PathLike" title="os.PathLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">os.PathLike</span></code></a>.</p>
+<p class="translated">Se <em>hardlink_dupes</em> for verdadeiro e dois arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code> com nível de otimização diferente tiverem o mesmo conteúdo, usa links físicos para consolidar arquivos duplicados.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O parâmetro <em>quiet</em> foi alterado para um valor multinível.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O parâmetro <em>legacy</em> grava apenas arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code>, não os arquivos <code class="docutils literal notranslate"><span class="pre">.pyo</span></code>, independentemente do valor de <em>optimize</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>O parâmetro <em>invalidation_mode</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7.2: </span>O valor padrão do parâmetro <em>invalidation_mode</em> é atualizado para <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Adicionados os argumentos <em>stripdir</em>, <em>prependdir</em>, <em>limit_sl_dest</em> e <em>hardlink_dupes</em>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="compileall.compile_path">
+<span class="sig-prename descclassname"><span class="pre">compileall.</span></span><span class="sig-name descname"><span class="pre">compile_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skip_curdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maxlevels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invalidation_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Compila Byte para bytecodes todos os arquivos <code class="file docutils literal notranslate"><span class="pre">.py</span></code> encontrados ao longo de <code class="docutils literal notranslate"><span class="pre">sys.path</span></code>. Retorna um valor verdadeiro se todos os arquivos forem compilados com êxito e um valor falso caso contrário.</p>
+<p class="translated">Se <em>skip_curdir</em> for verdadeiro (o padrão), o diretório atual não será incluído na pesquisa. Todos os outros parâmetros são passados para a função <a class="reference internal" href="#compileall.compile_dir" title="compileall.compile_dir"><code class="xref py py-func docutils literal notranslate"><span class="pre">compile_dir()</span></code></a>. Note que, ao contrário das outras funções de compilação, <code class="docutils literal notranslate"><span class="pre">maxlevels</span></code> é padronizado como <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado os parâmetros <em>legacy</em> e <em>optimize</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O parâmetro <em>quiet</em> foi alterado para um valor multinível.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O parâmetro <em>legacy</em> grava apenas arquivos <code class="docutils literal notranslate"><span class="pre">.pyc</span></code>, não os arquivos <code class="docutils literal notranslate"><span class="pre">.pyo</span></code>, independentemente do valor de <em>optimize</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>O parâmetro <em>invalidation_mode</em> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7.2: </span>O valor padrão do parâmetro <em>invalidation_mode</em> é atualizado para <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+</dd></dl>
+<p class="translated">Para forçar uma recompilação de todos os arquivos <code class="file docutils literal notranslate"><span class="pre">.py</span></code> no subdiretório <code class="file docutils literal notranslate"><span class="pre">Lib/</span></code> e todos os seus subdiretórios:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">compileall</span>
+
+<span class="n">compileall</span><span class="o">.</span><span class="n">compile_dir</span><span class="p">(</span><span class="s1">'Lib/'</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># Efetua a mesma compilação, excluindo arquivos em diretórios .svn.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="n">compileall</span><span class="o">.</span><span class="n">compile_dir</span><span class="p">(</span><span class="s1">'Lib/'</span><span class="p">,</span> <span class="n">rx</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[/</span><span class="se">\\</span><span class="s1">][.]svn'</span><span class="p">),</span> <span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># Objetos pathlib.Path também podem ser usados.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="n">compileall</span><span class="o">.</span><span class="n">compile_dir</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s1">'Lib/'</span><span class="p">),</span> <span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="library-py_compile.html#module-py_compile" title="py_compile: Generate byte-code files from Python source files."><code class="xref py py-mod docutils literal notranslate"><span class="pre">py_compile</span></code></a></dt><dd><p class="translated">Compila para bytecode um único arquivo fonte.</p>
+</dd>
+</dl>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

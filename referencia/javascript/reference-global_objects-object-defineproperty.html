@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.defineProperty()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.defineProperty()</h1><div class="lic"><p>O método <strong><code>Object.defineProperty()</code></strong> define uma nova propriedade diretamente em um objeto, ou modifica uma propriedade já existente em um objeto, e retorna o objeto.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Você invoca este método diretamente no construtor do <code>Object</code> ao invés de invocar em uma instância do tipo <code>Object</code>.</blockquote>
+<h3>Sintaxe</h3>
+<pre><code>Object.defineProperty(obj, prop, descriptor)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O objeto no qual será definida a propriedade.</li>
+<li><code>prop</code> — O nome da propriedade que será definida ou modificada.</li>
+<li><code>descriptor</code> — O descritor para a propriedade que será definida ou modificada.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>O objeto que foi passado à função.</p>
+<h3>Descrição</h3>
+<p>Esse método permite uma precisa inclusão ou modificação de uma propriedade em um objeto. Enquanto a inclusão de propriedades através de atribuição cria propriedades que são visíveis durante a enumeração (por repetições <code>for...in</code> ou pelo método <code>Object.keys</code>), e cujos valores podem ser alterados e <code>deletados</code>, esse método permite a modificação deste comportamento padrão. Por padrão, valores incluídos utilizando <code>Object.defineProperty()</code> são imutáveis.</p>
+<p>Os descritores de propriedades presentes nos objetos se apresentam em duas variedades: descritores de dados e descritores de assessores. Um _descritor de dado_ é uma propriedade que contém um valor, podendo este ser gravável ou não. Um _descritor de assessor_ é uma propriedade definida como um par de funções getter-setter. Um descritor deve ser de uma destas variedades; não pode ser de ambas.</p>
+<p>Ambos os descritores de dados e de assessor são objetos. Eles compartilham as seguintes chaves obrigatórias:</p>
+<ul>
+<li><code>configurable</code> — <code>true</code> se e somente se o tipo deste descritor de propriedade pode ser alterado e se a propriedade pode ser deletada do objeto correspondente.</li>
+<p><strong>Valor padrão é <code>false</code>.</strong></p>
+<li><code>enumerable</code> — <code>true</code> se e somente se esta propriedade aparece durante enumeração das propriedades no objeto correspondente.</li>
+<p><strong>Valor padrão é <code>false</code>.</strong></p>
+</ul>
+<p>Um descritor de dados também possui as seguintes chaves opcionais:</p>
+<ul>
+<li><code>value</code> — O valor associado com a propriedade. Pode ser qualquer valor válido em Javascript (número, objeto, função, etc).</li>
+<p><strong>Valor padrão é <code>undefined</code>.</strong></p>
+<li><code>writable</code> — <code>true</code> se e somente se o valor associado com a propriedade pode ser modificada com um <code>operador de atribuição</code>.</li>
+<p><strong>Valor padrão é <code>false</code>.</strong></p>
+</ul>
+<p>Um descritor de assessor também possui as seguintes chaves opcionais:</p>
+<ul>
+<li><code>get</code> — Uma função que servirá como um getter da propriedade, ou <code>undefined</code> se não houver getter. Quando a propriedade é acessada, esta função é chamada sem argumentos e com <code>this</code> define para o objeto no qual a propriedade é acessada (este pode não ser o objeto sobre o qual a propriedade está definida devido a herança). O valor retornado será usado como valor da propriedade.</li>
+<p><strong>Valor padrão é <code>undefined</code>.</strong></p>
+<li><code>set</code> — A função que servirá como um setter para a propriedade, ou <code>undefined</code> se não houver setter. Quando a propriedade é atribuída, esta função é chamada com um argumento (o valor sendo atribuído para a propriedade) e com <code>this</code> configura o objeto através do qual a propriedade é atribuída.</li>
+<p><strong>Valor padrão é <code>undefined</code>.</strong></p>
+</ul>
+<p>Se um descritor tem nenhum das chaves <code>value</code>, <code>writable</code>, <code>get</code> e <code>set</code>, ele é tratado como um descritor de dados. Se um descritor tem ambas chaves <code>value</code> ou <code>writable</code> e <code>get</code> ou <code>set</code> keys, uma exceção é lançada.</p>
+<p>Tenha em mente que estes atributos não são necessariamente as propriedades do próprio descritor. Propriedades herdadas serão consideradas também. Para garantir que estes padrões sejam preservados, você pode congelar o <code>Object</code> previamente, declarar todas as opções explicitamente, ou apontar para <code>null</code> com <code>Object.create(null)</code>.</p>
+<pre><code>// usando __proto__
+var obj = {};
+var descriptor = Object.create(null); // não herdar propriedades
+// não enumerável, não configurável, não gravável por padrão
+descriptor.value = "static";
+Object.defineProperty(obj, "key", descriptor);
+
+// declarando explicitamente
+Object.defineProperty(obj, "key", {
+  enumerable: false, // não enumerável
+  configurable: false, // não configurável
+  writable: false, // não gravável
+  value: "static",
+});
+
+// reciclando um mesmo objeto
+function withValue(value) {
+  var d =
+    withValue.d ||
+    (withValue.d = {
+      enumerable: false,
+      writable: false,
+      configurable: false,
+      value: null,
+    });
+  d.value = value;
+  return d;
+}
+
+// ... e ...
+Object.defineProperty(obj, "key", withValue("static"));
+
+// se o método freeze estiver disponível, prevenir as propriedades
+// (value, get, set, enumerable, writable, configurable) de serem
+// incluídas ou removidas do protótipo do objeto
+(Object.freeze || Object)(Object.prototype);</code></pre>
+<h3>Exemplos</h3>
+<p>Se você deseja utilizar o método <code>Object.defineProperty</code> com uma sintaxe estilo _flags-binárias_, veja os <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty/Additional_examples" target="_blank" rel="noopener">exemplos adicionais</a>.</p>
+<h4>Criando uma propriedade</h4>
+<p>Quando a propriedade especificada não existe no objeto, <code>Object.defineProperty()</code> cria uma nova propriedade conforme descrito anteriormente. Campos podem ser omitidos no descritor, e os valores padrão para esses campos serão introduzidos.</p>
+<p>Todos os campos do tipo Boolean possuem como valor padrão <code>false</code>. Os campos <code>value</code>, <code>get</code>, e <code>set</code> possuem como padrão <code>undefined</code>. Uma propriedade que é definida sem os valores para <code>get</code>/<code>set</code>/<code>value</code>/<code>writable</code> é dita &quot;genérica&quot; e classificada como um descritor de dados.</p>
+<pre><code>var o = {}; // Criar um novo objeto
+
+// Exemplo de propriedade de objeto inserida através
+// de defineProperty com descritor do tipo dado
+Object.defineProperty(o, "a", {
+  value: 37,
+  writable: true,
+  enumerable: true,
+  configurable: true,
+});
+// A propriedade 'a' existe no objeto com valor 37
+
+// Exemplo de propriedade de objeto inserida através
+// de defineProperty com descritor do tipo assessor
+var bValue = 38;
+
+Object.defineProperty(o, "b", {
+  get: function () {
+    return bValue;
+  },
+  set: function (newValue) {
+    bValue = newValue;
+  },
+  enumerable: true,
+  configurable: true,
+});
+
+o.b; // 38
+// A propriedade 'b' existe no objeto com valor 38
+// O valor de o.b será sempre idêntico a bValue, a
+// menos que o.b seja redefinido
+
+// Você não pode combinar ambos os tipos:
+Object.defineProperty(o, "conflict", {
+  value: 0x9f91102,
+  get: function () {
+    return 0xdeadbeef;
+  },
+});
+// lança um TypeError: value existe apenas em descritores
+// de dado, get existe apenas em descritores de assessor</code></pre>
+<h4>Modificando uma propriedade</h4>
+<p>Quando uma propriedade já existe, <code>Object.defineProperty()</code> tenta modificá-la de acordo com os valores do descritor e a configuração atual do objeto. Se o descritor antigo possuía seu atributo <code>configurable</code> como <code>false</code> a propriedade é chamada &quot;não configurável&quot; e nenhum atributo pode ser alterado (exceto a alteração irreversível de _writable_ para _false_). Não é possível alternar o tipo de uma propriedade entre dados e assessor quando esta for não-configurável.</p>
+<p>Um <code>TypeError</code> é lançado quando são realizadas tentativas de se alterar propriedades não-configuráveis (exceto o atributo <code>writable</code>) a menos que o valor atual e o novo sejam os mesmos.</p>
+<h5>O atributo writable</h5>
+<p>Quando o atributo <code>writable</code> de uma propriedade é definido como <code>false</code>, a propriedade é dita &quot;não-gravável&quot;. Seu valor não poderá ser alterado.</p>
+<pre><code>var o = {}; // Cria um novo objeto
+
+Object.defineProperty(o, "a", {
+  value: 37,
+  writable: false,
+});
+
+console.log(o.a); // escreve 37
+
+o.a = 25; // Nenhum erro é lançado (no modo strict seria
+// lançado mesmo que o valor fosse o mesmo)
+
+console.log(o.a); // escreve 37. A atribuição não teve efeito.</code></pre>
+<p>Como visto no exemplo, tentativas de escrita em uma propriedade não-gravável não alteram seu valor, mas também não lançam erros.</p>
+<h5>O atributo enumerable</h5>
+<p>O atributo <code>enumerable</code> de uma propriedade define se ela deve ser exibida em uma repetição <code>for...in</code> e por <code>Object.keys()</code> ou não.</p>
+<pre><code>var o = {};
+
+Object.defineProperty(o, "a", {
+  value: 1,
+  enumerable: true,
+});
+
+Object.defineProperty(o, "b", {
+  value: 2,
+  enumerable: false,
+});
+
+Object.defineProperty(o, "c", {
+  value: 3,
+}); // o valor padrão para enumerable é false
+
+o.d = 4; // o valor padrão para enumerable é true quando
+// a propriedade é criada em uma atribuição
+
+for (var i in o) {
+  console.log(i);
+}
+// escreve 'a' e 'd' (em ordem indefinida)
+
+Object.keys(o); // ['a', 'd']
+
+o.propertyIsEnumerable("a"); // true
+o.propertyIsEnumerable("b"); // false
+o.propertyIsEnumerable("c"); // false</code></pre>
+<h5>O atributo configurable</h5>
+<p>O atributo <code>configurable</code> controla ao mesmo se uma propriedade pode ser deletada do objeto, e se seus atributos (exceto a mudança de <code>writable</code> para <code>false</code>) podem ser alterados.</p>
+<pre><code>var o = {};
+
+Object.defineProperty(o, "a", {
+  get: function () {
+    return 1;
+  },
+  configurable: false,
+});
+
+Object.defineProperty(o, "a", {
+  configurable: true,
+}); // lança um TypeError
+
+Object.defineProperty(o, "a", {
+  enumerable: true,
+}); // lança um TypeError
+
+Object.defineProperty(o, "a", {
+  set: function () {},
+}); // lança um TypeError (o atributo set já estava definido)
+
+Object.defineProperty(o, "a", {
+  get: function () {
+    return 1;
+  },
+}); // lança um TypeError
+// (mesmo o novo get fazendo exatamente a mesma coisa)
+
+Object.defineProperty(o, "a", {
+  value: 12,
+}); // lança um TypeError
+
+console.log(o.a); // escreve 1
+delete o.a; // Nada acontece
+console.log(o.a); // escreve 1</code></pre>
+<p>Se o atributo <code>configurable</code> de <code>o.a</code> fosse <code>true</code>, nenhum dos erros seria lançado e a propriedade estaria deletada ao final.</p>
+<h4>Incluindo propriedades e valores padrão</h4>
+<p>É importante considerar a forma como os valores padrão para atributos são aplicados. Normalmente existe diferença entre usar a notação por ponto para atribuir um valor e usar <code>Object.defineProperty()</code>, como pode ser visto no exemplo abaixo:</p>
+<pre><code>var o = {};
+
+o.a = 1;
+
+// é equivalente a:
+Object.defineProperty(o, "a", {
+  value: 1,
+  writable: true,
+  configurable: true,
+  enumerable: true,
+});
+
+// Por outro lado,
+Object.defineProperty(o, "a", { value: 1 });
+
+// é equivalente a:
+Object.defineProperty(o, "a", {
+  value: 1,
+  writable: false,
+  configurable: false,
+  enumerable: false,
+});</code></pre>
+<h4>Setters e getters customizados</h4>
+<p>O exemplo abaixo mostra como implementar um objeto auto-arquivável. Quando a propriedade <code>temperature</code> é atribuída, o array <code>archive</code> recebe uma nova entrada de log.</p>
+<pre><code>function Archiver() {
+  var temperature = null;
+  var archive = [];
+
+  Object.defineProperty(this, "temperature", {
+    get: function () {
+      console.log("get!");
+      return temperature;
+    },
+    set: function (value) {
+      temperature = value;
+      archive.push({ val: temperature });
+    },
+  });
+
+  this.getArchive = function () {
+    return archive;
+  };
+}
+
+var arc = new Archiver();
+arc.temperature; // 'get!'
+arc.temperature = 11;
+arc.temperature = 13;
+arc.getArchive(); // [{ val: 11 }, { val: 13 }]</code></pre>
+<p>Neste exemplo, um getter sempre retorna o mesmo valor.</p>
+<pre><code>var pattern = {
+  get: function () {
+    return (
+      "Eu sempre retorno esta string, " + "não importa o que você atribuiu"
+    );
+  },
+  set: function () {
+    this.myname = "esta string é meu nome";
+  },
+};
+
+function TestDefineSetAndGet() {
+  Object.defineProperty(this, "myproperty", pattern);
+}
+
+var instance = new TestDefineSetAndGet();
+instance.myproperty = "test";
+
+console.log(instance.myproperty);
+// Eu sempre retorno esta string, não importa o que você atribuiu
+
+console.log(instance.myname); // esta string é meu nome</code></pre>
+<h4>Propriedades de Herança</h4>
+<p>Se uma propriedade de acessor é herdada, métodos <code>get</code> e <code>set</code> serão chamados quando a propriedade é acessada e modificada sobre os objetos descendentes. Se estes métodos usam uma variável para armazenar o valor, este valor será compartilhada por todos os objetos.</p>
+<pre><code>function myclass() {
+}
+
+var value;
+Object.defineProperty(myclass.prototype, "x", {
+  get() {
+    return value;
+  },
+  set(x) {
+    value = x;
+  }
+});
+
+var a = new myclass();
+var b = new myclass();
+a.x = 1;
+console.log(b.x); // 1</code></pre>
+<p>Isto pode ser corrigido armazenando o valor em outra propriedade. Em métodos <code>get</code> e <code>set</code>, <code>this</code> aponta para o objeto no qual é usado para acessar ou modificar a propriedade.</p>
+<pre><code>function myclass() {
+}
+
+Object.defineProperty(myclass.prototype, "x", {
+  get() {
+    return this.stored_x;
+  },
+  set(x) {
+    this.stored_x = x;
+  }
+});
+
+var a = new myclass();
+var b = new myclass();
+a.x = 1;
+console.log(b.x); // undefined</code></pre>
+<p>Ao contrário das propriedades do acessor, propriedades do valor serão sempre configuradas sobre o próprio objeto, não sobre um protótipo. Entretanto, se uma propriedade de valor não-gravável é herdada, ele ainda previne de modicação a propriedade do objeto.</p>
+<pre><code>function myclass() {
+}
+
+myclass.prototype.x = 1;
+Object.defineProperty(myclass.prototype, "y", {
+  writable: false,
+  value: 1
+});
+
+var a = new myclass();
+a.x = 2;
+console.log(a.x); // 2
+console.log(myclass.prototype.x); // 1
+a.y = 2; // Ignorado, lança no modo strict
+console.log(a.y); // 1
+console.log(myclass.prototype.y); // 1</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Notas de compatibilidade</h3>
+<h4>Redefinindo a propriedade <code>length</code> de um objeto <code>Array</code></h4>
+<p>É possível redefinir a propriedade <code>length</code> de arrays, sujeita às restrições de redefinição usuais. (A propriedade <code>length</code> é inicialmente não configurável, não enumerável, mas gravável. Assim, em um array que não foi modificado, é possível alterar o valor da propriedade <code>length</code> ou torná-la não-gravável. Não é permitido alterar sua enumerabilidade ou configurabilidade, ou quando se encontrar não-gravável, alterar seu valor ou torná-la gravável novamente.) Entretanto, nem todos os browsers permitem esta redefinição.</p>
+<p>Das versões 4 até 22 do Firefox, um <code>TypeError</code> é lançado em qualquer tentativa (seja ela permitida ou não) de redefinir a propriedade <code>length</code> de um array.</p>
+<p>Versões do Chrome que implementam <code>Object.defineProperty()</code> em algumas circunstâncias ignoram um valor para _length_ diferente do valor atual da propriedade <code>length</code> do array. Em algumas circustâncias, alterar o atributo <code>writable</code> falha de forma silenciosa (sem lançar uma exceção). Além disso, alguns métodos que modificam o array como {jsxref(&quot;Array.prototype.push&quot;)}} não respeitam uma propriedade _length_ não-gravável.</p>
+<p>Versões do Safari que implementam <code>Object.defineProperty()</code> ignoram um valor para <code>length</code> diferente do valor atual da propriedade <code>length</code>, e tentantivas de alterar o atributo <code>writable</code> executam sem erros embora não modifiquem seu comportamento.</p>
+<p>Apenas o Internet Explorer 9 a posteriores, e o Firefox 23 e posteriores, parecem implementar total e corretamente a redefinição da propriedade <code>length</code> de arrays. Por enquanto, não confie que a redefinição da propriedade <code>length</code> vá funcionar, mesmo que de uma forma particular. E mesmo quando você _puder_ confiar, <a href="https://whereswalden.com/2013/08/05/new-in-firefox-23-the-length-property-of-an-array-can-be-made-non-writable-but-you-shouldnt-do-it/" target="_blank" rel="noopener">existem boas razões para não fazer isso</a>.</p>
+<h4>Notas específicas para o Internet Explorer 8</h4>
+<p>O Internet Explorer 8 implementa o método <code>Object.defineProperty()</code> para uso <a href="https://msdn.microsoft.com/en-us/library/dd229916%28VS.85%29.aspx" target="_blank" rel="noopener">apenas em objetos DOM</a>. Algumas observações:</p>
+<ul>
+<li>Tentativas de usar <code>Object.defineProperty()</code> em objetos nativos lançam um erro.</li>
+<li>Todos os atributos da propriedade devem ter seu valor definido. Os atributos <code>configurable</code>, <code>enumerable</code> e <code>writable</code> devem ser <code>true</code> para um descritor do tipo dado, e <code>true</code> para <code>configurable</code> e <code>false</code> para <code>enumerable</code> em descritores do tipo assessor. (?) Qualquer tentativa de usar outros valores (?) resultará no lançamento de um erro.</li>
+<li>Reconfigurar uma propriedade exige que ela seja deletada anteriormente. Se a propriedade não for deletada, ela permanecerá inalterada após a tentativa de reconfiguração.</li>
+</ul>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerabilidade and posse de propriedades</a></li>
+<li><code>Object.defineProperties()</code></li>
+<li><code>Object.propertyIsEnumerable()</code></li>
+<li><code>Object.getOwnPropertyDescriptor()</code></li>
+<li><code>Object.prototype.watch()</code></li>
+<li><code>Object.prototype.unwatch()</code></li>
+<li><code>get</code></li>
+<li><code>set</code></li>
+<li><code>Object.create()</code></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty/Additional_examples" target="_blank" rel="noopener">Exemplos adicionais de <code>Object.defineProperty</code></a></li>
+<li><code>Reflect.defineProperty()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

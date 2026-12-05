@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é falsificação de requisição entre sites?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: introduction to authentication and authorization <span class="mut">(104 de 112)</span></div><h1>O que é falsificação de requisição entre sites?</h1><div class="lic"><p>Nas últimas duas palestras, você aprendeu como verificar a identidade do usuário e manter a sessão dele usando cookies. No entanto, enviar cookies automaticamente com cada requisição introduz uma vulnerabilidade de segurança única chamada falsificação de requisição entre sites, CSRF.</p>
+<p>CSRF é um ataque que força um usuário autenticado a executar ações indesejadas em uma aplicação web onde ele está atualmente logado. Em um ataque CSRF, um site malicioso engana o navegador da vítima para fazer uma requisição fraudulenta ao seu servidor backend, explorando a confiança do servidor no cookie do navegador do usuário.</p>
+<h3>Um exemplo de CSRF</h3>
+<p>Para entender o CSRF, considere este exemplo passo a passo de uma aplicação bancária:</p>
+<ol>
+<li><strong>A configuração:</strong> Você faz login no site do seu banco, por exemplo, <code>trusted-bank.com</code>. O banco valida suas credenciais e armazena um token de sessão no cookie do seu navegador.</li>
+<li><strong>A armadilha:</strong> Sem sair do seu banco, você abre uma nova aba no navegador e visita um site malicioso, por exemplo, <code>evil-hacker-site.com</code>.</li>
+<li><strong>O gatilho:</strong> O site malicioso contém um script oculto ou um formulário que envia automaticamente uma requisição para o backend do banco, como <code>POST trusted-bank.com/transfer?amount=1000&amp;to=hacker</code>.</li>
+<li><strong>A execução:</strong> Como você ainda está logado no banco, seu navegador automaticamente anexa o cookie de sessão do banco a essa requisição. O servidor do banco vê um cookie válido, assume que você fez a requisição intencionalmente e transfere seu dinheiro.</li>
+</ol>
+<p>O ponto crítico aqui é que o site malicioso não pode ler seu cookie nem roubar seus dados diretamente. Em vez disso, ele simplesmente se aproveita do fato de que seu navegador anexa automaticamente cookies a qualquer requisição enviada ao servidor alvo.</p>
+<h3>Defendendo-se contra CSRF</h3>
+<p>Existem duas defesas principais: o <strong>atributo SameSite do cookie</strong> e os <strong>tokens CSRF</strong>.</p>
+<h4>O atributo de cookie <code>SameSite</code></h4>
+<p>A defesa mais simples é configurar o atributo <code>SameSite</code> nos seus cookies. Isso informa ao navegador quando ele pode enviar o cookie junto com requisições entre sites.</p>
+<ul>
+<li><strong>SameSite=Strict:</strong> O navegador nunca envia o cookie se a requisição se originar de um site terceiro.</li>
+<li><strong>SameSite=Lax:</strong> O navegador permite cookies apenas quando o usuário navega com segurança para o site alvo, como clicando em um link padrão, mas bloqueia em envios de formulários entre sites ou requisições API.</li>
+</ul>
+<h4>Tokens CSRF</h4>
+<p>Para proteção robusta, frameworks backend usam tokens CSRF. Quando um usuário carrega uma página, o backend gera um token aleatório, único e imprevisível e o anexa ao formulário frontend ou à sessão.</p>
+<p>Quando o cliente envia uma requisição, ele deve incluir esse token nos cabeçalhos personalizados da requisição ou nos dados do formulário. O backend compara o token enviado com o token salvo na sessão do usuário. Como um site malicioso não pode acessar seu frontend para copiar esse token secreto, qualquer requisição entre sites que eles forjarem não terá esse token e falhará na validação.</p>
+<p>Ao implementar essas estratégias, você garante que as requisições que chegam ao seu backend são ações intencionais feitas pelo usuário real, e não ações não autorizadas forçadas por um agente malicioso.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/49-lecture-introduction-to-authentication-and-authorization/003-what-is-cross-site-request-forgery.md">
+<fieldset class="q"><legend>1.</legend><p>Como um token CSRF impede que um site malicioso forje uma requisição válida?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>O token é armazenado na sessão do usuário, e o site malicioso não pode copiá-lo.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>O token é combinado em hash junto com a senha do usuário para segurança extra.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>O token expira a cada cinco segundos, tornando ataques de repetição impossíveis.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>O token substitui completamente o cookie de sessão em cada requisição.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a vulnerabilidade principal que permite um ataque CSRF?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>O servidor armazena senhas em texto simples em vez de formato hash.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>O navegador anexa automaticamente cookies a qualquer requisição enviada ao servidor alvo.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>O usuário se recusa a sair dos sites após terminar a sessão.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>O backend criptografa todos os dados da sessão com um algoritmo fraco.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Como o atributo de cookie <code>SameSite=Lax</code> ajuda a defender contra ataques CSRF?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Ele bloqueia todos os cookies completamente, exigindo apenas autenticação baseada em token.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Ele permite cookies apenas quando o usuário navega com segurança, bloqueando envios de formulários entre sites.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Ele criptografa o valor do cookie para que sites maliciosos não possam forjar a requisição.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Ele envia cookies apenas para o mesmo domínio mas permite todos os scripts de terceiros.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-introduction-to-authentication-and-authorization/what-is-cross-site-request-forgery" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../49-lecture-introduction-to-authentication-and-authorization/002-what-are-json-web-tokens.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/49-lecture-introduction-to-authentication-and-authorization/003-what-is-cross-site-request-forgery.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/49-lecture-introduction-to-authentication-and-authorization/003-what-is-cross-site-request-forgery.md" data-next="../49-lecture-introduction-to-authentication-and-authorization/004-what-is-passport-js-used-for.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

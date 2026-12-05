@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.codePointAt()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.codePointAt()</h1><div class="lic"><p>O método <strong><code>codePointAt()</code></strong> retorna um número inteiro não negativo que é o valor do ponto de código Unicode.</p>
+<pre><code>const icons = "☃★♲";
+
+console.log(icons.codePointAt(1));
+// Expected output: "9733"</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>str.codePointAt(pos)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>pos</code> — A posição de um elemento em uma string a partir do qual retorna o valor do ponto de código.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>Um número que representa o valor do ponto de código do caractere na <code>pos</code> fornecida. Se não houver nenhum elemento na <code>pos</code>, <code>undefined</code> é retornado.</p>
+<h3>Descrição</h3>
+<p>Se não houver nenhum elemento na posição especificada, é retornado o valor de <code>undefined</code>. Se nenhum par substituto UTF-16 começar na <code>pos</code>, a unidade de código na <code>pos</code> será retornada.</p>
+<h3>Polyfill</h3>
+<p>O seguinte código cria no objeto global String a função <code>codePointAt()</code> conforme especificado em ECMAScript 2015 para navegadores sem suporte nativo:</p>
+<pre><code>/*! https://mths.be/codepointat v0.2.0 by @mathias */
+if (!String.prototype.codePointAt) {
+  (function () {
+    "use strict"; // needed to support `apply`/`call` with `undefined`/`null`
+    var defineProperty = (function () {
+      // IE 8 only supports `Object.defineProperty` on DOM elements
+      try {
+        var object = {};
+        var $defineProperty = Object.defineProperty;
+        var result = $defineProperty(object, object, object) &amp;&amp; $defineProperty;
+      } catch (error) {}
+      return result;
+    })();
+    var codePointAt = function (position) {
+      if (this == null) {
+        throw TypeError();
+      }
+      var string = String(this);
+      var size = string.length;
+      // `ToInteger`
+      var index = position ? Number(position) : 0;
+      if (index != index) {
+        // better `isNaN`
+        index = 0;
+      }
+      // Account for out-of-bounds indices:
+      if (index &lt; 0 || index &gt;= size) {
+        return undefined;
+      }
+      // Get the first code unit
+      var first = string.charCodeAt(index);
+      var second;
+      if (
+        // check if it’s the start of a surrogate pair
+        first &gt;= 0xd800 &amp;&amp;
+        first &lt;= 0xdbff &amp;&amp; // high surrogate
+        size &gt; index + 1 // there is a next code unit
+      ) {
+        second = string.charCodeAt(index + 1);
+        if (second &gt;= 0xdc00 &amp;&amp; second &lt;= 0xdfff) {
+          // low surrogate
+          // https://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
+          return (first - 0xd800) * 0x400 + second - 0xdc00 + 0x10000;
+        }
+      }
+      return first;
+    };
+    if (defineProperty) {
+      defineProperty(String.prototype, "codePointAt", {
+        value: codePointAt,
+        configurable: true,
+        writable: true,
+      });
+    } else {
+      String.prototype.codePointAt = codePointAt;
+    }
+  })();
+}</code></pre>
+<h3>Exemplos</h3>
+<h4>Usando <code>codePointAt()</code></h4>
+<pre><code>"ABC".codePointAt(1); // retorna 66
+"\uD800\uDC00".codePointAt(0); // retorna 65536
+
+"XYZ".codePointAt(42); // retorna undefined</code></pre>
+<h4>Criando um loop com <code>codePointAt()</code></h4>
+<pre><code>for (let codePoint of "\ud83d\udc0e\ud83d\udc71\u2764") {
+  console.log(codePoint.codePointAt(0).toString(16));
+}
+// retorna '1f40e', '1f471', '2764'</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>String.fromCodePoint()</code></li>
+<li><code>String.fromCharCode()</code></li>
+<li><code>String.prototype.charCodeAt()</code></li>
+<li><code>String.prototype.charAt()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

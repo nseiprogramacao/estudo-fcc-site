@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como lidar com atributos de objeto dinamicamente?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: classes and objects <span class="mut">(247 de 591)</span></div><h1>Como lidar com atributos de objeto dinamicamente?</h1><div class="lic"><p>Em uma lição anterior, você aprendeu sobre atributos sendo as variáveis que pertencem a um objeto. Isso significa que eles armazenam dados que descrevem o estado ou o comportamento do objeto.</p>
+<p>Por exemplo, um carro normalmente teria uma marca e um modelo. A marca e o modelo poderiam ser atributos para uma classe <code>Car</code>:</p>
+<pre><code>class Car: 
+    def __init__(self, brand, model): 
+        self.brand = brand 
+        self.model = model 
+
+my_car = Car('Lamborghini', 'Gallardo') 
+print(my_car.brand) # Lamborghini 
+print(my_car.model) # Gallardo</code></pre>
+<p>Mas às vezes, você pode não saber quais atributos precisa até que seu programa esteja em execução. Imagine que você está escrevendo um script que recebe nomes de atributos de um usuário ou de um arquivo de configuração. Esses não são atributos que você pode codificar antecipadamente.</p>
+<p>É aí que entra o manuseio dinâmico de atributos. Dessa forma, você pode acessar, modificar, verificar ou até mesmo excluir atributos usando seus nomes como variáveis e não como nomes fixos no seu código. Isso dá ao seu programa a flexibilidade para responder a diferentes dados ou entradas do usuário em tempo real.</p>
+<p>Python oferece quatro funções internas práticas para trabalhar dinamicamente com atributos de objetos. Elas são <code>getattr()</code>, <code>setattr()</code>, <code>hasattr()</code> e <code>delattr()</code>.</p>
+<p>Eles permitem que você acesse, crie, verifique e remova atributos usando nomes de variáveis. Vamos dar uma olhada em cada um em ação.</p>
+<h3><code>getattr()</code></h3>
+<p><code>getattr()</code> possibilita ler um atributo de um objeto quando você não sabe seu nome até o tempo de execução. Se o atributo não existir, ele gera um <code>AttributeError</code>, a menos que você forneça um valor padrão.</p>
+<p>Para usá-lo, você passa o objeto, o nome do atributo e um valor padrão opcional:</p>
+<pre><code>getattr(object, attribute_name, default_value)</code></pre>
+<p>Aqui está um exemplo:</p>
+<pre><code>class Person: 
+    def __init__(self, name, age): 
+        self.name = name 
+        self.age = age 
+
+person = Person('John Doe', 30) 
+ 
+print(getattr(person, 'name')) # John Doe 
+print(getattr(person, 'age')) # 30 
+print(getattr(person, 'city', 'Milano')) # Milano</code></pre>
+<p>No exemplo acima, <code>Milano</code> é um valor padrão porque <code>city</code> não existe na classe <code>Person</code>.</p>
+<p>Como dissemos anteriormente, o verdadeiro poder de <code>getattr()</code> fica evidente quando o nome do atributo vem de uma variável, como de uma entrada do usuário ou de algum arquivo.</p>
+<p>Nesse caso, você não pode usar a sintaxe regular <code>object.attribute_name</code> porque o nome do atributo não é fixo.</p>
+<pre><code>class Person: 
+    def __init__(self, name, age): 
+        self.name = name 
+        self.age = age 
+
+person = Person('John Doe', 30)
+
+attr_name = input('Enter the attribute you want to see: ')
+print(getattr(person, attr_name, 'Attribute not found'))</code></pre>
+<p>Neste caso, se o usuário digitar <code>name</code>, ele verá <code>John Doe</code> e se digitar <code>age</code>, ele verá <code>30</code>. E se digitar algo que não existe na classe como <code>email</code>, ele verá <code>Attribute not found</code>.</p>
+<p>É exatamente aqui que o manuseio dinâmico de atributos se destaca. Ele permite que seu código responda a entradas e dados que ele não viu antes.</p>
+<h3>Listando atributos com <code>dir()</code></h3>
+<p>Além disso, você pode querer examinar os atributos que um objeto possui, não apenas os que você já conhece. A função embutida <code>dir()</code> permite inspecionar os atributos disponíveis em um objeto. Ela retorna uma lista com os nomes válidos dos atributos do objeto. Veja como usá-la:</p>
+<pre><code>class Person: 
+    def __init__(self, name, age): 
+        self.name = name 
+        self.age = age 
+
+person = Person('John Doe', 30)
+
+# Loop through all attributes of the person object with dir() function
+for attr in dir(person):
+    # Ignore dunder methods like __init__ or __str__ and regular methods
+    if not attr.startswith('__') and not callable(getattr(person, attr)): 
+        value = getattr(person, attr)
+        print(f'{attr}: {value}')
+
+# Output
+# age: 30
+# name: John Doe</code></pre>
+<p>No loop acima, <code>callable()</code> é uma função embutida que retorna <code>True</code> se o objeto passado a ela puder ser chamado como uma função ou método, e <code>False</code> caso contrário. Ao verificar <code>not callable(getattr(person, attr))</code>, o loop ignora os métodos e imprime apenas os atributos de dados como <code>name</code> e <code>age</code>.</p>
+<h3><code>setattr()</code></h3>
+<p>A função <code>setattr()</code> permite que você crie um novo atributo ou atualize um existente dinamicamente. A sintaxe é a seguinte:</p>
+<pre><code>setattr(object, attribute_name, value)</code></pre>
+<p>Aqui está um exemplo que define atributos de configuração com base em dados de algum arquivo de variável de configuração ou ambiente:</p>
+<pre><code>class Configuration:
+    pass
+
+# Data loaded at runtime (like from a config or env file)
+settings_data = {
+    'server_url': 'https://api.example.com',
+    'timeout_sec': 30,
+    'max_retries': 5
+}
+
+config_obj = Configuration()
+
+# Dynamically set attributes using dictionary keys and values
+for attr_name, attr_value in settings_data.items():
+    setattr(config_obj, attr_name, attr_value)
+
+print(config_obj.server_url) # https://api.example.com
+print(config_obj.timeout_sec) # 30</code></pre>
+<h3><code>hasattr()</code></h3>
+<p>Também existe <code>hasattr()</code>. Antes de fazer algo com um atributo ou excluí-lo, é uma boa prática verificar se ele existe. É isso que <code>hasattr()</code> permite fazer. Ele verifica se um atributo existe e retorna <code>True</code> ou <code>False</code> com base no resultado.</p>
+<p>Aqui está a sintaxe básica:</p>
+<pre><code>hasattr(object, attribute_name)</code></pre>
+<p>E aqui está um exemplo que verifica dinamicamente a existência de atributos em uma instância da classe <code>Product</code>:</p>
+<pre><code>class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+product_a = Product('T-Shirt', 25)
+
+required_attributes = ['name', 'price', 'inventory_id']
+
+for attr in required_attributes:
+    if not hasattr(product_a, attr):
+        print(f"ERROR: Product is missing the required attribute: '{attr}'")
+    else:
+        # Access the attributes dynamically once their existence is confirmed
+        print(f'{attr}: {getattr(product_a, attr)}')
+
+# Output:
+# name: T-Shirt
+# price: 25
+# ERROR: Product is missing the required attribute: 'inventory_id'</code></pre>
+<p>A saída <code>ERROR</code> ocorreu porque <code>inventory_id</code> está ausente na classe <code>Product</code> e em sua instância.</p>
+<h3><code>delattr()</code></h3>
+<p>Por fim, <code>delattr()</code> permite que você remova um atributo dinamicamente:</p>
+<pre><code>delattr(object, attribute_name)</code></pre>
+<p>Por exemplo, imagine que um objeto foi totalmente processado, então você decide limpar quaisquer atributos sensíveis ou temporários que possam existir antes de salvar a versão final. Depois disso, você pode usar <code>dir()</code> para percorrer os atributos restantes:</p>
+<pre><code>class UserSession:
+    def __init__(self, user_id, token):
+        self.user_id = user_id
+        self.auth_token = token # sensitive
+        self.temp_counter = 0 # temporary
+
+session = UserSession(101, 'a1b2c3d4e5')
+
+# List of attributes to remove dynamically before "saving" the session
+attributes_to_clean = ['auth_token', 'temp_counter']
+
+# Dynamically remove specified attributes
+for attr in attributes_to_clean:
+    if hasattr(session, attr):
+        delattr(session, attr)
+        print(f'Removed attribute: {attr}')
+
+print('\nFinal attributes remaining:')
+
+# Loop through the remaining attributes with dir()
+for attr in dir(session):
+    # Ignore dunder methods like __init__ or __str__ and regular methods
+    if not attr.startswith('__') and not callable(getattr(session, attr)):
+        print(f' - {attr}: {getattr(session, attr)}')
+
+# Output:
+# Removed attribute: auth_token
+# Removed attribute: temp_counter
+
+# Final attributes remaining:
+#  - user_id: 101</code></pre>
+<p>E é assim que você pode manipular atributos dinamicamente!</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/38-lecture-classes-and-objects/004-how-to-handle-object-attributes-dynamically.md">
+<fieldset class="q"><legend>1.</legend><p>O que a função <code>getattr()</code> em Python permite que você faça?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Leia um atributo de um objeto quando seu nome for desconhecido até o tempo de execução.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Excluir um atributo de um objeto.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Defina um novo atributo em um objeto.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Verifique se um atributo existe em um objeto.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que você gostaria de manipular atributos de objetos dinamicamente em Python?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para converter atributos em uma lista automaticamente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para tornar os atributos somente leitura durante a execução.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para reduzir o número de atributos de classe criados.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para trabalhar com atributos cujos nomes não são conhecidos até o tempo de execução.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é a sintaxe correta para verificar se um objeto possui um atributo específico em Python?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>checkattr(object, attribute_name)</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>hasattr(object, attribute_name)</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>setattr(object, attribute_name)</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>getattr(object, attribute_name)</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-classes-and-objects/how-to-handle-object-attributes-dynamically" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../38-lecture-classes-and-objects/003-what-are-special-methods-and-what-are-they-used-for.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/38-lecture-classes-and-objects/004-how-to-handle-object-attributes-dynamically.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/38-lecture-classes-and-objects/004-how-to-handle-object-attributes-dynamically.md" data-next="../39-workshop-musical-instrument-inventory/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 3, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

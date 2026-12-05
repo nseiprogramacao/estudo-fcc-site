@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Você Pode Depurar Seus Componentes React Usando o React DevTools?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: react strategies and debugging <span class="mut">(151 de 529)</span></div><h1>Como Você Pode Depurar Seus Componentes React Usando o React DevTools?</h1><div class="lic"><p>O navegador possui ferramentas de desenvolvedor integradas que você pode usar para depurar HTML, CSS e JavaScript.</p>
+<p>No entanto, eles não são ótimos para encontrar e corrigir bugs em apps React. Então a equipe do React desenvolveu uma ferramenta chamada &quot;React Developer Tools&quot; (também conhecida como React DevTools) para que você possa inspecionar, depurar e analisar o desempenho de aplicativos React.</p>
+<h3>Instalando o React DevTools</h3>
+<p>React DevTools está disponível como uma extensão de navegador para Chrome, Edge e Firefox. Se você estiver no Chrome ou Edge, vá até a Chrome web store, pesquise por &quot;React Developer Tools” e adicione-o ao seu navegador.</p>
+<p>E se você usar Firefox, acesse a página de Complementos do Firefox, procure a ferramenta e adicione-a ao seu navegador.</p>
+<p>Se você usa Safari, pode instalar React DevTools pelo npm executando <code>npm install -g react-devtools</code> ou <code>yarn global add react-devtools</code>.</p>
+<h3>Explorando as abas Components e Profiler</h3>
+<p>Após instalar e ativar o React DevTools, se você abrir um app React no seu navegador e depois abrir as ferramentas de desenvolvedor do navegador, você deverá ver duas abas extras: Components e Profiler.</p>
+<p>A aba Components exibe cada componente para você em um formato de visualização em árvore. Com ele, você pode:</p>
+<ul>
+<li>Veja a hierarquia de componentes do app.</li>
+<li>Verifique e modifique props, states e valores de context em tempo real.</li>
+<li>Verifique o código-fonte de cada componente selecionado.</li>
+<li>Registre os dados do componente no console.</li>
+<li>Inspecione os elementos DOM para o componente.</li>
+</ul>
+<p>Por outro lado, a aba Profiler ajuda você a gravar e analisar o desempenho dos componentes para que possa identificar re-renderizações desnecessárias, visualizar durações de commit e aspectos que você pode otimizar.</p>
+<h3>Inspecionando componentes, props e estado</h3>
+<p>Aqui está um aplicativo simples para mostrar como você pode inspecionar componentes e quaisquer props e state que eles tenham. Isso é semelhante ao código que usamos em uma lição anterior sobre prop drilling:</p>
+<pre><code>import { useState } from "react";
+
+export default function App() {
+  const greeting = "Hello, Prop Drilling!";
+  const response = "I'm not here to play!";
+
+  return &lt;Parent greeting={greeting} response={response} /&gt;;
+}
+
+const Parent = ({ greeting, response }) =&gt; {
+  return &lt;Child greeting={greeting} response={response} /&gt;;
+};
+
+const Child = ({ greeting, response }) =&gt; {
+  return &lt;Grandchild greeting={greeting} response={response} /&gt;;
+};
+
+const Grandchild = ({ greeting, response }) =&gt; {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;&gt;
+      &lt;h1&gt;{greeting}&lt;/h1&gt;
+      &lt;h2&gt;{response}&lt;/h2&gt;
+
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;Increase Count&lt;/button&gt;
+      &lt;h2&gt;Count: {count}&lt;/h2&gt;
+      &lt;button onClick={() =&gt; setCount(count - 1)}&gt;Decrease Count&lt;/button&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+<p>Se você olhar na aba Components no React DevTools, você pode ver a visualização em árvore dos componentes. O componente <code>App</code> está no topo, seguido pelos componentes <code>Parent</code>, <code>Child</code> e <code>Grandchild</code>.</p>
+<p>Se você selecionar qualquer um desses componentes, poderá ver as props e o state neles. Se você selecionar o componente <code>Parent</code>, poderá ver as props <code>greeting</code> e <code>response</code>, que são <code>Hello, Prop Drilling!</code> e <code>I&#x27;m not here to play!</code>, respectivamente.</p>
+<p>Você pode ver as props e atualizar o estado em tempo real e alterá-los se necessário. Por exemplo, você pode selecionar o componente <code>Grandchild</code> e alterar a prop <code>greeting</code> de <code>Hello, Prop Drilling!</code> para <code>Hello, Welcome to Prop Drilling!</code> e ver isso refletido na página imediatamente.</p>
+<p>Para registrar dados em um componente no console, inspecione os elementos DOM correspondentes e visualize o código-fonte do componente. Os ícones no canto superior direito permitem que você faça isso. Se você selecionar o componente <code>Grandchild</code> e clicar no botão <code>Log the component data to the console</code>, ele registrará as props, state, hooks, nodes e outros dados no console.</p>
+<h3>Depurando incompatibilidades de props</h3>
+<p>Um erro comum que você pode encontrar em React é chamado de props mismatch.</p>
+<p>Por exemplo, suponha que para o componente <code>Child</code>, você passe por engano <code>reply</code> como a prop em vez de <code>response</code>:</p>
+<pre><code>const Child = ({ greeting, response }) =&gt; {
+  return &lt;Grandchild greeting={greeting} reply={response} /&gt;;
+};</code></pre>
+<p>Lembre-se de que <code>Grandchild</code> espera uma prop <code>response</code>. Como o componente recebe uma prop diferente, ele não consegue exibir esse texto na página e apenas adiciona um <code>h2</code> vazio ao DOM. Em vez disso, você verá apenas o elemento <code>h1</code> com o texto <code>Hello, Prop Drilling!</code>, junto com os outros botões e textos já presentes na página. O elemento <code>h2</code> vazio ainda está lá, mas como está vazio, você não consegue vê-lo sem inspecionar o DOM.</p>
+<p>Para corrigir isso, você pode inspecionar a progressão da prop do componente <code>Parent</code> até o <code>Child</code> e editar o nome da prop diretamente. Se você for para a aba Components, selecione o componente <code>Child</code> e altere a prop <code>reply</code> para <code>response</code>, você verá o elemento <code>h2</code> na página com o texto <code>I&#x27;m not here to play!</code>.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/23-lecture-react-strategies-and-debugging/003-how-can-you-debug-your-react-components-using-react-devtools.md">
+<fieldset class="q"><legend>1.</legend><p>Como você pode instalar o React DevTools no Chrome ou Edge?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Faça o download no site oficial do React.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Instale-o via <code>npm</code> no seu projeto.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Adicione como uma extensão do navegador.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele vem pré-instalado com React.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Após instalar o React DevTools, quais duas abas extras aparecem nas ferramentas de desenvolvedor do navegador para depurar o React?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Componentes e Profiler.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Rede e Desempenho</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Elementos e Console.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Fontes e Memória.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Para que serve a aba Profiler no React DevTools?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Requisições de rede em um app React.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Vazamentos de memória em JavaScript.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Problemas de estilização CSS.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Desempenho do componente e re-renderizações.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-react-strategies-and-debugging/how-can-you-debug-your-react-components-using-react-devtools" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../23-lecture-react-strategies-and-debugging/002-what-are-state-management-libraries-and-when-should-you-use-.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/23-lecture-react-strategies-and-debugging/003-how-can-you-debug-your-react-components-using-react-devtools.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/23-lecture-react-strategies-and-debugging/003-how-can-you-debug-your-react-components-using-react-devtools.md" data-next="../23-lecture-react-strategies-and-debugging/004-what-are-react-server-components-and-how-do-they-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bz2 — Suporte para compressão bzip2</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-bz2">
+<span id="bz2-support-for-bzip2-compression"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">bz2</span></code> — Suporte para compressão <strong class="program">bzip2</strong></h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/bz2.py" rel="noopener" target="_blank">Lib/bz2.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Este módulo fornece uma interface abrangente para compactar e descompactar dados usando o algoritmo de compactação bzip2.</p>
+<p class="translated">O módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">bz2</span></code> contém:</p>
+<ul class="simple">
+<li><p class="translated">A função <a class="reference internal" href="#bz2.open" title="bz2.open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a> e a classe <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a> para leitura e escrita de arquivos compactados.</p></li>
+<li><p class="translated">As classes <a class="reference internal" href="#bz2.BZ2Compressor" title="bz2.BZ2Compressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2Compressor</span></code></a> e <a class="reference internal" href="#bz2.BZ2Decompressor" title="bz2.BZ2Decompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2Decompressor</span></code></a> para (des)compressão incremental.</p></li>
+<li><p class="translated">As funções <a class="reference internal" href="#bz2.compress" title="bz2.compress"><code class="xref py py-func docutils literal notranslate"><span class="pre">compress()</span></code></a> e <a class="reference internal" href="#bz2.decompress" title="bz2.decompress"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompress()</span></code></a> para (des)compressão de uma só vez.</p></li>
+</ul>
+<p class="translated">Este é um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-optional-module"><span class="xref std std-term">módulo opcional</span></a>. Se ele estiver faltando na sua cópia do CPython, procure a documentação do seu distribuidor (ou seja, quem lhe forneceu o Python). Se você for o distribuidor, consulte <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#optional-module-requirements"><span class="std std-ref">Requisitos para módulos opcionais</span></a>.</p>
+<section id="de-compression-of-files">
+<h2 class="translated">(Des)compressão de arquivos</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="bz2.open">
+<span class="sig-prename descclassname"><span class="pre">bz2.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'rb'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compresslevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um arquivo compactado com bzip2 no modo binário ou texto, retornando um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a>.</p>
+<p class="translated">Assim como no construtor para <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a>, o argumento <em>filename</em> pode ser um nome de arquivo real (um objeto <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> ou <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>), ou um objeto arquivo existente para ler ou gravar.</p>
+<p class="translated">O argumento <em>mode</em> pode ser qualquer um de <code class="docutils literal notranslate"><span class="pre">'r'</span></code>, <code class="docutils literal notranslate"><span class="pre">'rb'</span></code>, <code class="docutils literal notranslate"><span class="pre">'w'</span></code>, <code class="docutils literal notranslate"><span class="pre">'wb'</span></code>, <code class="docutils literal notranslate"><span class="pre">'x'</span></code>, <code class="docutils literal notranslate"><span class="pre">'xb'</span></code>, <code class="docutils literal notranslate"><span class="pre">'a'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'ab'</span></code> para modo binário, ou <code class="docutils literal notranslate"><span class="pre">'rt'</span></code>, <code class="docutils literal notranslate"><span class="pre">'wt'</span></code>, <code class="docutils literal notranslate"><span class="pre">'xt'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'at'</span></code> para modo texto. O padrão é <code class="docutils literal notranslate"><span class="pre">'rb'</span></code>.</p>
+<p class="translated">O argumento <em>compresslevel</em> é um inteiro de 1 a 9, como para o construtor <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a>.</p>
+<p class="translated">Para o modo binário, esta função é equivalente ao construtor de <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a>: <code class="docutils literal notranslate"><span class="pre">BZ2File(filename,</span> <span class="pre">mode,</span> <span class="pre">compresslevel=compresslevel)</span></code>. Neste caso, os argumentos <em>encoding</em>, <em>errors</em> e <em>newline</em> não devem ser fornecidos.</p>
+<p class="translated">Para o modo texto, um objeto <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a> é criado e envolto em uma instância <a class="reference internal" href="library-io.html#io.TextIOWrapper" title="io.TextIOWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">io.TextIOWrapper</span></code></a> com a codificação especificada, comportamento de tratamento de erros e final(is) de linha.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>O modo <code class="docutils literal notranslate"><span class="pre">'x'</span></code> (criação exclusiva) foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="bz2.BZ2File">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bz2.</span></span><span class="sig-name descname"><span class="pre">BZ2File</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">compresslevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um arquivo compactado com bzip2 no modo binário.</p>
+<p class="translated">Se <em>filename</em> for um objeto <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> ou <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>, abra o arquivo nomeado diretamente. Caso contrário, <em>filename</em> deve ser um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a>, que será usado para ler ou gravar os dados compactados.</p>
+<p class="translated">O argumento <em>mode</em> pode ser <code class="docutils literal notranslate"><span class="pre">'r'</span></code> para leitura (padrão), <code class="docutils literal notranslate"><span class="pre">'w'</span></code> para substituição, <code class="docutils literal notranslate"><span class="pre">'x'</span></code> para criação exclusiva ou <code class="docutils literal notranslate"><span class="pre">'a'</span></code> para anexar. Estes podem ser equivalentemente dados como <code class="docutils literal notranslate"><span class="pre">'rb'</span></code>, <code class="docutils literal notranslate"><span class="pre">'wb'</span></code>, <code class="docutils literal notranslate"><span class="pre">'xb'</span></code> e <code class="docutils literal notranslate"><span class="pre">'ab'</span></code> respectivamente.</p>
+<p class="translated">Se <em>filename</em> for um objeto arquivo (ao invés de um nome de arquivo real), um modo de <code class="docutils literal notranslate"><span class="pre">'w'</span></code> não truncará o arquivo e será equivalente a <code class="docutils literal notranslate"><span class="pre">'a'</span></code>.</p>
+<p class="translated">Se <em>mode</em> for <code class="docutils literal notranslate"><span class="pre">'w'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'a'</span></code>, <em>compresslevel</em> pode ser um inteiro entre <code class="docutils literal notranslate"><span class="pre">1</span></code> e <code class="docutils literal notranslate"><span class="pre">9</span></code> especificando o nível de compressão: <code class="docutils literal notranslate"><span class="pre">1</span></code> produz a menor compressão e <code class="docutils literal notranslate"><span class="pre">9</span></code> (padrão) produz a maior compactação.</p>
+<p class="translated">Se <em>mode</em> for <code class="docutils literal notranslate"><span class="pre">'r'</span></code>, o arquivo de entrada pode ser a concatenação de vários fluxos compactados.</p>
+<p class="translated"><a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a> fornece todos os membros especificados pelo <a class="reference internal" href="library-io.html#io.BufferedIOBase" title="io.BufferedIOBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">io.BufferedIOBase</span></code></a>, exceto <a class="reference internal" href="library-io.html#io.BufferedIOBase.detach" title="io.BufferedIOBase.detach"><code class="xref py py-meth docutils literal notranslate"><span class="pre">detach()</span></code></a> e <a class="reference internal" href="library-io.html#io.IOBase.truncate" title="io.IOBase.truncate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">truncate()</span></code></a>. Iteração e a instrução <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a> são suportadas.</p>
+<p class="translated"><a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a> também fornece os seguintes métodos e atributos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.peek">
+<span class="sig-name descname"><span class="pre">peek</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna dados armazenados em buffer sem avançar a posição do arquivo. Pelo menos um byte de dados será retornado (a menos que em EOF). O número exato de bytes retornados não é especificado.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Enquanto chamar <a class="reference internal" href="#bz2.BZ2File.peek" title="bz2.BZ2File.peek"><code class="xref py py-meth docutils literal notranslate"><span class="pre">peek()</span></code></a> não altera a posição do arquivo de <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a>, pode alterar a posição do objeto arquivo subjacente (por exemplo, se o <code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code> foi construído passando um objeto arquivo para <em>filename</em>).</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.fileno">
+<span class="sig-name descname"><span class="pre">fileno</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o endereço descritor de arquivo do arquivo subjacente.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.readable">
+<span class="sig-name descname"><span class="pre">readable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna se o arquivo foi aberto para leitura.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.seekable">
+<span class="sig-name descname"><span class="pre">seekable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna se o arquivo suporta a busca.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.writable">
+<span class="sig-name descname"><span class="pre">writable</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna se o arquivo foi aberto para gravação.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.read1">
+<span class="sig-name descname"><span class="pre">read1</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Lê até o tamanho <em>size</em> de bytes não compactados, tentando evitar várias leituras do fluxo subjacente. Lê até um valor buffer de dados se o tamanho for negativo.</p>
+<p class="translated">Retorna <code class="docutils literal notranslate"><span class="pre">b''</span></code> se o arquivo tiver atingido EOF, ou seja, o fim do arquivo.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2File.readinto">
+<span class="sig-name descname"><span class="pre">readinto</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Lê bytes para <em>b</em>.</p>
+<p class="translated">Retorna o número de bytes lidos (0 para EOF).</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bz2.BZ2File.mode">
+<span class="sig-name descname"><span class="pre">mode</span></span></dt>
+<dd><p class="translated"><code class="docutils literal notranslate"><span class="pre">'rb'</span></code> para leitura e <code class="docutils literal notranslate"><span class="pre">'wb'</span></code> para escrita.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bz2.BZ2File.name">
+<span class="sig-name descname"><span class="pre">name</span></span></dt>
+<dd><p class="translated">O nome do arquivo bzip2. Equivalente ao atributo <a class="reference internal" href="library-io.html#io.FileIO.name" title="io.FileIO.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a> do <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a> subjacente.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.1: </span>Suporte para a instrução <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a> foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Foi adicionado suporte para <em>filename</em> ser um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a> em vez de um nome de arquivo real.</p>
+<p class="translated">O modo <code class="docutils literal notranslate"><span class="pre">'a'</span></code> (anexar) foi adicionado, juntamente com suporte para leitura de arquivos multifluxo.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>O modo <code class="docutils literal notranslate"><span class="pre">'x'</span></code> (criação exclusiva) foi adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O método <a class="reference internal" href="library-io.html#io.BufferedIOBase.read" title="io.BufferedIOBase.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a> agora aceita um argumento de <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>O parâmetro <em>buffering</em> foi removido. Foi ignorado e descontinuado desde o Python 3.0. Passe um objeto arquivo aberto para controlar como o arquivo é aberto.</p>
+<p class="translated">O parâmetro <em>compresslevel</em> tornou-se somente-nomeado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Esta classe não é segura para threads diante de vários leitores ou escritores simultâneos, assim como suas classes equivalentes em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/gzip.html#module-gzip" title="gzip: Interfaces for gzip compression and decompression using file objects."><code class="xref py py-mod docutils literal notranslate"><span class="pre">gzip</span></code></a> e <a class="reference internal" href="library-lzma.html#module-lzma" title="lzma: A Python wrapper for the liblzma compression library."><code class="xref py py-mod docutils literal notranslate"><span class="pre">lzma</span></code></a> sempre foram.</p>
+</div>
+</dd></dl>
+</section>
+<section id="incremental-de-compression">
+<h2 class="translated">(Des)compressão incremental</h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="bz2.BZ2Compressor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bz2.</span></span><span class="sig-name descname"><span class="pre">BZ2Compressor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">compresslevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um novo objeto compressor. Este objeto pode ser usado para compactar dados de forma incremental. Para compactação única, use a função <a class="reference internal" href="#bz2.compress" title="bz2.compress"><code class="xref py py-func docutils literal notranslate"><span class="pre">compress()</span></code></a>.</p>
+<p class="translated"><em>compresslevel</em>, se fornecido, deve ser um inteiro entre <code class="docutils literal notranslate"><span class="pre">1</span></code> e <code class="docutils literal notranslate"><span class="pre">9</span></code>. O padrão é <code class="docutils literal notranslate"><span class="pre">9</span></code>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2Compressor.compress">
+<span class="sig-name descname"><span class="pre">compress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fornece dados para o objeto compressor. Retorna um pedaço de dados compactados, se possível, ou uma string de bytes vazia, caso contrário.</p>
+<p class="translated">Quando você terminar de fornecer dados ao compactador, chame o método <a class="reference internal" href="#bz2.BZ2Compressor.flush" title="bz2.BZ2Compressor.flush"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code></a> para finalizar o processo de compressão.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2Compressor.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Finaliza o processo de compactação. Retorna os dados compactados deixados em buffers internos.</p>
+<p class="translated">O objeto compactador não pode ser usado após a chamada deste método.</p>
+</dd></dl>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="bz2.BZ2Decompressor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bz2.</span></span><span class="sig-name descname"><span class="pre">BZ2Decompressor</span></span></dt>
+<dd><p class="translated">Cria um novo objeto descompactador. Este objeto pode ser usado para descompactar dados de forma incremental. Para compactação única, use a função <a class="reference internal" href="#bz2.decompress" title="bz2.decompress"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompress()</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Esta classe não trata de forma transparente entradas contendo múltiplos fluxos compactados, ao contrário de <a class="reference internal" href="#bz2.decompress" title="bz2.decompress"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompress()</span></code></a> e <a class="reference internal" href="#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2File</span></code></a>. Se você precisar descompactar uma entrada multifluxo com <a class="reference internal" href="#bz2.BZ2Decompressor" title="bz2.BZ2Decompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2Decompressor</span></code></a>, você deve usar um novo descompactador para cada fluxo.</p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="bz2.BZ2Decompressor.decompress">
+<span class="sig-name descname"><span class="pre">decompress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Descompacta dados <em>data</em> (um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-bytes-like-object"><span class="xref std std-term">objeto bytes ou similar</span></a>), retornando dados não compactados como bytes. Alguns dos <em>data</em> podem ser armazenados em buffer internamente, para uso em chamadas posteriores para <a class="reference internal" href="#bz2.decompress" title="bz2.decompress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code></a>. Os dados retornados devem ser concatenados com a saída de qualquer chamada anterior para <code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code>.</p>
+<p class="translated">Se <em>max_length</em> for não negativo, retornará no máximo <em>max_length</em> bytes de dados descompactados. Se este limite for atingido e mais saída puder ser produzida, o atributo <a class="reference internal" href="#bz2.BZ2Decompressor.needs_input" title="bz2.BZ2Decompressor.needs_input"><code class="xref py py-attr docutils literal notranslate"><span class="pre">needs_input</span></code></a> será definido como <code class="docutils literal notranslate"><span class="pre">False</span></code>. Neste caso, a próxima chamada para <a class="reference internal" href="#bz2.BZ2Decompressor.decompress" title="bz2.BZ2Decompressor.decompress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code></a> pode fornecer <em>data</em> como <code class="docutils literal notranslate"><span class="pre">b''</span></code> para obter mais saída.</p>
+<p class="translated">Se todos os dados de entrada foram descompactados e retornados (seja porque era menor que <em>max_length</em> bytes, ou porque <em>max_length</em> era negativo), o atributo <a class="reference internal" href="#bz2.BZ2Decompressor.needs_input" title="bz2.BZ2Decompressor.needs_input"><code class="xref py py-attr docutils literal notranslate"><span class="pre">needs_input</span></code></a> será definido como <code class="docutils literal notranslate"><span class="pre">True</span></code> .</p>
+<p class="translated">A tentativa de descompactar os dados após o final do fluxo ser atingido gera um <a class="reference internal" href="builtins-exceptions.html#EOFError" title="EOFError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">EOFError</span></code></a>. Quaisquer dados encontrados após o final do fluxo são ignorados e salvos no atributo <a class="reference internal" href="#bz2.BZ2Decompressor.unused_data" title="bz2.BZ2Decompressor.unused_data"><code class="xref py py-attr docutils literal notranslate"><span class="pre">unused_data</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Adicionado o parâmetro <em>max_length</em>.</p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bz2.BZ2Decompressor.eof">
+<span class="sig-name descname"><span class="pre">eof</span></span></dt>
+<dd><p class="translated"><code class="docutils literal notranslate"><span class="pre">True</span></code> se o marcador de fim de fluxo foi atingido.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bz2.BZ2Decompressor.unused_data">
+<span class="sig-name descname"><span class="pre">unused_data</span></span></dt>
+<dd><p class="translated">Dados encontrados após o término do fluxo compactado.</p>
+<p class="translated">Se este atributo for acessado antes do final do fluxo ser alcançado, seu valor será <code class="docutils literal notranslate"><span class="pre">b''</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="bz2.BZ2Decompressor.needs_input">
+<span class="sig-name descname"><span class="pre">needs_input</span></span></dt>
+<dd><p class="translated"><code class="docutils literal notranslate"><span class="pre">False</span></code> se o método <a class="reference internal" href="#bz2.BZ2Decompressor.decompress" title="bz2.BZ2Decompressor.decompress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code></a> puder fornecer mais dados descompactados antes de exigir uma nova entrada compactada.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+</dd></dl>
+</section>
+<section id="one-shot-de-compression">
+<h2 class="translated">(De)compressão de uma só vez (one-shot)</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="bz2.compress">
+<span class="sig-prename descclassname"><span class="pre">bz2.</span></span><span class="sig-name descname"><span class="pre">compress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compresslevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Compacta <em>data</em>, um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-bytes-like-object"><span class="xref std std-term">objeto bytes ou similar</span></a>.</p>
+<p class="translated"><em>compresslevel</em>, se fornecido, deve ser um inteiro entre <code class="docutils literal notranslate"><span class="pre">1</span></code> e <code class="docutils literal notranslate"><span class="pre">9</span></code>. O padrão é <code class="docutils literal notranslate"><span class="pre">9</span></code>.</p>
+<p class="translated">Para compressão incremental, use um <a class="reference internal" href="#bz2.BZ2Compressor" title="bz2.BZ2Compressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2Compressor</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="bz2.decompress">
+<span class="sig-prename descclassname"><span class="pre">bz2.</span></span><span class="sig-name descname"><span class="pre">decompress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Descompacta <em>data</em>, um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-bytes-like-object"><span class="xref std std-term">objeto bytes ou similar</span></a>.</p>
+<p class="translated">Se <em>data</em> for a concatenação de vários fluxos compactados, descompacta todos os fluxos.</p>
+<p class="translated">Para descompressão incremental, use um <a class="reference internal" href="#bz2.BZ2Decompressor" title="bz2.BZ2Decompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2Decompressor</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Suporte para entradas multifluxo foi adicionado.</p>
+</div>
+</dd></dl>
+</section>
+<section id="examples-of-usage">
+<span id="bz2-usage-examples"></span><h2 class="translated">Exemplos de uso</h2>
+<p class="translated">A seguir estão alguns exemplos de uso típico do módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">bz2</span></code>.</p>
+<p class="translated">Usando <a class="reference internal" href="#bz2.compress" title="bz2.compress"><code class="xref py py-func docutils literal notranslate"><span class="pre">compress()</span></code></a> e <a class="reference internal" href="#bz2.decompress" title="bz2.decompress"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompress()</span></code></a> para demonstrar a compactação de ida e volta:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bz2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"""</span><span class="se">\</span>
+<span class="gp">... </span><span class="s2">Donec rhoncus quis sapien sit amet molestie. Fusce scelerisque vel augue</span>
+<span class="gp">... </span><span class="s2">nec ullamcorper. Nam rutrum pretium placerat. Aliquam vel tristique lorem,</span>
+<span class="gp">... </span><span class="s2">sit amet cursus ante. In interdum laoreet mi, sit amet ultrices purus</span>
+<span class="gp">... </span><span class="s2">pulvinar a. Nam gravida euismod magna, non varius justo tincidunt feugiat.</span>
+<span class="gp">... </span><span class="s2">Aliquam pharetra lacus non risus vehicula rutrum. Maecenas aliquam leo</span>
+<span class="gp">... </span><span class="s2">felis. Pellentesque semper nunc sit amet nibh ullamcorper, ac elementum</span>
+<span class="gp">... </span><span class="s2">dolor luctus. Curabitur lacinia mi ornare consectetur vestibulum."""</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">bz2</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>  <span class="c1"># Data compression ratio</span>
+<span class="go">1.513595166163142</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">bz2</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">==</span> <span class="n">d</span>  <span class="c1"># Check equality to original object after round-trip</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p class="translated">Usando <a class="reference internal" href="#bz2.BZ2Compressor" title="bz2.BZ2Compressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">BZ2Compressor</span></code></a> para compressão incremental:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bz2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">gen_data</span><span class="p">(</span><span class="n">chunks</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="mi">1000</span><span class="p">):</span>
+<span class="gp">... </span><span class="w">    </span><span class="sd">"""Yield incremental blocks of chunksize bytes."""</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">chunks</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">yield</span> <span class="sa">b</span><span class="s2">"z"</span> <span class="o">*</span> <span class="n">chunksize</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">comp</span> <span class="o">=</span> <span class="n">bz2</span><span class="o">.</span><span class="n">BZ2Compressor</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">out</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">gen_data</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="c1"># Provide data to the compressor object</span>
+<span class="gp">... </span>    <span class="n">out</span> <span class="o">=</span> <span class="n">out</span> <span class="o">+</span> <span class="n">comp</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Finish the compression process.  Call this once you have</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># finished providing data to the compressor.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">out</span> <span class="o">=</span> <span class="n">out</span> <span class="o">+</span> <span class="n">comp</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">O exemplo acima usa um fluxo de dados muito “não aleatório” (um fluxo de partes <code class="docutils literal notranslate"><span class="pre">b"z"</span></code>). Dados aleatórios tendem a compactar mal, enquanto dados ordenados e repetitivos geralmente produzem uma alta taxa de compactação.</p>
+<p class="translated">Escrevendo e lendo um arquivo compactado com bzip2 no modo binário:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bz2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"""</span><span class="se">\</span>
+<span class="gp">... </span><span class="s2">Donec rhoncus quis sapien sit amet molestie. Fusce scelerisque vel augue</span>
+<span class="gp">... </span><span class="s2">nec ullamcorper. Nam rutrum pretium placerat. Aliquam vel tristique lorem,</span>
+<span class="gp">... </span><span class="s2">sit amet cursus ante. In interdum laoreet mi, sit amet ultrices purus</span>
+<span class="gp">... </span><span class="s2">pulvinar a. Nam gravida euismod magna, non varius justo tincidunt feugiat.</span>
+<span class="gp">... </span><span class="s2">Aliquam pharetra lacus non risus vehicula rutrum. Maecenas aliquam leo</span>
+<span class="gp">... </span><span class="s2">felis. Pellentesque semper nunc sit amet nibh ullamcorper, ac elementum</span>
+<span class="gp">... </span><span class="s2">dolor luctus. Curabitur lacinia mi ornare consectetur vestibulum."""</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">bz2</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"myfile.bz2"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="c1"># Write compressed data to file</span>
+<span class="gp">... </span>    <span class="n">unused</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">bz2</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"myfile.bz2"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="c1"># Decompress data from file</span>
+<span class="gp">... </span>    <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">content</span> <span class="o">==</span> <span class="n">data</span>  <span class="c1"># Check equality to original object after round-trip</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

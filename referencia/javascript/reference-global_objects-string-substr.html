@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.substr()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.substr()</h1><div class="lic"><p>O método <code>substr()</code> retorna uma parte da string, começando no índice especificado e estendendo-se por um determinado número de caracteres posteriormente.</p>
+<pre><code>const str = "Mozilla";
+
+console.log(str.substr(1, 2));
+// Expected output: "oz"
+
+console.log(str.substr(2));
+// Expected output: "zilla"</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>str.substr(start[, length])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>start</code> — Local para começar a extrair os caracteres.</li>
+<li><code>length</code> — Opcional. O número de caracteres a serem extraídos.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>Uma nova string contendo a seção extraída da string fornecida.</p>
+<h3>Descrição</h3>
+<p>O <code>substr()</code> extrai caracteres de comprimento de uma <code>str</code>, contando a partir do índice inicial.</p>
+<ul>
+<li>Se o <code>start</code> for um número positivo, o índice começa a contar no início da string. Seu valor é limitado ao tamanho da string (<code>str.length</code>).</li>
+<li>Se o <code>start</code> for um número negativo, o índice começa a contar a partir do final da string. Seu valor é limitado ao tamanho da string (<code>-str.length</code>).</li>
+</ul>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>No Microsoft JScript, valores negativos no argumento <code>start</code> não são considerados como referência ao final da string.</blockquote>
+<ul>
+<li>Se <code>length</code> for omitido, <code>substr()</code> extrairá caracteres até o final da string.</li>
+<li>Se <code>length</code> for <code>undefined</code>, <code>substr()</code> extrai os caracteres até o final da string.</li>
+<li>Se <code>length</code> for um número negativo, ele será tratado como <code>0</code>.</li>
+<li>Para <code>start</code> e <code>length</code>, <code>NaN</code> é tratado como 0.</li>
+</ul>
+<h3>Exemplos</h3>
+<h4>Usando <code>substr()</code></h4>
+<pre><code>var aString = "Mozilla";
+
+console.log(aString.substr(0, 1)); // 'M'
+console.log(aString.substr(1, 0)); // ''
+console.log(aString.substr(-1, 1)); // 'a'
+console.log(aString.substr(1, -1)); // ''
+console.log(aString.substr(-3)); // 'lla'
+console.log(aString.substr(1)); // 'ozilla'
+console.log(aString.substr(-20, 2)); // 'Mo'
+console.log(aString.substr(20, 2)); // ''</code></pre>
+<h3>Polyfill</h3>
+<p>JScript da Microsoft não suporta valores negativos para o índice de <code>start</code>. Se você deseja usar esse recurso, você pode usar o seguinte código de compatibilidade para evitar esse erro:</p>
+<pre><code>// only run when the substr() function is broken
+if ("ab".substr(-1) != "b") {
+  /**
+   *  Get the substring of a string
+   *  @param  {integer}  start   where to start the substring
+   *  @param  {integer}  length  how many characters to return
+   *  @return {string}
+   */
+  String.prototype.substr = (function (substr) {
+    return function (start, length) {
+      // call the original method
+      return substr.call(
+        this,
+        // did we get a negative start, calculate how much it is from the beginning of the string
+        // adjust the start parameter for negative value
+        start &lt; 0 ? this.length + start : start,
+        length,
+      );
+    };
+  })(String.prototype.substr);
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>String.prototype.slice()</code></li>
+<li><code>String.prototype.substring()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

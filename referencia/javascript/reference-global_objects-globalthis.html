@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>globalThis</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>globalThis</h1><div class="lic"><p>A propriedade global <strong><code>globalThis</code></strong> retorna um objeto global de nível superior.</p>
+<pre><code>function canMakeHTTPRequest() {
+  return typeof globalThis.XMLHttpRequest === "function";
+}
+
+console.log(canMakeHTTPRequest());
+// Expected output (in a browser): true</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>globalThis</code></pre>
+<h3>Descrição</h3>
+<p>Historicamente, o acesso ao escopo global exigiu uma sintaxe diferente em diferentes ambientes JavaScript. Na web você pode usar <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/window" target="_blank" rel="noopener"><code>window</code></a>, <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/self" target="_blank" rel="noopener"><code>self</code></a> ou <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/frames" target="_blank" rel="noopener"><code>frames</code></a> - porém em <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Worker" target="_blank" rel="noopener">Web Workers</a> somente <code>self</code> funcionará. Em Node.js nada disso funciona e você deve usar <code>global</code>. A palavra-chave <code>this</code> poderia ser usada dentro de funções em execução no modo _sloppy_, mas <code>this</code> será <code>undefined</code> em módulos, e dentro de funções em execução no _strict mode_.</p>
+<p>A propriedade <code>globalThis</code> fornece uma maneira padrão de acessar o objeto global entre ambientes. Ao contrário de propriedades semelhantes, como <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/window" target="_blank" rel="noopener"><code>window</code></a> e <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/self" target="_blank" rel="noopener"><code>self</code></a>, é garantido que funcione em contextos _window_ e _non-window_. Dessa forma, você pode acessar o objeto global de maneira consistente sem precisar saber em qual ambiente o código está sendo executado.</p>
+<p>Para ajudá-lo a lembrar o nome, lembre-se que no escopo global, o valor de <code>this</code> é <code>globalThis</code>.</p>
+<h4>Nome</h4>
+<p>Várias outras opções de nomes populares, como <code>self</code> e <code>global</code> foram removidas da discussão devido ao seu potencial em quebrar a compatibilidade com o código existente.</p>
+<h3>Exemplos</h3>
+<p>Antes de <code>globalThis</code>, a única maneira confiável de obter o objeto global para um ambiente era <code>Function(&#x27;return this&#x27;)()</code>. No entanto, isso causa violações <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/CSP" target="_blank" rel="noopener">CSP</a> em algumas configurações, então <a href="https://github.com/paulmillr/es6-shim" target="_blank" rel="noopener">es6-shim</a> usa uma verificação como essa, por exemplo:</p>
+<pre><code>var getGlobal = function () {
+  if (typeof self !== "undefined") {
+    return self;
+  }
+  if (typeof window !== "undefined") {
+    return window;
+  }
+  if (typeof global !== "undefined") {
+    return global;
+  }
+  throw new Error("unable to locate global object");
+};
+
+var globals = getGlobal();
+
+if (typeof globals.setTimeout !== "function") {
+  // sem setTimeout neste ambiente!
+}</code></pre>
+<p>Com <code>globalThis</code> disponível, a busca global adicional entre ambientes não é mais necessária:</p>
+<pre><code>if (typeof globalThis.setTimeout !== "function") {
+  // sem setTimeout neste ambiente!
+}</code></pre>
+<h3>Especificações</h3>
+<table><thead><tr><th>Especificação</th><th>Status</th><th>Comentário</th></tr></thead><tbody><tr><td><a href="https://github.com/tc39/proposal-global" target="_blank" rel="noopener">globalThis proposal</a></td><td>Stage 3</td><td></td></tr></tbody></table>
+<h3>Compatibilidade com navegadores</h3></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

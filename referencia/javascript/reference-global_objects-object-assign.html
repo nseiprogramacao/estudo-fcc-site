@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.assign()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.assign()</h1><div class="lic"><p>O método <strong><code>Object.assign()</code></strong> é usado para copiar os valores de todas as propriedades próprias enumeráveis de um ou mais objetos _de origem_ para um objeto _destino_. Este método irá retornar o objeto _destino_.</p>
+<pre><code>const target = { a: 1, b: 2 };
+const source = { b: 4, c: 5 };
+
+const returnedTarget = Object.assign(target, source);
+
+console.log(target);
+// Expected output: Object { a: 1, b: 4, c: 5 }
+
+console.log(returnedTarget === target);
+// Expected output: true</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>Object.assign(destino, ...origens)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>destino</code> — O objeto _destino_.</li>
+<li><code>origens</code> — Um ou mais objetos de _origem_.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>O objeto _destino_ será retornado.</p>
+<h3>Descrição</h3>
+<p>O método <code>Object.assign()</code> copia apenas propriedades _enumeráveis_ e _próprias_ de um objeto _de origem_ para um objeto destino. Ele usa <code>[[Get]]</code> na origem e <code>[[Put]]</code> no _destino_, então isto irá invocar _getters_ e _setters_.</p>
+<p>Portanto, ele _atribui_ propriedades, em vez de simplesmente copiar ou definir novas propriedades. Isso pode fazê-lo impróprio para combinar novas propriedades com um _prototype_ se os objetos _de origem_ contiverem getters. Para copiar definições de propriedades, incluindo sua enumerabilidade, para _prototypes_ <code>Object.getOwnPropertyDescriptor()</code> e <code>Object.defineProperty()</code> devem ser utilizadas no lugar.</p>
+<p>Ambas as propriedades <code>String</code> e <code>Symbol</code> são copiadas.</p>
+<p>No caso de erro, por exemplo, se uma propriedade não é _writable_, um <code>TypeError</code> será lançado e o objeto _destino_ permanecerá inalterado. Note que <code>Object.assign()</code> não lança erros caso algum argumento _source_ seja <code>null</code> ou <code>undefined</code>.</p>
+<h3>Exemplos</h3>
+<h4>Clonando um objeto</h4>
+<pre><code>var obj = { a: 1 };
+var copy = Object.assign({}, obj);
+console.log(copy); // { a: 1 }</code></pre>
+<h4>Mesclando objetos</h4>
+<pre><code>var o1 = { a: 1 };
+var o2 = { b: 2 };
+var o3 = { c: 3 };
+
+var obj = Object.assign(o1, o2, o3);
+console.log(obj); // { a: 1, b: 2, c: 3 }
+console.log(o1); // { a: 1, b: 2, c: 3 }, target object itself is changed.</code></pre>
+<h4>Copiando propriedades Symbol</h4>
+<pre><code>var o1 = { a: 1 };
+var o2 = { [Symbol("foo")]: 2 };
+
+var obj = Object.assign({}, o1, o2);
+console.log(obj); // { a: 1, [Symbol("foo")]: 2 }</code></pre>
+<h4>Propriedades herdadas e não enumeráveis não podem ser copiadas</h4>
+<pre><code>var obj = Object.create(
+  { foo: 1 },
+  {
+    // foo is an inherit property.
+    bar: {
+      value: 2, // bar is a non-enumerable property.
+    },
+    baz: {
+      value: 3,
+      enumerable: true, // baz is an own enumerable property.
+    },
+  },
+);
+
+var copy = Object.assign({}, obj);
+console.log(copy); // { baz: 3 }</code></pre>
+<h4>Primitivas serão encapsuladas em objetos</h4>
+<pre><code>var v1 = "123";
+var v2 = true;
+var v3 = 10;
+var v4 = Symbol("foo");
+
+var obj = Object.assign({}, v1, null, v2, undefined, v3, v4);
+// Primitives will be wrapped, null and undefined will be ignored.
+// Note, only string wrappers can have own enumerable properties.
+console.log(obj); // { "0": "1", "1": "2", "2": "3" }</code></pre>
+<h4>Exceções irão interromper a tarefa de cópia em execução</h4>
+<pre><code>var target = Object.defineProperty({}, "foo", {
+  value: 1,
+  writeable: false,
+}); // target.foo is a read-only property
+
+Object.assign(target, { bar: 2 }, { foo2: 3, foo: 3, foo3: 3 }, { baz: 4 });
+// TypeError: "foo" is read-only
+// The Exception is thrown when assigning target.foo
+
+console.log(target.bar); // 2, the first source was copied successfully.
+console.log(target.foo2); // 3, the first property of the second source was copied successfully.
+console.log(target.foo); // 1, exception is thrown here.
+console.log(target.foo3); // undefined, assign method has finished, foo3 will not be copied.
+console.log(target.baz); // undefined, the third source will not be copied either.</code></pre>
+<h4>Copiando acessores</h4>
+<pre><code>var obj = {
+  foo: 1,
+  get bar() {
+    return 2;
+  },
+};
+
+var copy = Object.assign({}, obj);
+console.log(copy);
+// { foo: 1, bar: 2 }, the value of copy.bar is obj.bar's getter's return value.
+
+// This is an assign function which can copy accessors.
+function myAssign(target, ...sources) {
+  sources.forEach((source) =&gt; {
+    Object.defineProperties(
+      target,
+      Object.keys(source).reduce((descriptors, key) =&gt; {
+        descriptors[key] = Object.getOwnPropertyDescriptor(source, key);
+        return descriptors;
+      }, {}),
+    );
+  });
+  return target;
+}
+
+var copy = myAssign({}, obj);
+console.log(copy);
+// { foo:1, get bar() { return 2 } }</code></pre>
+<h3>Polyfill</h3>
+<p>Este polyfill não suporta propriedades <code>Symbol</code>, visto que ES5 não possui símbolos:</p>
+<pre><code>if (!Object.assign) {
+  Object.defineProperty(Object, "assign", {
+    enumerable: false,
+    configurable: true,
+    writable: true,
+    value: function (target) {
+      "use strict";
+      if (target === undefined || target === null) {
+        throw new TypeError("Cannot convert first argument to object");
+      }
+
+      var to = Object(target);
+      for (var i = 1; i &lt; arguments.length; i++) {
+        var nextSource = arguments[i];
+        if (nextSource === undefined || nextSource === null) {
+          continue;
+        }
+        nextSource = Object(nextSource);
+
+        var keysArray = Object.keys(Object(nextSource));
+        for (
+          var nextIndex = 0, len = keysArray.length;
+          nextIndex &lt; len;
+          nextIndex++
+        ) {
+          var nextKey = keysArray[nextIndex];
+          var desc = Object.getOwnPropertyDescriptor(nextSource, nextKey);
+          if (desc !== undefined &amp;&amp; desc.enumerable) {
+            to[nextKey] = nextSource[nextKey];
+          }
+        }
+      }
+      return to;
+    },
+  });
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Object.defineProperties()</code></li>
+<li><a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerabilidade e posse de propriedades</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

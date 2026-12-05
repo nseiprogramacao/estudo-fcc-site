@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lzma — Compressão usando o algoritmo LZMA</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-lzma">
+<span id="lzma-compression-using-the-lzma-algorithm"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lzma</span></code> — Compressão usando o algoritmo LZMA</h1>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/lzma.py" rel="noopener" target="_blank">Lib/lzma.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Este módulo fornece classes e funções de conveniência para comprimir e descomprimir dados usando o algoritmo de compressão LZMA. Também está incluída uma interface de arquivo que oferece suporte aos formatos de arquivo <code class="docutils literal notranslate"><span class="pre">.xz</span></code> e legado <code class="docutils literal notranslate"><span class="pre">.lzma</span></code> usados pelo utilitário <strong class="program">xz</strong>, bem como fluxos brutos comprimidos.</p>
+<p class="translated">A interface fornecida por este módulo é muito semelhante à do módulo <a class="reference internal" href="library-bz2.html#module-bz2" title="bz2: Interfaces for bzip2 compression and decompression."><code class="xref py py-mod docutils literal notranslate"><span class="pre">bz2</span></code></a>. Observe que <a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a> e <a class="reference internal" href="library-bz2.html#bz2.BZ2File" title="bz2.BZ2File"><code class="xref py py-class docutils literal notranslate"><span class="pre">bz2.BZ2File</span></code></a> <em>não</em> são seguro para thread, portanto, se você precisar usar uma única instância <code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code> de vários threads, é necessário protegê-la com uma trava.</p>
+<p class="translated">Este é um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-optional-module"><span class="xref std std-term">módulo opcional</span></a>. Se ele estiver faltando na sua cópia do CPython, procure a documentação do seu distribuidor (ou seja, quem lhe forneceu o Python). Se você for o distribuidor, consulte <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#optional-module-requirements"><span class="std std-ref">Requisitos para módulos opcionais</span></a>.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="lzma.LZMAError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">LZMAError</span></span></dt>
+<dd><p class="translated">Essa exceção é levantada quando ocorre um erro durante a compressão ou descompressão ou durante a inicialização do estado compressor/descompressor.</p>
+</dd></dl>
+<section id="reading-and-writing-compressed-files">
+<h2 class="translated">Lendo e escrevendo arquivos comprimidos</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="lzma.open">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'rb'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um arquivo comprimido com LZMA no modo binário ou texto, retornando um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a>.</p>
+<p class="translated">O argumento <em>filename</em> pode ser um nome de arquivo real (dado como um objeto <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> ou <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">caminho ou similar</span></a>), neste caso o arquivo nomeado é aberto , ou pode ser um objeto arquivo existente para leitura ou escrita.</p>
+<p class="translated">O argumento <em>mode</em> pode ser qualquer um de <code class="docutils literal notranslate"><span class="pre">"r"</span></code>, <code class="docutils literal notranslate"><span class="pre">"rb"</span></code>, <code class="docutils literal notranslate"><span class="pre">"w"</span></code>, <code class="docutils literal notranslate"><span class="pre">"wb"</span></code>, <code class="docutils literal notranslate"><span class="pre">"x"</span></code>, <code class="docutils literal notranslate"><span class="pre">"xb"</span></code>, <code class="docutils literal notranslate"><span class="pre">"a"</span></code> ou <code class="docutils literal notranslate"><span class="pre">"ab"</span></code> para modo binário, ou <code class="docutils literal notranslate"><span class="pre">"rt"</span></code>, <code class="docutils literal notranslate"><span class="pre">"wt"</span></code>, <code class="docutils literal notranslate"><span class="pre">"xt"</span></code> , ou <code class="docutils literal notranslate"><span class="pre">"at"</span></code> para o modo de texto. O padrão é <code class="docutils literal notranslate"><span class="pre">"rb"</span></code>.</p>
+<p class="translated">Ao abrir um arquivo para leitura, os argumentos <em>format</em> e <em>filters</em> têm os mesmos significados que em <a class="reference internal" href="#lzma.LZMADecompressor" title="lzma.LZMADecompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMADecompressor</span></code></a>. Neste caso, os argumentos <em>check</em> e <em>preset</em> não devem ser usados.</p>
+<p class="translated">Ao abrir um arquivo para escrita, os argumentos <em>format</em>, <em>check</em>, <em>preset</em> e <em>filters</em> têm os mesmos significados que em <a class="reference internal" href="#lzma.LZMACompressor" title="lzma.LZMACompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMACompressor</span></code></a>.</p>
+<p class="translated">Para o modo binário, esta função é equivalente ao construtor <a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a>: <code class="docutils literal notranslate"><span class="pre">LZMAFile(filename,</span> <span class="pre">mode,</span> <span class="pre">...)</span></code>. Nesse caso, os argumentos <em>encoding</em>, <em>errors</em> e <em>newline</em> não devem ser fornecidos.</p>
+<p class="translated">Para o modo texto, um objeto <a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a> é criado e encapsulado em uma instância <a class="reference internal" href="library-io.html#io.TextIOWrapper" title="io.TextIOWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">io.TextIOWrapper</span></code></a> com a codificação especificada, comportamento de tratamento de erros e final(is) de linha.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Adicionado suporte para os modos <code class="docutils literal notranslate"><span class="pre">"x"</span></code>, <code class="docutils literal notranslate"><span class="pre">"xb"</span></code> e <code class="docutils literal notranslate"><span class="pre">"xt"</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="lzma.LZMAFile">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">LZMAFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um arquivo comprimido com LZMA no modo binário.</p>
+<p class="translated">Um <a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a> pode envolver um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a> já aberto, ou operar diretamente em um arquivo nomeado. O argumento <em>filename</em> especifica o objeto arquivo a ser encapsulado ou o nome do arquivo a ser aberto (como um objeto <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> ou <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>). Ao agrupar um objeto arquivo existente, o arquivo agrupado não será fechado quando o <code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code> for fechado.</p>
+<p class="translated">O argumento <em>mode</em> pode ser <code class="docutils literal notranslate"><span class="pre">"r"</span></code> para leitura (padrão), <code class="docutils literal notranslate"><span class="pre">"w"</span></code> para substituição, <code class="docutils literal notranslate"><span class="pre">"x"</span></code> para criação exclusiva ou <code class="docutils literal notranslate"><span class="pre">"a"</span></code> para anexar. Estes podem ser equivalentemente dados como <code class="docutils literal notranslate"><span class="pre">"rb"</span></code>, <code class="docutils literal notranslate"><span class="pre">"wb"</span></code>, <code class="docutils literal notranslate"><span class="pre">"xb"</span></code> e <code class="docutils literal notranslate"><span class="pre">"ab"</span></code> respectivamente.</p>
+<p class="translated">Se <em>filename</em> for um objeto arquivo (em vez de um nome de arquivo real), um modo de <code class="docutils literal notranslate"><span class="pre">"w"</span></code> não truncará o arquivo e será equivalente a <code class="docutils literal notranslate"><span class="pre">"a"</span></code>.</p>
+<p class="translated">Ao abrir um arquivo para leitura, o arquivo de entrada pode ser a concatenação de vários fluxos comprimidos separados. Estes são decodificados de forma transparente como um único fluxo lógico.</p>
+<p class="translated">Ao abrir um arquivo para leitura, os argumentos <em>format</em> e <em>filters</em> têm os mesmos significados que em <a class="reference internal" href="#lzma.LZMADecompressor" title="lzma.LZMADecompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMADecompressor</span></code></a>. Neste caso, os argumentos <em>check</em> e <em>preset</em> não devem ser usados.</p>
+<p class="translated">Ao abrir um arquivo para escrita, os argumentos <em>format</em>, <em>check</em>, <em>preset</em> e <em>filters</em> têm os mesmos significados que em <a class="reference internal" href="#lzma.LZMACompressor" title="lzma.LZMACompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMACompressor</span></code></a>.</p>
+<p class="translated"><a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a> suporta todos os membros especificados por <a class="reference internal" href="library-io.html#io.BufferedIOBase" title="io.BufferedIOBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">io.BufferedIOBase</span></code></a>, exceto <a class="reference internal" href="library-io.html#io.BufferedIOBase.detach" title="io.BufferedIOBase.detach"><code class="xref py py-meth docutils literal notranslate"><span class="pre">detach()</span></code></a> e <a class="reference internal" href="library-io.html#io.IOBase.truncate" title="io.IOBase.truncate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">truncate()</span></code></a>. Iteração e a instrução <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a> são suportadas.</p>
+<p class="translated">O método e os atributos a seguir também são fornecidos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="lzma.LZMAFile.peek">
+<span class="sig-name descname"><span class="pre">peek</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna dados armazenados em buffer sem avançar a posição do arquivo. Pelo menos um byte de dados será retornado, a menos que o EOF tenha sido atingido. O número exato de bytes retornados não é especificado (o argumento <em>size</em> é ignorado).</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Enquanto chamar <a class="reference internal" href="#lzma.LZMAFile.peek" title="lzma.LZMAFile.peek"><code class="xref py py-meth docutils literal notranslate"><span class="pre">peek()</span></code></a> não altera a posição do arquivo de <a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a>, pode alterar a posição do objeto arquivo subjacente (por exemplo, se o <code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code> foi construído passando um objeto arquivo para <em>nome do arquivo</em>).</p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lzma.LZMAFile.mode">
+<span class="sig-name descname"><span class="pre">mode</span></span></dt>
+<dd><p class="translated"><code class="docutils literal notranslate"><span class="pre">'rb'</span></code> para leitura e <code class="docutils literal notranslate"><span class="pre">'wb'</span></code> para escrita.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lzma.LZMAFile.name">
+<span class="sig-name descname"><span class="pre">name</span></span></dt>
+<dd><p class="translated">O nome do arquivo lzma. Equivalente ao atributo <a class="reference internal" href="library-io.html#io.FileIO.name" title="io.FileIO.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a> do <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-file-object"><span class="xref std std-term">objeto arquivo</span></a> subjacente.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Adicionado suporte para os modos <code class="docutils literal notranslate"><span class="pre">"x"</span></code> e <code class="docutils literal notranslate"><span class="pre">"xb"</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O método <a class="reference internal" href="library-io.html#io.BufferedIOBase.read" title="io.BufferedIOBase.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a> agora aceita um argumento de <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Aceita um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>.</p>
+</div>
+</dd></dl>
+</section>
+<section id="compressing-and-decompressing-data-in-memory">
+<h2 class="translated">Comprimindo e descomprimindo dados na memória</h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="lzma.LZMACompressor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">LZMACompressor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FORMAT_XZ</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um objeto compressão, que pode ser usado para comprimir dados de forma incremental.</p>
+<p class="translated">Para uma maneira mais conveniente de comprimir um único bloco de dados, consulte <a class="reference internal" href="#lzma.compress" title="lzma.compress"><code class="xref py py-func docutils literal notranslate"><span class="pre">compress()</span></code></a>.</p>
+<p class="untranslated">The <em>format</em> argument specifies what container format should be used.
+Possible values are <a class="reference internal" href="#lzma.FORMAT_XZ" title="lzma.FORMAT_XZ"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_XZ</span></code></a> (the default),
+<a class="reference internal" href="#lzma.FORMAT_ALONE" title="lzma.FORMAT_ALONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_ALONE</span></code></a> and <a class="reference internal" href="#lzma.FORMAT_RAW" title="lzma.FORMAT_RAW"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_RAW</span></code></a>.</p>
+<p class="untranslated">The <em>check</em> argument specifies the type of integrity check to include in the
+compressed data. This check is used when decompressing, to ensure that the
+data has not been corrupted. Possible values are <a class="reference internal" href="#lzma.CHECK_NONE" title="lzma.CHECK_NONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_NONE</span></code></a>,
+<a class="reference internal" href="#lzma.CHECK_CRC32" title="lzma.CHECK_CRC32"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_CRC32</span></code></a>, <a class="reference internal" href="#lzma.CHECK_CRC64" title="lzma.CHECK_CRC64"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_CRC64</span></code></a> (the default for
+<a class="reference internal" href="#lzma.FORMAT_XZ" title="lzma.FORMAT_XZ"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_XZ</span></code></a>) and <a class="reference internal" href="#lzma.CHECK_SHA256" title="lzma.CHECK_SHA256"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_SHA256</span></code></a>.</p>
+<p class="translated">Se a verificação especificada não for suportada, uma exceção <a class="reference internal" href="#lzma.LZMAError" title="lzma.LZMAError"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAError</span></code></a> será levantada.</p>
+<p class="translated">As configurações de compressão podem ser especificadas como um nível de compressão predefinido (com o argumento <em>preset</em>) ou em detalhes como uma cadeia de filtros personalizada (com o argumento <em>filters</em>).</p>
+<p class="translated">O argumento <em>preset</em> (se fornecido) deve ser um inteiro entre <code class="docutils literal notranslate"><span class="pre">0</span></code> e <code class="docutils literal notranslate"><span class="pre">9</span></code> (inclusive), opcionalmente com OR com a constante <a class="reference internal" href="#lzma.PRESET_EXTREME" title="lzma.PRESET_EXTREME"><code class="xref py py-const docutils literal notranslate"><span class="pre">PRESET_EXTREME</span></code></a>. Se nem <em>preset</em> nem <em>filters</em> forem fornecidos, o comportamento padrão é usar <a class="reference internal" href="#lzma.PRESET_DEFAULT" title="lzma.PRESET_DEFAULT"><code class="xref py py-const docutils literal notranslate"><span class="pre">PRESET_DEFAULT</span></code></a> (nível predefinido <code class="docutils literal notranslate"><span class="pre">6</span></code>). Predefinições mais altas produzem uma saída menor, mas tornam o processo de compressão mais lento.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Além de consumir mais CPU, a compressão com predefinições mais altas também requer muito mais memória (e produz uma saída que precisa de mais memória para descompressão). Com a predefinição <code class="docutils literal notranslate"><span class="pre">9</span></code> por exemplo, a sobrecarga para um objeto <a class="reference internal" href="#lzma.LZMACompressor" title="lzma.LZMACompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMACompressor</span></code></a> pode chegar a 800 MiB. Por esse motivo, geralmente é melhor ficar com a predefinição padrão.</p>
+</div>
+<p class="translated">O argumento <em>filters</em> (se fornecido) deve ser um especificador de cadeia de filtros. Veja <a class="reference internal" href="#filter-chain-specs"><span class="std std-ref">Especificando cadeias de filtros personalizadas</span></a> para detalhes.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="lzma.LZMACompressor.compress">
+<span class="sig-name descname"><span class="pre">compress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Comprime <em>data</em> (um objeto <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>), retornando um objeto <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code> contendo dados comprimidos para pelo menos parte da entrada. Alguns dos <em>data</em> podem ser armazenados internamente, para uso em chamadas posteriores para <a class="reference internal" href="#lzma.compress" title="lzma.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compress()</span></code></a> e <a class="reference internal" href="#lzma.LZMACompressor.flush" title="lzma.LZMACompressor.flush"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flush()</span></code></a>. Os dados retornados devem ser concatenados com a saída de quaisquer chamadas anteriores para <code class="xref py py-meth docutils literal notranslate"><span class="pre">compress()</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="lzma.LZMACompressor.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Conclui o processo de compressão, retornando um objeto <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> contendo todos os dados armazenados nos buffers internos do compressor.</p>
+<p class="translated">O compressor não pode ser usado após a chamada deste método.</p>
+</dd></dl>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="lzma.LZMADecompressor">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">LZMADecompressor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FORMAT_AUTO</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memlimit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um objeto descompressor, que pode ser usado para descomprimir dados de forma incremental.</p>
+<p class="translated">Para uma maneira mais conveniente de descomprimir um fluxo comprimido inteiro de uma só vez, consulte <a class="reference internal" href="#lzma.decompress" title="lzma.decompress"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompress()</span></code></a>.</p>
+<p class="translated">O argumento <em>format</em> especifica o formato do contêiner que deve ser usado. O padrão é <a class="reference internal" href="#lzma.FORMAT_AUTO" title="lzma.FORMAT_AUTO"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_AUTO</span></code></a>, que pode descomprimir os arquivos <code class="docutils literal notranslate"><span class="pre">.xz</span></code> e <code class="docutils literal notranslate"><span class="pre">.lzma</span></code>. Outros valores possíveis são <a class="reference internal" href="#lzma.FORMAT_XZ" title="lzma.FORMAT_XZ"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_XZ</span></code></a>, <a class="reference internal" href="#lzma.FORMAT_ALONE" title="lzma.FORMAT_ALONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_ALONE</span></code></a> e <a class="reference internal" href="#lzma.FORMAT_RAW" title="lzma.FORMAT_RAW"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_RAW</span></code></a>.</p>
+<p class="translated">O argumento <em>memlimit</em> especifica um limite (em bytes) na quantidade de memória que o descompressor pode usar. Quando esse argumento é usado, a descompressão falhará com um <a class="reference internal" href="#lzma.LZMAError" title="lzma.LZMAError"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAError</span></code></a> se não for possível descomprimir a entrada dentro do limite de memória fornecido.</p>
+<p class="translated">O argumento <em>filters</em> especifica a cadeia de filtros que foi usada para criar o fluxo que está sendo descomprimido. Este argumento é necessário se <em>format</em> for <a class="reference internal" href="#lzma.FORMAT_RAW" title="lzma.FORMAT_RAW"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_RAW</span></code></a>, mas não deve ser usado para outros formatos. Veja <a class="reference internal" href="#filter-chain-specs"><span class="std std-ref">Especificando cadeias de filtros personalizadas</span></a> para mais informações sobre cadeias de filtros.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Esta classe não manipula de forma transparente entradas contendo múltiplos fluxos comprimidos, diferentemente de <a class="reference internal" href="#lzma.decompress" title="lzma.decompress"><code class="xref py py-func docutils literal notranslate"><span class="pre">decompress()</span></code></a> e <a class="reference internal" href="#lzma.LZMAFile" title="lzma.LZMAFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMAFile</span></code></a>. Para descomprimir uma entrada multi-fluxo com <a class="reference internal" href="#lzma.LZMADecompressor" title="lzma.LZMADecompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMADecompressor</span></code></a>, você deve criar um novo descompactador para cada fluxo.</p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="lzma.LZMADecompressor.decompress">
+<span class="sig-name descname"><span class="pre">decompress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Descomprime dados <em>data</em> (um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-bytes-like-object"><span class="xref std std-term">objeto bytes ou similar</span></a>), retornando dados não comprimidos como bytes. Alguns dos <em>data</em> podem ser armazenados em buffer internamente, para uso em chamadas posteriores para <a class="reference internal" href="#lzma.decompress" title="lzma.decompress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code></a>. Os dados retornados devem ser concatenados com a saída de qualquer chamada anterior para <code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code>.</p>
+<p class="translated">Se <em>max_length</em> for não negativo, retornará no máximo <em>max_length</em> bytes de dados descomprimidos. Se este limite for atingido e mais saída puder ser produzida, o atributo <a class="reference internal" href="#lzma.LZMADecompressor.needs_input" title="lzma.LZMADecompressor.needs_input"><code class="xref py py-attr docutils literal notranslate"><span class="pre">needs_input</span></code></a> será definido como <code class="docutils literal notranslate"><span class="pre">False</span></code>. Neste caso, a próxima chamada para <a class="reference internal" href="#lzma.LZMADecompressor.decompress" title="lzma.LZMADecompressor.decompress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code></a> pode fornecer <em>data</em> como <code class="docutils literal notranslate"><span class="pre">b''</span></code> para obter mais saída.</p>
+<p class="translated">Se todos os dados de entrada foram descomprimidos e retornados (seja porque era menor que <em>max_length</em> bytes, ou porque <em>max_length</em> era negativo), o atributo <a class="reference internal" href="#lzma.LZMADecompressor.needs_input" title="lzma.LZMADecompressor.needs_input"><code class="xref py py-attr docutils literal notranslate"><span class="pre">needs_input</span></code></a> será definido como <code class="docutils literal notranslate"><span class="pre">True</span></code> .</p>
+<p class="translated">A tentativa de descomprimir os dados após o final do fluxo ser atingido gera um <a class="reference internal" href="builtins-exceptions.html#EOFError" title="EOFError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">EOFError</span></code></a>. Quaisquer dados encontrados após o final do fluxo são ignorados e salvos no atributo <a class="reference internal" href="#lzma.LZMADecompressor.unused_data" title="lzma.LZMADecompressor.unused_data"><code class="xref py py-attr docutils literal notranslate"><span class="pre">unused_data</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Adicionado o parâmetro <em>max_length</em>.</p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lzma.LZMADecompressor.check">
+<span class="sig-name descname"><span class="pre">check</span></span></dt>
+<dd><p class="translated">O ID da verificação de integridade usada pelo fluxo de entrada. Pode ser <a class="reference internal" href="#lzma.CHECK_UNKNOWN" title="lzma.CHECK_UNKNOWN"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_UNKNOWN</span></code></a> até que o suficiente da entrada tenha sido decodificado para determinar qual verificação de integridade ela usa.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lzma.LZMADecompressor.eof">
+<span class="sig-name descname"><span class="pre">eof</span></span></dt>
+<dd><p class="translated"><code class="docutils literal notranslate"><span class="pre">True</span></code> se o marcador de fim de fluxo foi atingido.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lzma.LZMADecompressor.unused_data">
+<span class="sig-name descname"><span class="pre">unused_data</span></span></dt>
+<dd><p class="translated">Dados encontrados após o término do fluxo comprimido.</p>
+<p class="translated">Antes do final do fluxo ser alcançado, isso será <code class="docutils literal notranslate"><span class="pre">b""</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lzma.LZMADecompressor.needs_input">
+<span class="sig-name descname"><span class="pre">needs_input</span></span></dt>
+<dd><p class="translated"><code class="docutils literal notranslate"><span class="pre">False</span></code> se o método <a class="reference internal" href="#lzma.LZMADecompressor.decompress" title="lzma.LZMADecompressor.decompress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">decompress()</span></code></a> puder fornecer mais dados descomprimidos antes de exigir uma nova entrada não comprimida.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="lzma.compress">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">compress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FORMAT_XZ</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Comprime <em>data</em> (um objeto <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>), retornando os dados comprimidos como um objeto <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code>.</p>
+<p class="translated">Veja <a class="reference internal" href="#lzma.LZMACompressor" title="lzma.LZMACompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMACompressor</span></code></a> acima para uma descrição dos argumentos <em>format</em>, <em>check</em>, <em>preset</em> e <em>filters</em>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="lzma.decompress">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">decompress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FORMAT_AUTO</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memlimit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Descomprime <em>data</em> (um objeto <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>), retornando os dados não comprimidos como um objeto <code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code>.</p>
+<p class="translated">Se <em>data</em> forem a concatenação de vários fluxos comprimidos distintos, descomprime todos esses fluxos e retorna a concatenação dos resultados.</p>
+<p class="translated">Veja <a class="reference internal" href="#lzma.LZMADecompressor" title="lzma.LZMADecompressor"><code class="xref py py-class docutils literal notranslate"><span class="pre">LZMADecompressor</span></code></a> acima para uma descrição dos argumentos <em>format</em>, <em>memlimit</em> e <em>filters</em>.</p>
+</dd></dl>
+</section>
+<section id="miscellaneous">
+<h2 class="translated">Diversos</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="lzma.is_check_supported">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">is_check_supported</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">check</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna <code class="docutils literal notranslate"><span class="pre">True</span></code> se a verificação de integridade fornecida for suportada neste sistema.</p>
+<p class="translated"><a class="reference internal" href="#lzma.CHECK_NONE" title="lzma.CHECK_NONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_NONE</span></code></a> e <a class="reference internal" href="#lzma.CHECK_CRC32" title="lzma.CHECK_CRC32"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_CRC32</span></code></a> são sempre suportados. <a class="reference internal" href="#lzma.CHECK_CRC64" title="lzma.CHECK_CRC64"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_CRC64</span></code></a> e <a class="reference internal" href="#lzma.CHECK_SHA256" title="lzma.CHECK_SHA256"><code class="xref py py-const docutils literal notranslate"><span class="pre">CHECK_SHA256</span></code></a> podem não estar disponíveis se você estiver usando uma versão do <strong class="program">liblzma</strong> que foi compilada com um conjunto de recursos limitado.</p>
+</dd></dl>
+</section>
+<section id="specifying-custom-filter-chains">
+<span id="filter-chain-specs"></span><h2 class="translated">Especificando cadeias de filtros personalizadas</h2>
+<p class="translated">Um especificador de cadeia de filtros é uma sequência de dicionários, onde cada dicionário contém o ID e as opções para um único filtro. Cada dicionário deve conter a chave <code class="docutils literal notranslate"><span class="pre">"id"</span></code> e pode conter chaves adicionais para especificar opções dependentes do filtro. Os IDs de filtro válidos são os seguintes:</p>
+<ul class="simple">
+<li><p class="translated">Filtro Compression:</p>
+<ul>
+<li><p class="translated"><a class="reference internal" href="#lzma.FILTER_LZMA1" title="lzma.FILTER_LZMA1"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_LZMA1</span></code></a> (para ser usado com <a class="reference internal" href="#lzma.FORMAT_ALONE" title="lzma.FORMAT_ALONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_ALONE</span></code></a>)</p></li>
+<li><p class="translated"><a class="reference internal" href="#lzma.FILTER_LZMA2" title="lzma.FILTER_LZMA2"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_LZMA2</span></code></a> (para ser utilizado com <a class="reference internal" href="#lzma.FORMAT_XZ" title="lzma.FORMAT_XZ"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_XZ</span></code></a> and <a class="reference internal" href="#lzma.FORMAT_RAW" title="lzma.FORMAT_RAW"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_RAW</span></code></a>)</p></li>
+</ul>
+</li>
+<li><p class="translated">Filtro delta:</p>
+<ul>
+<li><p class="translated"><a class="reference internal" href="#lzma.FILTER_DELTA" title="lzma.FILTER_DELTA"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_DELTA</span></code></a></p></li>
+</ul>
+</li>
+<li><p class="translated">Filtros Branch-Call-Jump (BCJ):</p>
+<ul>
+<li><p class="untranslated"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_X86</span></code></p></li>
+<li><p class="untranslated"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_IA64</span></code></p></li>
+<li><p class="untranslated"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_ARM</span></code></p></li>
+<li><p class="untranslated"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_ARMTHUMB</span></code></p></li>
+<li><p class="untranslated"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_POWERPC</span></code></p></li>
+<li><p class="untranslated"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_SPARC</span></code></p></li>
+</ul>
+</li>
+</ul>
+<p class="translated">Uma cadeia de filtros pode consistir em até 4 filtros e não pode estar vazia. O último filtro na cadeia deve ser um filtro de compressão e quaisquer outros filtros devem ser filtros delta ou BCJ.</p>
+<p class="translated">Os filtros de compressão suportam as seguintes opções (especificadas como entradas adicionais no dicionário que representa o filtro):</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">preset</span></code>: Uma predefinição de compressão para usar como fonte de valores padrão para opções que não são especificadas explicitamente.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">dict_size</span></code>: Tamanho do dicionário em bytes. Deve estar entre 4 KiB e 1,5 GiB (inclusive).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">lc</span></code>: Número de bits de contexto literal.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">lp</span></code>: Número de bits de posição literal. A soma <code class="docutils literal notranslate"><span class="pre">lc</span> <span class="pre">+</span> <span class="pre">lp</span></code> deve ser no máximo 4.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">pb</span></code>: Número de bits de posição; deve ser no máximo 4.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">mode</span></code>: <a class="reference internal" href="#lzma.MODE_FAST" title="lzma.MODE_FAST"><code class="xref py py-const docutils literal notranslate"><span class="pre">MODE_FAST</span></code></a> ou <a class="reference internal" href="#lzma.MODE_NORMAL" title="lzma.MODE_NORMAL"><code class="xref py py-const docutils literal notranslate"><span class="pre">MODE_NORMAL</span></code></a>.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">nice_len</span></code>: O que deve ser considerado um “tamanho agradável” para uma correspondência. Deve ser 273 ou menos.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">mf</span></code>: Qual localizador de correspondências usar – <a class="reference internal" href="#lzma.MF_HC3" title="lzma.MF_HC3"><code class="xref py py-const docutils literal notranslate"><span class="pre">MF_HC3</span></code></a>, <a class="reference internal" href="#lzma.MF_HC4" title="lzma.MF_HC4"><code class="xref py py-const docutils literal notranslate"><span class="pre">MF_HC4</span></code></a>, <a class="reference internal" href="#lzma.MF_BT2" title="lzma.MF_BT2"><code class="xref py py-const docutils literal notranslate"><span class="pre">MF_BT2</span></code></a>, <a class="reference internal" href="#lzma.MF_BT3" title="lzma.MF_BT3"><code class="xref py py-const docutils literal notranslate"><span class="pre">MF_BT3</span></code></a> ou <a class="reference internal" href="#lzma.MF_BT4" title="lzma.MF_BT4"><code class="xref py py-const docutils literal notranslate"><span class="pre">MF_BT4</span></code></a>.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">depth</span></code>: Profundidade máxima de pesquisa usada pelo localizador de correspondências. 0 (padrão) significa selecionar automaticamente com base em outras opções de filtro.</p></li>
+</ul>
+<p class="translated">O filtro delta armazena as diferenças entre bytes, produzindo uma entrada mais repetitiva para o compressor em certas circunstâncias. Ele suporta uma opção, <code class="docutils literal notranslate"><span class="pre">dist</span></code>. Isso indica a distância entre bytes a ser subtraída. O padrão é 1, ou seja, pega as diferenças entre bytes adjacentes.</p>
+<p class="translated">Os filtros BCJ são destinados a serem aplicados ao código de máquina. Eles convertem ramificações relativas, chamadas e saltos no código para usar endereçamento absoluto, com o objetivo de aumentar a redundância que pode ser explorada pelo compressor. Esses filtros suportam uma opção, <code class="docutils literal notranslate"><span class="pre">start_offset</span></code>. Isso especifica o endereço que deve ser mapeado para o início dos dados de entrada. O padrão é 0.</p>
+</section>
+<section id="constants">
+<h2 class="translated">Constantes</h2>
+<p class="untranslated">The following module-level constants are provided for use as the <em>format</em>,
+<em>check</em>, <em>preset</em> and <em>filters</em> arguments of the classes and functions above.</p>
+<p class="untranslated">Container formats:</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.FORMAT_XZ">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FORMAT_XZ</span></span></dt>
+<dd><p class="untranslated">The <code class="docutils literal notranslate"><span class="pre">.xz</span></code> container format.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.FORMAT_ALONE">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FORMAT_ALONE</span></span></dt>
+<dd><p class="untranslated">The legacy <code class="docutils literal notranslate"><span class="pre">.lzma</span></code> container format.  This format is more limited than
+<code class="docutils literal notranslate"><span class="pre">.xz</span></code> – it does not support integrity checks or multiple filters.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.FORMAT_RAW">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FORMAT_RAW</span></span></dt>
+<dd><p class="untranslated">A raw data stream, not using any container format.  This format specifier
+does not support integrity checks, and requires that you always specify a
+custom filter chain (for both compression and decompression).  Additionally,
+data compressed in this manner cannot be decompressed using
+<a class="reference internal" href="#lzma.FORMAT_AUTO" title="lzma.FORMAT_AUTO"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_AUTO</span></code></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.FORMAT_AUTO">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FORMAT_AUTO</span></span></dt>
+<dd><p class="untranslated">Used for decompression only.  The container format is detected
+automatically, so that both <code class="docutils literal notranslate"><span class="pre">.xz</span></code> and <code class="docutils literal notranslate"><span class="pre">.lzma</span></code> files can be decompressed.</p>
+</dd></dl>
+<p class="untranslated">Integrity checks:</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.CHECK_NONE">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">CHECK_NONE</span></span></dt>
+<dd><p class="untranslated">No integrity check.  This is the default (and the only acceptable value) for
+<a class="reference internal" href="#lzma.FORMAT_ALONE" title="lzma.FORMAT_ALONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_ALONE</span></code></a> and <a class="reference internal" href="#lzma.FORMAT_RAW" title="lzma.FORMAT_RAW"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_RAW</span></code></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.CHECK_CRC32">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">CHECK_CRC32</span></span></dt>
+<dd><p class="untranslated">A 32-bit Cyclic Redundancy Check.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.CHECK_CRC64">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">CHECK_CRC64</span></span></dt>
+<dd><p class="untranslated">A 64-bit Cyclic Redundancy Check.  This is the default for
+<a class="reference internal" href="#lzma.FORMAT_XZ" title="lzma.FORMAT_XZ"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_XZ</span></code></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.CHECK_SHA256">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">CHECK_SHA256</span></span></dt>
+<dd><p class="untranslated">A 256-bit Secure Hash Algorithm.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.CHECK_UNKNOWN">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">CHECK_UNKNOWN</span></span></dt>
+<dd><p class="untranslated">The integrity check used by a stream could not yet be determined.  This may
+be the value of the <a class="reference internal" href="#lzma.LZMADecompressor.check" title="lzma.LZMADecompressor.check"><code class="xref py py-attr docutils literal notranslate"><span class="pre">LZMADecompressor.check</span></code></a> attribute until enough of
+the input has been decoded.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.CHECK_ID_MAX">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">CHECK_ID_MAX</span></span></dt>
+<dd><p class="untranslated">The largest supported integrity-check ID.</p>
+</dd></dl>
+<p class="untranslated">Compression presets:</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.PRESET_DEFAULT">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">PRESET_DEFAULT</span></span></dt>
+<dd><p class="untranslated">The default compression preset, equivalent to preset level <code class="docutils literal notranslate"><span class="pre">6</span></code>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.PRESET_EXTREME">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">PRESET_EXTREME</span></span></dt>
+<dd><p class="untranslated">A flag that may be bitwise OR-ed with a preset level (<code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">9</span></code>) to
+select a slower but more thorough variant of that preset.</p>
+</dd></dl>
+<p class="untranslated">Filter IDs and options:</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.FILTER_LZMA1">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FILTER_LZMA1</span></span></dt>
+<dt class="sig sig-object py" id="lzma.FILTER_LZMA2">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FILTER_LZMA2</span></span></dt>
+<dd><p class="untranslated">The LZMA1 and LZMA2 compression filters.  <a class="reference internal" href="#lzma.FILTER_LZMA1" title="lzma.FILTER_LZMA1"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_LZMA1</span></code></a> is for use
+with <a class="reference internal" href="#lzma.FORMAT_ALONE" title="lzma.FORMAT_ALONE"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_ALONE</span></code></a>, while <a class="reference internal" href="#lzma.FILTER_LZMA2" title="lzma.FILTER_LZMA2"><code class="xref py py-const docutils literal notranslate"><span class="pre">FILTER_LZMA2</span></code></a> is for use with
+<a class="reference internal" href="#lzma.FORMAT_XZ" title="lzma.FORMAT_XZ"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_XZ</span></code></a> and <a class="reference internal" href="#lzma.FORMAT_RAW" title="lzma.FORMAT_RAW"><code class="xref py py-const docutils literal notranslate"><span class="pre">FORMAT_RAW</span></code></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.FILTER_DELTA">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">FILTER_DELTA</span></span></dt>
+<dd><p class="untranslated">The delta filter.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.MODE_FAST">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MODE_FAST</span></span></dt>
+<dt class="sig sig-object py" id="lzma.MODE_NORMAL">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MODE_NORMAL</span></span></dt>
+<dd><p class="untranslated">Compression modes that may be used as the <code class="docutils literal notranslate"><span class="pre">mode</span></code> option of a filter
+specifier (see <a class="reference internal" href="#filter-chain-specs"><span class="std std-ref">Especificando cadeias de filtros personalizadas</span></a>).</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="lzma.MF_HC3">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MF_HC3</span></span></dt>
+<dt class="sig sig-object py" id="lzma.MF_HC4">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MF_HC4</span></span></dt>
+<dt class="sig sig-object py" id="lzma.MF_BT2">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MF_BT2</span></span></dt>
+<dt class="sig sig-object py" id="lzma.MF_BT3">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MF_BT3</span></span></dt>
+<dt class="sig sig-object py" id="lzma.MF_BT4">
+<span class="sig-prename descclassname"><span class="pre">lzma.</span></span><span class="sig-name descname"><span class="pre">MF_BT4</span></span></dt>
+<dd><p class="untranslated">Match finders that may be used as the <code class="docutils literal notranslate"><span class="pre">mf</span></code> option of a filter specifier
+(see <a class="reference internal" href="#filter-chain-specs"><span class="std std-ref">Especificando cadeias de filtros personalizadas</span></a>).</p>
+</dd></dl>
+</section>
+<section id="examples">
+<h2 class="translated">Exemplos</h2>
+<p class="translated">Lendo em um arquivo comprimido:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="k">with</span> <span class="n">lzma</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"file.xz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">file_content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">Criando um arquivo comprimido:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"Insira dados aqui"</span>
+<span class="k">with</span> <span class="n">lzma</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"file.xz"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Comprimindo dados na memória:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="n">data_in</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"Insert Data Here"</span>
+<span class="n">data_out</span> <span class="o">=</span> <span class="n">lzma</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">data_in</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Compressão incremental:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="n">lzc</span> <span class="o">=</span> <span class="n">lzma</span><span class="o">.</span><span class="n">LZMACompressor</span><span class="p">()</span>
+<span class="n">out1</span> <span class="o">=</span> <span class="n">lzc</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Alguns dados</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">out2</span> <span class="o">=</span> <span class="n">lzc</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Outro pedaço de dados</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">out3</span> <span class="o">=</span> <span class="n">lzc</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Ainda mais dados</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">out4</span> <span class="o">=</span> <span class="n">lzc</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+<span class="c1"># Concatena todos os resultados parciais:</span>
+<span class="n">result</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">out1</span><span class="p">,</span> <span class="n">out2</span><span class="p">,</span> <span class="n">out3</span><span class="p">,</span> <span class="n">out4</span><span class="p">])</span>
+</pre></div>
+</div>
+<p class="translated">Escrevendo dados comprimidos em um arquivo já aberto:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"file.xz"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Este dados serão comprimidos</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">lzma</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">lzf</span><span class="p">:</span>
+        <span class="n">lzf</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Isso *vai* ser comprimidos</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Não comprimidos</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Criando um arquivo comprimido usando uma cadeia de filtros personalizada:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="n">my_filters</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="n">lzma</span><span class="o">.</span><span class="n">FILTER_DELTA</span><span class="p">,</span> <span class="s2">"dist"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="n">lzma</span><span class="o">.</span><span class="n">FILTER_LZMA2</span><span class="p">,</span> <span class="s2">"preset"</span><span class="p">:</span> <span class="mi">7</span> <span class="o">|</span> <span class="n">lzma</span><span class="o">.</span><span class="n">PRESET_EXTREME</span><span class="p">},</span>
+<span class="p">]</span>
+<span class="k">with</span> <span class="n">lzma</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"file.xz"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="n">my_filters</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"blá blá blá"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

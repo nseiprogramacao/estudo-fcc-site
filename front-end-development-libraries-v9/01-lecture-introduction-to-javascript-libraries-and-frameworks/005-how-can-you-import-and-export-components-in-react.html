@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como funcionam as exportações padrão e nomeadas em componentes React?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: introduction to javascript libraries and frameworks <span class="mut">(5 de 529)</span></div><h1>Como funcionam as exportações padrão e nomeadas em componentes React?</h1><div class="lic"><p>Nas lições anteriores, você aprendeu como trabalhar com imports e exports em JavaScript. Nesta lição, vamos ver como importar e exportar componentes em React.</p>
+<p>Uma exportação torna um componente disponível para outros arquivos. Um import permite que um arquivo use um componente que foi exportado em outro lugar. Em projetos React, é assim que os componentes são reutilizados e combinados para construir interfaces de usuário.</p>
+<p>Nesta lição, você aprenderá como exportar componentes React usando exportações padrão e exportações nomeadas e como importá-los onde forem necessários.</p>
+<h3>Usando exportações padrão</h3>
+<p>Neste exemplo, temos um componente <code>Cat</code> que pertence a um arquivo chamado <code>Cat.jsx</code>. Estamos usando a extensão <code>.jsx</code> porque este arquivo trabalha principalmente com JSX.</p>
+<p>Este componente <code>Cat</code> retorna markup JSX com um título e uma imagem de um gato chamado Mr. Whiskers:</p>
+<pre><code>function Cat() {
+  return (
+    &lt;div className="card"&gt;
+      &lt;h2&gt;Mr. Whiskers&lt;/h2&gt;
+      &lt;img
+        src="https://cdn.freecodecamp.org/curriculum/cat-photo-app/running-cats.jpg"
+        alt="Cats walking on dirt ground near a bundle of straw."
+      /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>Se quisermos usar nosso componente <code>Cat</code> em outro arquivo, precisamos primeiro exportá-lo assim:</p>
+<pre><code>function Cat() {
+  return (
+    &lt;div className="card"&gt;
+      &lt;h2&gt;Mr. Whiskers&lt;/h2&gt;
+      &lt;img
+        src="https://cdn.freecodecamp.org/curriculum/cat-photo-app/running-cats.jpg"
+        alt="Cats walking on dirt ground near a bundle of straw."
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Cat;</code></pre>
+<p>Estamos usando a palavra-chave <code>default</code> porque esta será a exportação padrão do módulo. Você também pode optar por exportar o componente na mesma linha da definição do componente assim:</p>
+<pre><code>export default function Cat() {
+  return (
+    &lt;div className="card"&gt;
+      &lt;h2&gt;Mr. Whiskers&lt;/h2&gt;
+      &lt;img
+        src="https://cdn.freecodecamp.org/curriculum/cat-photo-app/running-cats.jpg"
+        alt="Cats walking on dirt ground near a bundle of straw."
+      /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<h3>Importando uma exportação padrão</h3>
+<p>Você pode escolher importar componentes filhos em outros arquivos de componentes pai ou importá-los no arquivo do componente raiz. Para este exemplo, vamos importar o componente <code>Cat</code> dentro do arquivo do componente raiz.</p>
+<p>Todo projeto React tem um componente de nível superior, normalmente chamado <code>App</code>, definido em um arquivo chamado <code>App.jsx</code>.</p>
+<pre><code>export default function App() {
+  return null; // return your component here
+}</code></pre>
+<p>Este arquivo geralmente está localizado no diretório <code>src</code> do seu projeto. Você aprenderá mais sobre layouts comuns de projetos em uma lição futura.</p>
+<p>Para usar o componente <code>Cat</code> dentro do componente raiz <code>App</code>, você precisará importá-lo assim:</p>
+<pre><code>import Cat from "./Cat";
+
+export default function App() {
+  return null; // return your component here
+}</code></pre>
+<p>Agora, você pode retornar o componente <code>Cat</code> dentro do componente <code>App</code> assim:</p>
+<pre><code>import Cat from "./Cat";
+
+export default function App() {
+  return (
+    &lt;Cat /&gt;
+  );
+}</code></pre>
+<p>Essa abordagem funciona bem quando um arquivo é responsável por exportar um único componente principal, mantendo a sintaxe de importação simples e fácil de ler. Lembre-se, um arquivo só pode ter uma exportação padrão, o que o torna ideal para um arquivo que contém principalmente um único componente.</p>
+<h3>Usando exportações nomeadas</h3>
+<p>Agora que você sabe como usar exportações padrão, vamos ver as exportações nomeadas. Exportações nomeadas permitem que um arquivo compartilhe múltiplos componentes ou funções. Diferente das exportações padrão, elas devem ser importadas usando exatamente o nome com que foram exportadas (a menos que você as renomeie usando a palavra-chave <code>as</code>).</p>
+<p>Isso é útil quando um arquivo serve como uma biblioteca de componentes. Por exemplo, aqui está um arquivo contendo dois componentes, <code>Cat</code> e <code>Dog</code>:</p>
+<pre><code>// Animals.jsx
+export function Cat() {
+  return &lt;h2&gt;Mr. Whiskers&lt;/h2&gt;;
+}
+
+export function Dog() {
+  return &lt;h2&gt;Fido&lt;/h2&gt;;
+}</code></pre>
+<p>Usamos a palavra-chave <code>export</code> individualmente em cada componente. Para usá-los em outro arquivo, importamos usando chaves:</p>
+<pre><code>import { Cat, Dog } from "./Animals";
+
+export default function App() {
+  return (
+    &lt;div&gt;
+      &lt;Cat /&gt;
+      &lt;Dog /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>A sintaxe <code>{ Cat, Dog }</code> indica ao JavaScript para importar as exportações nomeadas específicas do arquivo <code>Animals.jsx</code>. Os nomes dentro das chaves devem corresponder exatamente aos nomes exportados. Se precisar evitar conflitos de nomes ou preferir um nome diferente no arquivo atual, você pode renomear um componente durante a importação usando a palavra-chave <code>as</code>.</p>
+<pre><code>import { Cat as Kitty } from "./Animals";
+
+export default function App() {
+  return &lt;Kitty /&gt;;
+}</code></pre>
+<h3>Combinando exportações padrão e nomeadas</h3>
+<p>Por fim, um arquivo pode ter uma exportação padrão e múltiplas exportações nomeadas.</p>
+<pre><code>// Animals.jsx
+export default function Cat() {
+  return &lt;h2&gt;Mr. Whiskers&lt;/h2&gt;;
+}
+
+export function Dog() {
+  return &lt;h2&gt;Fido&lt;/h2&gt;;
+}</code></pre>
+<p>Ao importar exports mistos, o export padrão vem primeiro (sem chaves), seguido pelos exports nomeados (dentro de chaves):</p>
+<pre><code>// App.jsx
+import Cat, { Dog } from "./Animals";
+
+export default function App() {
+  return (
+    &lt;div&gt;
+      &lt;Cat /&gt;
+      &lt;Dog /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>Neste exemplo, <code>Cat</code> é a exportação padrão, então ele não usa chaves. <code>Dog</code> é uma exportação nomeada, então ele as requer.</p>
+<p>Ao entender como funcionam as exportações padrão e nomeadas, você pode organizar componentes React em vários arquivos e reutilizá-los onde for necessário. À medida que você constrói aplicações maiores, escolher o estilo de exportação correto ajudará a manter seu código claro e fácil de manter e facilitará o trabalho com componentes criados por outras pessoas.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/01-lecture-introduction-to-javascript-libraries-and-frameworks/005-how-can-you-import-and-export-components-in-react.md">
+<fieldset class="q"><legend>1.</legend><p>Como você exportaria múltiplos componentes do mesmo arquivo usando exportações nomeadas?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><pre><code>export function Cat() { ... } export function Dog() { ... }</code></pre></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><pre><code>export default { Cat, Dog };</code></pre></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><pre><code>export component Cat { ... } export component Dog { ... }</code></pre></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><pre><code>default export Cat; default export Dog;</code></pre></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Onde você normalmente importaria um componente filho como o componente <code>Cat</code> em um projeto React?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Dentro do arquivo <code>index.html</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Dentro do arquivo <code>cat-photo-app.css</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Em um componente pai ou no arquivo do componente raiz (tipicamente <code>App.jsx</code>).</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Na pasta public.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é o propósito da declaração <code>import</code> no componente <code>App</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Ele estiliza automaticamente o componente <code>App</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Ele importa o componente <code>Cat</code>, permitindo que ele seja usado dentro do componente <code>App</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Define o estado padrão para o componente <code>App</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Ele permite que o <code>App</code> execute mais rápido.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-introduction-to-javascript-libraries-and-frameworks/how-can-you-import-and-export-components-in-react" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../01-lecture-introduction-to-javascript-libraries-and-frameworks/004-what-are-components-in-react-and-how-do-they-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/01-lecture-introduction-to-javascript-libraries-and-frameworks/005-how-can-you-import-and-export-components-in-react.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/01-lecture-introduction-to-javascript-libraries-and-frameworks/005-how-can-you-import-and-export-components-in-react.md" data-next="../01-lecture-introduction-to-javascript-libraries-and-frameworks/006-what-is-vite-and-how-can-it-be-used-to-set-up-a-new-react-pr.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [null, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

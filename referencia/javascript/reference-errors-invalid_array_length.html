@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RangeError: invalid array length</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>RangeError: invalid array length</h1><div class="lic"><h3>Mensagem</h3>
+<pre><code>RangeError: invalid array length (Firefox)
+RangeError: Invalid array length (Chrome)
+RangeError: Invalid array buffer length (Chrome)</code></pre>
+<h3>Tipo de erro</h3>
+<p><code>RangeError</code></p>
+<h3>O que houve de errado?</h3>
+<p>Um comprimento inválido de array pode aparecer nas seguintes situações:</p>
+<ul>
+<li>Quando criamos um <code>Array</code> ou um <code>ArrayBuffer</code> que tem um comprimento que ou é negativo ou é maior ou igual a 232, ou</li>
+<li>quando configuramos a propriedade <code>Array.length</code> a um valor que é negativo, ou maior ou igual a 232.</li>
+</ul>
+<p>Porque <code>Array</code> e <code>ArrayBuffer</code> tem um comprimento limitado? A propriedade <code>length</code> de um <code>Array</code> ou um <code>ArrayBuffer</code> é representado por um inteiro 32-bit unsigned, que pode apenas armazenar valores que estão no intervalo de 0 a 232-1.</p>
+<p>Se você está criando um <code>Array</code>, utilizando o construtor, você provavelmente quer usar a notação literal, onde o primeiro argumento é interpretado como o comprimento do <code>Array</code>.</p>
+<p>Ao contrário, você poderia querer travar o comprimento antes de ajustar a propriedade do comprimento, ou utilizá-lo com um argumento do construtor.</p>
+<h3>Exemplos</h3>
+<h4>Casos inválidos</h4>
+<pre><code>new Array(Math.pow(2, 40));
+new Array(-1);
+new ArrayBuffer(Math.pow(2, 32));
+new ArrayBuffer(-1);
+
+let a = [];
+a.length = a.length - 1; // define -1 à propriedade length
+
+let b = new Array(Math.pow(2, 32) - 1);
+b.length = b.length + 1; // define 2^32 à propriedade length</code></pre>
+<h4>Casos válidos</h4>
+<pre><code>[Math.pow(2, 40)]; // [ 1099511627776 ]
+[-1]; // [ -1 ]
+new ArrayBuffer(Math.pow(2, 32) - 1);
+new ArrayBuffer(0);
+
+let a = [];
+a.length = Math.max(0, a.length - 1);
+
+let b = new Array(Math.pow(2, 32) - 1);
+b.length = Math.min(0xffffffff, b.length + 1);
+
+// 0xffffffff é a notação hexadecimal de 2^32 - 1
+// que também pode ser escrito como (-1 &gt;&gt;&gt; 0)</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><code>Array</code></li>
+<li><code>Array.length</code></li>
+<li><code>ArrayBuffer</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

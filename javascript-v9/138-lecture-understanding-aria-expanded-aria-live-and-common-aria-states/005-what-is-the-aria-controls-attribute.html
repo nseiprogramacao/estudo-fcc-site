@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o atributo aria-controls e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding aria expanded aria live and common aria states <span class="mut">(634 de 1406)</span></div><h1>O que é o atributo aria-controls e como ele funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que é o atributo aria-controls e como ele funciona?</h2>
+<p>O atributo <code>aria-controls</code> é usado para criar uma relação programática entre um elemento que controla a presença de outro elemento na página e o elemento que ele controla. Essa relação pode ajudar usuários de leitores de tela a entender melhor como o controle funciona. Usos comuns incluem um conjunto de abas que controlam a visibilidade de diferentes seções de conteúdo ou um botão que alterna a visibilidade de um menu.</p>
+<p>Vamos dar uma olhada em um exemplo para ver como isso funciona. Neste exemplo de uma interface com abas, temos um elemento <code>div</code> com um conjunto de três botões:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;div role="tablist"&gt;
+  &lt;button role="tab" id="tab1" aria-controls="section1" aria-selected="true"&gt;
+    Tab 1
+  &lt;/button&gt;
+  &lt;button role="tab" id="tab2" aria-controls="section2" aria-selected="false"&gt;
+    Tab 2
+  &lt;/button&gt;
+  &lt;button role="tab" id="tab3" aria-controls="section3" aria-selected="false"&gt;
+    Tab 3
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>[role="tablist"] {
+  display: flex;
+  border-bottom: 2px solid #ccc;
+  margin-bottom: 1em;
+  gap: 4px;
+}
+
+[role="tab"] {
+  background: #f5f5f5;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background 0.2s, color 0.2s;
+}
+
+[role="tab"]:hover,
+[role="tab"]:focus {
+  background: #e8f0fe;
+  outline: none;
+}
+
+[role="tab"][aria-selected="true"] {
+  background: #fff;
+  border-color: #ccc;
+  border-bottom: 2px solid #fff;
+  color: #000;
+  font-weight: 600;
+  position: relative;
+  top: 1px; 
+}
+
+[role="tab"]:focus-visible {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}</code></pre>
+<p>O <code>div</code> usa <code>role=&quot;tablist&quot;</code> para indicar que ele serve como um elemento contêiner para um grupo de abas.</p>
+<p>Cada botão representa uma aba e possui um atributo <code>role</code> definido como <code>tab</code>. Na maioria das interfaces com abas, o primeiro painel da aba está visível por padrão, então o primeiro botão da aba tem um atributo <code>aria-selected</code> definido como <code>true</code> para indicar que sua seção associada de conteúdo está atualmente visível. O atributo <code>aria-controls</code> é usado para associar cada botão à seção de conteúdo que ele controla.</p>
+<p>Aqui estão as três seções de conteúdo que correspondem às abas:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;div role="tablist"&gt;
+  &lt;button role="tab" id="tab1" aria-controls="section1" aria-selected="true"&gt;
+    Tab 1
+  &lt;/button&gt;
+  &lt;button role="tab" id="tab2" aria-controls="section2" aria-selected="false"&gt;
+    Tab 2
+  &lt;/button&gt;
+  &lt;button role="tab" id="tab3" aria-controls="section3" aria-selected="false"&gt;
+    Tab 3
+  &lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div id="section1" role="tabpanel" aria-labelledby="tab1"&gt;
+  Section 1 content
+&lt;/div&gt;
+
+&lt;div id="section2" role="tabpanel" aria-labelledby="tab2" hidden&gt;
+  Section 2 content
+&lt;/div&gt;
+
+&lt;div id="section3" role="tabpanel" aria-labelledby="tab3" hidden&gt;
+  Section 3 content
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>[role="tablist"] {
+  display: flex;
+  border-bottom: 2px solid #ccc;
+  margin-bottom: 1em;
+  gap: 4px;
+  background: #fafafa;
+  padding: 0.25em;
+}
+
+[role="tab"] {
+  background: #f5f5f5;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background 0.2s, color 0.2s;
+}
+
+[role="tab"]:hover,
+[role="tab"]:focus {
+  background: #e8f0fe;
+  outline: none;
+}
+
+[role="tab"][aria-selected="true"] {
+  background: #fff;
+  border-color: #ccc;
+  border-bottom: 2px solid #fff;
+  color: #000;
+  font-weight: 600;
+  position: relative;
+  top: 1px;
+}
+
+[role="tab"]:focus-visible {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}
+
+[role="tabpanel"] {
+  border: 1px solid #ccc;
+  border-radius: 0 4px 4px 4px;
+  padding: 16px;
+  background-color: #fff;
+  color: #333;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+[role="tabpanel"][hidden] {
+  display: none;
+}</code></pre>
+<pre><code>const tabs = document.querySelectorAll('[role="tab"]');
+const tabList = document.querySelector('[role="tablist"]');
+
+tabs.forEach(tab =&gt; {
+  tab.addEventListener('click', () =&gt; {
+    activateTab(tab);
+  });
+
+  tab.addEventListener('keydown', (e) =&gt; {
+    const key = e.key;
+    const currentIndex = Array.from(tabs).indexOf(tab);
+    let newIndex = null;
+
+    if (key === 'ArrowRight') {
+      newIndex = (currentIndex + 1) % tabs.length;
+    } else if (key === 'ArrowLeft') {
+      newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (key === 'Home') {
+      newIndex = 0;
+    } else if (key === 'End') {
+      newIndex = tabs.length - 1;
+    }
+
+    if (newIndex !== null) {
+      tabs[newIndex].focus();
+      activateTab(tabs[newIndex]);
+    }
+  });
+});
+
+function activateTab(tab) {
+  const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+
+  tabs.forEach(t =&gt; {
+    t.setAttribute('aria-selected', 'false');
+    t.setAttribute('tabindex', '-1');
+  });
+
+  tabPanels.forEach(panel =&gt; panel.hidden = true);
+
+  tab.setAttribute('aria-selected', 'true');
+  tab.removeAttribute('tabindex');
+
+  const panelId = tab.getAttribute('aria-controls');
+  const panel = document.getElementById(panelId);
+  panel.hidden = false;
+  tab.focus();
+}</code></pre>
+<p>Cada seção de conteúdo tem um atributo <code>role</code> definido como <code>tabpanel</code> e um atributo <code>aria-labelledby</code> que aponta para a aba correspondente para dar ao painel um nome acessível. O atributo <code>hidden</code> é usado para ocultar as seções de conteúdo que não estão selecionadas no momento. O <code>id</code> de cada seção corresponde ao valor do atributo <code>aria-controls</code> no botão correspondente. O <code>id</code> <code>section1</code> corresponde ao atributo <code>aria-controls</code> no primeiro botão, <code>section2</code> corresponde ao atributo <code>aria-controls</code> no segundo botão e <code>section3</code> corresponde ao atributo <code>aria-controls</code> no terceiro botão. É assim que a associação entre as abas e suas seções de conteúdo é estabelecida.</p>
+<p>Para alternar entre as diferentes seções você precisará usar JavaScript para atualizar o atributo <code>hidden</code> na seção e o atributo <code>aria-selected</code> no botão com base em qual seção está atualmente visível. Apenas uma seção pode estar visível por vez e ela não deve ter o atributo <code>hidden</code> e <code>aria-selected</code> deve estar definido como <code>true</code> no seu botão. As seções ocultas restantes devem todas ter o atributo <code>hidden</code> e <code>aria-selected</code> deve ser definido como <code>false</code> em seus botões.</p>
+<p>Abas são um caso comum de uso para o atributo <code>aria-controls</code>, mas ele pode ser usado em outros cenários onde um elemento controla a visibilidade ou o comportamento de outro elemento. Outros exemplos incluem accordions, dropdown menus e modals.</p>
+<p>Na próxima vez que você projetar uma interface de usuário que envolva controlar a visibilidade dos elementos, considere usar o atributo <code>aria-controls</code> para estabelecer a relação entre o elemento controlador e o elemento controlado.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/005-what-is-the-aria-controls-attribute.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito do atributo <code>aria-controls</code> no contexto de abas?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para especificar qual aba está atualmente ativa.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para ocultar ou mostrar seções de conteúdo.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para associar uma aba à seção que ela controla.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para definir o papel do elemento.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Como o atributo <code>aria-controls</code> afeta as seções de conteúdo no exemplo?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Ele atualiza automaticamente o conteúdo com base na entrada do usuário.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Ele oculta ou exibe seções com base na aba selecionada.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Ele altera o estilo da aba para indicar que ela está selecionada.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Define a aparência visual da aba.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>No exemplo fornecido, como o atributo <code>aria-labelledby</code> é usado?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Para especificar qual aba controla qual seção de conteúdo.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Para identificar a seção de conteúdo que uma aba controla.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Para definir o papel das seções de aba e conteúdo.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Para alternar automaticamente entre as seções de conteúdo quando uma aba for clicada.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-aria-expanded-aria-live-and-common-aria-states/what-is-the-aria-controls-attribute" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/004-what-are-some-common-aria-states-used-on-custom-control-elem.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/005-what-is-the-aria-controls-attribute.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/005-what-is-the-aria-controls-attribute.md" data-next="../139-workshop-planets-tablist/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Você Insere e Visualiza Dados em uma Tabela?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with relational databases <span class="mut">(18 de 65)</span></div><h1>Como Você Insere e Visualiza Dados em uma Tabela?</h1><div class="lic"><p>Vamos ver alguns dos comandos fundamentais que você pode usar para inserir e visualizar dados em SQL.</p>
+<h3>Inserindo dados em uma tabela</h3>
+<p>Primeiro de tudo, para visualizar os dados, você precisa inseri-los. Então, começaremos com inserções.</p>
+<p>Os exemplos que abordaremos nesta lição serão baseados nesta tabela de registros de cães:</p>
+<pre><code>CREATE TABLE dogs(
+  id SERIAL,
+  name VARCHAR(100),
+  age INTEGER
+);</code></pre>
+<p>A tabela armazenará os nomes e as idades de vários cães.</p>
+<p>Se assumirmos que estamos trabalhando com PostgreSQL, podemos usar o tipo de dado <code>SERIAL</code> para o <code>id</code>. Como <code>id</code> foi criado usando <code>SERIAL</code>, seu valor será um <code>INTEGER</code>, começando em <code>1</code> e incrementado automaticamente quando um novo registro for inserido. Então você não precisará passar um valor para ele quando inserir um registro.</p>
+<p>Vamos começar inserindo registros na nossa tabela <code>dogs</code> com a instrução <code>INSERT INTO</code>. Existem muitas maneiras de fazer isso. O primeiro seria inserir uma única linha e especificar as colunas dos valores que serão inseridos.</p>
+<p>Você escreve <code>INSERT INTO</code>, seguido pelo nome da tabela (neste caso, <code>dogs</code>), depois as colunas entre parênteses, depois <code>VALUES</code> e seus valores correspondentes entre parênteses.</p>
+<p>Este é um exemplo, estamos inserindo um registro de cachorro com o <code>name</code> <code>&#x27;Gino&#x27;</code>, cuja <code>age</code> é <code>3</code>, lembre-se que o <code>id</code> será atribuído automaticamente:</p>
+<pre><code>INSERT INTO dogs (name, age)
+VALUES ('Gino', 3);</code></pre>
+<p>Esta é geralmente a opção mais segura porque você especifica as colunas explicitamente, então os valores serão atribuídos a essas colunas na ordem.</p>
+<p>Observe que <code>&#x27;Gino&#x27;</code> precisa estar entre aspas simples porque é do tipo <code>VARCHAR</code>.</p>
+<p>Outra alternativa é inserir o registro sem especificar as colunas, assim:</p>
+<pre><code>INSERT INTO dogs
+VALUES ('Gino', 3);</code></pre>
+<p>Esta sintaxe é SQL válida, mas propensa a erros.</p>
+<p>Como os valores são atribuídos com base na ordem das colunas, o PostgreSQL tentará inserir <code>&#x27;Gino&#x27;</code> na coluna <code>id</code>, que espera um inteiro. Isso resulta em um erro como <code>invalid input syntax for type integer</code>.</p>
+<p>Por essa razão, é mais seguro especificar explicitamente os nomes das colunas ao inserir dados.</p>
+<p>Você também pode inserir múltiplos registros no mesmo comando SQL separando-os por vírgula.</p>
+<p>Aqui, estamos inserindo dois registros de cachorro, um para <code>&#x27;Gino&#x27;</code> e outro para <code>&#x27;Nora&#x27;</code>.</p>
+<pre><code>INSERT INTO dogs (name, age)
+VALUES
+  ('Gino', 3),
+  ('Nora', 2);</code></pre>
+<h3>Visualizando dados em uma tabela</h3>
+<p>E assim como você pode inserir registros, você pode consultar informações do banco de dados. No contexto de bancos de dados, uma query é uma solicitação de dados.</p>
+<p>Em SQL, a instrução <code>SELECT</code> é usada para consultar dados de uma ou mais tabelas. Você pode personalizar a query para obter a informação exata que você precisa.</p>
+<p>Se você precisa consultar todas as informações da tabela <code>dogs</code>, basta escrever <code>SELECT</code>, seguido por um asterisco (<code>*</code>), depois <code>FROM</code> e o nome da tabela, <code>dogs</code>:</p>
+<pre><code>SELECT *
+FROM dogs;</code></pre>
+<p>Neste comando, o asterisco é um caractere curinga que representa &quot;todas as colunas.&quot;</p>
+<p>Você obterá todos os dados de todos os registros na tabela:</p>
+<pre><code> id | name | age 
+----+------+-----
+  1 | Gino |   3
+  2 | Nora |   2</code></pre>
+<p>Para consultar colunas específicas, você pode escrever os nomes dessas colunas no comando, logo após <code>SELECT</code>, separados por vírgula. Neste exemplo, consultamos as colunas <code>name</code> e <code>age</code> da tabela <code>dogs</code>:</p>
+<pre><code>SELECT name, age
+FROM dogs;</code></pre>
+<p>O resultado incluirá apenas as colunas <code>name</code> e <code>age</code>:</p>
+<pre><code> name | age 
+------+-----
+ Gino |   3
+ Nora |   2</code></pre>
+<p>Às vezes, você pode precisar consultar dados com base em uma condição específica. Por exemplo, para obter todos os cachorros que têm menos de 3 anos você pode usar a palavra-chave <code>WHERE</code> e o operador de comparação menor que (<code>&lt;</code>):</p>
+<pre><code>SELECT *
+FROM dogs
+WHERE age &lt; 3;</code></pre>
+<p>O resultado incluirá apenas cães cuja idade seja menor que 3:</p>
+<pre><code> id | name | age 
+----+------+-----
+  2 | Nora |   2</code></pre>
+<p>Se você está apenas tentando encontrar a <code>age</code> de <code>&#x27;Gino&#x27;</code>, você pode usar o operador de comparação de igualdade (<code>=</code>):</p>
+<pre><code>SELECT age
+FROM dogs
+WHERE name = 'Gino';</code></pre>
+<p>E aqui está o resultado:</p>
+<pre><code> age 
+-----
+  3</code></pre>
+<p>Estas são formas comuns e simples de inserir e visualizar dados em SQL, mas existem muitas opções diferentes que você pode escolher e algumas delas são mais avançadas. Você aprenderá sobre elas nas próximas lições.</p>
+<h3>Perguntas</h3>
+<p>O que o asterisco (<code>*</code>) representa na instrução SQL <code>SELECT * FROM products;</code>?</p>
+<p>Ele seleciona a última coluna da tabela <code>products</code>.</p>
+<p>Indica que há um erro na consulta SQL.</p>
+<p>Ele seleciona todas as colunas da tabela <code>products</code>.</p>
+<p>Ele seleciona todas as linhas onde uma coluna contém o caractere asterisco.</p>
+<p>Qual comando SQL é usado para adicionar um novo registro à tabela chamada <code>products</code>?</p>
+<p><code>SELECT name, price FROM products;</code></p>
+<p><code>INSERT INTO products (name, price) VALUES (&#x27;New Product&#x27;, 4.5);</code></p>
+<p><code>UPDATE products SET name = &#x27;New Product&#x27; WHERE price = 4.5;</code></p>
+<p><code>CREATE TABLE products (name VARCHAR(100), price DECIMAL);</code></p>
+<p>Dada a seguinte query:</p>
+<pre><code>SELECT price FROM products WHERE category = 'Laptops';</code></pre>
+<p>Qual é o principal propósito da cláusula <code>WHERE category = &#x27;Laptops&#x27;</code>?</p>
+<p>Para especificar que apenas a coluna de preço deve ser exibida.</p>
+<p>Para ordenar a lista resultante de produtos com base em sua categoria.</p>
+<p>Para filtrar as linhas, retornando apenas os produtos cuja categoria é <code>&#x27;Laptops&#x27;</code>.</p>
+<p>Para atualizar a categoria de todos os produtos para <code>&#x27;Laptops&#x27;</code>.</p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-relational-databases/how-do-you-insert-and-view-data-in-a-table" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../06-lecture-working-with-relational-databases/004-what-are-the-basic-data-types-in-sql.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/06-lecture-working-with-relational-databases/005-how-do-you-insert-and-view-data-in-a-table.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/06-lecture-working-with-relational-databases/005-how-do-you-insert-and-view-data-in-a-table.md" data-next="../06-lecture-working-with-relational-databases/006-what-are-primary-and-foreign-keys-in-sql-and-how-do-they-wor.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

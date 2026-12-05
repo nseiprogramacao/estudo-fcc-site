@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introdução à revisão do Express</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: introduction to express <span class="mut">(57 de 112)</span></div><h1>Introdução à revisão do Express</h1><div class="lic"><p>Contorno</p>
+<h2>Introdução à revisão do Express</h2>
+<h3>O que é Express.js?</h3>
+<ul>
+<li><strong>Express</strong>: Um framework web minimalista e flexível construído sobre Node.js que facilita criar servidores web e APIs.</li>
+<li><strong>Instalar Express</strong>: <code>npm install express</code></li>
+<li><strong>O que você pode construir com Express</strong>: apps web, APIs RESTful, backends para SPA, serviços com muito middleware e qualquer coisa server-side com HTTP.</li>
+<li><strong>Middleware</strong>: Código que roda entre receber uma requisição e enviar uma resposta. Usado para tratamento de erros, validação de entrada, modificar dados da requisição ou resposta e mais. Várias funções middleware podem ser encadeadas.</li>
+<li><strong>Plugins</strong>: Módulos npm externos que estendem o Express, geralmente implementados como middleware.</li>
+</ul>
+<h3>Criando um app básico com Express</h3>
+<pre><code>const express = require("express");
+const app = express();
+const port = 3000;
+
+app.get("/", (req, res) =&gt; {
+  res.send("Hello World!");
+});
+
+app.listen(port, () =&gt; {
+  console.log(`Example app listening on port ${port}`);
+});</code></pre>
+<ul>
+<li><code>require(&quot;express&quot;)</code> — carrega a biblioteca Express.</li>
+<li><code>express()</code> — função fábrica que cria e retorna uma nova instância de aplicação Express.</li>
+<li><code>app</code> — o objeto principal do servidor com acesso a métodos como <code>.get()</code>, <code>.post()</code> e <code>.listen()</code>.</li>
+<li><code>port</code> — o endpoint de rede onde o app escuta. A porta <code>3000</code> é comum para desenvolvimento local.</li>
+<li><code>app.listen(port, callback)</code> — inicia o servidor e começa a escutar requisições HTTP.</li>
+</ul>
+<h3>Roteamento no Express</h3>
+<ul>
+<li><strong>Rota</strong>: Uma regra que diz ao app como responder quando um cliente requisita uma URL específica com um método HTTP específico.</li>
+<li><strong>Métodos de rota</strong>: <code>app.get()</code>, <code>app.post()</code>, <code>app.put()</code>, <code>app.delete()</code> — cada um trata requisições com o método HTTP correspondente.</li>
+<li><strong>Caminho de rota estático</strong>: Uma URL fixa como <code>/home</code> ou <code>/menu/drinks</code>.</li>
+<li><strong>Caminho de rota dinâmico (parâmetro de rota)</strong>: Um marcador de posição na URL que captura um valor, prefixado com <code>:</code>, por exemplo <code>/post/:postId</code>.</li>
+<li><strong><code>req.params</code></strong>: Um objeto contendo os valores dinâmicos capturados da URL. Por exemplo, uma requisição para <code>/post/42</code> retorna <code>req.params.postId === &quot;42&quot;</code>.</li>
+</ul>
+<h4>Manipuladores de rota</h4>
+<ul>
+<li>Um <strong>manipulador de rota</strong> é a função de callback <code>(req, res) =&gt; { ... }</code> que roda quando uma requisição corresponde a uma rota.</li>
+<li><code>req</code> — contém informações sobre a requisição recebida (params, query strings, cabeçalhos, corpo).</li>
+<li><code>res</code> — usado para enviar uma resposta de volta ao cliente.</li>
+</ul>
+<h3>Métodos de resposta</h3>
+<table><thead><tr><th>Método</th><th>O que faz</th></tr></thead><tbody><tr><td><code>res.send()</code></td><td>Envia uma resposta — texto simples, HTML, JSON ou dados binários.</td></tr><tr><td><code>res.json()</code></td><td>Envia uma resposta JSON; converte automaticamente um objeto JavaScript.</td></tr><tr><td><code>res.status(code)</code></td><td>Define o código de status HTTP; geralmente encadeado com <code>res.send()</code> ou <code>res.json()</code>.</td></tr><tr><td><code>res.redirect(url)</code></td><td>Redireciona o cliente para uma URL diferente.</td></tr><tr><td><code>res.render(view, data)</code></td><td>Renderiza uma view de template engine e envia o HTML resultante.</td></tr></tbody></table>
+<h3>Manipuladores de rota encadeáveis com <code>app.route()</code></h3>
+<ul>
+<li><code>app.route(path)</code> agrupa múltiplos manipuladores de métodos HTTP para o mesmo caminho para evitar repetições.</li>
+</ul>
+<pre><code>app
+  .route("/user")
+  .get((req, res) =&gt; { res.send("Fetching user data"); })
+  .post((req, res) =&gt; { res.send("Creating a user"); })
+  .put((req, res) =&gt; { res.send("Updating the user"); })
+  .delete((req, res) =&gt; { res.send("Deleting the user"); });</code></pre>
+<h3>Roteamento modular com <code>express.Router()</code></h3>
+<ul>
+<li><code>express.Router()</code> cria um objeto roteador — como um mini app Express — onde você pode definir rotas e depois montar no app principal.</li>
+<li>Monte um roteador com <code>app.use(path, router)</code>. As rotas dentro do roteador são relativas ao caminho de montagem.</li>
+<li><strong>Benefícios</strong>: separa responsabilidades, mantém o arquivo principal limpo e torna as rotas reutilizáveis e mais fáceis de escalar.</li>
+</ul>
+<pre><code>// userRoutes.js
+const express = require("express");
+const router = express.Router();
+router.get("/", (req, res) =&gt; { res.send("List of users"); });
+router.get("/:id", (req, res) =&gt; { res.send(`User ${req.params.id}`); });
+module.exports = router;
+
+// app.js
+app.use("/users", userRoutes); // mounts the router at /users</code></pre>
+<h3>Servindo arquivos estáticos</h3>
+<ul>
+<li><strong>Arquivos estáticos</strong>: Assets como imagens, CSS e JavaScript do lado cliente que são servidos diretamente sem processamento no servidor.</li>
+<li><code>express.static(directory)</code> — middleware embutido que serve arquivos de uma pasta especificada.</li>
+<li>Se um arquivo solicitado não for encontrado, o Express responde automaticamente com 404.</li>
+<li>Não são necessárias definições de rota para arquivos estáticos individuais.</li>
+</ul>
+<pre><code>app.use(express.static(path.join(__dirname, "public")));</code></pre>
+<ul>
+<li>Você pode servir de múltiplos diretórios chamando <code>app.use()</code> várias vezes, opcionalmente com um caminho de montagem:</li>
+</ul>
+<pre><code>app.use(express.static(path.join(__dirname, "public")));
+app.use("/images", express.static(path.join(__dirname, "images")));</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos da introdução ao Express.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-introduction-to-express/review-introduction-to-express" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../23-workshop-build-a-random-joke-app/001-build-a-random-joke-app.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/24-review-introduction-to-express/001-review-introduction-to-express.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/24-review-introduction-to-express/001-review-introduction-to-express.md" data-next="../25-quiz-introduction-to-express/001-quiz-introduction-to-express.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

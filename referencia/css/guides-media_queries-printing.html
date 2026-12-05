@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printing</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; CSS</div><h1>Printing</h1><div class="lic"><p>Pode haver momentos em que seu site ou aplicação queira melhorar a experiência do usuário quando imprime um conteúdo. Existem diversos cenários possíveis:</p>
+<ul>
+<li>Você deseja ajustar o layout para tirar vantagem do tamanho e forma do papel.</li>
+<li>Você deseja usar diferentes estilos para melhorar a aparência do seu conteúdo no papel.</li>
+<li>Você deseja aumentar a resolução das imagens para um melhor resultado.</li>
+<li>Você quer ajustar a experiência do usuário de impressão, como apresentar uma versão especialmente formatada de seu conteúdo antes da impressão começar.</li>
+</ul>
+<p>Podem haver outros casos onde você precisa gerenciar o processo de impressão, mas estes são alguns dos cenários mais comuns. Este artigo ensina dicas e técnicas para te ajudar a imprimir conteudo web de uma melhor forma.</p>
+<h3>Usando uma folha de estilos para impressão</h3>
+<p>Adicione o seguinte código dentro da tag <code>&lt;head&gt;</code>.</p>
+<pre><code>&lt;link href="/path/to/print.css" media="print" rel="stylesheet" /&gt;</code></pre>
+<h3>Usando media queries para melhorar o layout</h3>
+<h3>Detectando requisições de impressão</h3>
+<p>Alguns navegadores (incluindo o Firefox 6 e versões mais antigas do Internet Explorer) enviam eventos <code>beforeprint</code> e <code>afterprint</code> para permitir que o conteúdo determine quando a impressão deve ocorrer. Você pode usar isto para ajustar a interface presente durante a impressão (como a exibição ou ocultação de elementos de interface do usuário durante o processo de impressão).</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Você também pode usar <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/beforeprint_event" target="_blank" rel="noopener"><code>window.onbeforeprint</code></a> e <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/afterprint_event" target="_blank" rel="noopener"><code>window.onafterprint</code></a> para atribuir manipuladores para esses eventos, mas usando <code>EventTarget.addEventListener()</code> é preferível.</blockquote>
+<h3>Exemplos</h3>
+<p>Aqui estão alguns exemplos comuns.</p>
+<h5>Abrir e fechar automaticamente uma janela popup quando finalizado</h5>
+<p>If you want to be able to automatically close a <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/open" target="_blank" rel="noopener">popup window</a> (for example, the printer-friendly version of a document) after the user prints its contents, you can use code like this:</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /&gt;
+    &lt;title&gt;JavaScript Window Close Example&lt;/title&gt;
+    &lt;script type="text/javascript"&gt;
+      function popuponclick() {
+        my_window = window.open(
+          "",
+          "mywindow",
+          "status=1,width=350,height=150",
+        );
+        my_window.document.write("&lt;html&gt;&lt;head&gt;&lt;title&gt;Print Me&lt;/title&gt;&lt;/head&gt;");
+        my_window.document.write('&lt;body onafterprint="self.close()"&gt;');
+        my_window.document.write(
+          "&lt;p&gt;When you print this window, it will close afterward.&lt;/p&gt;",
+        );
+        my_window.document.write("&lt;/body&gt;&lt;/html&gt;");
+      }
+    &lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;p&gt;
+      To try out the &lt;code&gt;afterprint&lt;/code&gt; event, click the link below to open
+      the window to print. You can also try changing the code to use
+      &lt;code&gt;beforeprint&lt;/code&gt; to see the difference.
+    &lt;/p&gt;
+    &lt;p&gt;&lt;a href="javascript: popuponclick()"&gt;Open Popup Window&lt;/a&gt;&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><a href="https://mdn.dev/archives/media/samples/domref/printevents.html" target="_blank" rel="noopener">Ver Exemplo</a></p>
+<h4>Imprimir uma página externa sem abri-la</h4>
+<p>If you want to be able to print an external page without opening it, you can utilize a hidden <code>&lt;iframe&gt;</code> (see: <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/HTMLIFrameElement" target="_blank" rel="noopener">HTMLIFrameElement</a>), automatically removing it after the user prints its contents. The following is a possible example which will print a file named <code>externalPage.html</code>:</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /&gt;
+    &lt;title&gt;MDN Example&lt;/title&gt;
+    &lt;script type="text/javascript"&gt;
+      function closePrint() {
+        document.body.removeChild(this.__container__);
+      }
+
+      function setPrint() {
+        this.contentWindow.__container__ = this;
+        this.contentWindow.onbeforeunload = closePrint;
+        this.contentWindow.onafterprint = closePrint;
+        this.contentWindow.focus(); // Required for IE
+        this.contentWindow.print();
+      }
+
+      function printPage(sURL) {
+        var oHiddFrame = document.createElement("iframe");
+        oHiddFrame.onload = setPrint;
+        oHiddFrame.style.position = "fixed";
+        oHiddFrame.style.right = "0";
+        oHiddFrame.style.bottom = "0";
+        oHiddFrame.style.width = "0";
+        oHiddFrame.style.height = "0";
+        oHiddFrame.style.border = "0";
+        oHiddFrame.src = sURL;
+        document.body.appendChild(oHiddFrame);
+      }
+    &lt;/script&gt;
+  &lt;/head&gt;
+
+  &lt;body&gt;
+    &lt;p&gt;
+      &lt;span
+        onclick="printPage('externalPage.html');"
+        style="cursor:pointer;text-decoration:underline;color:#0000ff;"
+        &gt;Print external page!&lt;/span
+      &gt;
+    &lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Older versions of Internet Explorer cannot print the contents of a hidden <code>&lt;iframe&gt;</code>.</blockquote>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/print" target="_blank" rel="noopener"><code>window.print</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/beforeprint_event" target="_blank" rel="noopener"><code>window.onbeforeprint</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/afterprint_event" target="_blank" rel="noopener"><code>window.onafterprint</code></a></li>
+<li><a href="../css/guides-media_queries-using.html">Media queries</a></li>
+<li><code>@media</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

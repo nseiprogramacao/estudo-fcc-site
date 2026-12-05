@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape de classes de caracteres unicode: \\p{...}, \\P{...}</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Escape de classes de caracteres unicode: \\p{...}, \\P{...}</h1><div class="lic"><p>Um <strong>escape de classe de caracteres unicode</strong> é um tipo de <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape" target="_blank" rel="noopener">escape de classe de caracteres</a> que corresponde a um conjunto de caracteres especificado por uma propriedade Unicode. Este escape é suportado apenas no <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode" target="_blank" rel="noopener">modo compatível com Unicode</a>. Quando o marcador <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicodeSets" target="_blank" rel="noopener"><code>v</code></a> está habilitado, também pode ser usado para corresponder com textos de tamanho finito.</p>
+<pre><code>const sentence = "A ticket to 大阪 costs ¥2000 👌.";
+
+const regexpEmojiPresentation = /\p{Emoji_Presentation}/gu;
+console.log(sentence.match(regexpEmojiPresentation));
+// Expected output: Array ["👌"]
+
+const regexpNonLatin = /\P{Script_Extensions=Latin}+/gu;
+console.log(sentence.match(regexpNonLatin));
+// Expected output: Array [" ", " ", " 大阪 ", " ¥2000 👌."]
+
+const regexpCurrencyOrPunctuation = /\p{Sc}|\p{P}/gu;
+console.log(sentence.match(regexpCurrencyOrPunctuation));
+// Expected output: Array ["¥", "."]</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>\p{propriedadeSolitaria}
+\P{propriedadeSolitaria}
+
+\p{propriedade=valor}
+\P{propriedade=valor}</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>propriedadeSolitaria</code> — Nome ou valor de uma propriedade Unicode solitária, seguindo a mesma sintaxe como <code>valor</code>. Ela especifica o valor para a propriedade <code>General_Category</code> (Categoria Geral), ou um <a href="https://tc39.es/ecma262/multipage/text-processing.html#table-binary-unicode-properties" target="_blank" rel="noopener">nome binário de propriedade (en-US)</a>. No modo <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicodeSets" target="_blank" rel="noopener"><code>v</code></a>, também pode ser uma <a href="https://tc39.es/ecma262/multipage/text-processing.html#table-binary-unicode-properties-of-strings" target="_blank" rel="noopener">propriedade Unicode binária de textos (en-US)</a>.</li>
+</ul>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>A sintaxe <a href="https://unicode-org.github.io/icu/userguide/strings/unicodeset.html#property-values" target="_blank" rel="noopener">ICU (en-US)</a> permite omitir o nome da propriedade <code>Script</code> também, mas o JavaScript não suporta isso, porque na maioria dos casos a propriedade <code>Script_Extensions</code> é mais útil que a <code>Script</code>.</blockquote>
+<ul>
+<li><code>propriedade</code> — O nome de uma propriedade Unicode. Deve ser composto de letras ASCII (<code>A–Z</code>, <code>a–z</code>) e underscores (<code>_</code>), e deve ser um dos <a href="https://tc39.es/ecma262/multipage/text-processing.html#table-nonbinary-unicode-properties" target="_blank" rel="noopener">nome de propriedades não binárias (en-US)</a>.</li>
+<li><code>valor</code> — O valor de uma propriedade Unicode. Deve ser composto de letras (<code>A–Z</code>, <code>a–z</code>), underscores (<code>_</code>), e dígitos (<code>0–9</code>), e deve ser um dos valores suportados listados em <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyValueAliases.txt" target="_blank" rel="noopener"><code>PropertyValueAliases.txt (en-US)</code></a>.</li>
+</ul>
+<h3>Descrição</h3>
+<p><code>\p</code> e <code>\P</code> são suportados apenas no <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode" target="_blank" rel="noopener">modo compatível com Unicode</a>. No modo compatível com Unicode, eles são <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Character_escape" target="_blank" rel="noopener">escapes de caracteres</a> para o caractere <code>p</code> ou <code>P</code>.</p>
+<p>Todo caracter Unicode possui um conjunto de propriedades que o descreve. Por exemplo, o caracter <a href="https://util.unicode.org/UnicodeJsps/character.jsp?a=0061" target="_blank" rel="noopener"><code>a (en-US)</code></a> possui a propriedade <code>General_Category</code> com o valor <code>Lowercase_Letter</code>, e a propriedade <code>Script</code> com o valor <code>Latn</code>. As sequências de escape <code>\p</code> e <code>\P</code> permitem encontrar caracteres com base em suas propriedades. Por exemplo, <code>a</code> pode corresponder a <code>\p{Lowercase_Letter}</code> (o nome da propriedade <code>General_Category</code> é opcional) assim como <code>\p{Script=Latn}</code>. <code>\P</code> cria uma _classe complementar_ que consiste de pontos de código sem a propriedade especificada.</p>
+<p>Para compor múltiplas propriedades, use a sintaxe de <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Character_class#v-mode_character_class" target="_blank" rel="noopener">intersecção de conjunto de caracteres</a> habilitada com o marcador <code>v</code>, ou veja <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion#pattern_subtraction_and_intersection" target="_blank" rel="noopener">padrão de subtração e intersecção</a>.</p>
+<p>No modo <code>v</code>, <code>\p</code> pode corresponder a uma sequências de pontos de código, definida no Unicode como &quot;propriedades de textos&quot;. Isto é mais útil para emojis, que são frequentemente compostos por múltiplos pontos de código. Contudo, <code>\P</code> pode apenas complementar as propriedades do caracter.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Existem planos de portar a funcionalidade de propriedades de texto para o modo <code>u</code> também.</blockquote>
+<h3>Exemplos</h3>
+<h4>Categorias gerais</h4>
+<p>Categorias gerais são utilizada para classificar caracteres Unicode e subcategorias estão disponíveis para definir uma categorização mais precisa. É possível utilizar ambas as formas, curta ou longa, no escape de uma propriedade Unicode.</p>
+<p>Elas podem ser utilizadas para corresponder a letras, números, símbolos, pontuações, espaços, etc. Para uma lista mais extensa de categorias gerais, por favor consulte <a href="https://unicode.org/reports/tr18/#General_Category_Property" target="_blank" rel="noopener">a especificação Unicode (en-US)</a>.</p>
+<pre><code>// encontrando todas as letras de um texto
+const estoria =
+  "É o Gato Listrado: agora eu deve ter alguém com quem conversar.";
+
+// Forma mais explícita
+estoria.match(/\p{General_Category=Letter}/gu);
+
+// Não é obrigatório usar o nome da propriedade para categorias gerais
+estoria.match(/\p{Letter}/gu);
+
+// Isso é equivalente (forma curta):
+estoria.match(/\p{L}/gu);
+
+// Isso também é equivalente (conjunção de todas as subcategorias usando a forma curta)
+estoria.match(/\p{Lu}|\p{Ll}|\p{Lt}|\p{Lm}|\p{Lo}/gu);</code></pre>
+<h4>Escritas e extensões de escritas</h4>
+<p>Algumas linguagens utilizam escritas diferentes para escrever seus sistemas. Por exemplo, inglês e espanhol são escritos utilizando latim enquanto árabe e russo são escritos utilizando outras escritas (respectivamente árabe e cirílico). As propriedades Unicode <code>Script</code> e <code>Script_Extensions</code> permitem que expressões regulares correspondam com caracteres de acordo com a escrita com a qual elas são amplamente utilizadas (<code>Script</code>) ou de acordo com o conjunto de escritas as quais elas pertencem (<code>Script_Extensions</code>).</p>
+<p>Por exemplo, <code>A</code> pertence a escrita <code>Latin</code> (latim) e <code>ε</code> a escrita <code>Greek</code> (Grega).</p>
+<pre><code>const caracteresMisturados = "aεЛ";
+
+// Utilizando o canonico nome "longo" da escrita
+caracteresMisturados.match(/\p{Script=Latin}/u); // a
+
+// Utilizando a forma curta (código ISO 15924) para a escrita
+caracteresMisturados.match(/\p{Script=Grek}/u); // ε
+
+// Utilizando o nome curto sc para a propriedade Script
+caracteresMisturados.match(/\p{sc=Cyrillic}/u); // Л</code></pre>
+<p>Para mais detalhes, consulte <a href="https://unicode.org/reports/tr24/#Script" target="_blank" rel="noopener">a especificação Unicode (en-US)</a>, a <a href="https://tc39.es/ecma262/multipage/text-processing.html#table-unicode-script-values" target="_blank" rel="noopener">especificação ECMAScript da tabela de escritas (en-US)</a>, e a <a href="https://unicode.org/iso15924/iso15924-codes.html" target="_blank" rel="noopener">lista de códigos de escritas ISO 15924 (en-US)</a>.</p>
+<p>Se o caracter é utilizado em um conjunto limitado de escritas, a propriedade <code>Script</code> vai apenas combinar para a escrita &quot;predominantemente&quot; utilizada. Se nós queremos que os caracteres correspondam com base na escrita &quot;não predominante&quot;, nós podemos utilizar a propriedade <code>Script_Extensions</code> (<code>Scx</code> para a forma curta).</p>
+<pre><code>// ٢ é o dígito 2 na notação Árabe-Índico
+// enquanto ela é predominantemente escrita com a escrita Árabe
+// ela ainda pode ser escrita na escrita Thaana
+
+"٢".match(/\p{Script=Thaana}/u);
+// null já que Thaana não é a escrita predominante
+
+"٢".match(/\p{Script_Extensions=Thaana}/u);
+// ["٢", index: 0, input: "٢", groups: undefined]</code></pre>
+<h4>Escape de propriedades Unicode vs. Classes de caracteres</h4>
+<p>Com expressões regulares no JavaScript, também é possível usar <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes" target="_blank" rel="noopener">classes de caracteres</a> e especialmente <code>\w</code> ou <code>\d</code> que correspondem a letras ou dígitos. Contudo, essas formas apenas correspondem a caracteres da escrita _Latin_ (em outras palavras, de <code>a</code> à <code>z</code> e de <code>A</code> à <code>Z</code> para <code>\w</code> e de <code>0</code> à <code>9</code> para <code>\d</code>). Conforme mostrado <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes#looking_for_a_word_from_unicode_characters" target="_blank" rel="noopener">neste exemplo</a>, o trabalho com textos que não seguem a escrita Latim pode ser um pouco desajeitado.</p>
+<p>Categorias de escape de propriedades Unicode abrangem muito mais caracteres e <code>\p{Letter}</code> ou <code>\p{Number}</code> vai funcionar para qualquer escrita.</p>
+<pre><code>// Tentando usar faixas de valores para evitar as limitações do \w:
+
+const textoQueNaoELatim = "Приключения Алисы в Стране чудес";
+const regexpPalavraBMP = /([\u0000-\u0019\u0021-\uFFFF])+/gu;
+// BMP vai de U+0000 à U+FFFF mas o espaço é U+0020
+
+console.table(textoQueNaoELatim.match(regexpPalavraBMP));
+
+// Usando escapes de propriedades Unicode ao invés disso
+const regexpUPE = /\p{L}+/gu;
+console.table(textoQueNaoELatim.match(regexpUPE));</code></pre>
+<h4>Correspondendo à preços</h4>
+<p>O exemplo a seguir corresponde a preços em um texto:</p>
+<pre><code>function pegarPrecos(str) {
+  // Sc significa "currency symbol" (Símbolo de moeda)
+  return [...str.matchAll(/\p{Sc}\s*[\d.,]+/gu)].map((match) =&gt; match[0]);
+}
+
+const str = `Rolinhos California $6.99
+Rolinhos crocantes $8.49
+Tempura de camarão $10.99`;
+console.log(pegarPrecos(str)); // ["$6.99", "$8.49", "$10.99"]
+
+const str2 = `Loja nos EUA $19.99
+Loja na Europa €18.99
+Loja no Japão ¥2000`;
+console.log(pegarPrecos(str2)); // ["$19.99", "€18.99", "¥2000"]</code></pre>
+<h4>Correspondendo à textos</h4>
+<p>Com o marcador <code>v</code>, <code>\p{…}</code> pode corresponder a textos que são potencialmente mais longos do que um caracter utilizando as propriedades de textos:</p>
+<pre><code>const marcador = "🇺🇳";
+console.log(marcador.length); // 2
+console.log(/\p{RGI_Emoji_Flag_Sequence}/v.exec(marcador)); // [ '🇺🇳' ]</code></pre>
+<p>Contudo, você não pode usar <code>\P</code> para corresponder a &quot;um texto que não tem uma propriedade&quot;, porque não é claro quantos caracteres devem ser usados.</p>
+<pre><code>/\P{RGI_Emoji_Flag_Sequence}/v; // SyntaxError: Invalid regular expression: Invalid property name</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li>Guia <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes" target="_blank" rel="noopener">Classes de caracteres</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions" target="_blank" rel="noopener">Expressões regulares</a></li>
+<li>[Classe de caracter: <code>[...]</code>, <code>[^...]</code>](/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Character_class)</li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape" target="_blank" rel="noopener">Espace de classe de caracter: <code>\d</code>, <code>\D</code>, <code>\w</code>, <code>\W</code>, <code>\s</code>, <code>\S</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Character_escape" target="_blank" rel="noopener">Escape de caracter: <code>\n</code>, <code>\u{...}</code></a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Regular_expressions/Disjunction" target="_blank" rel="noopener">Disjunção: <code>|</code></a></li>
+<li><a href="https://en.wikipedia.org/wiki/Unicode_character_property" target="_blank" rel="noopener">Propriedade de caracter Unicode (en-US)</a> na Wikipédia</li>
+<li><a href="https://2ality.com/2017/07/regexp-unicode-property-escapes.html" target="_blank" rel="noopener">ES2018: Escapes de propriedades de RegExp Unicode (en-US)</a> por Dr. Axel Rauschmayer (2017)</li>
+<li><a href="https://unicode.org/reports/tr18/#Categories" target="_blank" rel="noopener">Propriedades § de expressões regulares Unicode (en-US)</a></li>
+<li><a href="https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp" target="_blank" rel="noopener">Utilidades do Unicode: UnicodeSet (en-US)</a></li>
+<li><a href="https://v8.dev/features/regexp-v-flag" target="_blank" rel="noopener">RegExp marcador v com conjunto de notações e propriedades de texto (en-US)</a> no v8.dev (2022)</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

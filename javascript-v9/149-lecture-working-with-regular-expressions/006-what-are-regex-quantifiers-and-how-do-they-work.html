@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são Quantificadores Regex e Como Eles Funcionam?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with regular expressions <span class="mut">(696 de 1406)</span></div><h1>O que são Quantificadores Regex e Como Eles Funcionam?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que são Quantificadores Regex e Como Eles Funcionam?</h2>
+<p>Vamos aprender sobre quantificadores em expressões regulares.</p>
+<p>Considere um cenário onde você deseja corresponder a um código de identificação de quatro dígitos. Você sabe que pode usar a classe de caracteres <code>\d</code>, então você pode escrever isso quatro vezes. E para evitar quaisquer caracteres extras, você deve incluir tanto os âncoras de início quanto de fim:</p>
+<pre><code>const regex = /^\d\d\d\d$/;</code></pre>
+<p>E isso funciona: vai corresponder a quatro caracteres numéricos. Mas em vez de ter que escrever a mesma classe várias vezes, você pode usar um quantificador.</p>
+<h3>Quantificadores exatos</h3>
+<p>Quantificadores são definidos por chaves contendo um ou dois números. Vamos usar um quantificador no nosso padrão:</p>
+<pre><code>const regex = /^\d{4}$/;</code></pre>
+<p>Note como nosso quantificador contém apenas o número <code>4</code>. Esta sintaxe significa &quot;combinar o caractere anterior exatamente quatro vezes&quot;. Vamos ver como isso se comporta:</p>
+<pre><code>const regex = /^\d{4}$/;
+console.log(regex.test("123")); // false
+console.log(regex.test("1234")); // true
+console.log(regex.test("12345")); // false
+console.log(regex.test("123456")); // false
+console.log(regex.test("1234567")); // false</code></pre>
+<p>O padrão corresponde apenas à string com exatamente quatro dígitos, porque usamos os âncoras e nosso quantificador permite apenas exatamente quatro dígitos. Mas talvez o código de identificação precise ter no mínimo quatro dígitos.</p>
+<h3>Quantificadores mínimo e máximo</h3>
+<p>Para permitir quatro ou mais dígitos, adicione uma vírgula após o número no seu quantificador:</p>
+<pre><code>const regex = /^\d{4,}$/;</code></pre>
+<p>Agora, nossa sintaxe permite que o padrão corresponda a quatro ou mais dígitos. Vamos testar:</p>
+<pre><code>const regex = /^\d{4,}$/;
+console.log(regex.test("123")); // false
+console.log(regex.test("1234")); // true
+console.log(regex.test("12345")); // true
+console.log(regex.test("123456")); // true
+console.log(regex.test("1234567")); // true</code></pre>
+<p>Um identificador de sete dígitos é bastante longo. Esses identificadores devem ter no máximo 6 dígitos e no mínimo 4 dígitos. Para conseguir isso, você pode adicionar um segundo número ao seu quantificador após a vírgula:</p>
+<pre><code>const regex = /^\d{4,6}$/;</code></pre>
+<p>E agora nosso padrão não corresponde mais ao identificador de sete dígitos, porque ele é maior do que nosso máximo de seis dígitos.</p>
+<pre><code>const regex = /^\d{4,6}$/;
+console.log(regex.test("123")); // false
+console.log(regex.test("1234")); // true
+console.log(regex.test("12345")); // true
+console.log(regex.test("123456")); // true
+console.log(regex.test("1234567")); // false</code></pre>
+<p>Note que você não pode usar essa sintaxe para definir apenas um máximo: sempre deve definir um mínimo. Mas se definir o mínimo como <code>1</code>, pode efetivamente alcançar o mesmo resultado.</p>
+<h3>Quantificadores abreviados</h3>
+<h4>O quantificador de ponto de interrogação (<code>?</code>)</h4>
+<p>Recebemos requisitos atualizados dos nossos usuários. Identificadores agora podem opcionalmente começar com uma letra. Já sabemos a classe de caracteres para isso, então vamos adicioná-la à nossa expressão regular:</p>
+<pre><code>const regex = /^[a-zA-Z]\d{4,6}$/;</code></pre>
+<p>Mas agora exigimos a presença de uma letra. Como podemos tornar isso opcional?</p>
+<p>Você pode usar a sintaxe do quantificador com <code>0</code> como mínimo e <code>1</code> como máximo:</p>
+<pre><code>const regex = /^[a-zA-Z]{0,1}\d{4,6}$/;</code></pre>
+<p>Mas na verdade existe um quantificador especial abreviado para um único caractere opcional, o ponto de interrogação (<code>?</code>). Vamos substituir nosso quantificador pelo ponto de interrogação:</p>
+<pre><code>const regex = /^[a-zA-Z]?\d{4,6}$/;</code></pre>
+<p>Devemos validar o resultado:</p>
+<pre><code>const regex = /^[a-zA-Z]?\d{4,6}$/;
+console.log(regex.test("123")); // false
+console.log(regex.test("a1234")); // true
+console.log(regex.test("12345")); // true
+console.log(regex.test("az12345")); // false
+console.log(regex.test("X123456")); // true
+console.log(regex.test("1234567")); // false</code></pre>
+<p>Nosso padrão agora permite uma única letra opcional, seguida por quatro a seis dígitos.</p>
+<h4>O quantificador asterisco (<code>*</code>)</h4>
+<p>Infelizmente, acabamos de perceber que lemos os requisitos errado. Precisamos permitir qualquer número de letras antes dos números. Podemos usar nosso quantificador com um mínimo de <code>0</code> e sem máximo definido:</p>
+<pre><code>const regex = /^[a-zA-Z]{0,}\d{4,6}$/;</code></pre>
+<p>Mas nosso padrão está ficando longo novamente. Felizmente, existe outro atalho para &quot;corresponder o caractere anterior zero ou mais vezes&quot;, o símbolo asterisco (<code>*</code>). Vamos substituir nosso quantificador por ele no padrão e testar:</p>
+<pre><code>const regex = /^[a-zA-Z]*\d{4,6}$/;
+console.log(regex.test("123")); // false
+console.log(regex.test("a1234")); // true
+console.log(regex.test("12345")); // true
+console.log(regex.test("az12345")); // true
+console.log(regex.test("X123456")); // true
+console.log(regex.test("1234567")); // false</code></pre>
+<h4>O quantificador mais (<code>+</code>)</h4>
+<p>Agora correspondemos com sucesso a qualquer identificador com zero ou mais letras seguidas de quatro a seis números. Mas isso está travando nosso sistema: na verdade precisamos exigir pelo menos uma letra.</p>
+<p>Novamente, poderíamos usar um quantificador com mínimo um e sem máximo definido, ou poderíamos usar outra sintaxe especial, o símbolo mais (<code>+</code>):</p>
+<pre><code>const regex = /^[a-zA-Z]+\d{4,6}$/;
+console.log(regex.test("123")); // false
+console.log(regex.test("a1234")); // true
+console.log(regex.test("12345")); // false
+console.log(regex.test("az12345")); // true
+console.log(regex.test("X123456")); // true
+console.log(regex.test("1234567")); // false</code></pre>
+<p>Agora os identificadores que não começam com pelo menos uma letra falham, independentemente de quantos números houver.</p>
+<p>Você pode usar quantificadores para aumentar muito a brevidade e a legibilidade das suas expressões regulares.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/149-lecture-working-with-regular-expressions/006-what-are-regex-quantifiers-and-how-do-they-work.md">
+<fieldset class="q"><legend>1.</legend><p>O que o quantificador <code>{4,6}</code> significa em uma expressão regular?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Corresponda exatamente quatro ou seis vezes.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Faça a correspondência pelo menos quatro vezes, mas não mais do que seis vezes.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Corresponda de quatro a seis caracteres no total.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Corresponda a quatro ou seis dígitos.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual símbolo quantificador é equivalente a <code>{0,1}</code> em expressões regulares?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>*</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>+</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>?</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>^</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que o quantificador <code>+</code> significa em uma expressão regular?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Corresponda zero ou mais vezes.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Corresponda exatamente uma vez.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Corresponda uma ou mais vezes.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Corresponde zero ou uma vez.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-regular-expressions/what-are-regex-quantifiers-and-how-do-they-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../149-lecture-working-with-regular-expressions/005-what-are-lookaheads-and-lookbehind-assertions-and-how-do-the.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/149-lecture-working-with-regular-expressions/006-what-are-regex-quantifiers-and-how-do-they-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/149-lecture-working-with-regular-expressions/006-what-are-regex-quantifiers-and-how-do-they-work.md" data-next="../149-lecture-working-with-regular-expressions/007-what-are-capturing-groups-and-backreferences-and-how-do-they.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

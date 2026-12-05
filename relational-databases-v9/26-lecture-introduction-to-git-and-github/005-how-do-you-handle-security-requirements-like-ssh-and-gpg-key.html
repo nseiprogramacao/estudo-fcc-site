@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como você lida com requisitos de segurança como chaves SSH e GPG?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: introduction to git and github <span class="mut">(47 de 65)</span></div><h1>Como você lida com requisitos de segurança como chaves SSH e GPG?</h1><div class="lic"><h3>O que são chaves SSH e GPG?</h3>
+<p>Antes de você poder enviar seu repositório para o GitHub, será necessário estar autenticado. Tanto as chaves SSH quanto as GPG usam um par público-privado. Isso significa que você mantém uma chave privada na sua máquina local, que você usa para se autenticar. Você compartilha uma chave pública com as pessoas ou serviços que precisam validar sua autenticação. Em outras palavras, a chave privada é necessária para realizar uma ação e a chave pública é usada para verificar a ação.</p>
+<p>Chaves GPG, ou GNU Privacy Guard, são normalmente usadas para assinar arquivos ou commits. Alguém pode então usar sua chave pública GPG para verificar que a assinatura do arquivo é da sua chave e que o conteúdo do arquivo não foi modificado ou adulterado. Chaves SSH, ou Secure SHell, são geralmente usadas para autenticar uma conexão remota a um servidor — via o utilitário <code>ssh</code>. No entanto, como você vai aprender nesta lição, também pode usar uma chave SSH para assinar commits.</p>
+<h3>Gerando chaves SSH e GPG</h3>
+<p>Para gerar uma chave GPG, você precisará executar:</p>
+<pre><code>gpg --full-generate-key</code></pre>
+<p>Para uma chave SSH, você executará:</p>
+<pre><code>ssh-keygen -t ed25519 -C "your_email@example.com"</code></pre>
+<p>Certifique-se de fornecer seu email real.</p>
+<p>Ambos esses comandos devem solicitar uma senha para proteger a chave. Eles são opcionais, mas fortemente recomendados.</p>
+<h3>Buscando suas chaves públicas</h3>
+<p>Para chaves SSH, você receberá dois arquivos - um para sua chave privada e um para sua chave pública. Os nomes dos arquivos da chave pública terminarão em <code>.pub</code>, para que você não compartilhe acidentalmente sua chave privada. Esses arquivos estarão em <code>~/.ssh</code>.</p>
+<p>As chaves GPG, no entanto, estarão em um diretório oculto e criptografado. Em vez disso, para listar suas chaves públicas, você executará:</p>
+<pre><code>gpg --list-secret-keys --keyid-format=long</code></pre>
+<p>Então, para obter a chave pública, use:</p>
+<pre><code>gpg --armor --export "&lt;key id&gt;"</code></pre>
+<h3>Assinando commits com uma chave GPG</h3>
+<p>Mas o que você pode fazer com essas novas chaves? Bem, falamos sobre assinar seus commits, e isso é algo que você pode usar com qualquer uma dessas chaves.</p>
+<p>Para assinar seus commits com sua chave GPG, você precisará enviar sua chave pública, não a chave privada, para sua conta do GitHub. Em seguida, pegue o ID curto que você obteve ao listar as chaves anteriormente e execute este comando para defini-lo como sua chave de assinatura do git:</p>
+<pre><code>git config --global user.signingkey &lt;your_gpg_key_id&gt;</code></pre>
+<p>Então, você pode passar a flag <code>-S</code> para o seu comando <code>git commit</code> para assinar um commit específico - será necessário fornecer sua senha. Alternativamente, se você quiser assinar todos os commits automaticamente, pode configurar o autosign para <code>true</code>:</p>
+<pre><code>git config --global commit.gpgsign true</code></pre>
+<h3>Assinando commits com uma chave SSH</h3>
+<p>Para assinar com uma chave SSH, que é um recurso relativamente novo no GitHub, você precisará começar enviando a chave para sua conta do GitHub. Depois, será necessário configurar o modo de assinatura para o git usar SSH:</p>
+<pre><code>git config --global gpg.format ssh</code></pre>
+<p>Então, para definir a chave de assinatura, você passará o caminho do arquivo em vez de um ID:</p>
+<pre><code>git config --global user.signingkey &lt;path_to_your_ssh_keys&gt;</code></pre>
+<p>Finalmente, você pode ativar a assinatura automática como faria para uma chave GPG.</p>
+<p>Com qualquer uma dessas abordagens configuradas, você agora está pronto para ter commits verificados que receberão um distintivo especial no GitHub.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/26-lecture-introduction-to-git-and-github/005-how-do-you-handle-security-requirements-like-ssh-and-gpg-key.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é a diferença fundamental entre chaves privadas e públicas em pares de chaves SSH e GPG?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>A chave privada é mais longa que a chave pública.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>A chave privada permanece na sua máquina local enquanto a chave pública é compartilhada.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>A chave pública é usada para criptografar dados enquanto a chave privada os descriptografa.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>A chave privada expira após um determinado período de tempo.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual comando você usaria para habilitar a assinatura automática de todos os commits com sua chave GPG?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><pre><code>git config --global gpg.autosign true</code></pre></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><pre><code>git config --global commit.sign always</code></pre></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><pre><code>git config --global commit.gpgsign true</code></pre></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><pre><code>git --enable-auto-signing</code></pre></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que é necessário para configurar a assinatura de chave SSH para commits do Git no GitHub?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Faça upload apenas da sua chave SSH pública para o GitHub.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Defina o formato de assinatura para SSH e configure o caminho da sua chave de assinatura.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Gere uma chave especial de assinatura SSH separada da sua chave SSH regular.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Ative um recurso especial do GitHub nas configurações da sua conta.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-introduction-to-git-and-github/how-do-you-handle-security-requirements-like-ssh-and-gpg-keys" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../26-lecture-introduction-to-git-and-github/004-what-is-a-repository-and-how-do-you-create-one.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/26-lecture-introduction-to-git-and-github/005-how-do-you-handle-security-requirements-like-ssh-and-gpg-key.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/26-lecture-introduction-to-git-and-github/005-how-do-you-handle-security-requirements-like-ssh-and-gpg-key.md" data-next="../26-lecture-introduction-to-git-and-github/006-how-do-you-push-a-local-repository-to-github.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, null, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

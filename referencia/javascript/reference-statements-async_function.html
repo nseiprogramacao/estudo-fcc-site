@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções assíncronas</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Funções assíncronas</h1><div class="lic"><p>A declaração <strong><code>async function</code></strong> define uma _função assíncrona_, que retorna um objeto <code>AsyncFunction</code>.</p>
+<p>Você também pode definir funções assíncronas usando uma <code>expressão async function</code>.</p>
+<h3>Sintaxe</h3>
+<pre><code>async function nome([param[, param[, ... param]]]) {
+   instruções
+}</code></pre>
+<ul>
+<li><code>nome</code> — O nome da função.</li>
+<li><code>param</code> — O nome de um parâmetro a ser passado para a função.</li>
+<li><code>instruções</code> — As instruções que compõem o corpo da função.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Quando uma função assíncrona é chamada, ela retorna uma <code>Promise</code>. Quando a função assíncrona retorna um valor, a <code>Promise</code> será resolvida com o valor retornado. Quando a função assíncrona lança uma exceção ou algum valor, a <code>Promise</code> será rejeitada com o valor lançado.</p>
+<p>Uma função assíncrona pode conter uma expressão <code>await</code>, que pausa a execução da função assíncrona e espera pela resolução da <code>Promise</code> passada, e depois retoma a execução da função assíncrona e retorna o valor resolvido.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>A proposta das funções <code>async/await</code> é de simplificar o uso de forma síncrona das <code>Promises</code> e executar alguns procedimentos em um grupo de <code>Promises</code>. Assim como <code>Promises</code> são similares a <code>callbacks</code> estruturados, funções <code>async/await</code> são similares à junção de <code>generators</code> com <code>Promises</code>.</blockquote>
+<h3>Exemplos</h3>
+<h4>Exemplo simples</h4>
+<pre><code>function resolverDepoisDe2Segundos(x) {
+  return new Promise((resolve) =&gt; {
+    setTimeout(() =&gt; {
+      resolve(x);
+    }, 2000);
+  });
+}
+
+async function adicionar1(x) {
+  var a = resolverDepoisDe2Segundos(20);
+  var b = resolverDepoisDe2Segundos(30);
+  return x + (await a) + (await b);
+}
+
+adicionar1(10).then((v) =&gt; {
+  console.log(v); // exibe 60 depois de 2 segundos.
+});
+
+async function adicionar2(x) {
+  var a = await resolverDepoisDe2Segundos(20);
+  var b = await resolverDepoisDe2Segundos(30);
+  return x + a + b;
+}
+
+adicionar2(10).then((v) =&gt; {
+  console.log(v); // exibe 60 depois de 4 segundos.
+});</code></pre>
+<h4>Reescrevendo uma cadeia de <code>Promise</code> com uma função <code>async</code></h4>
+<p>Uma API que retorna uma <code>Promise</code> vai resultar em uma cadeia de <code>Promises</code> e separa a função em várias partes. Considere o seguinte código:</p>
+<pre><code>function pegarDadosProcessados(url) {
+  return baixarDados(url) // retorna uma Promise
+    .catch((e) =&gt; {
+      return baixarDadosReservas(url); // retorna uma Promise
+    })
+    .then((v) =&gt; {
+      return processarDadosNoWorker(v); // retorna uma Promise
+    });
+}</code></pre>
+<p>pode ser escrita em uma única função <code>async</code> desta forma:</p>
+<pre><code>async function pegarDadosProcessados(url) {
+  let v;
+  try {
+    v = await baixarDados(url);
+  } catch (e) {
+    v = await baixarDadosReservas(url);
+  }
+  return processarDadosNoWorker(v);
+}</code></pre>
+<p>Note que no exemplo acima não tem a instrução <code>await</code> na instrução do <code>return</code>, porque o valor retornado de uma função <code>async</code> é implícitamente passado por um <code>Promise.resolve</code>.</p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h4>Notas específicas do Firefox</h4>
+<ul>
+<li>A função <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Operators/Expression_closures" target="_blank" rel="noopener">expression closure syntax</a> não é permitida com funções assíncronas e irão lançar a exceção <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/SyntaxError" target="_blank" rel="noopener">SyntaxError</a> a partir do Firefox 55.</li>
+</ul>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-operators-async_function.html">async_function</a></li>
+<li><a href="../javascript/reference-global_objects-asyncfunction.html">AsyncFunction</a></li>
+<li><a href="../javascript/reference-operators-await.html">await</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

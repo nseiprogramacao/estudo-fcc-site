@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeError: &quot;x&quot; is not a function</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>TypeError: &quot;x&quot; is not a function</h1><div class="lic"><h3>Mensagem</h3>
+<pre><code>TypeError: Object doesn't support property or method {x} (Edge)
+TypeError: "x" is not a function</code></pre>
+<h3>Tipo do erro</h3>
+<p><code>TypeError</code>.</p>
+<h3>O que deu errado?</h3>
+<p>Houve a tentativa de obter um valor de uma função, mas o valor não é exatamente uma função. Algum código espera que você forneça uma função, mas não foi o que acontenceu.</p>
+<p>Talvez exista um erro de digitação no nome da função? Talvez o objeto no qual você está chamando o método não tenha essa função? Por exemplo, objetos no JavaScript não tem a função <code>map</code>, mas o objeto Array tem.</p>
+<p>Existem várias funções internas que precisam de uma função (callback). Você terá que prover uma função para obter esses métodos funcionando corretamente:</p>
+<ul>
+<li>Quando estiver trabalhando com os objetos <code>Array</code> ou <code>TypedArray</code>:</li>
+<li><code>Array.prototype.every()</code>, <code>Array.prototype.some()</code>, <code>Array.prototype.forEach()</code>, <code>Array.prototype.map()</code>, <code>Array.prototype.filter()</code>, <code>Array.prototype.reduce()</code>, <code>Array.prototype.reduceRight()</code>, <code>Array.prototype.find()</code></li>
+</ul>
+<ul>
+<li>Quando estiver trabalhando com os objetos <code>Map</code> ou <code>Set</code>:</li>
+<li><code>Map.prototype.forEach()</code> e <code>Set.prototype.forEach()</code></li>
+</ul>
+<h3>Exemplos</h3>
+<h4>Um erro de digitação no nome da função</h4>
+<p>Nesse caso, que ocorre com bastante frequência, existe um erro de digitação no nome do método:</p>
+<pre><code>var x = document.getElementByID("foo");
+// TypeError: document.getElementByID is not a function</code></pre>
+<p>O nome correto da função é <code>getElementById</code>:</p>
+<pre><code>var x = document.getElementById("foo");</code></pre>
+<h4>Função chamada no objeto errado</h4>
+<p>Para alguns métodos, é necessário fornecer a função (callback) que irá funcionar apenas em objetos específicos. Nesse exemplo, é utilizado <code>Array.prototype.map()</code> que irá funcionar apenas em objetos <code>Array</code>.</p>
+<pre><code>var obj = { a: 13, b: 37, c: 42 };
+
+obj.map(function (num) {
+  return num * 2;
+});
+
+// TypeError: obj.map is not a function</code></pre>
+<p>Ao invés disso, use uma array:</p>
+<pre><code>var numbers = [1, 4, 9];
+
+numbers.map(function (num) {
+  return num * 2;
+});
+
+// Array [2, 8, 18]</code></pre>
+<h4>Função compartilha o nome com uma propriedade pré-existente</h4>
+<p>Algumas vezes, ao criar uma classe, pode haver uma propriedade e função com os mesmos nomes. Ao chamar a função, o compilador não consegue identificar a função.</p>
+<pre><code>var Dog = function () {
+  this.age = 11;
+  this.color = "black";
+  this.name = "Ralph";
+  return this;
+};
+
+Dog.prototype.name = function (name) {
+  this.name = name;
+  return this;
+};
+
+var myNewDog = new Dog();
+myNewDog.name("Cassidy"); //Uncaught TypeError: myNewDog.name is not a function</code></pre>
+<p>Então, use um nome diferente para a propriedade</p>
+<pre><code>var Dog = function () {
+  this.age = 11;
+  this.color = "black";
+  this.dogName = "Ralph"; //Using this.dogName instead of .name
+  return this;
+};
+
+Dog.prototype.name = function (name) {
+  this.dogName = name;
+  return this;
+};
+
+var myNewDog = new Dog();
+myNewDog.name("Cassidy"); //Dog { age: 11, color: 'black', dogName: 'Cassidy' }</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-functions.html">Funções</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

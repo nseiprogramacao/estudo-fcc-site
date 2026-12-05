@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Proxy</h1><div class="lic"><p>O objeto <strong>Proxy</strong> é usado para definir comportamentos customizados para operações fundamentais (por exemplo, pesquisa de propriedade, atribuição, enumeração, invocação de função, etc.).</p>
+<h3>Terminologia</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy" target="_blank" rel="noopener">handler</a> — Objeto marcador que contém _traps_.</li>
+<li>traps — Métodos que fornecem acesso à propriedade. Isto é análogo ao conceito de _traps_ (armadilhas) em sistemas operacionais</li>
+<li>target — Objeto que o proxy virtualiza. É frequentemente utilizado como back-end de armazenamento para o proxy. Os invariantes (semânticas que permanecem inalterados) em relação à não-extensibilidade do objeto ou propriedades não-configuráveis são verificados em relação ao _target_.</li>
+</ul>
+<h3>Sintaxe</h3>
+<pre><code>var p = new Proxy(target, handler);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>target</code> — Um objeto target (pode ser qualquer tipo de objeto, incluindo um array, uma função ou até mesmo outro _Proxy_) a ser envolvido com o <code>Proxy</code>.</li>
+<li><code>handler</code> — Um objeto cujas propriedades são funções que definem o comportamento do proxy quando uma operação é realizada sobre ele.</li>
+</ul>
+<h3>Métodos</h3>
+<ul>
+<li><code>Proxy.revocable()</code> — Cria um objeto <code>Proxy</code> revogável.</li>
+</ul>
+<h3>Métodos para manipular objetos</h3>
+<p>O objeto manipulado é um objeto reservado que contém traps para <code>Proxy.</code></p>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/handler&#x27;, &#x27;Methods&#x27;)  --&gt;</p>
+<h3>Exemplos</h3>
+<h4>Exemplo básico</h4>
+<p>Neste exemplo simples, o número <code>37</code> é retornado como o valor padrão quando o nome da propriedade não está no objeto. Usa-se o manipulador <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy/get" target="_blank" rel="noopener"><code>get</code></a>.</p>
+<pre><code>var handler = {
+  get: function (target, name) {
+    return name in target ? target[name] : 37;
+  },
+};
+
+var p = new Proxy({}, handler);
+p.a = 1;
+p.b = undefined;
+
+console.log(p.a, p.b); // 1, undefined
+console.log("c" in p, p.c); // false, 37</code></pre>
+<h4>Encaminhamento de Proxy</h4>
+<p>Neste exemplo, estamos usando um objeto JavaScript nativo ao qual nosso proxy irá encaminhar todas as operações que são aplicadas para ele.</p>
+<pre><code>var target = {};
+var p = new Proxy(target, {});
+
+p.a = 37; // Operação encaminhada para o alvo
+
+console.log(target.a); // 37. A operação foi devidamente encaminhada</code></pre>
+<h4>Validação</h4>
+<p>Com um <code>Proxy</code>, você pode validar facilmente o valor passado para um objeto. Este exemplo usa o manipulador <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy/set" target="_blank" rel="noopener"><code>set</code></a>.</p>
+<pre><code>let validator = {
+  set: function (obj, prop, value) {
+    if (prop === "age") {
+      if (!Number.isInteger(value)) {
+        throw new TypeError("The age is not an integer");
+      }
+      if (value &gt; 200) {
+        throw new RangeError("The age seems invalid");
+      }
+    }
+
+    //O comportamento padrão para armazenar o valor
+    obj[prop] = value;
+
+    // Indique o sucesso
+    return true;
+  },
+};
+
+let person = new Proxy({}, validator);
+
+person.age = 100;
+console.log(person.age); // 100
+person.age = "young"; // Lança uma exceção
+person.age = 300; // Lança uma exceção</code></pre>
+<h4>Construtor de extensão</h4>
+<p>Um proxy de função poderia facilmente estender um construtor com um novo construtor. Este exemplo usa os manipuladores <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy/construct" target="_blank" rel="noopener"><code>construct</code></a> e <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Referência/Global_Objects/Proxy/handler/apply" target="_blank" rel="noopener"><code>apply</code></a>.</p>
+<pre><code>function extend(sup, base) {
+  var descriptor = Object.getOwnPropertyDescriptor(
+    base.prototype,
+    "constructor",
+  );
+  base.prototype = Object.create(sup.prototype);
+  var handler = {
+    construct: function (target, args) {
+      var obj = Object.create(base.prototype);
+      this.apply(target, obj, args);
+      return obj;
+    },
+    apply: function (target, that, args) {
+      sup.apply(that, args);
+      base.apply(that, args);
+    },
+  };
+  var proxy = new Proxy(base, handler);
+  descriptor.value = proxy;
+  Object.defineProperty(base.prototype, "constructor", descriptor);
+  return proxy;
+}
+
+var Person = function (name) {
+  this.name = name;
+};
+
+var Boy = extend(Person, function (name, age) {
+  this.age = age;
+});
+
+Boy.prototype.sex = "M";
+
+var Peter = new Boy("Peter", 13);
+console.log(Peter.sex); // "M"
+console.log(Peter.name); // "Peter"
+console.log(Peter.age); // 13</code></pre>
+<h4>DOM manipulação de nós</h4>
+<p>Às vezes, você deseja alternar o atributo ou o nome da classe de dois elementos diferentes. Veja como usar o manipulador <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy/set" target="_blank" rel="noopener"><code>set</code></a>.</p>
+<pre><code>let view = new Proxy(
+  {
+    selected: null,
+  },
+  {
+    set: function (obj, prop, newval) {
+      let oldval = obj[prop];
+
+      if (prop === "selected") {
+        if (oldval) {
+          oldval.setAttribute("aria-selected", "false");
+        }
+        if (newval) {
+          newval.setAttribute("aria-selected", "true");
+        }
+      }
+
+      // O comportamento para armazenar o valor padrão
+      obj[prop] = newval;
+
+      // Indica o sucesso
+      return true;
+    },
+  },
+);
+
+let i1 = (view.selected = document.getElementById("item-1"));
+console.log(i1.getAttribute("aria-selected")); // 'true'
+
+let i2 = (view.selected = document.getElementById("item-2"));
+console.log(i1.getAttribute("aria-selected")); // 'false'
+console.log(i2.getAttribute("aria-selected")); // 'true'</code></pre>
+<h4>Correção de valor e uma propriedade extra</h4>
+<p>O objeto de proxy <code>produtos</code> avalia o valor passado e converte-o em uma matriz, se necessário. O objeto também suporta uma propriedade adicional chamada <code>latestBrowser</code> tanto em getters como em setters.</p>
+<pre><code>let products = new Proxy(
+  {
+    browsers: ["Internet Explorer", "Netscape"],
+  },
+  {
+    get: function (obj, prop) {
+      // An extra property
+      if (prop === "latestBrowser") {
+        return obj.browsers[obj.browsers.length - 1];
+      }
+
+      //  O comportamento para armazenar o valor padrão
+      return obj[prop];
+    },
+    set: function (obj, prop, value) {
+      // An extra property
+      if (prop === "latestBrowser") {
+        obj.browsers.push(value);
+        return true;
+      }
+
+      // Converta o valor se não for uma matriz
+      if (typeof value === "string") {
+        value = [value];
+      }
+
+      //  O comportamento para armazenar o valor padrão
+      obj[prop] = value;
+
+      // Indicate success
+      return true;
+    },
+  },
+);
+
+console.log(products.browsers); // ['Internet Explorer', 'Netscape']
+products.browsers = "Firefox"; // pass a string (by mistake)
+console.log(products.browsers); // ['Firefox'] &lt;- no problem, the value is an array
+
+products.latestBrowser = "Chrome";
+console.log(products.browsers); // ['Firefox', 'Chrome']
+console.log(products.latestBrowser); // 'Chrome'</code></pre>
+<h4>Encontrando um item de objeto em uma matriz por propriedade</h4>
+<p>Esta proxy estende uma matriz com alguns recursos de utilidade. Como você vê, você pode &quot;definir&quot; propriedades flexíveis sem usar <a href="../javascript/reference-global_objects-object-defineproperties.html"><code>Object.defineProperties</code></a>. Este exemplo pode ser adaptado para encontrar uma linha de tabela por sua célula. Nesse caso, o alvo será <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/HTMLTableElement/rows" target="_blank" rel="noopener"><code>table.rows</code></a></p>
+<pre><code>let products = new Proxy(
+  [
+    { name: "Firefox", type: "browser" },
+    { name: "SeaMonkey", type: "browser" },
+    { name: "Thunderbird", type: "mailer" },
+  ],
+  {
+    get: function (obj, prop) {
+      // O comportamento para retornar o valor; Prop geralmente é um inteiro
+      if (prop in obj) {
+        return obj[prop];
+      }
+
+      // Obter o número de produtos; Com products.length
+      if (prop === "number") {
+        return obj.length;
+      }
+
+      let result,
+        types = {};
+
+      for (let product of obj) {
+        if (product.name === prop) {
+          result = product;
+        }
+        if (types[product.type]) {
+          types[product.type].push(product);
+        } else {
+          types[product.type] = [product];
+        }
+      }
+
+      // Obtém um produto por nome
+      if (result) {
+        return result;
+      }
+
+      // Obtém produtos por tipo
+      if (prop in types) {
+        return types[prop];
+      }
+
+      // Obtém tipos de produto
+      if (prop === "types") {
+        return Object.keys(types);
+      }
+
+      return undefined;
+    },
+  },
+);
+
+console.log(products[0]); // { name: 'Firefox', type: 'browser' }
+console.log(products["Firefox"]); // { name: 'Firefox', type: 'browser' }
+console.log(products["Chrome"]); // undefined
+console.log(products.browser); // [{ name: 'Firefox', type: 'browser' }, { name: 'SeaMonkey', type: 'browser' }]
+console.log(products.types); // ['browser', 'mailer']
+console.log(products.number); // 3</code></pre>
+<h4>Um exemplo completo de lista de <code>traps</code></h4>
+<p>Agora, para criar uma lista completa de amostra de <code>traps</code>, para fins didáticos, tentaremos propor um objeto _não nativo_ que seja particularmente adequado para este tipo de operação: o objeto global <code>docCookies</code> criado por <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Document/cookie/Simple_document.cookie_framework" target="_blank" rel="noopener">a &quot;little framework&quot; publicada na página<code>document.cookie</code></a>.</p>
+<pre><code>/*
+  var docCookies = ... get the "docCookies" object here:
+  https://developer.mozilla.org/pt-BR/docs/DOM/document.cookie#A_little_framework.3A_a_complete_cookies_reader.2Fwriter_with_full_unicode_support
+*/
+
+var docCookies = new Proxy(docCookies, {
+  get: function (oTarget, sKey) {
+    return oTarget[sKey] || oTarget.getItem(sKey) || undefined;
+  },
+  set: function (oTarget, sKey, vValue) {
+    if (sKey in oTarget) {
+      return false;
+    }
+    return oTarget.setItem(sKey, vValue);
+  },
+  deleteProperty: function (oTarget, sKey) {
+    if (sKey in oTarget) {
+      return false;
+    }
+    return oTarget.removeItem(sKey);
+  },
+  enumerate: function (oTarget, sKey) {
+    return oTarget.keys();
+  },
+  ownKeys: function (oTarget, sKey) {
+    return oTarget.keys();
+  },
+  has: function (oTarget, sKey) {
+    return sKey in oTarget || oTarget.hasItem(sKey);
+  },
+  defineProperty: function (oTarget, sKey, oDesc) {
+    if (oDesc &amp;&amp; "value" in oDesc) {
+      oTarget.setItem(sKey, oDesc.value);
+    }
+    return oTarget;
+  },
+  getOwnPropertyDescriptor: function (oTarget, sKey) {
+    var vValue = oTarget.getItem(sKey);
+    return vValue
+      ? {
+          value: vValue,
+          writable: true,
+          enumerable: true,
+          configurable: false,
+        }
+      : undefined;
+  },
+});
+
+/* Teste Cookies */
+
+console.log((docCookies.my_cookie1 = "First value"));
+console.log(docCookies.getItem("my_cookie1"));
+
+docCookies.setItem("my_cookie1", "Changed value");
+console.log(docCookies.my_cookie1);</code></pre>
+<h3>Especificações</h3>
+<h3>Navegadores Compatíveis</h3>
+<h3>Notas Especificas Gecko</h3>
+<ul>
+<li>No momento, <code>Object.getPrototypeOf(proxy)</code> retorna incondicionalmente um <code>Object.getPrototypeOf(target)</code>, porque a trap ES2015 getPrototypeOf não foi implementada (<a href="https://bugzil.la/795904" target="_blank" rel="noopener">Erro do Firefox 795904</a>, <a href="https://bugzil.la/888969" target="_blank" rel="noopener">Erro do Firefox 888969</a>).</li>
+<li><code>Array.isArray(proxy)</code> retorna incondicionalmente um <code>Array.isArray(target)</code> (<a href="https://bugzil.la/1096753" target="_blank" rel="noopener">Erro do Firefox 1096753</a>, <a href="https://bugzil.la/1111785" target="_blank" rel="noopener">Erro do Firefox 1111785</a>).</li>
+<li><code>Object.prototype.toString.call(proxy)</code> retorna incondicionalmente <code>Object.prototype.toString.call(target)</code>, porque ES2015 Symbol.toStringTag não foi implementado (<a href="https://bugzil.la/1114580" target="_blank" rel="noopener">Erro do Firefox 1114580</a>).</li>
+</ul>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=sClk6aB_CPk" target="_blank" rel="noopener">&quot;Proxies are awesome&quot; Brendan Eich presentation at JSConf</a> (<a href="https://www.slideshare.net/BrendanEich/metaprog-5303821" target="_blank" rel="noopener">slides</a>)</li>
+<li><a href="http://wiki.ecmascript.org/doku.php?id=harmony:proxies" target="_blank" rel="noopener">ECMAScript Harmony Proxy proposal page</a> e <a href="http://wiki.ecmascript.org/doku.php?id=harmony:proxies_semantics" target="_blank" rel="noopener">ECMAScript página de semântica de proxy Harmony</a></li>
+<li><a href="http://soft.vub.ac.be/~tvcutsem/proxies/" target="_blank" rel="noopener">Tutorial em proxies</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/JavaScript/Old_Proxy_API" target="_blank" rel="noopener">SpiderMonkey specific Old Proxy API</a></li>
+<li><code>Object.watch()</code> É um recurso não padrão, mas foi suportado no Gecko há muito tempo.</li>
+</ul>
+<h3><code>Nota de licença</code></h3>
+<p>Alguns conteúdos (texto, exemplos) nesta página foram copiados ou adaptados do <a href="http://wiki.ecmascript.org/doku.php" target="_blank" rel="noopener">ECMAScript wiki</a> que contém à licença de conteúdo <a href="https://creativecommons.org/licenses/by-nc-sa/2.0/" target="_blank" rel="noopener">CC 2.0 BY-NC-SA</a>.</p></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

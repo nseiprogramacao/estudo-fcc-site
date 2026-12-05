@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. Ambientes virtuais e pacotes</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="virtual-environments-and-packages">
+<span id="tut-venv"></span><h1 class="translated"><span class="section-number">12. </span>Ambientes virtuais e pacotes</h1>
+<section id="introduction">
+<h2 class="translated"><span class="section-number">12.1. </span>Introdução</h2>
+<p class="translated">Aplicações em Python normalmente usam pacotes e módulos que não vêm como parte da instalação padrão. Aplicações às vezes necessitam uma versão específica de uma biblioteca, porque ela requer que algum problema em particular tenha sido consertado ou foi escrita utilizando-se de uma versão obsoleta da interface da biblioteca.</p>
+<p class="translated">Isso significa que talvez não seja possível que uma instalação Python preencha os requisitos de qualquer aplicação. Se uma aplicação A necessita a versão 1.0 de um módulo particular mas a aplicação B necessita a versão 2.0, os requisitos entrarão em conflito e instalar qualquer uma das duas versões 1.0 ou 2.0 fará com que uma das aplicações não consiga executar.</p>
+<p class="translated">A solução para este problema é criar um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-virtual-environment"><span class="xref std std-term">ambiente virtual</span></a>, uma árvore de diretórios que contém uma instalação Python para uma versão particular do Python, além de uma série de pacotes adicionais.</p>
+<p class="translated">Diferentes aplicações podem então usar diferentes ambientes virtuais. Para resolver o exemplo anterior de requisitos conflitantes, a aplicação A deve ter seu próprio ambiente virtual com a versão 1.0 instalada enquanto a aplicação B vai possuir outro ambiente virtual com a versão 2.0. Se a aplicação B precisar fazer uma atualização para a versão 3.0, isso não afetará o ambiente da aplicação A.</p>
+</section>
+<section id="creating-virtual-environments">
+<h2 class="translated"><span class="section-number">12.2. </span>Criando ambientes virtuais</h2>
+<p class="translated">O módulo usado para criar e gerenciar ambientes virtuais é chamado <a class="reference internal" href="library-venv.html#module-venv" title="venv: Creation of virtual environments."><code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code></a>. <code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code> instalará a versão do Python a partir da qual o comando foi executado (conforme relatado pela opção <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-version"><code class="xref std std-option docutils literal notranslate"><span class="pre">--version</span></code></a>). Por exemplo, executar o comando com <code class="docutils literal notranslate"><span class="pre">python3.12</span></code> instalará a versão 3.12.</p>
+<p class="translated">Para criar um ambiente virtual, escolha um diretório onde deseja colocá-lo e execute o módulo <a class="reference internal" href="library-venv.html#module-venv" title="venv: Creation of virtual environments."><code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code></a> como um script com o caminho do diretório:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">venv</span> <span class="n">tutorial</span><span class="o">-</span><span class="n">env</span>
+</pre></div>
+</div>
+<p class="translated">Isso irá criar o diretório <code class="docutils literal notranslate"><span class="pre">tutorial-env</span></code> se ele não existir, e também criará diretórios dentro dele contendo uma cópia do interpretador Python, a biblioteca padrão e diversos arquivos de suporte.</p>
+<p class="translated">Um diretório de localização comum para um ambiente virtual é <code class="docutils literal notranslate"><span class="pre">.venv</span></code>. Esse nome tipicamente mantém o diretório oculto em seu ambiente, portanto é transparente, ao menos tempo que explica o motivo desse diretório existir. Também previne conflitos com <code class="docutils literal notranslate"><span class="pre">.env</span></code>, arquivos de definição de variáveis de ambiente que algumas ferramentas utilizam.</p>
+<p class="translated">Uma vez criado seu ambiente virtual, você deve ativá-lo.</p>
+<p class="translated">No Windows, execute:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">tutorial</span><span class="o">-</span><span class="n">env</span>\<span class="n">Scripts</span>\<span class="n">activate</span>
+</pre></div>
+</div>
+<p class="translated">No Unix ou no MacOS, executa:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">source</span> <span class="n">tutorial</span><span class="o">-</span><span class="n">env</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">activate</span>
+</pre></div>
+</div>
+<p class="translated">(Este script é escrito para o shell bash. Se você usa shells <strong class="program">csh</strong> ou <strong class="program">fish</strong>, existem scripts alternativos <code class="docutils literal notranslate"><span class="pre">activate.csh</span></code> e <code class="docutils literal notranslate"><span class="pre">activate.fish</span></code> para utilização.)</p>
+<p class="translated">Ao ativar seu ambiente virtual haverá uma mudança no prompt do shell para mostrar qual ambiente virtual você está usando e modificará o ambiente para que quando você executar <code class="docutils literal notranslate"><span class="pre">python</span></code> ativar a versão e instalação do Python particular àquele ambiente. Por exemplo:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">source</span><span class="w"> </span>~/envs/tutorial-env/bin/activate
+<span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python
+<span class="go">Python 3.5.1 (default, May  6 2016, 10:59:36)</span>
+<span class="go">  ...</span>
+<span class="go">&gt;&gt;&gt; import sys</span>
+<span class="go">&gt;&gt;&gt; sys.path</span>
+<span class="go">['', '/usr/local/lib/python35.zip', ...,</span>
+<span class="go">'~/envs/tutorial-env/lib/python3.5/site-packages']</span>
+<span class="go">&gt;&gt;&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Note que o ambiente virtual ativado não altera <code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code> variáveis de forma alguma. Isso pode levar a resultados inesperados se o path incluir referencia  a código incompatível com a versão Python do ambiente virtual em uso. A melhor prática é usar <code class="docutils literal notranslate"><span class="pre">unset</span> <span class="pre">PYTHONPATH</span></code> no bash ou no shell que você está usando.</p>
+<p class="translated">Para desativar um ambiente virtual, digite:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">deactivate</span>
+</pre></div>
+</div>
+<p class="translated">no terminal.</p>
+</section>
+<section id="managing-packages-with-pip">
+<h2 class="translated"><span class="section-number">12.3. </span>Gerenciando pacotes com o pip</h2>
+<p class="translated">Você pode instalar, atualizar e remover pacotes usando um programa chamado <strong class="program">pip</strong>. Por padrão <code class="docutils literal notranslate"><span class="pre">pip</span></code> irá instalar pacotes do <a class="reference external" href="https://pypi.org" rel="noopener" target="_blank">Python Package Index</a>. Você pode navegar pelo Python Package Index através do seu navegador web.</p>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">pip</span></code> tem uma série de subcomandos: “install”, “uninstall”, “freeze”, etc. (Consulte o guia <a class="reference internal" href="https://docs.python.org/pt-br/3/installing/index.html#installing-index"><span class="std std-ref">Instalando módulos Python</span></a> para a documentação completa do <code class="docutils literal notranslate"><span class="pre">pip</span></code>.)</p>
+<p class="translated">Você pode instalar a última versão de um pacote apenas especificando nome do pacote:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>novas
+<span class="go">Collecting novas</span>
+<span class="go">  Downloading novas-3.1.1.3.tar.gz (136kB)</span>
+<span class="go">Installing collected packages: novas</span>
+<span class="go">  Running setup.py install for novas</span>
+<span class="go">Successfully installed novas-3.1.1.3</span>
+</pre></div>
+</div>
+<p class="translated">Você também pode instalar uma versão específica de um pacote dando o nome do pacote seguido por <code class="docutils literal notranslate"><span class="pre">==</span></code> e o número da versão:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">requests</span><span class="o">==</span><span class="m">2</span>.6.0
+<span class="go">Collecting requests==2.6.0</span>
+<span class="go">  Using cached requests-2.6.0-py2.py3-none-any.whl</span>
+<span class="go">Installing collected packages: requests</span>
+<span class="go">Successfully installed requests-2.6.0</span>
+</pre></div>
+</div>
+<p class="translated">Se você executar novamente o comando, <code class="docutils literal notranslate"><span class="pre">pip</span></code> será notificado de que a versão já está instalada, e não fará nada. Você pode fornecer um número de versão diferente para obter essa versão ou pode executar <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span></code> para atualizar o pacote para a versão mais recente:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>requests
+<span class="go">Collecting requests</span>
+<span class="go">Installing collected packages: requests</span>
+<span class="go">  Found existing installation: requests 2.6.0</span>
+<span class="go">    Uninstalling requests-2.6.0:</span>
+<span class="go">      Successfully uninstalled requests-2.6.0</span>
+<span class="go">Successfully installed requests-2.7.0</span>
+</pre></div>
+</div>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">uninstall</span></code> seguido por um ou mais nomes de pacote removerá os pacotes do ambiente virtual.</p>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">show</span></code> exibirá informações sobre um pacote específico:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>show<span class="w"> </span>requests
+<span class="go">---</span>
+<span class="go">Metadata-Version: 2.0</span>
+<span class="go">Name: requests</span>
+<span class="go">Version: 2.7.0</span>
+<span class="go">Summary: Python HTTP for Humans.</span>
+<span class="go">Home-page: http://python-requests.org</span>
+<span class="go">Author: Kenneth Reitz</span>
+<span class="go">Author-email: me@kennethreitz.com</span>
+<span class="go">License: Apache 2.0</span>
+<span class="go">Location: /Users/akuchling/envs/tutorial-env/lib/python3.4/site-packages</span>
+<span class="go">Requires:</span>
+</pre></div>
+</div>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">list</span></code> exibirá todos os pacotes instalados no ambiente virtual:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>list
+<span class="go">novas (3.1.1.3)</span>
+<span class="go">numpy (1.9.2)</span>
+<span class="go">pip (7.0.3)</span>
+<span class="go">requests (2.7.0)</span>
+<span class="go">setuptools (16.0)</span>
+</pre></div>
+</div>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">freeze</span></code> produzirá uma lista semelhante dos pacotes instalados, mas a saída usa o formato que <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span></code> espera. Uma convenção comum é colocar esta lista em um arquivo <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code>:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt
+<span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>cat<span class="w"> </span>requirements.txt
+<span class="go">novas==3.1.1.3</span>
+<span class="go">numpy==1.9.2</span>
+<span class="go">requests==2.7.0</span>
+</pre></div>
+</div>
+<p class="translated">O arquivo <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> pode ser submetido no controle de versão e adicionado como parte da aplicação. Usuários poderão então instalar todos os pacotes necessários com um <code class="docutils literal notranslate"><span class="pre">install</span> <span class="pre">-r</span></code>:</p>
+<div class="translated highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(tutorial-env)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+<span class="go">Collecting novas==3.1.1.3 (from -r requirements.txt (line 1))</span>
+<span class="go">  ...</span>
+<span class="go">Collecting numpy==1.9.2 (from -r requirements.txt (line 2))</span>
+<span class="go">  ...</span>
+<span class="go">Collecting requests==2.7.0 (from -r requirements.txt (line 3))</span>
+<span class="go">  ...</span>
+<span class="go">Installing collected packages: novas, numpy, requests</span>
+<span class="go">  Running setup.py install for novas</span>
+<span class="go">Successfully installed novas-3.1.1.3 numpy-1.9.2 requests-2.7.0</span>
+</pre></div>
+</div>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">pip</span></code> tem inúmeras outras opções. Consulte o guia <a class="reference internal" href="https://docs.python.org/pt-br/3/installing/index.html#installing-index"><span class="std std-ref">Instalando módulos Python</span></a> para a documentação completa do <code class="docutils literal notranslate"><span class="pre">pip</span></code>. Quando você escrever um pacote e desejar deixá-lo disponível no Python Package Index, consulte o <a class="reference external" href="https://packaging.python.org/en/latest/tutorials/packaging-projects/" rel="noopener" target="_blank">guia de usuário para empacotamento de Python</a>.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>copy — Operações de cópia profunda e cópia rasa</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-copy">
+<span id="copy-shallow-and-deep-copy-operations"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">copy</span></code> — Operações de cópia profunda e cópia rasa</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/copy.py" rel="noopener" target="_blank">Lib/copy.py</a></p>
+<hr class="docutils"/>
+<p class="translated">As instruções de atribuição no Python não copiam objetos; elas criam ligações entre um destino e um objeto. Para coleções mutáveis ou que contêm itens mutáveis, às vezes é necessária uma cópia para que seja possível alterar uma sem alterar a outra. Este módulo fornece operações genéricas de cópia profunda e rasa (explicadas abaixo).</p>
+<p class="translated">Resumo da interface:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="copy.copy">
+<span class="sig-prename descclassname"><span class="pre">copy.</span></span><span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna uma cópia rasa de <em>obj</em>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="copy.deepcopy">
+<span class="sig-prename descclassname"><span class="pre">copy.</span></span><span class="sig-name descname"><span class="pre">deepcopy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">memo</span></span></em><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna uma cópia profunda  de <em>obj</em>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="copy.replace">
+<span class="sig-prename descclassname"><span class="pre">copy.</span></span><span class="sig-name descname"><span class="pre">replace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">changes</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um novo objeto do mesmo tipo que <em>obj</em>, substituindo os campos pelos valores de <em>changes</em>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="copy.Error">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">copy.</span></span><span class="sig-name descname"><span class="pre">Error</span></span></dt>
+<dd><p class="translated">Levantada para erros específicos do módulo.</p>
+</dd></dl>
+<p class="translated" id="shallow-vs-deep-copy">A diferença entre cópia profunda e rasa é relevante apenas para objetos compostos (objetos que contêm outros objetos, como listas ou instâncias de classe):</p>
+<ul class="simple">
+<li><p class="translated">Uma <em>cópia rasa</em> constrói um novo objeto composto e, na medida do possível, insere nele <em>referências</em> aos objetos encontrados no original.</p></li>
+<li><p class="translated">Uma <em>cópia profunda</em> constrói um novo objeto composto e então, recursivamente, insere nele <em>cópias</em> dos objetos encontrados no original.</p></li>
+</ul>
+<p class="translated">Frequentemente, existem dois problemas com operações de cópia profunda que não existem com operações de cópia rasa:</p>
+<ul class="simple">
+<li><p class="translated">Objetos recursivos (objetos compostos que, direta ou indiretamente, contêm uma referência a si mesmos) podem causar um laço recursivo.</p></li>
+<li><p class="translated">Como a cópia profunda copia tudo, ela pode copiar muito, incluindo dados que devem ser compartilhados entre as cópias.</p></li>
+</ul>
+<p class="translated">A função <a class="reference internal" href="#copy.deepcopy" title="copy.deepcopy"><code class="xref py py-func docutils literal notranslate"><span class="pre">deepcopy()</span></code></a> evita esses problemas:</p>
+<ul class="simple">
+<li><p class="translated">mantendo um dicionário <code class="docutils literal notranslate"><span class="pre">memo</span></code> de objetos já copiados durante a passagem de cópia atual; e</p></li>
+<li><p class="translated">permitindo que as classes definidas pelo usuário substituam a operação de cópia ou o conjunto de componentes copiados.</p></li>
+</ul>
+<p class="translated">Este módulo não copia tipos como módulo, método, stack trace (situação da pilha de execução), quadro de empilhamento, arquivo, soquete, janela ou outros tipos semelhantes. Ele “copia” funções e classes (rasas e profundamente), devolvendo o objeto original inalterado; isso é compatível com a maneira como estes itens são tratados pelo módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/pickle.html#module-pickle" title="pickle: Convert Python objects to streams of bytes and back."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code></a>.</p>
+<p class="translated">Cópias rasas (<em>shallow copies</em>) de muitas coleções podem ser feitas utilizando o método <code class="xref py py-meth docutils literal notranslate"><span class="pre">copy()</span></code> correspondente (como <a class="reference internal" href="builtins-stdtypes.html#list.copy" title="list.copy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">list.copy()</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#dict.copy" title="dict.copy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">dict.copy()</span></code></a> ou <a class="reference internal" href="builtins-stdtypes.html#set.copy" title="set.copy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set.copy()</span></code></a>), e de sequências (como listas ou <em>bytearrays</em>) criando uma fatia (<em>slice</em>) de toda a sequência (<code class="docutils literal notranslate"><span class="pre">sequence[:]</span></code>). No entanto, esses métodos e o fatiamento podem criar uma instância do tipo base ao copiar uma instância de uma subclasse, enquanto <a class="reference internal" href="#copy.copy" title="copy.copy"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy.copy()</span></code></a> normalmente retorna uma instância do mesmo tipo.</p>
+<p class="translated" id="index-0">As classes podem usar as mesmas interfaces para controlar a cópia que usam para controlar a serialização com pickle. Veja a descrição do módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/pickle.html#module-pickle" title="pickle: Convert Python objects to streams of bytes and back."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code></a> para obter informações sobre esses métodos. Na verdade, o módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">copy</span></code> usa as funções pickle registradas do módulo <a class="reference internal" href="library-copyreg.html#module-copyreg" title="copyreg: Register pickle support functions."><code class="xref py py-mod docutils literal notranslate"><span class="pre">copyreg</span></code></a>.</p>
+<p class="translated" id="index-1">Para que uma classe defina sua própria implementação de cópia, ela pode definir métodos especiais <a class="reference internal" href="#object.__copy__" title="object.__copy__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__copy__()</span></code></a> e <a class="reference internal" href="#object.__deepcopy__" title="object.__deepcopy__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__deepcopy__()</span></code></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="object.__copy__">
+<span class="sig-prename descclassname"><span class="pre">object.</span></span><span class="sig-name descname"><span class="pre">__copy__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Chamado para implementar a operação de cópia rasa; não é fornecido nenhum argumento adicional.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="object.__deepcopy__">
+<span class="sig-prename descclassname"><span class="pre">object.</span></span><span class="sig-name descname"><span class="pre">__deepcopy__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memo</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Chamado para implementar a operação de cópia profunda; é passado um argumento, o dicionário <em>memo</em>. Se a implementação <code class="docutils literal notranslate"><span class="pre">__deepcopy__</span></code> precisar fazer uma cópia profunda de um componente, ela deve chamar a função <a class="reference internal" href="#copy.deepcopy" title="copy.deepcopy"><code class="xref py py-func docutils literal notranslate"><span class="pre">deepcopy()</span></code></a> com o componente como primeiro argumento e o dicionário <em>memo</em> como segundo argumento. O dicionário <em>memo</em> deve ser tratado como um objeto opaco.</p>
+</dd></dl>
+<p class="translated" id="index-2">A função <code class="xref py py-func docutils literal notranslate"><span class="pre">copy.replace()</span></code> é mais limitada que <a class="reference internal" href="#copy.copy" title="copy.copy"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy()</span></code></a> e <a class="reference internal" href="#copy.deepcopy" title="copy.deepcopy"><code class="xref py py-func docutils literal notranslate"><span class="pre">deepcopy()</span></code></a>, e tem suporte apenas a tuplas nomeadas criadas por <a class="reference internal" href="library-collections.html#collections.namedtuple" title="collections.namedtuple"><code class="xref py py-func docutils literal notranslate"><span class="pre">namedtuple()</span></code></a>, <a class="reference internal" href="https://docs.python.org/pt-br/3/library/dataclasses.html#module-dataclasses" title="dataclasses: Generate special methods on user-defined classes."><code class="xref py py-mod docutils literal notranslate"><span class="pre">dataclasses</span></code></a> e outras classes que definem o método <a class="reference internal" href="#object.__replace__" title="object.__replace__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__replace__()</span></code></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="object.__replace__">
+<span class="sig-prename descclassname"><span class="pre">object.</span></span><span class="sig-name descname"><span class="pre">__replace__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Separador de parâmetros somente-posicionais (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">changes</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método deve criar um novo objeto do mesmo tipo, substituindo os campos pelos valores de <em>changes</em>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/pickle.html#module-pickle" title="pickle: Convert Python objects to streams of bytes and back."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code></a></dt><dd><p class="translated">Discussão dos métodos especiais usados para dar suporte à recuperação e à restauração do estado do objeto.</p>
+</dd>
+</dl>
+</div>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

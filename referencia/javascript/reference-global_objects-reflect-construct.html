@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflect.construct()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Reflect.construct()</h1><div class="lic"><p>The static <strong><code>Reflect.construct()</code></strong> method acts like the <a href="../javascript/reference-operators-new.html"><code>new</code> operator</a>, but as a function. It is equivalent to calling <code>new target(...args)</code>. It gives also the added option to specify a different prototype.</p>
+<pre><code>function func1(a, b, c) {
+  this.sum = a + b + c;
+}
+
+const args = [1, 2, 3];
+const object1 = new func1(...args);
+const object2 = Reflect.construct(func1, args);
+
+console.log(object2.sum);
+// Expected output: 6
+
+console.log(object1.sum);
+// Expected output: 6</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>Reflect.construct(target, argumentsList[, newTarget])</code></pre>
+<h4>Parametros</h4>
+<ul>
+<li><code>target</code> — A função alvo à ser chamada.</li>
+<li><code>argumentsList</code> — Um objeto tipo array que especifica com quais argumentos <code>target</code> deveria ser chamada.</li>
+<li><code>newTarget</code>  — O construtor de quem o protótipo deveria ser usado. Veja também o <a href="../javascript/reference-operators-new.target.html"><code>new.target</code></a> operador. Se <code>newTarget</code> não estiver presente, será <code>target</code>.</li>
+</ul>
+<h4>Return value</h4>
+<p>A new instance of <code>target</code> (or <code>newTarget</code>, if present), initialized by <code>target</code> as a constructor with the given arguments.</p>
+<h4>Exceptions</h4>
+<p>A <code>TypeError</code>, if <code>target</code> or <code>newTarget</code> are not constructors.</p>
+<h3>Description</h3>
+<p><code>Reflect.construct</code> allows you to invoke a constructor with a variable number of arguments (which would also be possible by using the <a href="../javascript/reference-operators-spread_syntax.html">spread operator</a> combined with the <a href="../javascript/reference-operators-new.html">new operator</a>).</p>
+<pre><code>var obj = new Foo(...args);
+var obj = Reflect.construct(Foo, args);</code></pre>
+<h4><code>Reflect.construct()</code> vs <code>Object.create()</code></h4>
+<p>Prior to the introduction of <code>Reflect</code>, objects could be constructed using an arbitrary combination of constructor and prototype by using <code>Object.create()</code>.</p>
+<pre><code>function OneClass() {
+  this.name = "one";
+}
+
+function OtherClass() {
+  this.name = "other";
+}
+
+// Calling this:
+var obj1 = Reflect.construct(OneClass, args, OtherClass);
+
+// ...has the same result as this:
+var obj2 = Object.create(OtherClass.prototype);
+OneClass.apply(obj2, args);
+
+console.log(obj1.name); // 'one'
+console.log(obj2.name); // 'one'
+
+console.log(obj1 instanceof OneClass); // false
+console.log(obj2 instanceof OneClass); // false
+
+console.log(obj1 instanceof OtherClass); // true
+console.log(obj2 instanceof OtherClass); // true</code></pre>
+<p>However, while the end result is the same, there is one important difference in the process. When using <code>Object.create()</code> and <code>Function.prototype.apply()</code>, the <code>new.target</code> operator will point to <code>undefined</code> within the function used as the constructor, since the <code>new</code> keyword is not being used to create the object.</p>
+<p>When invoking <code>Reflect.construct()</code>, on the other hand, the <code>new.target</code> operator will point to the <code>newTarget</code> parameter if supplied, or <code>target</code> if not.</p>
+<pre><code>function OneClass() {
+  console.log("OneClass");
+  console.log(new.target);
+}
+function OtherClass() {
+  console.log("OtherClass");
+  console.log(new.target);
+}
+
+var obj1 = Reflect.construct(OneClass, args);
+// Output:
+//     OneClass
+//     function OneClass { ... }
+
+var obj2 = Reflect.construct(OneClass, args, OtherClass);
+// Output:
+//     OneClass
+//     function OtherClass { ... }
+
+var obj3 = Object.create(OtherClass.prototype);
+OneClass.apply(obj3, args);
+// Output:
+//     OneClass
+//     undefined</code></pre>
+<h3>Examples</h3>
+<h4>Using <code>Reflect.construct()</code></h4>
+<pre><code>var d = Reflect.construct(Date, [1776, 6, 4]);
+d instanceof Date; // true
+d.getFullYear(); // 1776</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>See also</h3>
+<ul>
+<li><code>Reflect</code></li>
+<li><a href="../javascript/reference-operators-new.html"><code>new</code></a></li>
+<li><a href="../javascript/reference-operators-new.target.html"><code>new.target</code></a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

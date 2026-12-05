@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais São as Boas Práticas para Manter a Sincronização com Seus Contrapartes Remotas?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with code reviews branching deployment and ci cd <span class="mut">(54 de 65)</span></div><h1>Quais São as Boas Práticas para Manter a Sincronização com Seus Contrapartes Remotas?</h1><div class="lic"><h3>Por que o branching é importante</h3>
+<p>Falamos um pouco sobre usar branches para trabalhar em mudanças isoladas e evitar sujar seu branch <code>main</code>. Mas o que isso significa e por que é importante?</p>
+<p>Se você fizer commit de alterações diretamente no seu branch <code>main</code> e o repositório upstream aceitar outras alterações que não são suas, você acabará com algo chamado &quot;histórico divergente&quot;. Isso significa que os commits no seu branch <code>main</code> não estão mais alinhados com os commits no branch <code>main</code> do upstream. E isso torna a sincronização das alterações do upstream um pesadelo.</p>
+<p>Então, digamos que você tenha seguido boas práticas de branching e isso não seja um problema. Se você acompanhou nossas lições anteriores, deve ter um fork de um repositório que você clonou localmente e deve ter um remote upstream que aponta para o repositório original.</p>
+<p>Se você não fez isso, aqui está um lembrete rápido. Você vai querer fazer um fork de um repositório, clonar seu fork localmente e executar este comando:</p>
+<pre><code>git remote add upstream &lt;url&gt;</code></pre>
+<p>Substitua <code>&lt;url&gt;</code> pela URL SSH do repositório original, NÃO pelo seu fork.</p>
+<p>Com um upstream configurado corretamente, você pode executar a seguinte série de comandos para puxar as últimas alterações do upstream:</p>
+<pre><code>git checkout main
+git fetch upstream
+git merge upstream/main</code></pre>
+<p>O que isso faz? Bem, você aprendeu sobre <code>git checkout</code>, então o primeiro comando garante que você esteja na sua branch <code>main</code> localmente.</p>
+<p>O segundo comando, <code>git fetch upstream</code>, instrui o Git a buscar as últimas alterações que estão no seu remoto upstream (que é o repositório original). No entanto, diferente de um pull, o Git não atualizará automaticamente sua branch. Isso é importante, porque sua branch <code>main</code> localmente está conectada à branch <code>main</code> no seu fork - não à branch <code>main</code> no repositório original! Executar um git pull pode resultar em um comportamento inesperado.</p>
+<p>O comando final, <code>git merge upstream/main</code>, diz ao Git para mesclar as últimas alterações do branch <code>main</code> no repositório remoto upstream para o seu branch atual - que é o seu branch local <code>main</code>, porque foi isso que fizemos checkout.</p>
+<h3>Resetando o estado atual de um branch</h3>
+<p>Mas e se a mesclagem falhar? E se você acidentalmente tiver feito um commit em <code>main</code> e o Git não conseguir mesclar os históricos divergentes? Bem... assumindo que você não tenha feito nenhum pull request a partir do seu branch <code>main</code>, você pode fazer um hard reset para forçar o Git a atualizar seu branch.</p>
+<pre><code>git reset --hard upstream/main</code></pre>
+<p>O comando <code>git reset</code> permite que você redefina o estado atual de um branch. Passar a flag <code>--hard</code> instrui o Git a forçar os arquivos locais a corresponderem ao estado do branch. Isso garante que você tenha uma base limpa para trabalhar. E passar <code>upstream/main</code> informa ao Git que você quer que seu branch atual (que é <code>main</code>) corresponda ao branch <code>main</code> do remoto upstream. Tenha cuidado com esse comando - sempre que você atualizar forçadamente um histórico do Git, coisas estranhas e indesejadas podem acontecer.</p>
+<h3>Atualizando seu fork remoto</h3>
+<p>Depois de atualizar corretamente sua branch local <code>main</code>, é importante enviar esse estado para seu fork remoto (que deve ser <code>origin</code>, se você seguiu nossas lições). Para fazer isso, você pode executar:</p>
+<pre><code>git push</code></pre>
+<p>Isso enviará o estado atual para o seu fork remoto. Mas se você teve que fazer um reset hard para limpar o histórico, é possível que seu fork remoto também tenha um histórico divergente e o push falhará.</p>
+<p>Você pode corrigir isso forçando o push:</p>
+<pre><code>git push --force</code></pre>
+<p><strong>Tenha cuidado com este comando</strong>. Fazer um force push efetivamente reescreve seu histórico remoto e se você fez algo incorretamente então um forced push se torna um pesadelo para desfazer.</p>
+<p>Enviar as alterações sincronizadas para o seu fork remoto é importante porque ajuda a garantir que você possa clonar com segurança o fork com as alterações mais recentes se você perdeu seu repositório local existente.</p>
+<p>E uma vez que você tenha sincronizado sua branch <code>main</code>, você está livre para criar uma nova branch a partir desse estado para começar a trabalhar em outra contribuição - com a versão mais recente da codebase original!</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/003-what-are-good-practices-for-remaining-in-sync-with-your-remo.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é a principal razão para evitar fazer commit de alterações diretamente na sua branch <code>main</code> ao trabalhar com repositórios forkados?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ele cria commits duplicados.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Isso causa um &quot;histórico divergente&quot; tornando difícil sincronizar com o upstream.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>O Git não permite commits na branch main.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele apaga automaticamente suas alterações locais.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual série de comandos atualizará corretamente sua branch local <code>main</code> com as alterações do repositório original?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>git checkout main</code>; <code>git pull upstream</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>git pull upstream main</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>git checkout main</code>; <code>git fetch upstream</code>; <code>git merge upstream/main</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>git fetch upstream/main</code>; <code>git merge</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Se você acidentalmente fez commit na sua branch <code>main</code> e não consegue mesclar as alterações upstream, qual comando você pode usar para redefinir forçadamente sua branch <code>main</code> para corresponder ao upstream (assumindo que você não fez nenhum pull request)?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>git checkout upstream/main</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>git reset --hard upstream/main</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>git rebase upstream/main</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>git clean upstream/main</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-code-reviews-branching-deployment-and-ci-cd/what-are-good-practices-for-remaining-in-sync-with-your-remote-counterparts" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/002-how-do-you-use-github-pages-to-deploy-a-project.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/003-what-are-good-practices-for-remaining-in-sync-with-your-remo.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/003-what-are-good-practices-for-remaining-in-sync-with-your-remo.md" data-next="../27-lecture-working-with-code-reviews-branching-deployment-and-ci-cd/004-what-is-a-gitignore-file-and-what-are-some-items-that-should.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

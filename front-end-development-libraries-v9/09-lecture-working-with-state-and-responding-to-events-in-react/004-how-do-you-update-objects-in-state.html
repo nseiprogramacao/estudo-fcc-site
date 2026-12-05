@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Você Atualiza Objetos no Estado?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with state and responding to events in react <span class="mut">(45 de 529)</span></div><h1>Como Você Atualiza Objetos no Estado?</h1><div class="lic"><p>Atualizar objetos no estado em React pode ser complicado se você estiver acostumado a alterar diretamente os valores das propriedades do objeto.</p>
+<p>React trata o estado como imutável, o que significa que você não deve modificá-lo diretamente.</p>
+<p>Vamos ver o que acontece se você tentar alterar objetos no estado do React diretamente e depois mergulhar na maneira correta de fazer isso.</p>
+<h3>Por que a mutação direta do estado não funciona</h3>
+<p>Vamos supor que você tenha um objeto no estado do seu componente que representa o perfil de um usuário e queira que o usuário atualize sua idade:</p>
+<pre><code>import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({
+    name: "John Doe",
+    age: 31,
+    city: "LA",
+  });
+
+  // Change user age directly
+  const handleAgeChange = (e) =&gt; {
+    user.age = e.target.value;
+    console.log(user);
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;User Profile&lt;/h1&gt;
+      &lt;p&gt;Name: {user.name}&lt;/p&gt;
+      &lt;p&gt;Age: {user.age}&lt;/p&gt;
+      &lt;p&gt;City: {user.city}&lt;/p&gt;
+
+      &lt;h2&gt;Update User Age &lt;/h2&gt;
+      &lt;input type="number" value={user.age} onChange={handleAgeChange} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Profile;</code></pre>
+<p>Este código não funcionará porque você está modificando diretamente a propriedade <code>user.age</code>.</p>
+<p>Embora <code>console.log(user)</code> mostre a nova idade no console, o React não irá re-renderizar o componente para exibí-la na interface do usuário porque você não usou a função setter, <code>setUser</code>.</p>
+<h3>Usando a função setter</h3>
+<p>Para atualizar um objeto diretamente no estado, você precisa usar a função setter para criar um novo objeto com o valor atualizado. Por exemplo:</p>
+<pre><code>const handleAgeChange = (e) =&gt; {
+  setUser({
+    age: e.target.value,
+  });
+};</code></pre>
+<p>Isso funciona. Mas se você olhar a página agora, a idade do usuário é atualizada, mas os valores para o nome e a cidade são perdidos.</p>
+<p>Isso ocorre porque o novo objeto que você passou para a função setter continha apenas um par chave/valor para <code>age</code>.</p>
+<h3>Preservando o estado com uma função atualizadora e sintaxe spread</h3>
+<p>Para evitar que isso aconteça, você pode copiar o objeto existente primeiro e depois atualizar apenas a propriedade que deseja atualizar, neste caso, <code>age</code>.</p>
+<p>Para fazer isso, você pode passar uma função especial chamada função atualizadora para sua função setter, <code>setUser</code>. A função atualizadora recebe o estado pendente como argumento, aqui chamado de <code>prevUser</code>, e deve retornar o próximo estado:</p>
+<pre><code>const handleAgeChange = (e) =&gt; {
+  setUser((prevUser) =&gt; {
+    const updatedUser = { ...prevUser, age: e.target.value };
+    console.log('Previous State:', prevUser);
+    console.log('Updated State:', updatedUser);
+    return updatedUser;
+  });
+};</code></pre>
+<p>Como você pode ver, criamos um novo objeto de usuário chamado <code>updatedUser</code> usando a sintaxe spread para copiar o objeto de usuário pendente, <code>...prevUser</code>. Atualizamos então a idade com base na entrada do formulário e retornamos <code>updatedUser</code> no final da função como o próximo estado.</p>
+<p>Agora seu projeto funciona como esperado e as atualizações no input de idade não afetam o nome do usuário ou o nome da cidade. Você também pode ver os estados anterior e atualizado no console.</p>
+<p>Esta é a maneira ideal de atualizar um objeto no estado, especialmente quando você não está atualizando todas as propriedades.</p>
+<h3>Atualizando propriedades com manipuladores de evento individuais</h3>
+<p>Para atualizar as propriedades restantes <code>name</code> e <code>city</code>, você pode escrevê-las como funções de configuração separadas e conectá-las às suas respectivas entradas:</p>
+<pre><code>const handleNameChange = (e) =&gt; {
+  setUser((prevUser) =&gt; ({
+    ...prevUser,
+    name: e.target.value,
+  }));
+};
+
+const handleCityChange = (e) =&gt; {
+  setUser((prevUser) =&gt; ({
+    ...prevUser,
+    city: e.target.value,
+  }));
+};</code></pre>
+<h3>Usando um único manipulador de mudança</h3>
+<p>Ou você pode combiná-los em uma única função setter assim:</p>
+<pre><code>const handleChange = (e) =&gt; {
+  const { name, value } = e.target;
+  setUser((prevUser) =&gt; ({
+    ...prevUser,
+    [name]: value,
+  }));
+};</code></pre>
+<p>Para que isso funcione, cada campo de entrada precisa ter um atributo <code>name</code>.</p>
+<p>Aqui está o código completo agora:</p>
+<pre><code>import { useState } from "react";
+
+function Profile() {
+  const [user, setUser] = useState({ name: "John Doe", age: 31, city: "LA" });
+
+  const handleChange = (e) =&gt; {
+    const { name, value } = e.target;
+
+    setUser((prevUser) =&gt; ({...prevUser, [name]: value}));
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;User Profile&lt;/h1&gt;
+      &lt;p&gt;Name: {user.name}&lt;/p&gt;
+      &lt;p&gt;Age: {user.age}&lt;/p&gt;
+      &lt;p&gt;City: {user.city}&lt;/p&gt;
+
+      &lt;h2&gt;Update User Age &lt;/h2&gt;
+      &lt;input type="number" name="age" value={user.age} onChange={handleChange} /&gt;
+
+      &lt;h2&gt;Update User Name &lt;/h2&gt;
+      &lt;input type="text" name="name" value={user.name} onChange={handleChange} /&gt;
+
+      &lt;h2&gt;Update User City &lt;/h2&gt;
+      &lt;input type="text" name="city" value={user.city} onChange={handleChange} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Profile;</code></pre>
+<h3>Perguntas</h3>
+<p>Como o React trata o estado em um componente?</p>
+<p>Como mutável, permitindo modificação direta.</p>
+<p>Como imutável, significando que não deve ser modificado diretamente.</p>
+<p>Como uma variável global acessível em todos os componentes.</p>
+<p>Como uma variável temporária que é reiniciada a cada renderização.</p>
+<p>Como você deve atualizar um objeto armazenado no estado do React?</p>
+<p>Use a função setter para criar um novo objeto.</p>
+<p>Modifique o objeto diretamente no estado.</p>
+<p>Use <code>Object.assign()</code> sem chamar o setter.</p>
+<p>Use o método <code>push()</code> para adicionar propriedades ao objeto.</p>
+<p>O que é a função setter neste código?</p>
+<pre><code>const [user, setUser] = useState({
+   name: 'John Doe',
+   age: 31,
+   city: 'LA',
+ });</code></pre>
+<p><code>user</code></p>
+<p><code>useState</code></p>
+<p><code>age</code></p>
+<p><code>setUser</code></p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-state-and-responding-to-events-in-react/how-do-you-update-objects-in-state" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../09-lecture-working-with-state-and-responding-to-events-in-react/003-what-is-rendering-in-react-and-how-are-components-displayed-.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/09-lecture-working-with-state-and-responding-to-events-in-react/004-how-do-you-update-objects-in-state.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/09-lecture-working-with-state-and-responding-to-events-in-react/004-how-do-you-update-objects-in-state.md" data-next="../09-lecture-working-with-state-and-responding-to-events-in-react/005-how-do-you-update-arrays-in-state.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

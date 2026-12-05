@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbol.unscopables</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Symbol.unscopables</h1><div class="lic"><p>O símbolo <strong><code>Symbol.unscopables</code></strong> é usado para específicar um valor objeto cujo os nomes de propriedade próprio e herdados são excluídos das associações do ambiente <a href="../javascript/reference-statements-with.html"><code>with</code></a> o objeto associado.</p>
+<pre><code>const object1 = {
+  property1: 42,
+};
+
+object1[Symbol.unscopables] = {
+  property1: true,
+};
+
+with (object1) {
+  console.log(property1);
+  // Expected output: Error: property1 is not defined
+}</code></pre>
+<h3>Descrição</h3>
+<p>O <code>@@unscopables</code> símbolo (<code>Symbol.unscopables</code>) pode ser definido em qualquer objeto para impedir que os nomes da propriedade sejam expostos como variavéis lexicais <a href="../javascript/reference-statements-with.html"><code>with</code></a> ligações de ambiente. Note que se usar o <a href="../javascript/reference-strict_mode.html">Strict mode</a>, <code>with</code> as declarações não estão disponíveis e provavelmente não haverá necessidade desse símbolo.</p>
+<p>Configurando a propriedade para <code>true</code> em um objeto <code>unscopables</code> tornará ele não _unscopable_ e portanto não irá apareer nas variavéis de escopo lexicais. Configurando uma propriedade para <code>false</code> o tornará <code>scopable</code> e portanto irá aparecer no escopo de variavéis lexicais.</p>
+<h3>Exemplos</h3>
+<h4>Escopo com declarações</h4>
+<p>O seguinte código funciona normalmente no ES5 e anteriores. Entretanto, no ECMAScript 2015 e superiores, o método <code>Array.prototype.keys()</code> foi introduzido. Isso significa que dentro do ambiente <code>with</code> &quot;chaves&quot; seria agora o método e não as variavéis. Isso qunado os símbolos <code>unscopable</code>s foram introduzidos. Uma confiração built-in <code>unscopables</code> é implementada como <code>Array.prototype[@@unscopables]</code> para prevenir que alguns métodos de Array tenham escopo definido na desclaração <code>with</code>.</p>
+<pre><code>var keys = [];
+
+with (Array.prototype) {
+  keys.push("something");
+}
+
+Object.keys(Array.prototype[Symbol.unscopables]);
+// ["copyWithin", "entries", "fill", "find", "findIndex",
+//  "includes", "keys", "values"]</code></pre>
+<h4>Objetos não escopáveis</h4>
+<p>Você também pode configurar <code>unscopables</code> para seu próprio objeot.</p>
+<pre><code>var obj = {
+  foo: 1,
+  bar: 2,
+};
+
+obj[Symbol.unscopables] = {
+  foo: false,
+  bar: true,
+};
+
+with (obj) {
+  console.log(foo); // 1
+  console.log(bar); // ReferenceError: bar is not defined
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Array.prototype[@@unscopables]</code></li>
+<li><a href="../javascript/reference-statements-with.html"><code>with</code></a> statement (not available in <a href="../javascript/reference-strict_mode.html">Strict mode</a>)</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

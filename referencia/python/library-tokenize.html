@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tokenize — Tokenizador para código-fonte Python</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-tokenize">
+<span id="tokenize-tokenizer-for-python-source"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tokenize</span></code> — Tokenizador para código-fonte Python</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/tokenize.py" rel="noopener" target="_blank">Lib/tokenize.py</a></p>
+<hr class="docutils"/>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">tokenize</span></code> module provides a lexical scanner for Python source code,
+implemented in Python.  The scanner in this module returns comments as tokens
+as well, making it useful for implementing “pretty-printers”, including
+colorizers for on-screen displays.</p>
+<p class="untranslated">To simplify token stream handling, all <a class="reference internal" href="reference-lexical_analysis.html#operators"><span class="std std-ref">operator</span></a> and
+<a class="reference internal" href="reference-lexical_analysis.html#delimiters"><span class="std std-ref">delimiter</span></a> tokens and <a class="reference internal" href="builtins-constants.html#Ellipsis" title="Ellipsis"><code class="xref py py-data docutils literal notranslate"><span class="pre">Ellipsis</span></code></a> are returned using
+the generic <a class="reference internal" href="library-token.html#token.OP" title="token.OP"><code class="xref py py-data docutils literal notranslate"><span class="pre">OP</span></code></a> token type.
+The <a class="reference internal" href="#tokenize.TokenInfo.exact_type" title="tokenize.TokenInfo.exact_type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TokenInfo.exact_type</span></code></a> property gives the exact token type.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated">Observe que as funções neste módulo são projetadas apenas para analisar código Python sintaticamente válido (código que não levanta exceção quando analisado usando <a class="reference internal" href="library-ast.html#ast.parse" title="ast.parse"><code class="xref py py-func docutils literal notranslate"><span class="pre">ast.parse()</span></code></a>). O comportamento das funções neste módulo é <strong>indefinido</strong> ao fornecer código Python inválido e pode mudar a qualquer momento.</p>
+</div>
+<section id="tokenizing-input">
+<h2 class="untranslated">Tokenizing input</h2>
+<p class="translated">O ponto de entrada principal é um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-generator"><span class="xref std std-term">gerador</span></a>:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="tokenize.tokenize">
+<span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">tokenize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">readline</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">O gerador <a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a> requer um argumento, <em>readline</em>, que deve ser um objeto chamável que fornece a mesma interface que o método <a class="reference internal" href="library-io.html#io.IOBase.readline" title="io.IOBase.readline"><code class="xref py py-meth docutils literal notranslate"><span class="pre">io.IOBase.readline()</span></code></a> de objetos arquivo. Cada chamada para a função deve retornar uma linha de entrada como bytes.</p>
+<p class="untranslated">The generator produces <a class="reference internal" href="#tokenize.TokenInfo" title="tokenize.TokenInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">TokenInfo</span></code></a> objects.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.1: </span>Changed to yield <a class="reference internal" href="#tokenize.TokenInfo" title="tokenize.TokenInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">TokenInfo</span></code></a> objects instead of plain tuples.</p>
+</div>
+<p class="translated"><a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a> determina a codificação de origem do arquivo procurando por um BOM UTF-8 ou cookie de codificação, de acordo com <span class="target" id="index-4"></span><a class="pep reference external" href="https://peps.python.org/pep-0263/" rel="noopener" target="_blank"><strong>PEP 263</strong></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="tokenize.generate_tokens">
+<span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">generate_tokens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">readline</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Tokeniza uma fonte lendo strings unicode em vez de bytes.</p>
+<p class="translated">Assim como <a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a>, o argumento <em>readline</em> é um chamável que retorna uma única linha de entrada. No entanto, <a class="reference internal" href="#tokenize.generate_tokens" title="tokenize.generate_tokens"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate_tokens()</span></code></a> espera que <em>readline</em> retorne um objeto str em vez de bytes.</p>
+<p class="untranslated">The result is an iterator yielding <a class="reference internal" href="#tokenize.TokenInfo" title="tokenize.TokenInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">TokenInfo</span></code></a> objects, exactly like
+<a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a>. It does not yield an <a class="reference internal" href="library-token.html#token.ENCODING" title="token.ENCODING"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENCODING</span></code></a> token.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="tokenize.TokenInfo">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">TokenInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">A <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-named-tuple"><span class="xref std std-term">named tuple</span></a> describing a token. It has five fields and an
+additional <a class="reference internal" href="#tokenize.TokenInfo.exact_type" title="tokenize.TokenInfo.exact_type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exact_type</span></code></a> property.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.1.</span></p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tokenize.TokenInfo.type">
+<span class="sig-name descname"><span class="pre">type</span></span></dt>
+<dd><p class="untranslated">An integer identifying the token type, as defined by the constants in
+<a class="reference internal" href="library-token.html#module-token" title="token: Constants representing terminal nodes of the parse tree."><code class="xref py py-mod docutils literal notranslate"><span class="pre">token</span></code></a>, such as <a class="reference internal" href="library-token.html#token.NAME" title="token.NAME"><code class="xref py py-data docutils literal notranslate"><span class="pre">NAME</span></code></a> and <a class="reference internal" href="library-token.html#token.STRING" title="token.STRING"><code class="xref py py-data docutils literal notranslate"><span class="pre">STRING</span></code></a>.
+Operators and delimiters have type <a class="reference internal" href="library-token.html#token.OP" title="token.OP"><code class="xref py py-data docutils literal notranslate"><span class="pre">OP</span></code></a>; use
+<a class="reference internal" href="#tokenize.TokenInfo.exact_type" title="tokenize.TokenInfo.exact_type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exact_type</span></code></a> for their specific token type.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tokenize.TokenInfo.string">
+<span class="sig-name descname"><span class="pre">string</span></span></dt>
+<dd><p class="untranslated">The token text as a <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>.
+For <a class="reference internal" href="library-token.html#token.STRING" title="token.STRING"><code class="xref py py-data docutils literal notranslate"><span class="pre">STRING</span></code></a> tokens, this includes the quotes, any prefix,
+and escape sequences, without evaluating them.</p>
+<p class="untranslated">For an <a class="reference internal" href="library-token.html#token.ENCODING" title="token.ENCODING"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENCODING</span></code></a> token, this is the encoding name.
+Tokens inserted without corresponding source text can have an empty
+string. In <a class="reference internal" href="library-token.html#token.FSTRING_MIDDLE" title="token.FSTRING_MIDDLE"><code class="xref py py-data docutils literal notranslate"><span class="pre">FSTRING_MIDDLE</span></code></a> and
+<a class="reference internal" href="library-token.html#token.TSTRING_MIDDLE" title="token.TSTRING_MIDDLE"><code class="xref py py-data docutils literal notranslate"><span class="pre">TSTRING_MIDDLE</span></code></a> tokens, doubled braces are replaced by
+single braces.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tokenize.TokenInfo.start">
+<span class="sig-name descname"><span class="pre">start</span></span></dt>
+<dd><p class="untranslated">A 2-tuple <code class="docutils literal notranslate"><span class="pre">(srow,</span> <span class="pre">scol)</span></code> of ints specifying the inclusive start
+position of the token in the source. Rows are numbered from 1 and
+columns from 0. Columns count Unicode code points; a tab counts as
+one column, without expanding it to a tab stop.</p>
+<p class="untranslated">For an <a class="reference internal" href="library-token.html#token.ENCODING" title="token.ENCODING"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENCODING</span></code></a> token, this is <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tokenize.TokenInfo.end">
+<span class="sig-name descname"><span class="pre">end</span></span></dt>
+<dd><p class="untranslated">A 2-tuple <code class="docutils literal notranslate"><span class="pre">(erow,</span> <span class="pre">ecol)</span></code> of ints specifying the exclusive end
+position of the token. Rows are numbered from 1 and columns from 0.
+For a token spanning multiple lines, <em>erow</em> is the final row and
+<em>ecol</em> is the column on that row.</p>
+<p class="untranslated">For example, the name <code class="docutils literal notranslate"><span class="pre">spam</span></code> at the beginning of the first line
+has <a class="reference internal" href="#tokenize.TokenInfo.start" title="tokenize.TokenInfo.start"><code class="xref py py-attr docutils literal notranslate"><span class="pre">start</span></code></a> equal to <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">0)</span></code> and <a class="reference internal" href="#tokenize.TokenInfo.end" title="tokenize.TokenInfo.end"><code class="xref py py-attr docutils literal notranslate"><span class="pre">end</span></code></a> equal to <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">4)</span></code>.</p>
+<p class="untranslated">For an <a class="reference internal" href="library-token.html#token.ENCODING" title="token.ENCODING"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENCODING</span></code></a> token, this is <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code>.
+A <a class="reference internal" href="library-token.html#token.NEWLINE" title="token.NEWLINE"><code class="xref py py-data docutils literal notranslate"><span class="pre">NEWLINE</span></code></a> or <a class="reference internal" href="library-token.html#token.NL" title="token.NL"><code class="xref py py-data docutils literal notranslate"><span class="pre">NL</span></code></a> token inserted at the end
+of input without a final newline can have an end column one beyond
+the source text.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tokenize.TokenInfo.line">
+<span class="sig-name descname"><span class="pre">line</span></span></dt>
+<dd><p class="untranslated">A <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> containing the full source line on which
+the token was found, including surrounding text and the line terminator
+if present. For a token spanning multiple lines, this can contain
+several source lines. It is empty for <a class="reference internal" href="library-token.html#token.ENCODING" title="token.ENCODING"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENCODING</span></code></a> and
+<a class="reference internal" href="library-token.html#token.ENDMARKER" title="token.ENDMARKER"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENDMARKER</span></code></a> tokens.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tokenize.TokenInfo.exact_type">
+<span class="sig-name descname"><span class="pre">exact_type</span></span></dt>
+<dd><p class="untranslated">An integer identifying the specific operator type for
+<a class="reference internal" href="library-token.html#token.OP" title="token.OP"><code class="xref py py-data docutils literal notranslate"><span class="pre">OP</span></code></a> tokens, as defined by the constants in <a class="reference internal" href="library-token.html#module-token" title="token: Constants representing terminal nodes of the parse tree."><code class="xref py py-mod docutils literal notranslate"><span class="pre">token</span></code></a>.
+For all other token types, this equals <a class="reference internal" href="builtins-functions.html#type" title="type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">type</span></code></a>.
+For example, a <code class="docutils literal notranslate"><span class="pre">+</span></code> token has <code class="xref py py-attr docutils literal notranslate"><span class="pre">type</span></code> equal to <code class="xref py py-data docutils literal notranslate"><span class="pre">OP</span></code>
+and <a class="reference internal" href="#tokenize.TokenInfo.exact_type" title="tokenize.TokenInfo.exact_type"><code class="xref py py-attr docutils literal notranslate"><span class="pre">exact_type</span></code></a> equal to <a class="reference internal" href="library-token.html#token.PLUS" title="token.PLUS"><code class="xref py py-data docutils literal notranslate"><span class="pre">PLUS</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+</dd></dl>
+</dd></dl>
+<p class="untranslated">All constants from the <a class="reference internal" href="library-token.html#module-token" title="token: Constants representing terminal nodes of the parse tree."><code class="xref py py-mod docutils literal notranslate"><span class="pre">token</span></code></a> module are also exported from
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">tokenize</span></code>.</p>
+<p class="translated">Outra função é fornecida para reverter o processo de tokenização. Isso é útil para criar ferramentas que tokenizam um script, modificam o fluxo de tokens e escrevem de volta o script modificado.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="tokenize.untokenize">
+<span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">untokenize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Converte tokens de volta para o código-fonte Python. O <em>iterable</em> deve retornar sequências com pelo menos dois elementos, o tipo de token e a string do token. Quaisquer elementos de sequência adicionais são ignorados.</p>
+<p class="translated">O resultado é garantido para tokenizar de volta para corresponder à entrada, de modo que a conversão seja sem perdas e as viagens de ida e volta sejam garantidas. A garantia se aplica somente ao tipo de token e à sequência de tokens, pois o espaçamento entre os tokens (posições de coluna) pode mudar.</p>
+<p class="translated">Retorna bytes, codificados usando o token <a class="reference internal" href="library-token.html#token.ENCODING" title="token.ENCODING"><code class="xref py py-data docutils literal notranslate"><span class="pre">ENCODING</span></code></a>, que é a primeira sequência de tokens gerada por <a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a>. Se não houver nenhum token de codificação na entrada, ele retorna um str em vez disso.</p>
+</dd></dl>
+<p class="translated"><a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a> precisa detectar a codificação dos arquivos fonte que ele tokeniza. A função que ele usa para fazer isso está disponível:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="tokenize.detect_encoding">
+<span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">detect_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">readline</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">A função <a class="reference internal" href="#tokenize.detect_encoding" title="tokenize.detect_encoding"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect_encoding()</span></code></a> é usada para detectar a codificação que deve ser usada para decodificar um arquivo de origem Python. Ela requer um argumento, readline, da mesma forma que o gerador <a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a>.</p>
+<p class="translated">Ele chamará readline no máximo duas vezes e retornará a codificação usada (como uma string) e uma lista de todas as linhas (não decodificadas de bytes) que ele leu.</p>
+<p class="translated">Ele detecta a codificação a partir da presença de um BOM UTF-8 ou um cookie de codificação conforme especificado em <span class="target" id="index-5"></span><a class="pep reference external" href="https://peps.python.org/pep-0263/" rel="noopener" target="_blank"><strong>PEP 263</strong></a>. Se um BOM e um cookie estiverem presentes, mas discordarem, uma exceção <a class="reference internal" href="builtins-exceptions.html#SyntaxError" title="SyntaxError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SyntaxError</span></code></a> será levantada. Observe que se o BOM for encontrado, <code class="docutils literal notranslate"><span class="pre">'utf-8-sig'</span></code> será retornado como uma codificação.</p>
+<p class="translated">Se nenhuma codificação for especificada, o padrão <code class="docutils literal notranslate"><span class="pre">'utf-8'</span></code> será retornado.</p>
+<p class="translated">Use <a class="reference internal" href="#tokenize.open" title="tokenize.open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a> para abrir arquivos de código-fonte Python: ele usa <a class="reference internal" href="#tokenize.detect_encoding" title="tokenize.detect_encoding"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect_encoding()</span></code></a> para detectar a codificação do arquivo.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="tokenize.open">
+<span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">open</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Abre um arquivo no modo somente leitura usando a codificação detectada por <a class="reference internal" href="#tokenize.detect_encoding" title="tokenize.detect_encoding"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect_encoding()</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="tokenize.TokenError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tokenize.</span></span><span class="sig-name descname"><span class="pre">TokenError</span></span></dt>
+<dd><p class="translated">Levantada quando uma docstring ou expressão que pode ser dividida em várias linhas não é concluída em nenhum lugar do arquivo, por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="s2">"""Início da</span>
+<span class="s2">docstring</span>
+</pre></div>
+</div>
+<p class="translated">ou:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">1</span><span class="p">,</span>
+ <span class="mi">2</span><span class="p">,</span>
+ <span class="mi">3</span>
+</pre></div>
+</div>
+</dd></dl>
+</section>
+<section id="command-line-usage">
+<span id="tokenize-cli"></span><h2 class="translated">Uso na linha de comando</h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">tokenize</span></code> module can be executed as a script from the command line.
+It is as simple as:</p>
+<div class="translated highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>tokenize<span class="w"> </span><span class="o">[</span>-e<span class="o">]</span><span class="w"> </span><span class="o">[</span>nome-do-arquivo.py<span class="o">]</span>
+</pre></div>
+</div>
+<p class="translated">As seguintes opções são aceitas:</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-tokenize-h">
+<span id="cmdoption-tokenize-help"></span><span class="sig-name descname"><span class="pre">-h</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--help</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">mostra esta mensagem de ajuda e sai</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-tokenize-e">
+<span id="cmdoption-tokenize-exact"></span><span class="sig-name descname"><span class="pre">-e</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--exact</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">exibe nomes de tokens usando o tipo exato</p>
+</dd></dl>
+<p class="translated">Se <code class="file docutils literal notranslate"><span class="pre">nome-de-arquivo.py</span></code> for especificado, seu conteúdo será tokenizado para stdout. Caso contrário, a tokenização será realizada em stdin.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15: </span>A saída é colorida por padrão e ela pode ser <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#using-on-controlling-color"><span class="std std-ref">controlada usando variáveis de ambiente</span></a>.</p>
+</div>
+</section>
+<section id="examples">
+<h2 class="translated">Exemplos</h2>
+<p class="translated">Exemplo de um reescritor de script que transforma literais float em objetos Decimal:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tokenize</span><span class="w"> </span><span class="kn">import</span> <span class="n">tokenize</span><span class="p">,</span> <span class="n">untokenize</span><span class="p">,</span> <span class="n">NUMBER</span><span class="p">,</span> <span class="n">STRING</span><span class="p">,</span> <span class="n">NAME</span><span class="p">,</span> <span class="n">OP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decistmt</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Substitui Decimals por floats em uma string de instruções.</span>
+
+<span class="sd">    &gt;&gt;&gt; from decimal import Decimal</span>
+<span class="sd">    &gt;&gt;&gt; s = 'print(+21.3e-5*-.1234/81.7)'</span>
+<span class="sd">    &gt;&gt;&gt; decistmt(s)</span>
+<span class="sd">    "print (+Decimal ('21.3e-5')*-Decimal ('.1234')/Decimal ('81.7'))"</span>
+
+<span class="sd">    O formato do expoente é herdado da biblioteca da plataforma C. Casos</span>
+<span class="sd">    conhecidos são "e-007" (Windows) e "e-07" (não Windows). Como estamos</span>
+<span class="sd">    mostrando apenas 12 dígitos, e o 13º não está próximo de 5, o restante</span>
+<span class="sd">    da saída deve ser independente da plataforma.</span>
+
+<span class="sd">    &gt;&gt;&gt; exec(s)  #doctest: +ELLIPSIS</span>
+<span class="sd">    -3.21716034272e-0...7</span>
+
+<span class="sd">    A saída dos cálculos com Decimal deve ser idêntica em todas as</span>
+<span class="sd">    plataformas.</span>
+
+<span class="sd">    &gt;&gt;&gt; exec(decistmt(s))</span>
+<span class="sd">    -3.217160342717258261933904529E-7</span>
+<span class="sd">    """</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">tokenize</span><span class="p">(</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span><span class="o">.</span><span class="n">readline</span><span class="p">)</span>  <span class="c1"># tokenize the string</span>
+    <span class="k">for</span> <span class="n">toknum</span><span class="p">,</span> <span class="n">tokval</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">g</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">toknum</span> <span class="o">==</span> <span class="n">NUMBER</span> <span class="ow">and</span> <span class="s1">'.'</span> <span class="ow">in</span> <span class="n">tokval</span><span class="p">:</span>  <span class="c1"># replace NUMBER tokens</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
+                <span class="p">(</span><span class="n">NAME</span><span class="p">,</span> <span class="s1">'Decimal'</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">OP</span><span class="p">,</span> <span class="s1">'('</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">STRING</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">tokval</span><span class="p">)),</span>
+                <span class="p">(</span><span class="n">OP</span><span class="p">,</span> <span class="s1">')'</span><span class="p">)</span>
+            <span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">toknum</span><span class="p">,</span> <span class="n">tokval</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">untokenize</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Exemplo de tokenização a partir da linha de comando. O script:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">say_hello</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Hello, World!"</span><span class="p">)</span>
+
+<span class="n">say_hello</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="untranslated">will be tokenized to the following output where the first column is the range
+of the line/column coordinates where the token is found, the second column is
+the name of the token, and the final column is the value of the token (if any):</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>tokenize<span class="w"> </span>hello.py
+<span class="go">0,0-0,0:            ENCODING       'utf-8'</span>
+<span class="go">1,0-1,3:            NAME           'def'</span>
+<span class="go">1,4-1,13:           NAME           'say_hello'</span>
+<span class="go">1,13-1,14:          OP             '('</span>
+<span class="go">1,14-1,15:          OP             ')'</span>
+<span class="go">1,15-1,16:          OP             ':'</span>
+<span class="go">1,16-1,17:          NEWLINE        '\n'</span>
+<span class="go">2,0-2,4:            INDENT         '    '</span>
+<span class="go">2,4-2,9:            NAME           'print'</span>
+<span class="go">2,9-2,10:           OP             '('</span>
+<span class="go">2,10-2,25:          STRING         '"Hello, World!"'</span>
+<span class="go">2,25-2,26:          OP             ')'</span>
+<span class="go">2,26-2,27:          NEWLINE        '\n'</span>
+<span class="go">3,0-3,1:            NL             '\n'</span>
+<span class="go">4,0-4,0:            DEDENT         ''</span>
+<span class="go">4,0-4,9:            NAME           'say_hello'</span>
+<span class="go">4,9-4,10:           OP             '('</span>
+<span class="go">4,10-4,11:          OP             ')'</span>
+<span class="go">4,11-4,12:          NEWLINE        '\n'</span>
+<span class="go">5,0-5,0:            ENDMARKER      ''</span>
+</pre></div>
+</div>
+<p class="translated">Os nomes exatos dos tipos de token podem ser exibidos usando a opção <a class="reference internal" href="#cmdoption-tokenize-e"><code class="xref std std-option docutils literal notranslate"><span class="pre">-e</span></code></a>:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>tokenize<span class="w"> </span>-e<span class="w"> </span>hello.py
+<span class="go">0,0-0,0:            ENCODING       'utf-8'</span>
+<span class="go">1,0-1,3:            NAME           'def'</span>
+<span class="go">1,4-1,13:           NAME           'say_hello'</span>
+<span class="go">1,13-1,14:          LPAR           '('</span>
+<span class="go">1,14-1,15:          RPAR           ')'</span>
+<span class="go">1,15-1,16:          COLON          ':'</span>
+<span class="go">1,16-1,17:          NEWLINE        '\n'</span>
+<span class="go">2,0-2,4:            INDENT         '    '</span>
+<span class="go">2,4-2,9:            NAME           'print'</span>
+<span class="go">2,9-2,10:           LPAR           '('</span>
+<span class="go">2,10-2,25:          STRING         '"Hello, World!"'</span>
+<span class="go">2,25-2,26:          RPAR           ')'</span>
+<span class="go">2,26-2,27:          NEWLINE        '\n'</span>
+<span class="go">3,0-3,1:            NL             '\n'</span>
+<span class="go">4,0-4,0:            DEDENT         ''</span>
+<span class="go">4,0-4,9:            NAME           'say_hello'</span>
+<span class="go">4,9-4,10:           LPAR           '('</span>
+<span class="go">4,10-4,11:          RPAR           ')'</span>
+<span class="go">4,11-4,12:          NEWLINE        '\n'</span>
+<span class="go">5,0-5,0:            ENDMARKER      ''</span>
+</pre></div>
+</div>
+<p class="translated">Exemplo de tokenização de um arquivo programaticamente, lendo strings unicode em vez de bytes com <a class="reference internal" href="#tokenize.generate_tokens" title="tokenize.generate_tokens"><code class="xref py py-func docutils literal notranslate"><span class="pre">generate_tokens()</span></code></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tokenize</span>
+
+<span class="k">with</span> <span class="n">tokenize</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">'hello.py'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenize</span><span class="o">.</span><span class="n">generate_tokens</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Ou lendo bytes diretamente com <a class="reference internal" href="#tokenize.tokenize" title="tokenize.tokenize"><code class="xref py py-func docutils literal notranslate"><span class="pre">tokenize()</span></code></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tokenize</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'hello.py'</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenize</span><span class="o">.</span><span class="n">tokenize</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

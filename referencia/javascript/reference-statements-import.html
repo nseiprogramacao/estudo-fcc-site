@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>import</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>import</h1><div class="lic"><p>A declaração estática <strong><code>import</code></strong> é usada para importar vínculos que são exportados por um outro módulo. Os módulos importados estão em <code>strict mode</code>, declarado como tal ou não. A declaração <code>import</code> não pode ser usada em scripts embutidos, a menos que tal script tenha um <code>type=&quot;module&quot;</code>.</p>
+<p>Há também uma função dinâmica <strong><code>import()</code></strong>, que não requer scripts de <code>type=&quot;module&quot;</code>.</p>
+<p>A compatibilidade com versões anteriores pode ser garantida usando o atributo <code>nomodule</code> na tag de script.</p>
+<p>A importação dinâmica é útil em situações em que você deseja carregar um módulo condicionalmente ou sob demanda. A forma estática é preferível para carregar dependências iniciais e pode se beneficiar mais prontamente de ferramentas de análise estática e <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Tree_shaking" target="_blank" rel="noopener">tree shaking</a>.</p>
+<h3>Sintaxe</h3>
+<pre><code>import defaultExport from "module-name";
+import * as name from "module-name";
+import { export } from "module-name";
+import { export as alias } from "module-name";
+import { export1 , export2 } from "module-name";
+import { foo , bar } from "module-name/path/to/specific/un-exported/file";
+import { export1 , export2 as alias2 , [...] } from "module-name";
+import defaultExport, { export [ , [...] ] } from "module-name";
+import defaultExport, * as name from "module-name";
+import "module-name"; var promise = import("module-name"); // This is a stage 3 proposal.</code></pre>
+<ul>
+<li><code>defaultExport</code> — Nome que de referência para a exportação padrão do módulo.</li>
+<li><code>module-name</code> — O módulo para importar. Geralmente, esse é um nome de caminho relativo ou absoluto para o arquivo <code>.js</code> contendo esse módulo. Certos empacotadores podem permitir ou exigir o uso da extensão; verifique seu ambiente. Apenas aspas simples e aspas duplas são permitidas.</li>
+<li><code>name</code> — Nome do objeto do módulo que será usado como um tipo de espaço de nomes ao se referir às importações.</li>
+<li><code>export, exportN</code> — Nome das exportações a serem importadas.</li>
+<li><code>alias, aliasN</code> — Nomes que se referem às importações nomeadas.</li>
+</ul>
+<h3>Descrição</h3>
+<p>O parâmetro name é o nome do &quot;objeto módulo&quot;, que será usado como um tipo de namespace para se referir às exportações. Os parâmetros de exportação especificam exportações nomeadas individuais, enquanto a importação \* como sintaxe de nome importa todos eles. Abaixo estão alguns exemplos para esclarecer a sintaxe.</p>
+<h4>Importar o conteúdo de todo um módulo</h4>
+<p>Isso insere <code>myModule</code> no escopo atual, contendo todas as exportações do módulo no arquivo localizado em <code>/modules/my-module.js</code>.</p>
+<pre><code>import * as myModule from '/modules/my-module.js';</code></pre>
+<p>Aqui, acessar as exportações significa usar o nome do módulo (&quot;myModule&quot; neste caso) como um namespace. Por exemplo, se o módulo importado acima incluir um export <code>doAllTheAmazingThings()</code>, você o chamaria assim:</p>
+<pre><code>myModule.doAllTheAmazingThings();</code></pre>
+<h4>Importar uma única exportação de um módulo</h4>
+<p>Dado um objeto ou valor chamado <code>myExport</code>que foi exportado do módulo <code>my-module</code> implicitamente (porque o módulo inteiro é exportado) ou explicitamente (usando a instrução <code>export</code> statement), isso insere <code>myExport</code> no escopo atual.</p>
+<pre><code>import {myExport} from '/modules/my-module.js';</code></pre>
+<h4>Importar várias exportações do módulo</h4>
+<p>Isso inclui tanto <code>foo</code> como <code>bar</code> no escopo atual.</p>
+<h4>Importar uma exportação com um alias mais conveniente</h4>
+<p>Você pode renomear uma exportação ao importá-la. Por exemplo, isso insere <code>shortName</code> no escopo atual.</p>
+<pre><code>import {reallyReallyLongModuleExportName as shortName}
+  from '/modules/my-module.js';</code></pre>
+<h4>Renomear várias exportações durante a importação</h4>
+<p>Importe várias exportações de um módulo com aliases convenientes.</p>
+<pre><code>import {
+  reallyReallyLongModuleExportName as shortName,
+  anotherLongModuleName as short
+} from '/modules/my-module.js';</code></pre>
+<h4>Importar um módulo apenas para seus efeitos colaterais</h4>
+<p>Importe um módulo inteiro somente para efeitos colaterais, sem importar nada. Isso executa o código global do módulo, mas na verdade não importa nenhum valor.</p>
+<pre><code>import '/modules/my-module.js';</code></pre>
+<h4>Importando Padrões</h4>
+<p>É possível ter um padrão <code>exportação</code> (seja um objeto, uma função, uma classe etc.). A declaração de importação pode então ser usada para importar esses padrões.</p>
+<p>A versão mais simples importa diretamente o padrão:</p>
+<pre><code>import myDefault from '/modules/my-module.js';</code></pre>
+<p>Também é possível usar a sintaxe padrão com as vistas acima (importações de namespace ou importações nomeadas). Em tais casos, a importação padrão terá que ser declarada primeiro. Por exemplo:</p>
+<pre><code>import myDefault, * as myModule from '/modules/my-module.js';
+// myModule used as a namespace</code></pre>
+<p>Ou</p>
+<pre><code>import myDefault, {foo, bar} from '/modules/my-module.js';
+// specific, named imports</code></pre>
+<h4>Importações Dinâmicas</h4>
+<p>A palavra-chave <code>import</code> pode ser chamada como uma função para importar dinamicamente um módulo. Quando usado dessa maneira, retorna uma promessa.</p>
+<pre><code>import('/modules/my-module.js')
+  .then((module) =&gt; {
+    // Do something with the module.
+  });</code></pre>
+<p>Este formulário também suporta a palavra-chave await.</p>
+<pre><code>let module = await import('/modules/my-module.js');</code></pre>
+<h3>Exemplos</h3>
+<h4>Padrão Import</h4>
+<p>O código abaixo mostra como importar um módulo secundário para auxiliar no processamento de uma requisição AJAX que retorna um JSON.</p>
+<h5>O Módulo: file.js</h5>
+<pre><code>function getJSON(url, callback) {
+  let xhr = new XMLHttpRequest();
+  xhr.onload = function () {
+    callback(this.responseText)
+  };
+  xhr.open('GET', url, true);
+  xhr.send();
+}
+
+export function getUsefulContents(url, callback) {
+  getJSON(url, data =&gt; callback(JSON.parse(data)));
+}</code></pre>
+<h5>O programa principal: main.js</h5>
+<pre><code>import { getUsefulContents } from "/modules/file.js";
+
+getUsefulContents("http://www.example.com", (data) =&gt; {
+  doSomethingUseful(data);
+});</code></pre>
+<h4>Dynamic Import</h4>
+<p>Este exemplo mostra como carregar a funcionalidade em uma página com base em uma ação do usuário, nesse caso, um clique no botão e, em seguida, chamar uma função dentro desse módulo. Esta não é a única maneira de implementar essa funcionalidade. A função <code>import()</code> também é compatível com <code>await</code>.</p>
+<pre><code>const main = document.querySelector("main");
+for (const link of document.querySelectorAll("nav &gt; a")) {
+  link.addEventListener("click", (e) =&gt; {
+    e.preventDefault();
+
+    import("/modules/my-module.js")
+      .then((module) =&gt; {
+        module.loadPageInto(main);
+      })
+      .catch((err) =&gt; {
+        main.textContent = err.message;
+      });
+  });
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>export</code></li>
+<li><a href="../javascript/reference-operators-import.meta.html"><code>import.meta</code></a></li>
+<li><a href="https://blogs.windows.com/msedgedev/2016/05/17/es6-modules-and-beyond/" target="_blank" rel="noopener">Previewing ES6 Modules and more from ES2015, ES2016 and beyond</a></li>
+<li><a href="https://hacks.mozilla.org/2015/08/es6-in-depth-modules/" target="_blank" rel="noopener">ES6 in Depth: Modules</a>, Hacks blog post by Jason Orendorff</li>
+<li><a href="https://hacks.mozilla.org/2018/03/es-modules-a-cartoon-deep-dive/" target="_blank" rel="noopener">ES modules: A cartoon deep-dive</a>, Hacks blog post by Lin Clark</li>
+<li><a href="https://exploringjs.com/es6/ch_modules.html" target="_blank" rel="noopener">Axel Rauschmayer&#x27;s book: &quot;Exploring JS: Modules&quot;</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

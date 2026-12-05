@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são Primary e Foreign Keys em SQL e como elas funcionam?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with relational databases <span class="mut">(19 de 65)</span></div><h1>O que são Primary e Foreign Keys em SQL e como elas funcionam?</h1><div class="lic"><p>Em SQL, chaves primárias e chaves estrangeiras são usadas para estabelecer relacionamentos entre tabelas.</p>
+<h3>O que é uma chave primária?</h3>
+<p>Vamos começar com as chaves primárias.</p>
+<p>Uma chave primária é uma coluna ou conjunto de colunas que identifica exclusivamente cada registro (linha) em uma tabela. Essa restrição garante que nenhum registro na tabela terá o mesmo valor para a chave primária.</p>
+<p>É por isso que uma tabela só pode ter uma chave primária.</p>
+<p>Os valores na coluna da chave primária também não podem ser <code>NULL</code>, então eles sempre terão um valor válido.</p>
+<p>No PostgreSQL, para tornar uma coluna a chave primária da sua tabela, você só precisa adicionar <code>PRIMARY KEY</code> após o tipo de dado:</p>
+<pre><code>column_name data_type PRIMARY KEY</code></pre>
+<p>Este é um exemplo da tabela <code>students</code>:</p>
+<pre><code>CREATE TABLE students (
+  student_id SERIAL PRIMARY KEY,
+  name VARCHAR(100)
+);</code></pre>
+<p>Cada estudante terá seu próprio <code>student_id</code> e esse ID será a chave primária da tabela. O tipo <code>SERIAL</code> é útil aqui porque garante que o <code>student_id</code> sempre terá um valor único.</p>
+<p>Uma chave primária composta é usada quando uma tabela não possui uma única coluna única para identificar a linha. Neste caso, você pode usar uma combinação de duas ou mais colunas como a chave primária que, juntas, são únicas.</p>
+<p>Para fazer isso, indique quais colunas são a chave primária composta quando você criar a tabela assim:</p>
+<pre><code>CREATE TABLE table_name (
+  column1 data_type column_constraint,
+  column2 data_type column_constraint,
+  column3 data_type column_constraint,
+  ...
+  PRIMARY KEY (column1, column2)
+);</code></pre>
+<p>Imagine que você tem uma tabela com as colunas <code>student_id</code> e <code>course_id</code> que informa em quais aulas os alunos estão matriculados.</p>
+<p>Cada aluno será matriculado em várias aulas e cada aula terá vários alunos matriculados nela. Então nenhuma das colunas é única - mas você nunca terá o mesmo aluno matriculado na mesma turma mais de uma vez. Para que você possa usar a combinação das duas colunas como a chave primária:</p>
+<pre><code>CREATE TABLE course_enrollments (
+  student_id INT,
+  course_id INT,
+  ...
+  PRIMARY KEY (student_id, course_id),
+);</code></pre>
+<p>Chaves primárias são essenciais para garantir a unicidade e integridade dos dados, para otimizar a recuperação de dados e para estabelecer relacionamentos com outras tabelas em um banco de dados relacional.</p>
+<h3>O que é uma chave estrangeira?</h3>
+<p>Isso nos leva ao próximo tipo de chave que abordaremos nesta lição: foreign keys.</p>
+<p>Uma chave estrangeira é uma coluna (ou conjunto de colunas) em uma tabela que referencia a chave primária de outra tabela. Uma tabela pode ter várias chaves estrangeiras.</p>
+<p>Neste exemplo, temos duas tabelas, <code>customers</code> e <code>orders</code>:</p>
+<pre><code>CREATE TABLE customers (
+  customer_id SERIAL PRIMARY KEY,
+  first_name VARCHAR(100) NOT NULL,
+  ...
+);
+
+CREATE TABLE orders (
+  order_id SERIAL PRIMARY KEY,
+  customer_id INTEGER,
+  ...
+  FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);</code></pre>
+<p>A chave primária da tabela <code>customers</code> é <code>customer_id</code> e a chave primária da tabela <code>orders</code> é <code>order_id</code>.</p>
+<p>Mas note que também há uma coluna <code>customer_id</code> na tabela <code>orders</code>.</p>
+<p>Por que estamos armazenando informações do cliente na tabela <code>orders</code>?</p>
+<p>Fazemos isso para criar uma relação entre as tabelas <code>customers</code> e <code>orders</code>. Cada pedido armazenará o ID do cliente que o enviou.</p>
+<p>Para criar o relacionamento entre as tabelas, faremos a coluna <code>customer_id</code> na tabela <code>orders</code> uma chave estrangeira que referencia a coluna <code>customer_id</code> na tabela <code>customers</code>:</p>
+<pre><code>FOREIGN KEY (customer_id) REFERENCES customers(customer_id)</code></pre>
+<p>Os valores em uma coluna de chave estrangeira devem corresponder aos valores da chave primária na tabela referenciada ou ser <code>NULL</code> (se a chave estrangeira permitir <code>NULL</code>s).</p>
+<p>Por que isso é útil?</p>
+<p>Garantindo que essas colunas em ambas as tabelas correspondam exatamente, as chaves estrangeiras e primárias evitam a criação de registros &quot;órfãos&quot;, registros que se referem a um registro inexistente em outra tabela.</p>
+<h3>Por que as chaves primárias e estrangeiras são importantes</h3>
+<p>Chaves primárias e estrangeiras são fundamentais para bancos de dados relacionais. Eles alimentam o aspecto &quot;relacional&quot; desses bancos de dados, permitindo que você modele dados do mundo real de forma precisa.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/06-lecture-working-with-relational-databases/006-what-are-primary-and-foreign-keys-in-sql-and-how-do-they-wor.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito principal de uma chave primária em uma tabela de banco de dados relacional?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para vincular a tabela a outras tabelas.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para identificar exclusivamente cada registro na tabela.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para definir o tipo de dado de uma coluna.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para impor relacionamentos com chaves estrangeiras na mesma tabela.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Uma chave estrangeira em uma tabela normalmente referencia qual chave em outra tabela?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Outra chave estrangeira</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Um índice único</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Uma chave primária</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Qualquer coluna com o mesmo tipo de dado</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual das seguintes é uma característica de uma chave primária?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Pode conter valores NULL.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Pode ser repetido na mesma tabela.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Uma tabela pode ter várias chaves primárias.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Deve conter valores únicos.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-relational-databases/what-are-primary-and-foreign-keys-in-sql-and-how-do-they-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../06-lecture-working-with-relational-databases/005-how-do-you-insert-and-view-data-in-a-table.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/06-lecture-working-with-relational-databases/006-what-are-primary-and-foreign-keys-in-sql-and-how-do-they-wor.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/06-lecture-working-with-relational-databases/006-what-are-primary-and-foreign-keys-in-sql-and-how-do-they-wor.md" data-next="../06-lecture-working-with-relational-databases/007-what-are-the-different-types-of-relationships-in-a-relationa.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

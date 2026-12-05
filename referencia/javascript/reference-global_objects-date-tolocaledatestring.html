@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date.prototype.toLocaleDateString()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Date.prototype.toLocaleDateString()</h1><div class="lic"><p>O método <strong><code>toLocaleDateString()</code></strong> retorna uma string com a representação de parte da data baseando-se no idioma. Os novos argumentos <code>locales</code> e <code>options</code> deixam as aplicações especificarem o idioma cujas convenções de formatação devem ser usadas e permitem customizar o comportamento da função. Em implementações antigas, nas quais ignoram os argumentos <code>locales</code> e <code>options</code>, o locale usado e a forma da string retornada são inteiramente dependente da implementação nativa.</p>
+<h3>Sintáxe</h3>
+<pre><code>dateObj.toLocaleDateString([locales [, options]])</code></pre>
+<h4>Parametros</h4>
+<p>Verifique a seção Compatibilidade entre navegadores para ver quais navegadores dão suporte aos argumentos <code>locales</code> e <code>options</code>, e o Example: Verificação para suporte dos argumentos <code>locales</code> e <code>options</code> para detectar a funcionalidade.</p>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/DateTimeFormat&#x27;, &#x27;Parameters&#x27;) --&gt;O valor padrão para cada propriedade do componente date-time é <code>undefined</code>, mas se as propriedades <code>weekday</code>, <code>year</code>, <code>month</code>, <code>day</code> são todas <code>undefined</code>, então <code>year</code>, <code>month</code> and <code>day</code> são assumidos como &quot;<code>numeric</code>&quot;.</p>
+<h4>Return value</h4>
+<p>Uma representação em string de parte da data dada a instância <code>Date</code> de acordo com as convenções específicas do idioma.</p>
+<h3>Exemplos</h3>
+<h4>Usando <code>toLocaleDateString()</code></h4>
+<p>Em uso básico sem especificação de locale, uma string formatada no padrão do locale e com as opções padrões é retornada.</p>
+<pre><code>var date = new Date(Date.UTC(2012, 11, 12, 3, 0, 0));
+
+// toLocaleDateString() sem argumentos depende da implementação,
+// o locale padrão, e o time zone padrão
+console.log(date.toLocaleDateString());
+// → "12/11/2012" se rondando em locale en-US com time zone de America/Los_Angeles</code></pre>
+<h4>Checagem para o suporte dos argumentos <code>locales</code> e <code>options</code></h4>
+<p>Os argumentos <code>locales</code> e <code>options</code> não são suportados em todos os browser ainda. Para verificar se uma uma implementação já suporta eles, você pode usar o requisito de que tags de idioma ilegal são rejeitadas com uma exceção <code>RangeError</code>:</p>
+<pre><code>function toLocaleDateStringSupportsLocales() {
+  try {
+    new Date().toLocaleDateString("i");
+  } catch (e) {
+    return e.name === "RangeError";
+  }
+  return false;
+}</code></pre>
+<h4>Usando <code>locales</code></h4>
+<p>Esse exemplo mostra algumas das variações em formatos de data localizados. A fim de obter oformato do idioma usado na interface de usuário da usa aplicação, certifique-se de especificar esse idioma (e possivelmente algumas outros idiomas de reserva) usando o argumento <code>locales</code>:</p>
+<pre><code>var date = new Date(Date.UTC(2012, 11, 20, 3, 0, 0));
+
+// os formatos abaixo assumem o time zone local do locale;
+// America/Los_Angeles for the US
+
+// Inglês americano usa a ordem mês-dia-ano
+console.log(date.toLocaleDateString("en-US"));
+// → "12/19/2012"
+
+// Inglês Britânico usa a ordem dia-mês-ano
+console.log(date.toLocaleDateString("en-GB"));
+// → "20/12/2012"
+
+// Coreano usa a ordem ano-mês-dia
+console.log(date.toLocaleDateString("ko-KR"));
+// → "2012. 12. 20."
+
+// Árabe na maioria dos países de língua árabe usa dígitos árabes reais
+console.log(date.toLocaleDateString("ar-EG"));
+// → "٢٠‏/١٢‏/٢٠١٢"
+
+// para Japonês, aplicações podem querer usar o calendário japonês,
+// onde 2012 foi o ano 24 da era Heisei
+console.log(date.toLocaleDateString("ja-JP-u-ca-japanese"));
+// → "24/12/20"
+
+// quando um idioma que pode não ser suportado é requerido, tal como
+// Balinês, inclua um idioma de reserva, nesse caso Indonésio
+console.log(date.toLocaleDateString(["ban", "id"]));
+// → "20/12/2012"</code></pre>
+<h4>Usando <code>options</code></h4>
+<p>O resultados gerados por <code>toLocaleDateString()</code> podem ser customizado usando o argumento <code>options</code>:</p>
+<pre><code>var date = new Date(Date.UTC(2012, 11, 20, 3, 0, 0));
+
+// requer um dia da semana jutamente com uma data longa
+var options = {
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+};
+console.log(date.toLocaleDateString("de-DE", options));
+// → "Donnerstag, 20. Dezember 2012"
+
+// uma aplicação pode querer usar UTC e fazê-lo visível
+options.timeZone = "UTC";
+options.timeZoneName = "short";
+console.log(date.toLocaleDateString("en-US", options));
+// → "Thursday, December 20, 2012, GMT"</code></pre>
+<h3>Performance</h3>
+<p>Ao formatar um grande número de datas, é melhor criar um objeto <code>Intl.DateTimeFormat</code> e usar a função fornecido porsua propriedade <code>format</code>.</p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Intl.DateTimeFormat</code></li>
+<li><code>Date.prototype.toLocaleString()</code></li>
+<li><code>Date.prototype.toLocaleTimeString()</code></li>
+<li><code>Date.prototype.toString()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yield*</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>yield*</h1><div class="lic"><p>A <strong>expressão <code>yield*</code></strong> é usada para delegar para outro objeto <code>generator</code> ou iterable.</p>
+<h3>Sintaxe</h3>
+<pre><code> yield* [[expressão]];</code></pre>
+<ul>
+<li><code>expressão</code> — A expressão que retorna um objeto iterable.</li>
+</ul>
+<h3>Descrição</h3>
+<p>A expressão <code>yield*</code> itera sobre a operação e yields cada valor retornado por ele.</p>
+<p>O valor da expressão <code>yield*</code> sozinha é o valor retornado pelo iterator quando ele for fechado (i.e., quando <code>done</code> é <code>true</code>).</p>
+<h3>Exemplos</h3>
+<h4>Delegando para outro generator</h4>
+<p>No código seguinte, valores &quot;yeldados&quot; por <code>g1()</code> são retornados por <code>next()</code> chamam apenas os que foram &quot;yeldados&quot; por <code>g2()</code>.</p>
+<pre><code>function* g1() {
+  yield 2;
+  yield 3;
+  yield 4;
+}
+
+function* g2() {
+  yield 1;
+  yield* g1();
+  yield 5;
+}
+
+var iterator = g2();
+
+console.log(iterator.next()); // {value: 1, done: false}
+console.log(iterator.next()); // {value: 2, done: false}
+console.log(iterator.next()); // {value: 3, done: false}
+console.log(iterator.next()); // {value: 4, done: false}
+console.log(iterator.next()); // {value: 5, done: false}
+console.log(iterator.next()); // {value: undefined, done: true}</code></pre>
+<h4>Outros objetos Iterables</h4>
+<p>Além de objetos generator, <code>yield*</code> também podem <code>yield</code> outros tipos de objetos iterables, e.g. arrays, strings ou objetos de argumentos.</p>
+<pre><code>function* g3() {
+  yield* [1, 2];
+  yield* "34";
+  yield* Array.from(arguments);
+}
+
+var iterator = g3(5, 6);
+
+console.log(iterator.next()); // {value: 1, done: false}
+console.log(iterator.next()); // {value: 2, done: false}
+console.log(iterator.next()); // {value: "3", done: false}
+console.log(iterator.next()); // {value: "4", done: false}
+console.log(iterator.next()); // {value: 5, done: false}
+console.log(iterator.next()); // {value: 6, done: false}
+console.log(iterator.next()); // {value: undefined, done: true}</code></pre>
+<h4>O valor da expressão <code>yield*</code> sozinha</h4>
+<p><code>yield*</code> é uma expressão, não uma declaração, então ele espera um valor.</p>
+<pre><code>function* g4() {
+  yield* [1, 2, 3];
+  return "foo";
+}
+
+var result;
+
+function* g5() {
+  result = yield* g4();
+}
+
+var iterator = g5();
+
+console.log(iterator.next()); // {value: 1, done: false}
+console.log(iterator.next()); // {value: 2, done: false}
+console.log(iterator.next()); // {value: 3, done: false}
+console.log(iterator.next()); // {value: undefined, done: true},
+// g4() returned {value: 'foo', done: true} nesse ponto
+
+console.log(result); // "foo"</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Notas específicas do Firefox</h3>
+<ul>
+<li>A partir do Gecko 33, o tratamento da expressão yield foi atualizado para se conformar com a espeficação do ES2015 (<a href="https://bugzil.la/981599" target="_blank" rel="noopener">Erro do Firefox 981599</a>):</li>
+<li>A restrição de linha finalizadora agora está implementada. Nenhuma linha finalizadora entre &quot;yield&quot; e &quot;\*&quot; é permitida. Código como o a seguir irá invocar uma exception <code>SyntaxError</code>:</li>
+</ul>
+<pre><code>    function* foo() {
+      yield
+      *[];
+    }</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-iteration_protocols.html">O protocolo Iterator</a></li>
+<li><code>function*</code></li>
+<li><code>function* expression</code></li>
+<li><code>yield</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Teste de Ponta a Ponta?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: understanding the different types of testing <span class="mut">(180 de 529)</span></div><h1>O que é Teste de Ponta a Ponta?</h1><div class="lic"><p>Testes de ponta a ponta, ou E2E para abreviar, testam cenários do mundo real sob a perspectiva do usuário. Exemplos de cenários de teste E2E incluem testar o processo de registro e login ou testar o checkout para um site de comércio eletrônico.</p>
+<p>Para entender melhor como o teste de ponta a ponta funciona, vamos dar uma olhada em um exemplo do mundo real do código-fonte do freeCodeCamp. Este exemplo usa Playwright, um framework popular de testes end-to-end desenvolvido pela Microsoft.</p>
+<p>Dentro da base de código do freeCodeCamp, há um diretório chamado <code>e2e</code> que contém testes para doações, certificações, exames e mais. Dentro do diretório, há um arquivo <code>donate-page-donor.spec.ts</code> que contém testes para a página do apoiador doador autenticado.</p>
+<p>O primeiro passo é navegar até a página de doação como um usuário de demonstração que já é um apoiador:</p>
+<pre><code>test.beforeEach(async ({ page }) =&gt; {
+  execSync("node ./tools/scripts/seed/seed-demo-user --set-true isDonating");
+  await page.goto("/donate");
+});</code></pre>
+<p>Como há vários testes neste arquivo, o hook <code>beforeEach</code> será executado antes de cada um dos testes.</p>
+<p>Uma vez que o usuário esteja na página de doação, ele verá uma mensagem de agradecimento com sugestões sobre como apoiar ainda mais o freeCodeCamp. Aqui estão apenas alguns dos testes para verificar parte do texto encontrado na página de doação:</p>
+<pre><code>test("should render the donate page correctly", async ({ page }) =&gt; {
+  await expect(
+    page.getByText("Thank you for your continued support")
+  ).toBeVisible();
+
+  await expect(
+    page.getByText(
+      "Your contributions are crucial in creating resources that empower millions of people to learn new skills and support their families."
+    )
+  ).toBeVisible();
+
+  ...
+});</code></pre>
+<p>Também há testes para verificar se o doador tem um link de apoiador na barra de menu, assim como uma borda estilizada especial ao redor do avatar para indicar que ele é um apoiador:</p>
+<pre><code>test("The menu should have a supporters link", async ({ page }) =&gt; {
+  const menuButton = page.getByTestId("header-menu-button");
+  const menu = page.getByTestId("header-menu");
+
+  await expect(menuButton).toBeVisible();
+  await menuButton.click();
+
+  await expect(menu).toBeVisible();
+
+  await expect(page.getByRole("link", { name: "Supporters" })).toBeVisible();
+});
+
+test("The Avatar should have a special border for donors", async ({ page }) =&gt; {
+  const container = page.locator(".avatar-container");
+  await expect(container).toHaveClass("avatar-container gold-border");
+});</code></pre>
+<p>Ao ter esses tipos de testes detalhados, você pode aumentar a cobertura de testes da sua aplicação além dos testes unitários. Testes de ponta a ponta também ajudam a garantir que sua aplicação se comporte corretamente e seja previsível para os usuários. Exemplos de outras ferramentas de teste de ponta a ponta incluem Cypress, Selenium e Puppeteer.</p>
+<p>Embora o teste de ponta a ponta seja importante, ele é caro porque consome muito tempo para configurar, projetar e manter. Testes E2E são ótimos para fluxos críticos do usuário, enquanto testes unitários são ótimos para testar pequenas unidades na aplicação.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/31-lecture-understanding-the-different-types-of-testing/008-what-is-end-to-end-testing.md">
+<fieldset class="q"><legend>1.</legend><p>Qual dos seguintes NÃO é um exemplo de uma ferramenta de teste E2E comumente usada?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Cypress</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Selenium</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ágil</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Puppeteer</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual dos seguintes é um framework popular de testes end-to-end desenvolvido pela Microsoft?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Playwright</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Java</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Angular</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>JUnit</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual dos seguintes é um cenário de teste comumente usado para testes end-to-end?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Testando a validade do código CSS.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Testando o desempenho de uma aplicação.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Testando a validade do código HTML.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Testando o processo de login do usuário.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-understanding-the-different-types-of-testing/what-is-end-to-end-testing" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../31-lecture-understanding-the-different-types-of-testing/007-what-is-functional-testing-and-how-does-it-differ-from-unit-.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/31-lecture-understanding-the-different-types-of-testing/008-what-is-end-to-end-testing.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/31-lecture-understanding-the-different-types-of-testing/008-what-is-end-to-end-testing.md" data-next="../31-lecture-understanding-the-different-types-of-testing/009-what-is-usability-testing-and-what-does-the-process-look-lik.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

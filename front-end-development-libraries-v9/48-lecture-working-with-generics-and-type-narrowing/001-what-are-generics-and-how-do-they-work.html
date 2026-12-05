@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são Generics e como eles funcionam?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with generics and type narrowing <span class="mut">(377 de 529)</span></div><h1>O que são Generics e como eles funcionam?</h1><div class="lic"><p>Você já viu um tipo genérico em uma lição anterior: <code>Array&lt;string&gt;</code>. Mas geralmente você vai usar tipos genéricos em funções. Na verdade, eles podem ser vistos como um parâmetro especial que você fornece a uma função para controlar o comportamento da definição de tipo da função.</p>
+<p>Vamos voltar ao nosso exemplo anterior de uma função para obter um valor aleatório de um array:</p>
+<pre><code>const getRandomValue = (array: string[]): string =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}</code></pre>
+<p>Nossa função aceita um array de strings e retorna uma string. Mas e se quisermos passar um array de números e retornar um número?</p>
+<p>Você pode usar um tipo união:</p>
+<pre><code>const getRandomValue = (array: (string|number)[]): (string|number) =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}
+const val = getRandomValue([1, 2, 4])</code></pre>
+<p>Mas com essa abordagem, mesmo que tenhamos passado um array de apenas números, o TypeScript determina que a variável <code>val</code> pode ser um número OU uma string.</p>
+<p>Em vez disso, você pode definir um tipo genérico para a função:</p>
+<pre><code>const getRandomValue = &lt;T&gt;(array: T[]): T =&gt; {
+  return array[Math.floor(Math.random() * array.length)];
+}
+const val = getRandomValue([1, 2, 4])</code></pre>
+<p>Existem alguns componentes importantes no nosso novo exemplo. Primeiro, a sintaxe <code>&lt;T&gt;</code> informa ao TypeScript que você está definindo um tipo genérico <code>T</code> para a função. <code>T</code> é um nome comum para tipos genéricos, mas você pode realmente nomeá-lo como quiser (dentro das convenções de variáveis do JavaScript).</p>
+<p>Então, informamos ao TypeScript que o parâmetro array é um array de valores que correspondem ao tipo genérico, e que o valor retornado é um único elemento desse mesmo tipo. Isso permite que o TypeScript detecte corretamente que <code>val</code> será um número, porque o array que passamos consiste exclusivamente de números.</p>
+<p>Mas e as funções que você não controla? Vamos dar uma olhada no método <code>document.querySelector()</code>:</p>
+<pre><code>const email = document.querySelector("#email");
+console.log(email.value);</code></pre>
+<p>Porque estamos consultando com um seletor de ID, o TypeScript não sabe que tipo de elemento estamos consultando. Ele sabe que é um <code>Element</code> de algum tipo, mas nossa tentativa de acessar a propriedade <code>value</code> gerará um erro porque a interface do elemento de nível superior não possui essa propriedade.</p>
+<p>Felizmente, podemos passar um argumento de tipo para a chamada da função:</p>
+<pre><code>const email = document.querySelector&lt;HTMLInputElement&gt;("#email");
+console.log(email.value);</code></pre>
+<p>Note como estamos usando novamente a sintaxe de colchetes angulares (<code>&lt;HTMLInputElement&gt;</code>), mas desta vez em uma chamada de função. Isso informa ao TypeScript que o elemento que esperamos encontrar será um elemento <code>input</code> e não recebemos mais um erro na propriedade value porque elementos input possuem essa propriedade. Claro, <code>querySelector</code> pode retornar <code>null</code> se um elemento não for encontrado e o TypeScript gerará um erro de compilação aqui porque não tratamos esse caso.</p>
+<p>Mas você vai aprender sobre isso na próxima lição.</p>
+<h3>Perguntas</h3>
+<p>Qual é a sintaxe correta para definir um tipo genérico em uma função?</p>
+<pre><code>function&lt;T&gt;</code></pre>
+<pre><code>&lt;T&gt;function</code></pre>
+<pre><code>(T)function</code></pre>
+<pre><code>function(T)</code></pre>
+<p>O que <code>T[]</code> representa no exemplo a seguir?</p>
+<pre><code>const getRandomValue = &lt;T&gt;(array: T[]): T =&gt; { ... }</code></pre>
+<p>Um array de qualquer tipo.</p>
+<p>Um array do tipo genérico <code>T</code>.</p>
+<p>Uma tupla do tipo <code>T</code>.</p>
+<p>Um único elemento do tipo <code>T</code>.</p>
+<p>Como você pode especificar um argumento de tipo ao chamar <code>document.querySelector()</code>?</p>
+<pre><code>document.querySelector("#email", HTMLInputElement)</code></pre>
+<pre><code>document.querySelector("#email"): HTMLInputElement</code></pre>
+<pre><code>document.querySelector&lt;HTMLInputElement&gt;("#email")</code></pre>
+<pre><code>document.querySelector("#email" as HTMLInputElement)</code></pre>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-generics-and-type-narrowing/what-are-generics-and-how-do-they-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../47-lab-motorcycle-shop/001-lab-motorcycle-shop.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/48-lecture-working-with-generics-and-type-narrowing/001-what-are-generics-and-how-do-they-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/48-lecture-working-with-generics-and-type-narrowing/001-what-are-generics-and-how-do-they-work.md" data-next="../48-lecture-working-with-generics-and-type-narrowing/002-what-is-type-narrowing-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

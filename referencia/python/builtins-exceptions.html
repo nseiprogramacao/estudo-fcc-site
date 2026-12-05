@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exceções embutidas</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="built-in-exceptions">
+<span id="bltin-exceptions"></span><h1 class="translated">Exceções embutidas</h1>
+<p class="translated" id="index-0">No Python, todas as exceções devem ser instâncias de uma classe derivada de <a class="reference internal" href="#BaseException" title="BaseException"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseException</span></code></a>. Em uma instrução <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a> com uma cláusula <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> que menciona uma classe específica, essa cláusula também lida com qualquer classe de exceção derivada dessa classe (mas não com as classes de exceção a partir das quais <em>ela</em> é derivada). Duas classes de exceção que não são relacionadas por subclasse nunca são equivalentes, mesmo que tenham o mesmo nome.</p>
+<p class="translated" id="index-1">As exceções embutidas listadas neste capítulo podem ser geradas pelo interpretador ou pelas funções embutidas. Exceto onde mencionado, eles têm um “valor associado” indicando a causa detalhada do erro. Pode ser uma string ou uma tupla de vários itens de informação (por exemplo, um código de erro e uma string que explica o código). O valor associado geralmente é passado como argumentos para o construtor da classe de exceção.</p>
+<p class="translated">O código do usuário pode gerar exceções embutidas. Isso pode ser usado para testar um manipulador de exceções ou para relatar uma condição de erro “exatamente como” a situação na qual o interpretador gera a mesma exceção; mas lembre-se de que nada impede o código do usuário de gerar um erro inadequado.</p>
+<p class="translated">As classes de exceções embutidas podem ser usadas como subclasses para definir novas exceções; Os programadores são incentivados a derivar novas exceções da classe <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> ou de uma de suas subclasses, e não de <a class="reference internal" href="#BaseException" title="BaseException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseException</span></code></a>. Mais informações sobre a definição de exceções estão disponíveis no Tutorial do Python em <a class="reference internal" href="tutorial-errors.html#tut-userexceptions"><span class="std std-ref">Exceções definidas pelo usuário</span></a>.</p>
+<section id="exception-context">
+<h2 class="translated">Contexto da exceção</h2>
+<p class="translated" id="index-2">Três atributos em objetos exceções fornecem informações sobre o contexto em que a exceção foi levantada.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BaseException.__context__">
+<span class="sig-prename descclassname"><span class="pre">BaseException.</span></span><span class="sig-name descname"><span class="pre">__context__</span></span></dt>
+<dt class="sig sig-object py" id="BaseException.__cause__">
+<span class="sig-prename descclassname"><span class="pre">BaseException.</span></span><span class="sig-name descname"><span class="pre">__cause__</span></span></dt>
+<dt class="sig sig-object py" id="BaseException.__suppress_context__">
+<span class="sig-prename descclassname"><span class="pre">BaseException.</span></span><span class="sig-name descname"><span class="pre">__suppress_context__</span></span></dt>
+<dd><p class="translated">Ao levantar uma nova exceção enquanto outra exceção já está sendo tratada, o atributo <code class="xref py py-attr docutils literal notranslate"><span class="pre">__context__</span></code> da nova exceção é automaticamente definido para a exceção tratada. Uma exceção pode ser tratada quando uma cláusula <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> ou <a class="reference internal" href="reference-compound_stmts.html#finally"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code></a>, ou uma instrução <a class="reference internal" href="reference-compound_stmts.html#with"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">with</span></code></a>, é usada.</p>
+<p class="translated">Esse contexto implícito da exceção pode ser complementado com uma causa explícita usando <code class="xref std std-keyword docutils literal notranslate"><span class="pre">from</span></code> com <a class="reference internal" href="reference-simple_stmts.html#raise"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">raise</span></code></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">raise</span> <span class="n">new_exc</span> <span class="kn">from</span><span class="w"> </span><span class="nn">original_exc</span>
+</pre></div>
+</div>
+<p class="translated">A expressão a seguir <a class="reference internal" href="reference-simple_stmts.html#raise"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">from</span></code></a> deve ser uma exceção ou <code class="docutils literal notranslate"><span class="pre">None</span></code>. Ela será definida como <code class="xref py py-attr docutils literal notranslate"><span class="pre">__cause__</span></code> na exceção levantada. A definição de <code class="xref py py-attr docutils literal notranslate"><span class="pre">__cause__</span></code> também define implicitamente o atributo <code class="xref py py-attr docutils literal notranslate"><span class="pre">__suppress_context__</span></code> como <code class="docutils literal notranslate"><span class="pre">True</span></code>, de modo que o uso de <code class="docutils literal notranslate"><span class="pre">raise</span> <span class="pre">new_exc</span> <span class="pre">from</span> <span class="pre">None</span></code> substitui efetivamente a exceção antiga pela nova para fins de exibição (por exemplo, convertendo <a class="reference internal" href="#KeyError" title="KeyError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a> para <a class="reference internal" href="#AttributeError" title="AttributeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AttributeError</span></code></a>), deixando a exceção antiga disponível em <code class="xref py py-attr docutils literal notranslate"><span class="pre">__context__</span></code> para introspecção durante a depuração.</p>
+<p class="translated">O código de exibição padrão do traceback mostra essas exceções encadeadas, além do traceback da própria exceção. Uma exceção explicitamente encadeada em <code class="xref py py-attr docutils literal notranslate"><span class="pre">__cause__</span></code> sempre é mostrada quando presente. Uma exceção implicitamente encadeada em <code class="xref py py-attr docutils literal notranslate"><span class="pre">__context__</span></code> é mostrada apenas se <code class="xref py py-attr docutils literal notranslate"><span class="pre">__cause__</span></code> for <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a> e <code class="xref py py-attr docutils literal notranslate"><span class="pre">__suppress_context__</span></code> for falso.</p>
+<p class="translated">Em qualquer um dos casos, a exceção em si sempre é mostrada após todas as exceções encadeadas, de modo que a linha final do traceback sempre mostre a última exceção que foi levantada.</p>
+</dd></dl>
+</section>
+<section id="inheriting-from-built-in-exceptions">
+<h2 class="translated">Herdando de exceções embutidas</h2>
+<p class="translated">O código do usuário pode criar subclasses que herdam de um tipo de exceção. É recomendado criar subclasse de apenas um tipo de exceção por vez para evitar possíveis conflitos entre como as bases tratam o atributo <code class="docutils literal notranslate"><span class="pre">args</span></code>, bem como devido a possíveis incompatibilidades de layout de memória.</p>
+<div class="impl-detail compound">
+<p class="translated">A maioria das exceções embutidas são implementadas em C para eficiência, veja: <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Objects/exceptions.c" rel="noopener" target="_blank">Objects/exceptions.c</a>. Algumas têm layouts de memória personalizados, o que impossibilita a criação de uma subclasse que herda de vários tipos de exceção. O layout de memória de um tipo é um detalhe de implementação e pode mudar entre as versões do Python, levando a novos conflitos no futuro. Portanto, é recomendável evitar criar subclasses de vários tipos de exceção.</p>
+</div>
+</section>
+<section id="base-classes">
+<h2 class="translated">Classes base</h2>
+<p class="translated">As seguintes exceções são usadas principalmente como classes base para outras exceções.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="BaseException">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">BaseException</span></span></dt>
+<dd><p class="translated">A classe base para todas as exceções embutidas. Não é para ser herdada diretamente por classes definidas pelo usuário (para isso, use <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>). Se <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-func docutils literal notranslate"><span class="pre">str()</span></code></a> for chamado em uma instância desta classe, a representação do(s) argumento(s) para a instância será retornada ou a string vazia quando não houver argumentos.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BaseException.args">
+<span class="sig-name descname"><span class="pre">args</span></span></dt>
+<dd><p class="translated">A tupla de argumentos fornecidos ao construtor de exceções. Algumas exceções embutidas (como <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>) esperam um certo número de argumentos e atribuem um significado especial aos elementos dessa tupla, enquanto outras são normalmente chamadas apenas com uma única string que fornece uma mensagem de erro.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="BaseException.with_traceback">
+<span class="sig-name descname"><span class="pre">with_traceback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tb</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método define <em>tb</em> como o novo traceback (situação da pilha de execução) para a exceção e retorna o objeto exceção. Era mais comumente usado antes que os recursos de encadeamento de exceções de <span class="target" id="index-21"></span><a class="pep reference external" href="https://peps.python.org/pep-3134/" rel="noopener" target="_blank"><strong>PEP 3134</strong></a> se tornassem disponíveis. O exemplo a seguir mostra como podemos converter uma instância de <code class="docutils literal notranslate"><span class="pre">SomeException</span></code> em uma instância de <code class="docutils literal notranslate"><span class="pre">OtherException</span></code> enquanto preservamos o traceback. Uma vez gerado, o quadro atual é empurrado para o traceback de <code class="docutils literal notranslate"><span class="pre">OtherException</span></code>, como teria acontecido com o traceback de <code class="docutils literal notranslate"><span class="pre">SomeException</span></code> original se tivéssemos permitido que ele se propagasse para o chamador.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="o">...</span>
+<span class="k">except</span> <span class="n">SomeException</span><span class="p">:</span>
+    <span class="n">tb</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">exception</span><span class="p">()</span><span class="o">.</span><span class="n">__traceback__</span>
+    <span class="k">raise</span> <span class="n">OtherException</span><span class="p">(</span><span class="o">...</span><span class="p">)</span><span class="o">.</span><span class="n">with_traceback</span><span class="p">(</span><span class="n">tb</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BaseException.__traceback__">
+<span class="sig-name descname"><span class="pre">__traceback__</span></span></dt>
+<dd><p class="translated">Um campo gravável que contém o <a class="reference internal" href="reference-datamodel.html#traceback-objects"><span class="std std-ref">objeto traceback</span></a> associado a esta exceção. Veja também: <a class="reference internal" href="reference-simple_stmts.html#raise"><span class="std std-ref">A instrução raise</span></a>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="BaseException.add_note">
+<span class="sig-name descname"><span class="pre">add_note</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">note</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Adiciona a string <code class="docutils literal notranslate"><span class="pre">note</span></code> às notas da exceção que aparecem no traceback padrão após a string de exceção. Uma exceção <a class="reference internal" href="#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> é levantada se <code class="docutils literal notranslate"><span class="pre">note</span></code> não for uma string.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.11.</span></p>
+</div>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BaseException.__notes__">
+<span class="sig-name descname"><span class="pre">__notes__</span></span></dt>
+<dd><p class="translated">Uma lista das notas desta exceção, que foram adicionadas com <a class="reference internal" href="#BaseException.add_note" title="BaseException.add_note"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_note()</span></code></a>. Este atributo é criado quando <code class="xref py py-meth docutils literal notranslate"><span class="pre">add_note()</span></code> é chamado.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.11.</span></p>
+</div>
+</dd></dl>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="Exception">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Exception</span></span></dt>
+<dd><p class="translated">Todas as exceções embutidas que não saem para o sistema são derivadas dessa classe. Todas as exceções definidas pelo usuário também devem ser derivadas dessa classe.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ArithmeticError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ArithmeticError</span></span></dt>
+<dd><p class="translated">A classe base para as exceções embutidas levantadas para vários erros aritméticos: <a class="reference internal" href="#OverflowError" title="OverflowError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OverflowError</span></code></a>, <a class="reference internal" href="#ZeroDivisionError" title="ZeroDivisionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code></a>, <a class="reference internal" href="#FloatingPointError" title="FloatingPointError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">FloatingPointError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="BufferError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">BufferError</span></span></dt>
+<dd><p class="translated">Levantado quando uma operação relacionada a <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/buffer.html#bufferobjects"><span class="std std-ref">buffer</span></a> não puder ser realizada.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="LookupError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">LookupError</span></span></dt>
+<dd><p class="translated">A classe base para as exceções levantadas quando uma chave ou índice usado em um mapeamento ou sequência é inválido: <a class="reference internal" href="#IndexError" title="IndexError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IndexError</span></code></a>, <a class="reference internal" href="#KeyError" title="KeyError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a>. Isso pode ser levantado diretamente por <a class="reference internal" href="library-codecs.html#codecs.lookup" title="codecs.lookup"><code class="xref py py-func docutils literal notranslate"><span class="pre">codecs.lookup()</span></code></a>.</p>
+</dd></dl>
+</section>
+<section id="concrete-exceptions">
+<h2 class="translated">Exceções concretas</h2>
+<p class="translated">As seguintes exceções são as que geralmente são levantadas.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="AssertionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">AssertionError</span></span></dt>
+<dd><p class="translated" id="index-4">Levantado quando uma instrução <a class="reference internal" href="reference-simple_stmts.html#assert"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">assert</span></code></a> falha.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="AttributeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">AttributeError</span></span></dt>
+<dd><p class="translated">Levantado quando uma referência de atributo (consulte <a class="reference internal" href="reference-expressions.html#attribute-references"><span class="std std-ref">Referências de atributo</span></a>) ou atribuição falha. (Quando um objeto não oferece suporte a referências ou atribuições de atributos, <a class="reference internal" href="#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> é levantado.)</p>
+<p class="translated">Os argumentos somente-nomeados opcionais <em>name</em> e o <em>obj</em> definem os atributos correspondente:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AttributeError.name">
+<span class="sig-name descname"><span class="pre">name</span></span></dt>
+<dd><p class="translated">O nome do atributo a que se tentou obter acesso.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="AttributeError.obj">
+<span class="sig-name descname"><span class="pre">obj</span></span></dt>
+<dd><p class="translated">O objeto acessado pelo atributo nomeado.</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Adicionado os atributos <a class="reference internal" href="#AttributeError.name" title="AttributeError.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a> e <a class="reference internal" href="#AttributeError.obj" title="AttributeError.obj"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obj</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="EOFError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">EOFError</span></span></dt>
+<dd><p class="translated">Levantada quando a função <a class="reference internal" href="builtins-functions.html#input" title="input"><code class="xref py py-func docutils literal notranslate"><span class="pre">input()</span></code></a> atinge uma condição de fim de arquivo (EOF) sem ler nenhum dado. (Note: os métodos <a class="reference internal" href="library-io.html#io.TextIOBase.read" title="io.TextIOBase.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">io.TextIOBase.read()</span></code></a> e <a class="reference internal" href="library-io.html#io.IOBase.readline" title="io.IOBase.readline"><code class="xref py py-meth docutils literal notranslate"><span class="pre">io.IOBase.readline()</span></code></a> retornam uma string vazia quando o EOF é atingido.)</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="FloatingPointError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FloatingPointError</span></span></dt>
+<dd><p class="translated">Não usado atualmente.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="GeneratorExit">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">GeneratorExit</span></span></dt>
+<dd><p class="translated">Levantado quando um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-generator"><span class="xref std std-term">gerador</span></a> ou uma <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-coroutine"><span class="xref std std-term">corrotina</span></a> está fechado(a); veja <a class="reference internal" href="builtins-stdtypes.html#generator.close" title="generator.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">generator.close()</span></code></a> e <a class="reference internal" href="reference-datamodel.html#coroutine.close" title="coroutine.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">coroutine.close()</span></code></a>. Herda diretamente de <a class="reference internal" href="#BaseException" title="BaseException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseException</span></code></a> em vez de <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>, já que tecnicamente não é um erro.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ImportError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ImportError</span></span></dt>
+<dd><p class="translated">Levantada quando a instrução <a class="reference internal" href="reference-simple_stmts.html#import"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">import</span></code></a> tem problemas ao tentar carregar um módulo. Também é gerado quando o “from list” em <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">...</span> <span class="pre">import</span></code> tem um nome que não pode ser encontrado.</p>
+<p class="translated">O argumentos somente-nomeados opcionais <em>name</em> e o <em>path</em> definem o atributos correspondente:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ImportError.name">
+<span class="sig-name descname"><span class="pre">name</span></span></dt>
+<dd><p class="translated">O nome do módulo que tentou-se fazer a importação.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ImportError.path">
+<span class="sig-name descname"><span class="pre">path</span></span></dt>
+<dd><p class="translated">O caminho para qualquer arquivo que acionou a exceção.</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Adicionados os atributos <a class="reference internal" href="#ImportError.name" title="ImportError.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a> e <a class="reference internal" href="#ImportError.path" title="ImportError.path"><code class="xref py py-attr docutils literal notranslate"><span class="pre">path</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ModuleNotFoundError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ModuleNotFoundError</span></span></dt>
+<dd><p class="translated">Uma subclasse de <a class="reference internal" href="#ImportError" title="ImportError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImportError</span></code></a> que é levantada por <a class="reference internal" href="reference-simple_stmts.html#import"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">import</span></code></a> quando um módulo não pôde ser localizado. Também é levantada quando <code class="docutils literal notranslate"><span class="pre">None</span></code> é encontrado em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.modules" title="sys.modules"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.modules</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.6.</span></p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ImportCycleError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ImportCycleError</span></span></dt>
+<dd><p class="translated">Uma subclasse de <a class="reference internal" href="#ImportError" title="ImportError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ImportError</span></code></a> que é levantada quando uma importação preguiçosa (lazy import) falha porque ela (direta ou indiretamente) tenta importar a si mesma.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15.</span></p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="IndexError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">IndexError</span></span></dt>
+<dd><p class="translated">Levantada quando um índice de alguma sequência está fora do intervalo.  (Índices de fatia são truncados silenciosamente para cair num intervalo permitido; se um índice não for um inteiro, <a class="reference internal" href="#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> é levantada.)</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="KeyError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">KeyError</span></span></dt>
+<dd><p class="translated">Levantada quando uma chave de mapeamento (dicionário) não é encontrada no conjunto de chaves existentes.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="KeyboardInterrupt">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">KeyboardInterrupt</span></span></dt>
+<dd><p class="translated">Levantada quando um usuário aperta a tecla de interrupção (normalmente <kbd class="kbd docutils literal notranslate">Control</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd> ou <kbd class="kbd docutils literal notranslate">Delete</kbd>).  Durante a execução, uma checagem de interrupção é feita regularmente. A exceção herda de <a class="reference internal" href="#BaseException" title="BaseException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseException</span></code></a> para que não seja capturada acidentalmente por códigos que tratam <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> e assim evita que o interpretador saia.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Capturar uma <a class="reference internal" href="#KeyboardInterrupt" title="KeyboardInterrupt"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code></a> requer consideração especial. Como pode ser levantada em pontos imprevisíveis, pode, em algumas circunstâncias, deixar o programa em execução em um estado inconsistente. Geralmente é melhor permitir que <code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code> termine o programa o mais rápido possível ou evitar levantá-la de todo. (Veja <a class="reference internal" href="library-signal.html#handlers-and-exceptions"><span class="std std-ref">Nota sobre manipuladores de sinais e exceções</span></a>.)</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="MemoryError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">MemoryError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação fica sem memória mas a situação ainda pode ser recuperada (excluindo alguns objetos).  O valor associado é uma string que indica o tipo de operação (interna) que ficou sem memória. Observe que, por causa da arquitetura de gerenciamento de memória subjacente (função <code class="xref c c-func docutils literal notranslate"><span class="pre">malloc()</span></code> do C), o interpretador pode não ser capaz de se recuperar completamente da situação; no entanto, levanta uma exceção para que um traceback possa ser impresso, no caso de um outro programa ser a causa.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="NameError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">NameError</span></span></dt>
+<dd><p class="translated">Levantada quando um nome local ou global não é encontrado. Isso se aplica apenas a nomes não qualificados. O valor associado é uma mensagem de erro que inclui o nome que não pode ser encontrado.</p>
+<p class="translated">O argumento somente-nomeado opcional <em>name</em> define o atributo:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="NameError.name">
+<span class="sig-name descname"><span class="pre">name</span></span></dt>
+<dd><p class="translated">O nome do variável que tentou-se fazer o acesso.</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Adicionado o atributo <a class="reference internal" href="#NameError.name" title="NameError.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="NotImplementedError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">NotImplementedError</span></span></dt>
+<dd><p class="translated">Essa exceção é derivada da <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.  Em classes base, definidas pelo usuário, os métodos abstratos devem gerar essa exceção quando requerem que classes derivadas substituam o método, ou enquanto a classe está sendo desenvolvida, para indicar que a implementação real ainda precisa ser adicionada.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Não deve ser usada para indicar que um operador ou método não será mais suportado – nesse caso deixe o operador / método indefinido ou, se é uma subclasse, defina-o como <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-data docutils literal notranslate"><span class="pre">None</span></code></a>.</p>
+</div>
+<div class="admonition caution">
+<p class="admonition-title">Cuidado</p>
+<p class="translated"><code class="xref py py-exc docutils literal notranslate"><span class="pre">NotImplementedError</span></code> e <code class="xref py py-data docutils literal notranslate"><span class="pre">NotImplemented</span></code> não são intercambiáveis. Esta exceção deve ser usada somente conforme descrito acima; veja <a class="reference internal" href="builtins-constants.html#NotImplemented" title="NotImplemented"><code class="xref py py-data docutils literal notranslate"><span class="pre">NotImplemented</span></code></a> para detalhes sobre o uso correto da constante embutida.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="OSError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OSError</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">arg</span></span></em><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OSError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">errno</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strerror</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">winerror</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">filename2</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated" id="index-5">Esta exceção é levantada quando uma função do sistema retorna um erro relacionado ao sistema, incluindo falhas do tipo E/S como “file not found” ou “disk full” (não para tipos de argumentos não permitidos ou outro erro acessório).</p>
+<p class="translated">A segunda forma do construtor definir os atributos correspondentes, descritos abaixo.  Os atributos usarão o valor padrão <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a> se não forem especificados.  Por compatibilidade com versões anteriores, se três argumentos são passados, o atributo <a class="reference internal" href="#BaseException.args" title="BaseException.args"><code class="xref py py-attr docutils literal notranslate"><span class="pre">args</span></code></a> contêm somente uma tupla de 2 elementos, os dois primeiros argumentos do construtor.</p>
+<p class="translated">O construtor geralmente retorna uma subclasse de <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>, como descrito abaixo em <a class="reference internal" href="#os-exceptions">OS exceptions</a> .  A subclasse particular depende do valor final de <a class="reference internal" href="#OSError.errno" title="OSError.errno"><code class="xref py py-attr docutils literal notranslate"><span class="pre">errno</span></code></a>.  Este comportamento ocorre apenas durante a construção direta ou por meio de um apelido de <code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code>, e não é herdado na criação de subclasses.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OSError.errno">
+<span class="sig-name descname"><span class="pre">errno</span></span></dt>
+<dd><p class="translated">Um código de erro numérico da variável C <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OSError.winerror">
+<span class="sig-name descname"><span class="pre">winerror</span></span></dt>
+<dd><p class="translated">No Windows, isso fornece o código de erro nativo do Windows. O atributo <a class="reference internal" href="#OSError.errno" title="OSError.errno"><code class="xref py py-attr docutils literal notranslate"><span class="pre">errno</span></code></a> é então uma tradução aproximada, em termos POSIX, desse código de erro nativo.</p>
+<p class="translated">No Windows, se o argumento de construtor <em>winerror</em> for um inteiro, o atributo <a class="reference internal" href="#OSError.errno" title="OSError.errno"><code class="xref py py-attr docutils literal notranslate"><span class="pre">errno</span></code></a> é determinado a partir do código de erro do Windows e o argumento <em>errno</em> é ignorado. Em outras plataformas, o argumento <em>winerror</em> é ignorado e o atributo <a class="reference internal" href="#OSError.winerror" title="OSError.winerror"><code class="xref py py-attr docutils literal notranslate"><span class="pre">winerror</span></code></a> não existe.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OSError.strerror">
+<span class="sig-name descname"><span class="pre">strerror</span></span></dt>
+<dd><p class="translated">A mensagem de erro correspondente, conforme fornecida pelo sistema operacional. No padrão POSIX, ela é obtida por meio das funções em C <code class="xref c c-func docutils literal notranslate"><span class="pre">strerror()</span></code> ou <code class="xref c c-func docutils literal notranslate"><span class="pre">strerror_r()</span></code>; no Windows, utiliza-se a função <code class="xref c c-func docutils literal notranslate"><span class="pre">FormatMessage()</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OSError.filename">
+<span class="sig-name descname"><span class="pre">filename</span></span></dt>
+<dt class="sig sig-object py" id="OSError.filename2">
+<span class="sig-name descname"><span class="pre">filename2</span></span></dt>
+<dd><p class="translated">Para exceções que envolvem um caminho do sistema de arquivos (como <a class="reference internal" href="builtins-functions.html#open" title="open"><code class="xref py py-func docutils literal notranslate"><span class="pre">open()</span></code></a> ou <a class="reference internal" href="library-os.html#os.unlink" title="os.unlink"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.unlink()</span></code></a>), <a class="reference internal" href="#OSError.filename" title="OSError.filename"><code class="xref py py-attr docutils literal notranslate"><span class="pre">filename</span></code></a> é o nome do arquivo passado para a função. Para funções que envolvem dois caminhos de sistema de arquivos (como <a class="reference internal" href="library-os.html#os.rename" title="os.rename"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.rename()</span></code></a>), <a class="reference internal" href="#OSError.filename2" title="OSError.filename2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">filename2</span></code></a> corresponde ao segundo nome de arquivo passado para a função.</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span><a class="reference internal" href="#EnvironmentError" title="EnvironmentError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">EnvironmentError</span></code></a>, <a class="reference internal" href="#IOError" title="IOError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IOError</span></code></a>, <a class="reference internal" href="#WindowsError" title="WindowsError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">WindowsError</span></code></a>, <a class="reference internal" href="https://docs.python.org/pt-br/3/library/socket.html#socket.error" title="socket.error"><code class="xref py py-exc docutils literal notranslate"><span class="pre">socket.error</span></code></a>, <a class="reference internal" href="https://docs.python.org/pt-br/3/library/select.html#select.error" title="select.error"><code class="xref py py-exc docutils literal notranslate"><span class="pre">select.error</span></code></a> e <code class="xref py py-exc docutils literal notranslate"><span class="pre">mmap.error</span></code> foram fundidos em <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>, e o construtor pode retornar uma subclasse.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>O atributo <a class="reference internal" href="#OSError.filename" title="OSError.filename"><code class="xref py py-attr docutils literal notranslate"><span class="pre">filename</span></code></a> agora é o nome do arquivo original passado para a função, ao invés do nome codificado ou decodificado da <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-filesystem-encoding-and-error-handler"><span class="xref std std-term">tratador de erros e codificação do sistema de arquivos</span></a>. Além disso, o argumento e o atributo de construtor <em>filename2</em> foi adicionado.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="OverflowError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OverflowError</span></span></dt>
+<dd><p class="translated">Levantada quando o resultado de uma operação aritmética é muito grande para ser representada. Isso não pode ocorrer para inteiros (que prefere levantar <a class="reference internal" href="#MemoryError" title="MemoryError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">MemoryError</span></code></a> a desistir). No entanto, por motivos históricos, OverflowError às vezes é levantada para inteiros que estão fora de um intervalo obrigatório. Devido à falta de padronização do tratamento de exceção de ponto flutuante em C, a maioria das operações de ponto flutuante não são verificadas.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="PythonFinalizationError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PythonFinalizationError</span></span></dt>
+<dd><p class="translated">Este exceção é derivada de <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>. É levantada quando uma operação é bloqueada durante o encerramento do interpretador e também conhecido como <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-interpreter-shutdown"><span class="xref std std-term">finalização do Python</span></a>.</p>
+<p class="translated">Exemplos de operações que podem ser bloqueadas com um <a class="reference internal" href="#PythonFinalizationError" title="PythonFinalizationError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PythonFinalizationError</span></code></a> durante a finalização do Python:</p>
+<ul class="simple">
+<li><p class="translated">Criação de uma nova thread no Python.</p></li>
+<li><p class="translated"><a class="reference internal" href="library-threading.html#threading.Thread.join" title="threading.Thread.join"><code class="xref py py-meth docutils literal notranslate"><span class="pre">União</span></code></a> de uma thread de daemon em execução.</p></li>
+<li><p class="translated"><a class="reference internal" href="library-os.html#os.fork" title="os.fork"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.fork()</span></code></a>,</p></li>
+<li><p class="translated">adquirir um lock como <a class="reference internal" href="library-threading.html#threading.Lock" title="threading.Lock"><code class="xref py py-class docutils literal notranslate"><span class="pre">threading.Lock</span></code></a>, quando se sabe que a operação, de outro modo, causaria um deadlock.</p></li>
+</ul>
+<p class="translated">Veja também a função <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.is_finalizing" title="sys.is_finalizing"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.is_finalizing()</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13: </span>Anteriormente, uma <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> simples era levantada.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14: </span><a class="reference internal" href="library-threading.html#threading.Thread.join" title="threading.Thread.join"><code class="xref py py-meth docutils literal notranslate"><span class="pre">threading.Thread.join()</span></code></a> pode agora levantar essa exceção.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>Esta exceção pode ser levantada ao adquirir <a class="reference internal" href="library-threading.html#threading.Lock" title="threading.Lock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">threading.Lock()</span></code></a> ou <a class="reference internal" href="library-threading.html#threading.RLock" title="threading.RLock"><code class="xref py py-meth docutils literal notranslate"><span class="pre">threading.RLock()</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="RecursionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">RecursionError</span></span></dt>
+<dd><p class="translated">Esta exceção é derivada de <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>. É levantada quando o interpretador detecta que a profundidade máxima de recursão (veja <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.getrecursionlimit" title="sys.getrecursionlimit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.getrecursionlimit()</span></code></a>) foi excedida.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5: </span>Anteriormente, uma <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> simples era levantada.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ReferenceError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ReferenceError</span></span></dt>
+<dd><p class="translated">Esta exceção é levantada quando um intermediário de referência fraca, criado pela função <a class="reference internal" href="https://docs.python.org/pt-br/3/library/weakref.html#weakref.proxy" title="weakref.proxy"><code class="xref py py-func docutils literal notranslate"><span class="pre">weakref.proxy()</span></code></a>, é usado para acessar um atributo do referente após ter sido coletado como lixo. Para mais informações sobre referências fracas, veja o módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/weakref.html#module-weakref" title="weakref: Support for weak references and weak dictionaries."><code class="xref py py-mod docutils literal notranslate"><span class="pre">weakref</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="RuntimeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">RuntimeError</span></span></dt>
+<dd><p class="translated">Levantada quando um erro é detectado e não se encaixa em nenhuma das outras categorias. O valor associado é uma string indicando o que precisamente deu errado.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="StopIteration">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">StopIteration</span></span></dt>
+<dd><p class="translated">Levantada pela função embutida <a class="reference internal" href="builtins-functions.html#next" title="next"><code class="xref py py-func docutils literal notranslate"><span class="pre">next()</span></code></a> e o método <a class="reference internal" href="builtins-stdtypes.html#iterator.__next__" title="iterator.__next__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__next__()</span></code></a> de um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterator"><span class="xref std std-term">iterador</span></a> para sinalizar que não há mais itens produzidos pelo iterador.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="StopIteration.value">
+<span class="sig-name descname"><span class="pre">value</span></span></dt>
+<dd><p class="translated">O objeto exceção tem um único atributo <code class="xref py py-attr docutils literal notranslate"><span class="pre">value</span></code>, que é fornecido como um argumento ao construir a exceção, e o padrão é <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a>.</p>
+</dd></dl>
+<p class="translated">Quando uma função <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-generator"><span class="xref std std-term">geradora</span></a> ou <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-coroutine"><span class="xref std std-term">corrotina</span></a> retorna, uma nova instância <a class="reference internal" href="#StopIteration" title="StopIteration"><code class="xref py py-exc docutils literal notranslate"><span class="pre">StopIteration</span></code></a> é levantada, e o valor retornado pela função é usado como o parâmetro <a class="reference internal" href="#StopIteration.value" title="StopIteration.value"><code class="xref py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> para o construtor da exceção.</p>
+<p class="translated">Se um código gerador direta ou indiretamente levantar <a class="reference internal" href="#StopIteration" title="StopIteration"><code class="xref py py-exc docutils literal notranslate"><span class="pre">StopIteration</span></code></a>, ele é convertido em uma <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> (mantendo o <code class="xref py py-exc docutils literal notranslate"><span class="pre">StopIteration</span></code> como a nova causa da exceção).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>Adicionado o atributo <code class="docutils literal notranslate"><span class="pre">value</span></code> e a capacidade das funções geradoras de usá-lo para retornar um valor.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Introduzida a transformação RuntimeError via <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">__future__</span> <span class="pre">import</span> <span class="pre">generator_stop</span></code>, consulte <span class="target" id="index-22"></span><a class="pep reference external" href="https://peps.python.org/pep-0479/" rel="noopener" target="_blank"><strong>PEP 479</strong></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>Habilita <span class="target" id="index-23"></span><a class="pep reference external" href="https://peps.python.org/pep-0479/" rel="noopener" target="_blank"><strong>PEP 479</strong></a> para todo o código por padrão: um erro <a class="reference internal" href="#StopIteration" title="StopIteration"><code class="xref py py-exc docutils literal notranslate"><span class="pre">StopIteration</span></code></a> levantado em um gerador é transformado em uma <a class="reference internal" href="#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="StopAsyncIteration">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">StopAsyncIteration</span></span></dt>
+<dd><p class="translated">Deve ser levantada pelo método <a class="reference internal" href="reference-datamodel.html#object.__anext__" title="object.__anext__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__anext__()</span></code></a> de um objeto <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-asynchronous-iterator"><span class="xref std std-term">iterador assíncrono</span></a> para parar a iteração.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="SyntaxError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SyntaxError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">details</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Levantada quando o analisador encontra um erro de sintaxe. Isso pode ocorrer em uma instrução <a class="reference internal" href="reference-simple_stmts.html#import"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">import</span></code></a>, em uma chamada às funções embutidas <a class="reference internal" href="builtins-functions.html#compile" title="compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code></a>, <a class="reference internal" href="builtins-functions.html#exec" title="exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">exec()</span></code></a> ou <a class="reference internal" href="builtins-functions.html#eval" title="eval"><code class="xref py py-func docutils literal notranslate"><span class="pre">eval()</span></code></a>, ou ao ler o script inicial ou entrada padrão (também interativamente).</p>
+<p class="translated">A função <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-func docutils literal notranslate"><span class="pre">str()</span></code></a> da instância de exceção retorna apenas a mensagem de erro. Detalhes é uma tupla cujos membros também estão disponíveis como atributos separados.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SyntaxError.filename">
+<span class="sig-name descname"><span class="pre">filename</span></span></dt>
+<dd><p class="translated">O nome do arquivo em que ocorreu o erro de sintaxe.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SyntaxError.lineno">
+<span class="sig-name descname"><span class="pre">lineno</span></span></dt>
+<dd><p class="translated">Em qual número de linha no arquivo o erro ocorreu. Este é indexado em 1: a primeira linha no arquivo tem um <code class="docutils literal notranslate"><span class="pre">lineno</span></code> de 1.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SyntaxError.offset">
+<span class="sig-name descname"><span class="pre">offset</span></span></dt>
+<dd><p class="translated">A coluna da linha em que ocorreu o erro. Este é indexado em 1: o primeiro caractere na linha tem um <code class="docutils literal notranslate"><span class="pre">offset</span></code> de 1.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SyntaxError.text">
+<span class="sig-name descname"><span class="pre">text</span></span></dt>
+<dd><p class="translated">O texto do código-fonte envolvido no erro.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SyntaxError.end_lineno">
+<span class="sig-name descname"><span class="pre">end_lineno</span></span></dt>
+<dd><p class="translated">Em qual número de linha no arquivo o erro ocorrido termina. Este é indexado em 1: a primeira linha no arquivo tem um <code class="docutils literal notranslate"><span class="pre">lineno</span></code> de 1.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SyntaxError.end_offset">
+<span class="sig-name descname"><span class="pre">end_offset</span></span></dt>
+<dd><p class="translated">A coluna da linha final em que o erro ocorreu termina. Este é indexado em 1: o primeiro caractere na linha tem um <code class="docutils literal notranslate"><span class="pre">offset</span></code> de 1.</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Adicionados os atributos <a class="reference internal" href="#SyntaxError.end_lineno" title="SyntaxError.end_lineno"><code class="xref py py-attr docutils literal notranslate"><span class="pre">end_lineno</span></code></a> e <a class="reference internal" href="#SyntaxError.end_offset" title="SyntaxError.end_offset"><code class="xref py py-attr docutils literal notranslate"><span class="pre">end_offset</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="IndentationError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">IndentationError</span></span></dt>
+<dd><p class="translated">Classe base para erros de sintaxe relacionados a indentação incorreta. Esta é uma subclasse de <a class="reference internal" href="#SyntaxError" title="SyntaxError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SyntaxError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="TabError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TabError</span></span></dt>
+<dd><p class="translated">Levantada quando o indentação contém um uso inconsistente de tabulações e espaços. Esta é uma subclasse de <a class="reference internal" href="#IndentationError" title="IndentationError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IndentationError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="SystemError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SystemError</span></span></dt>
+<dd><p class="translated">Levantada quando o interpretador encontra um erro interno, mas a situação não parece tão grave para fazer com que perca todas as esperanças. O valor associado é uma string que indica o que deu errado (em termos de baixo nível). Em <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-CPython"><span class="xref std std-term">CPython</span></a>, isso pode ser causado pelo uso incorreto da API C do Python, como retornar um valor <code class="docutils literal notranslate"><span class="pre">NULL</span></code> sem um conjunto de exceções.</p>
+<p class="translated">Se você tem certeza de que essa exceção não foi culpa sua ou de um pacote que você está usando, você deve relatar isso ao autor ou mantenedor do seu interpretador Python. Certifique-se de relatar a versão do interpretador Python (<code class="docutils literal notranslate"><span class="pre">sys.version</span></code>; também é impresso no início de uma sessão Python interativa), a mensagem de erro exata (o valor associado da exceção) e se possível a fonte do programa que acionou o erro.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="SystemExit">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SystemExit</span></span></dt>
+<dd><p class="translated">Esta exceção é levantada pela função <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a>. Ele herda de <a class="reference internal" href="#BaseException" title="BaseException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseException</span></code></a> em vez de  <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> para que não seja acidentalmente capturado pelo código que captura <code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code>. Isso permite que a exceção se propague corretamente e faça com que o interpretador saia. Quando não é tratado, o interpretador Python sai; nenhum traceback (situação da pilha de execução) é impresso. O construtor aceita o mesmo argumento opcional passado para <code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code>. Se o valor for um inteiro, ele especifica o status de saída do sistema (passado para a função C <code class="xref c c-func docutils literal notranslate"><span class="pre">exit()</span></code>); se for <code class="docutils literal notranslate"><span class="pre">None</span></code>, o status de saída é zero; se tiver outro tipo (como uma string), o valor do objeto é exibido e o status de saída é um.</p>
+<p class="translated">Uma chamada para <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a> é traduzida em uma exceção para que os tratadores de limpeza (cláusulas <a class="reference internal" href="reference-compound_stmts.html#finally"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">finally</span></code></a> das instruções <a class="reference internal" href="reference-compound_stmts.html#try"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">try</span></code></a>) possam ser executados, e para que um depurador possa executar um script sem correr o risco de perder o controle. A função <a class="reference internal" href="library-os.html#os._exit" title="os._exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">os._exit()</span></code></a> pode ser usada se for absolutamente necessário sair imediatamente (por exemplo, no processo filho após uma chamada para <a class="reference internal" href="library-os.html#os.fork" title="os.fork"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.fork()</span></code></a>).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SystemExit.code">
+<span class="sig-name descname"><span class="pre">code</span></span></dt>
+<dd><p class="translated">O status de saída ou mensagem de erro transmitida ao construtor. (O padrão é <code class="docutils literal notranslate"><span class="pre">None</span></code>.)</p>
+</dd></dl>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="TypeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TypeError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação ou função é aplicada a um objeto de tipo inadequado. O valor associado é uma string que fornece detalhes sobre a incompatibilidade de tipo.</p>
+<p class="translated">Essa exceção pode ser levantada pelo código do usuário para indicar que uma tentativa de operação em um objeto não é suportada e não deveria ser. Se um objeto deve ter suporte a uma dada operação, mas ainda não forneceu uma implementação, <a class="reference internal" href="#NotImplementedError" title="NotImplementedError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">NotImplementedError</span></code></a> é a exceção apropriada a ser levantada.</p>
+<p class="translated">Passar argumentos do tipo errado (por exemplo, passar uma <a class="reference internal" href="builtins-stdtypes.html#list" title="list"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a> quando um <a class="reference internal" href="builtins-functions.html#int" title="int"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> é esperado) deve resultar em uma <a class="reference internal" href="#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>, mas passar argumentos com o valor errado (por exemplo, um número fora dos limites esperados) deve resultar em uma <a class="reference internal" href="#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UnboundLocalError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnboundLocalError</span></span></dt>
+<dd><p class="translated">Levantada quando uma referência é feita a uma variável local em uma função ou método, mas nenhum valor foi vinculado a essa variável. Esta é uma subclasse de <a class="reference internal" href="#NameError" title="NameError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">NameError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UnicodeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnicodeError</span></span></dt>
+<dd><p class="translated">Levantada quando ocorre um erro de codificação ou decodificação relacionado ao Unicode. É uma subclasse de <a class="reference internal" href="#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
+<p class="translated"><a class="reference internal" href="#UnicodeError" title="UnicodeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UnicodeError</span></code></a> possui atributos que descrevem o erro de codificação ou decodificação. Por exemplo, <code class="docutils literal notranslate"><span class="pre">err.object[err.start:err.end]</span></code> fornece a entrada inválida específica na qual o codec falhou.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="UnicodeError.encoding">
+<span class="sig-name descname"><span class="pre">encoding</span></span></dt>
+<dd><p class="translated">O nome da codificação que levantou o erro.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="UnicodeError.reason">
+<span class="sig-name descname"><span class="pre">reason</span></span></dt>
+<dd><p class="translated">Uma string que descreve o erro de codec específico.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="UnicodeError.object">
+<span class="sig-name descname"><span class="pre">object</span></span></dt>
+<dd><p class="translated">O objeto que o codec estava tentando codificar ou decodificar.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="UnicodeError.start">
+<span class="sig-name descname"><span class="pre">start</span></span></dt>
+<dd><p class="translated">O primeiro índice de dados inválidos em <a class="reference internal" href="builtins-functions.html#object" title="object"><code class="xref py py-attr docutils literal notranslate"><span class="pre">object</span></code></a>.</p>
+<p class="translated">Este valor não deve ser negativo, pois é interpretado como um deslocamento absoluto, mas essa restrição não é aplicada em tempo de execução.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="UnicodeError.end">
+<span class="sig-name descname"><span class="pre">end</span></span></dt>
+<dd><p class="translated">O índice após os últimos dados inválidos em <a class="reference internal" href="builtins-functions.html#object" title="object"><code class="xref py py-attr docutils literal notranslate"><span class="pre">object</span></code></a>.</p>
+<p class="translated">Este valor não deve ser negativo, pois é interpretado como um deslocamento absoluto, mas essa restrição não é aplicada em tempo de execução.</p>
+</dd></dl>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UnicodeEncodeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnicodeEncodeError</span></span></dt>
+<dd><p class="translated">Levantada quando ocorre um erro relacionado ao Unicode durante a codificação. É uma subclasse de <a class="reference internal" href="#UnicodeError" title="UnicodeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UnicodeError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UnicodeDecodeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnicodeDecodeError</span></span></dt>
+<dd><p class="translated">Levantada quando ocorre um erro relacionado ao Unicode durante a decodificação. É uma subclasse de <a class="reference internal" href="#UnicodeError" title="UnicodeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UnicodeError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UnicodeTranslateError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnicodeTranslateError</span></span></dt>
+<dd><p class="translated">Levantada quando ocorre um erro relacionado ao Unicode durante a tradução. É uma subclasse de <a class="reference internal" href="#UnicodeError" title="UnicodeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">UnicodeError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ValueError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ValueError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação ou função recebe um argumento que tem o tipo certo, mas um valor inadequado, e a situação não é descrita por uma exceção mais precisa, como <a class="reference internal" href="#IndexError" title="IndexError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IndexError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ZeroDivisionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ZeroDivisionError</span></span></dt>
+<dd><p class="translated">Levantada quando o segundo argumento de uma divisão ou operação de módulo é zero. O valor associado é uma string que indica o tipo dos operandos e a operação.</p>
+</dd></dl>
+<p class="translated">As seguintes exceções são mantidas para compatibilidade com versões anteriores; a partir do Python 3.3, eles são apelidos de <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="EnvironmentError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">EnvironmentError</span></span></dt>
+<dd></dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="IOError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">IOError</span></span></dt>
+<dd></dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="WindowsError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">WindowsError</span></span></dt>
+<dd><p class="translated">Disponível apenas no Windows.</p>
+</dd></dl>
+<section id="os-exceptions">
+<h3 class="translated">Exceções de sistema operacional</h3>
+<p class="translated">As seguintes exceções são subclasses de <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>, elas são levantadas dependendo do código de erro do sistema.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="BlockingIOError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">BlockingIOError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação bloquearia em um objeto (por exemplo, um soquete) definido para operação sem bloqueio. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.EAGAIN" title="errno.EAGAIN"><code class="xref py py-const docutils literal notranslate"><span class="pre">EAGAIN</span></code></a>, <a class="reference internal" href="library-errno.html#errno.EALREADY" title="errno.EALREADY"><code class="xref py py-const docutils literal notranslate"><span class="pre">EALREADY</span></code></a>, <a class="reference internal" href="library-errno.html#errno.EWOULDBLOCK" title="errno.EWOULDBLOCK"><code class="xref py py-const docutils literal notranslate"><span class="pre">EWOULDBLOCK</span></code></a> e <a class="reference internal" href="library-errno.html#errno.EINPROGRESS" title="errno.EINPROGRESS"><code class="xref py py-const docutils literal notranslate"><span class="pre">EINPROGRESS</span></code></a>.</p>
+<p class="translated">Além daquelas de <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>, <a class="reference internal" href="#BlockingIOError" title="BlockingIOError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BlockingIOError</span></code></a> pode ter mais um atributo:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BlockingIOError.characters_written">
+<span class="sig-name descname"><span class="pre">characters_written</span></span></dt>
+<dd><p class="translated">Um inteiro contendo o número de <strong>bytes</strong> gravados no fluxo antes de ser bloqueado. Este atributo está disponível ao usar as classes de E/S em buffer do módulo <a class="reference internal" href="library-io.html#module-io" title="io: Core tools for working with streams."><code class="xref py py-mod docutils literal notranslate"><span class="pre">io</span></code></a>.</p>
+</dd></dl>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ChildProcessError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ChildProcessError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação em um processo filho falha. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ECHILD" title="errno.ECHILD"><code class="xref py py-const docutils literal notranslate"><span class="pre">ECHILD</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ConnectionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ConnectionError</span></span></dt>
+<dd><p class="translated">Uma classe base para problemas relacionados à conexão.</p>
+<p class="translated">Suas subclasses são <a class="reference internal" href="#BrokenPipeError" title="BrokenPipeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BrokenPipeError</span></code></a>, <a class="reference internal" href="#ConnectionAbortedError" title="ConnectionAbortedError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionAbortedError</span></code></a>, <a class="reference internal" href="#ConnectionRefusedError" title="ConnectionRefusedError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionRefusedError</span></code></a> e <a class="reference internal" href="#ConnectionResetError" title="ConnectionResetError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionResetError</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="BrokenPipeError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">BrokenPipeError</span></span></dt>
+<dd><p class="translated">Uma subclasse de <a class="reference internal" href="#ConnectionError" title="ConnectionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionError</span></code></a>,  levantada ao tentar escrever em um encadeamento, enquanto a outra extremidade foi fechada, ou ao tentar escrever em um soquete que foi desligado para escrita. Corresponde a  <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.EPIPE" title="errno.EPIPE"><code class="xref py py-const docutils literal notranslate"><span class="pre">EPIPE</span></code></a> e <a class="reference internal" href="library-errno.html#errno.ESHUTDOWN" title="errno.ESHUTDOWN"><code class="xref py py-const docutils literal notranslate"><span class="pre">ESHUTDOWN</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ConnectionAbortedError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ConnectionAbortedError</span></span></dt>
+<dd><p class="translated">Uma subclasse de <a class="reference internal" href="#ConnectionError" title="ConnectionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionError</span></code></a>, levantada quando uma tentativa de conexão é cancelada pelo par. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ECONNABORTED" title="errno.ECONNABORTED"><code class="xref py py-const docutils literal notranslate"><span class="pre">ECONNABORTED</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ConnectionRefusedError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ConnectionRefusedError</span></span></dt>
+<dd><p class="translated">Uma subclasse de <a class="reference internal" href="#ConnectionError" title="ConnectionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionError</span></code></a>, levantada quando uma tentativa de conexão é recusada pelo par. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ECONNREFUSED" title="errno.ECONNREFUSED"><code class="xref py py-const docutils literal notranslate"><span class="pre">ECONNREFUSED</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ConnectionResetError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ConnectionResetError</span></span></dt>
+<dd><p class="translated">Uma subclasse de <a class="reference internal" href="#ConnectionError" title="ConnectionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionError</span></code></a>, levantada quando uma conexão é redefinida pelo par. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ECONNRESET" title="errno.ECONNRESET"><code class="xref py py-const docutils literal notranslate"><span class="pre">ECONNRESET</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="FileExistsError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FileExistsError</span></span></dt>
+<dd><p class="translated">Levantada ao tentar criar um arquivo ou diretório que já existe. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.EEXIST" title="errno.EEXIST"><code class="xref py py-const docutils literal notranslate"><span class="pre">EEXIST</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="FileNotFoundError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FileNotFoundError</span></span></dt>
+<dd><p class="translated">Levantada quando um arquivo ou diretório é solicitado, mas não existe. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ENOENT" title="errno.ENOENT"><code class="xref py py-const docutils literal notranslate"><span class="pre">ENOENT</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="InterruptedError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">InterruptedError</span></span></dt>
+<dd><p class="translated">Levantada quando uma chamada do sistema é interrompida por um sinal de entrada. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.EINTR" title="errno.EINTR"><code class="xref py py-const docutils literal notranslate"><span class="pre">EINTR</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>Python agora tenta novamente as chamadas de sistema quando uma delas é interrompida por um sinal, exceto se o tratador de sinal levantar uma exceção (veja <span class="target" id="index-24"></span><a class="pep reference external" href="https://peps.python.org/pep-0475/" rel="noopener" target="_blank"><strong>PEP 475</strong></a> para a justificativa), em vez de levantar <a class="reference internal" href="#InterruptedError" title="InterruptedError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">InterruptedError</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="IsADirectoryError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">IsADirectoryError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação de arquivo (como <a class="reference internal" href="library-os.html#os.remove" title="os.remove"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.remove()</span></code></a>) é solicitada em um diretório. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.EISDIR" title="errno.EISDIR"><code class="xref py py-const docutils literal notranslate"><span class="pre">EISDIR</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="NotADirectoryError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">NotADirectoryError</span></span></dt>
+<dd><p class="translated">Levantada quando uma operação de diretório (como <a class="reference internal" href="library-os.html#os.listdir" title="os.listdir"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.listdir()</span></code></a>) é solicitada em algo que não é um diretório. Na maioria das plataformas POSIX, ela também pode ser levantada se uma operação tentar abrir ou percorrer um arquivo não pertencente ao diretório como se fosse um diretório. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ENOTDIR" title="errno.ENOTDIR"><code class="xref py py-const docutils literal notranslate"><span class="pre">ENOTDIR</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="PermissionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PermissionError</span></span></dt>
+<dd><p class="translated">Levantada ao tentar executar uma operação sem os direitos de acesso adequados - por exemplo, permissões do sistema de arquivos. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.EACCES" title="errno.EACCES"><code class="xref py py-const docutils literal notranslate"><span class="pre">EACCES</span></code></a>, <a class="reference internal" href="library-errno.html#errno.EPERM" title="errno.EPERM"><code class="xref py py-const docutils literal notranslate"><span class="pre">EPERM</span></code></a>, e <a class="reference internal" href="library-errno.html#errno.ENOTCAPABLE" title="errno.ENOTCAPABLE"><code class="xref py py-const docutils literal notranslate"><span class="pre">ENOTCAPABLE</span></code></a>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11.1: </span><a class="reference internal" href="library-errno.html#errno.ENOTCAPABLE" title="errno.ENOTCAPABLE"><code class="xref py py-const docutils literal notranslate"><span class="pre">ENOTCAPABLE</span></code></a> do WASI agora é mapeado para <a class="reference internal" href="#PermissionError" title="PermissionError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PermissionError</span></code></a>.</p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ProcessLookupError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ProcessLookupError</span></span></dt>
+<dd><p class="translated">Levantada quando um determinado processo não existe. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ESRCH" title="errno.ESRCH"><code class="xref py py-const docutils literal notranslate"><span class="pre">ESRCH</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="TimeoutError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TimeoutError</span></span></dt>
+<dd><p class="translated">Levantada quando uma função do sistema expirou no nível do sistema. Corresponde a <code class="xref c c-data docutils literal notranslate"><span class="pre">errno</span></code> <a class="reference internal" href="library-errno.html#errno.ETIMEDOUT" title="errno.ETIMEDOUT"><code class="xref py py-const docutils literal notranslate"><span class="pre">ETIMEDOUT</span></code></a>.</p>
+</dd></dl>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3: </span>Todas as subclasses de <a class="reference internal" href="#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> acima foram adicionadas.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated"><span class="target" id="index-25"></span><a class="pep reference external" href="https://peps.python.org/pep-3151/" rel="noopener" target="_blank"><strong>PEP 3151</strong></a> - Reorganiza a hierarquia de exceções  de SO e E/S</p>
+</div>
+</section>
+</section>
+<section id="warnings">
+<span id="warning-categories-as-exceptions"></span><h2 class="translated">Avisos</h2>
+<p class="translated">As seguintes exceções são usadas como categorias de aviso; veja a documentação de <a class="reference internal" href="library-warnings.html#warning-categories"><span class="std std-ref">Categorias de avisos</span></a> para mais detalhes.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="Warning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Warning</span></span></dt>
+<dd><p class="translated">Classe base para categorias de aviso.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UserWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UserWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos gerados pelo código do usuário.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="DeprecationWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">DeprecationWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos sobre recursos descontinuados destinados a outros desenvolvedores Python.</p>
+<p class="translated">Ignorado pelos filtros de aviso padrão, exceto no módulo <code class="docutils literal notranslate"><span class="pre">__main__</span></code> (<span class="target" id="index-26"></span><a class="pep reference external" href="https://peps.python.org/pep-0565/" rel="noopener" target="_blank"><strong>PEP 565</strong></a>). Habilitar o <a class="reference internal" href="library-devmode.html#devmode"><span class="std std-ref">Modo de Desenvolvimento do Python</span></a> exibe este aviso.</p>
+<p class="translated">A política de descontinuação está descrita na <span class="target" id="index-27"></span><a class="pep reference external" href="https://peps.python.org/pep-0387/" rel="noopener" target="_blank"><strong>PEP 387</strong></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="PendingDeprecationWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PendingDeprecationWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos sobre recursos obsoletos que devem ser descontinuados no futuro, mas ainda não foram.</p>
+<p class="translated">Esta classe raramente é usada para emitir um aviso de possível descontinuação futura, é incomum, e <a class="reference internal" href="#DeprecationWarning" title="DeprecationWarning"><code class="xref py py-exc docutils literal notranslate"><span class="pre">DeprecationWarning</span></code></a> é preferível para descontinuações já ativas.</p>
+<p class="translated">Ignorado pelos filtros de aviso padrão. Habilitar o <a class="reference internal" href="library-devmode.html#devmode"><span class="std std-ref">Modo de Desenvolvimento do Python</span></a> exibe este aviso.</p>
+<p class="translated">A política de descontinuação está descrita na <span class="target" id="index-28"></span><a class="pep reference external" href="https://peps.python.org/pep-0387/" rel="noopener" target="_blank"><strong>PEP 387</strong></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="SyntaxWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SyntaxWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos sobre sintaxe duvidosa.</p>
+<p class="translated">Este aviso é tipicamente emitido ao compilar código-fonte Python e, normalmente, não será exibido ao executar código já compilado.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="RuntimeWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">RuntimeWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos sobre comportamento duvidoso de tempo de execução.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="FutureWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FutureWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos sobre recursos descontinuados destinados a usuários finais de aplicações escritas em Python.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ImportWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ImportWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos sobre prováveis erros na importação de módulos.</p>
+<p class="translated">Ignorado pelos filtros de aviso padrão. Habilitar o <a class="reference internal" href="library-devmode.html#devmode"><span class="std std-ref">Modo de Desenvolvimento do Python</span></a> exibe este aviso.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="UnicodeWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnicodeWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos relacionados a Unicode.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="EncodingWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">EncodingWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos relacionados a codificações.</p>
+<p class="translated">Veja <a class="reference internal" href="library-io.html#io-encoding-warning"><span class="std std-ref">Ativar EncodingWarning</span></a> para detalhes.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.10.</span></p>
+</div>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="BytesWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">BytesWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos relacionados a <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a>.</p>
+</dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ResourceWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ResourceWarning</span></span></dt>
+<dd><p class="translated">Classe base para avisos relacionados ao uso de recursos.</p>
+<p class="translated">Ignorado pelos filtros de aviso padrão. Habilitar o <a class="reference internal" href="library-devmode.html#devmode"><span class="std std-ref">Modo de Desenvolvimento do Python</span></a> exibe este aviso.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+</dd></dl>
+</section>
+<section id="exception-groups">
+<span id="lib-exception-groups"></span><h2 class="translated">Grupos de exceções</h2>
+<p class="translated">Os itens a seguir são usados quando é necessário levantar várias exceções não relacionadas. Eles fazem parte da hierarquia de exceção, portanto, podem ser tratados com <a class="reference internal" href="reference-compound_stmts.html#except"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except</span></code></a> como todas as outras exceções. Além disso, eles são reconhecidos por <a class="reference internal" href="reference-compound_stmts.html#except-star"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">except*</span></code></a>, que corresponde aos seus subgrupos com base nos tipos de exceções contidas.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="ExceptionGroup">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ExceptionGroup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">excs</span></span></em><span class="sig-paren">)</span></dt>
+<dd></dd></dl>
+<dl class="py exception">
+<dt class="sig sig-object py" id="BaseExceptionGroup">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">BaseExceptionGroup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">excs</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Ambos os tipos de exceção agrupam as exceções na sequência <code class="docutils literal notranslate"><span class="pre">excs</span></code>. O parâmetro <code class="docutils literal notranslate"><span class="pre">msg</span></code> deve ser uma string. A diferença entre as duas classes é que <a class="reference internal" href="#BaseExceptionGroup" title="BaseExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseExceptionGroup</span></code></a> estende <a class="reference internal" href="#BaseException" title="BaseException"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseException</span></code></a> e pode envolver qualquer exceção, enquanto <a class="reference internal" href="#ExceptionGroup" title="ExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code></a> estende <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> e pode agrupar apenas subclasses de <code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code>. Este design é para que <code class="docutils literal notranslate"><span class="pre">except</span> <span class="pre">Exception</span></code> capture um <code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code> mas não <code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseExceptionGroup</span></code>.</p>
+<p class="translated">O construtor de <a class="reference internal" href="#BaseExceptionGroup" title="BaseExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseExceptionGroup</span></code></a> retorna uma <a class="reference internal" href="#ExceptionGroup" title="ExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code></a> ao invés de uma <code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseExceptionGroup</span></code> se todas as exceções contidas forem instâncias de <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a>, então ela pode ser usada para tornar a seleção automática. O construtor de <code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code>, por outro lado, levanta <a class="reference internal" href="#TypeError" title="TypeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> se qualquer exceção contida não for uma subclasse de <code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code>.</p>
+<p class="translated">Grupos de exceções são <a class="reference internal" href="library-typing.html#generics"><span class="std std-ref">genéricos</span></a> em relação ao tipo das exceções que contêm.</p>
+<div class="impl-detail compound">
+<p class="translated">O parâmetro <code class="docutils literal notranslate"><span class="pre">excs</span></code> pode ser qualquer sequência, mas as listas e as tuplas são processadas aqui de forma mais eficiente. Para otimizar o desempenho, passe uma tupla como <code class="docutils literal notranslate"><span class="pre">excs</span></code>.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BaseExceptionGroup.message">
+<span class="sig-name descname"><span class="pre">message</span></span></dt>
+<dd><p class="translated">O argumento <code class="docutils literal notranslate"><span class="pre">msg</span></code> para o construtor. Este é um atributo somente leitura.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="BaseExceptionGroup.exceptions">
+<span class="sig-name descname"><span class="pre">exceptions</span></span></dt>
+<dd><p class="translated">Uma tupla de exceções na sequência <code class="docutils literal notranslate"><span class="pre">excs</span></code> passada ao construtor. Este é um atributo somente leitura.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="BaseExceptionGroup.subgroup">
+<span class="sig-name descname"><span class="pre">subgroup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">condition</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna um grupo de exceções que contém apenas as exceções do grupo atual que correspondam à condição <em>condition</em>, ou <code class="docutils literal notranslate"><span class="pre">None</span></code> se o resultado estiver vazio.</p>
+<p class="translated">A condição pode ser um tipo de exceção ou uma tupla de tipos de exceção. Nesse caso, cada exceção é verificada pela mesma regra usada em uma cláusula de <code class="docutils literal notranslate"><span class="pre">except</span></code>. A condição também pode ser um chamável (diferente de um objeto de tipo) que aceita uma exceção como único argumento e retorna verdadeiro se a exceção estiver no subgrupo.</p>
+<p class="translated">A estrutura de aninhamento da exceção atual é preservada no resultado, assim como os valores de seus campos <a class="reference internal" href="#BaseExceptionGroup.message" title="BaseExceptionGroup.message"><code class="xref py py-attr docutils literal notranslate"><span class="pre">message</span></code></a>, <a class="reference internal" href="#BaseException.__traceback__" title="BaseException.__traceback__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__traceback__</span></code></a>, <a class="reference internal" href="#BaseException.__cause__" title="BaseException.__cause__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__cause__</span></code></a>, <a class="reference internal" href="#BaseException.__context__" title="BaseException.__context__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__context__</span></code></a> e <a class="reference internal" href="#BaseException.__notes__" title="BaseException.__notes__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__notes__</span></code></a>. Grupos aninhados vazios são omitidos do resultado.</p>
+<p class="translated">A condição é verificada para todas as exceções no grupo de exceções aninhadas, incluindo o nível superior e quaisquer grupos de exceções aninhadas. Se a condição for verdadeira para esse grupo de exceções, ela será incluída no resultado por completo.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13: </span><code class="docutils literal notranslate"><span class="pre">condition</span></code> pode ser qualquer chamável que não seja um objeto de tipo.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="BaseExceptionGroup.split">
+<span class="sig-name descname"><span class="pre">split</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">condition</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Como <a class="reference internal" href="#BaseExceptionGroup.subgroup" title="BaseExceptionGroup.subgroup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">subgroup()</span></code></a>, mas retorna o par <code class="docutils literal notranslate"><span class="pre">(match,</span> <span class="pre">rest)</span></code> em que <code class="docutils literal notranslate"><span class="pre">match</span></code> é <code class="docutils literal notranslate"><span class="pre">subgroup(condition)</span></code> e <code class="docutils literal notranslate"><span class="pre">rest</span></code> é a parte restante não correspondente.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="BaseExceptionGroup.derive">
+<span class="sig-name descname"><span class="pre">derive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">excs</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna um grupo de exceções com o mesmo <a class="reference internal" href="#BaseExceptionGroup.message" title="BaseExceptionGroup.message"><code class="xref py py-attr docutils literal notranslate"><span class="pre">message</span></code></a>, mas que agrupa as exceções em <code class="docutils literal notranslate"><span class="pre">excs</span></code>.</p>
+<p class="translated">Este método é usado por <a class="reference internal" href="#BaseExceptionGroup.subgroup" title="BaseExceptionGroup.subgroup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">subgroup()</span></code></a> e <a class="reference internal" href="#BaseExceptionGroup.split" title="BaseExceptionGroup.split"><code class="xref py py-meth docutils literal notranslate"><span class="pre">split()</span></code></a>, que são usados em vários contextos para dividir um grupo de exceções. Uma subclasse precisa substituí-la para fazer com que <code class="xref py py-meth docutils literal notranslate"><span class="pre">subgroup()</span></code> e <code class="xref py py-meth docutils literal notranslate"><span class="pre">split()</span></code> retornem instâncias da subclasse em vez de <a class="reference internal" href="#ExceptionGroup" title="ExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code></a>.</p>
+<p class="translated"><a class="reference internal" href="#BaseExceptionGroup.subgroup" title="BaseExceptionGroup.subgroup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">subgroup()</span></code></a> e <a class="reference internal" href="#BaseExceptionGroup.split" title="BaseExceptionGroup.split"><code class="xref py py-meth docutils literal notranslate"><span class="pre">split()</span></code></a> copiam os campos <a class="reference internal" href="#BaseException.__traceback__" title="BaseException.__traceback__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__traceback__</span></code></a>, <a class="reference internal" href="#BaseException.__cause__" title="BaseException.__cause__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__cause__</span></code></a>, <a class="reference internal" href="#BaseException.__context__" title="BaseException.__context__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__context__</span></code></a> e <a class="reference internal" href="#BaseException.__notes__" title="BaseException.__notes__"><code class="xref py py-attr docutils literal notranslate"><span class="pre">__notes__</span></code></a> do grupo de exceções original para o retornado por <a class="reference internal" href="#BaseExceptionGroup.derive" title="BaseExceptionGroup.derive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">derive()</span></code></a>, então esses campos não precisam ser atualizados por <code class="xref py py-meth docutils literal notranslate"><span class="pre">derive()</span></code>.</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MyGroup</span><span class="p">(</span><span class="n">ExceptionGroup</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">derive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">excs</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">MyGroup</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="n">excs</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <span class="n">MyGroup</span><span class="p">(</span><span class="s2">"eg"</span><span class="p">,</span> <span class="p">[</span><span class="ne">ValueError</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="ne">TypeError</span><span class="p">(</span><span class="mi">2</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span><span class="s2">"a note"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span><span class="o">.</span><span class="n">__context__</span> <span class="o">=</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">"context"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span><span class="o">.</span><span class="n">__cause__</span> <span class="o">=</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">"cause"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>   <span class="k">raise</span> <span class="n">e</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>   <span class="n">exc</span> <span class="o">=</span> <span class="n">e</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">match</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exc</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">__context__</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">__notes__</span>
+<span class="go">(MyGroup('eg', [ValueError(1), TypeError(2)]), Exception('context'), Exception('cause'), ['a note'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">match</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">__context__</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="n">match</span><span class="o">.</span><span class="n">__notes__</span>
+<span class="go">(MyGroup('eg', [ValueError(1)]), Exception('context'), Exception('cause'), ['a note'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rest</span><span class="p">,</span> <span class="n">rest</span><span class="o">.</span><span class="n">__context__</span><span class="p">,</span> <span class="n">rest</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="n">rest</span><span class="o">.</span><span class="n">__notes__</span>
+<span class="go">(MyGroup('eg', [TypeError(2)]), Exception('context'), Exception('cause'), ['a note'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exc</span><span class="o">.</span><span class="n">__traceback__</span> <span class="ow">is</span> <span class="n">match</span><span class="o">.</span><span class="n">__traceback__</span> <span class="ow">is</span> <span class="n">rest</span><span class="o">.</span><span class="n">__traceback__</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+<p class="translated">Observe que <a class="reference internal" href="#BaseExceptionGroup" title="BaseExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseExceptionGroup</span></code></a> define <a class="reference internal" href="reference-datamodel.html#object.__new__" title="object.__new__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__new__()</span></code></a>, então subclasses que precisam de uma assinatura de construtor diferente precisam substituir isso em vez de <a class="reference internal" href="reference-datamodel.html#object.__init__" title="object.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__init__()</span></code></a>. Por exemplo, a seguir definimos uma subclasse de grupo de exceções que aceita um exit_code e constrói a mensagem do grupo a partir dele.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Errors</span><span class="p">(</span><span class="n">ExceptionGroup</span><span class="p">):</span>
+   <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="n">exit_code</span><span class="p">):</span>
+      <span class="bp">self</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="n">Errors</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"exit code: </span><span class="si">{</span><span class="n">exit_code</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">errors</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">exit_code</span> <span class="o">=</span> <span class="n">exit_code</span>
+      <span class="k">return</span> <span class="bp">self</span>
+
+   <span class="k">def</span><span class="w"> </span><span class="nf">derive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">excs</span><span class="p">):</span>
+      <span class="k">return</span> <span class="n">Errors</span><span class="p">(</span><span class="n">excs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">exit_code</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Como <a class="reference internal" href="#ExceptionGroup" title="ExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ExceptionGroup</span></code></a>, qualquer subclasse de <a class="reference internal" href="#BaseExceptionGroup" title="BaseExceptionGroup"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BaseExceptionGroup</span></code></a> que também seja uma subclasse de <a class="reference internal" href="#Exception" title="Exception"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> só pode agrupar instâncias de <code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.11.</span></p>
+</div>
+</dd></dl>
+</section>
+<section id="exception-hierarchy">
+<h2 class="translated">Hierarquia das exceções</h2>
+<p class="translated">A hierarquia de classes para exceções embutidas é:</p>
+<div class="translated highlight-text notranslate"><div class="highlight"><pre><span></span>BaseException
+ ├── BaseExceptionGroup
+ ├── GeneratorExit
+ ├── KeyboardInterrupt
+ ├── SystemExit
+ └── Exception
+      ├── ArithmeticError
+      │    ├── FloatingPointError
+      │    ├── OverflowError
+      │    └── ZeroDivisionError
+      ├── AssertionError
+      ├── AttributeError
+      ├── BufferError
+      ├── EOFError
+      ├── ExceptionGroup [BaseExceptionGroup]
+      ├── ImportError
+      │    ├── ImportCycleError
+      │    └── ModuleNotFoundError
+      ├── LookupError
+      │    ├── IndexError
+      │    └── KeyError
+      ├── MemoryError
+      ├── NameError
+      │    └── UnboundLocalError
+      ├── OSError
+      │    ├── BlockingIOError
+      │    ├── ChildProcessError
+      │    ├── ConnectionError
+      │    │    ├── BrokenPipeError
+      │    │    ├── ConnectionAbortedError
+      │    │    ├── ConnectionRefusedError
+      │    │    └── ConnectionResetError
+      │    ├── FileExistsError
+      │    ├── FileNotFoundError
+      │    ├── InterruptedError
+      │    ├── IsADirectoryError
+      │    ├── NotADirectoryError
+      │    ├── PermissionError
+      │    ├── ProcessLookupError
+      │    └── TimeoutError
+      ├── ReferenceError
+      ├── RuntimeError
+      │    ├── NotImplementedError
+      │    ├── PythonFinalizationError
+      │    └── RecursionError
+      ├── StopAsyncIteration
+      ├── StopIteration
+      ├── SyntaxError
+      │    └── IndentationError
+      │         └── TabError
+      ├── SystemError
+      ├── TypeError
+      ├── ValueError
+      │    └── UnicodeError
+      │         ├── UnicodeDecodeError
+      │         ├── UnicodeEncodeError
+      │         └── UnicodeTranslateError
+      └── Warning
+           ├── BytesWarning
+           ├── DeprecationWarning
+           ├── EncodingWarning
+           ├── FutureWarning
+           ├── ImportWarning
+           ├── PendingDeprecationWarning
+           ├── ResourceWarning
+           ├── RuntimeWarning
+           ├── SyntaxWarning
+           ├── UnicodeWarning
+           └── UserWarning
+</pre></div>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

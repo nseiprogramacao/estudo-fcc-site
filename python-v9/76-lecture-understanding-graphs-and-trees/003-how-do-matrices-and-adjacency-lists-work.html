@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Funcionam Matrizes e Listas de Adjacência?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding graphs and trees <span class="mut">(537 de 591)</span></div><h1>Como Funcionam Matrizes e Listas de Adjacência?</h1><div class="lic"><p>Grafos são estruturas de dados muito poderosas compostas por um conjunto de nós, também conhecidos como vértices, e arestas que os conectam.</p>
+<p>Existem duas maneiras comuns de implementar grafos no seu código:</p>
+<ul>
+<li>Matrizes de adjacência</li>
+<li>Listas de adjacência</li>
+</ul>
+<p>Vamos analisar mais a fundo estes e revisar suas vantagens e limitações.</p>
+<h3>Matrizes de Adjacência</h3>
+<p>Começaremos com matrizes de adjacência.</p>
+<p>Uma matriz de adjacência é uma lista bidimensional na qual as linhas e colunas representam os vértices do grafo.</p>
+<p>Os valores na matriz representam as arestas ou conexões entre os nós.</p>
+<p>Por exemplo, se você tem uma matriz armazenada em uma variável chamada <code>matrix</code>, o valor armazenado em <code>matrix[i][j]</code>, onde <code>i</code> é a linha e <code>j</code> é a coluna, representa a aresta ou conexão entre o nó <code>i</code> e o nó <code>j</code>.</p>
+<p>Os valores podem ter significados diferentes dependendo se o grafo é ponderado ou não ponderado:</p>
+<ul>
+<li>Se o grafo não for ponderado, um valor de <code>1</code> significa que há uma aresta conectando esses nós, enquanto um valor de <code>0</code> significa que não há aresta entre eles.</li>
+<li>Se o grafo for ponderado, o valor representaria o peso da aresta que conecta os nós.</li>
+</ul>
+<p>Uma das grandes vantagens de usar uma matriz de adjacência é que verificar se existe uma aresta entre dois nós leva tempo constante <code>O(1)</code>. Isso ocorre porque o programa só precisa encontrar esse valor específico na lista 2D.</p>
+<p>No entanto, essa eficiência em encontrar as arestas vem com uma compensação. Matrizes de adjacência têm um grande requisito quadrático de espaço <code>O(V²)</code>, onde <code>V</code> é o número de nós no grafo.</p>
+<p>Isto é ineficiente para grafos esparsos, que são grafos que possuem apenas algumas arestas. Por quê? Porque se o grafo for esparso, você estará armazenando muitos 0s na matriz para representar a ausência de arestas entre os nós, e esses 0s ainda ocuparão espaço na memória.</p>
+<p>Matrizes de adjacência também são ineficientes para encontrar os vizinhos de um nó porque o programa precisa iterar sobre toda a linha ou coluna para encontrar os 0s e 1s que representam as arestas. No pior caso, esse processo pode levar tempo <code>O(V)</code>, onde <code>V</code> é o número de nós no grafo.</p>
+<p>Vamos ver um exemplo de matriz de adjacência para este gráfico em particular:</p>
+<p><img alt="A graph with four nodes labeled A, B, C, and D. Node A connects to B, C, and D. Node B connects to A and D. Node C connects to A. Node D connects to A and B." src="https://cdn.freecodecamp.org/curriculum/lecture-transcripts/how-do-matrices-and-adjacency-lists-work-1.png" loading="lazy"></p>
+<p>Na matriz de adjacência:</p>
+<ul>
+<li>Cada linha representa um nó. A primeira linha representa o nó A, a segunda linha representa o nó B e assim por diante.</li>
+<li>Cada coluna também representa um nó.</li>
+<li>Cada valor na matriz representa se existe uma aresta entre cada par de nós. Um valor 0 significa que não há uma aresta conectando esses nós, enquanto um valor 1 significa que há uma aresta.</li>
+</ul>
+<p>Os valores na diagonal representam se cada nó possui ou não um self-loop, uma aresta que conecta o nó a si mesmo. No nosso exemplo, todos são 0s porque o grafo não possui nenhum self-loop.</p>
+<p>Esta é uma representação visual da matriz de adjacência para mostrar como as linhas e colunas representam os nós correspondentes.</p>
+<p>Por exemplo, a primeira linha é <code>[0, 1, 1, 1]</code> porque o nó A tem arestas conectando-o aos nós B, C e D:</p>
+<pre><code>#      A  B  C  D
+# A   [0, 1, 1, 1],
+# B   [1, 0, 0, 1],
+# C   [1, 0, 0, 0],
+# D   [1, 1, 0, 0]</code></pre>
+<p>E esta é a mesma matriz de adjacência, mas implementada em código Python:</p>
+<pre><code>adjacency_matrix = [
+    [0, 1, 1, 1],  # The neighbors of A are B, C, and D
+    [1, 0, 0, 1],  # The neighbors of B are A and D
+    [1, 0, 0, 0],  # The only neighbor of C is A
+    [1, 1, 0, 0]   # The neighbors of D are A and B
+]</code></pre>
+<h3>Listas de Adjacência</h3>
+<p>Outra forma comum de representar grafos é usando listas de adjacência.</p>
+<p>Uma lista de adjacência é um array ou dicionário que armazena todos os vizinhos de cada nó.</p>
+<p>Existem duas maneiras de implementar listas de adjacência:</p>
+<ul>
+<li>Como um array, onde cada índice representa um nó e a lista armazenada naquele índice contém seus vizinhos.</li>
+<li>Como um dicionário, onde cada chave representa um nó e o valor associado a essa chave (uma lista) contém seus vizinhos.</li>
+</ul>
+<p>Listas de adjacência são mais eficientes que matrizes de adjacência em termos de requisitos de espaço. Elas têm complexidade de espaço <code>O(V + E)</code>, onde <code>V</code> é o número de vértices (nós) e <code>E</code> é o número de arestas.</p>
+<p>Também é eficiente para buscar todos os nós vizinhos, já que essa operação requer apenas acessar a lista associada ao nó.</p>
+<p>No entanto, também há uma troca.</p>
+<p>Listas de adjacência são menos eficientes do que matrizes de adjacência para determinar se existe uma aresta entre dois nós.</p>
+<p>O processo de busca pode levar tempo <code>O(V)</code> no pior caso, pois pode ser necessário percorrer uma lista muito longa de vizinhos se o nó estiver conectado a todos os outros nós do grafo.</p>
+<p>Aqui está um exemplo de uma lista de adjacência para este grafo:</p>
+<p><img alt="A graph with four nodes labeled A, B, C, and D. Node A connects to B, C, and D. Node B connects to A and D. Node C connects to A. Node D connects to A and B. It&#x27;s the same image as before." src="https://cdn.freecodecamp.org/curriculum/lecture-transcripts/how-do-matrices-and-adjacency-lists-work-1.png" loading="lazy"></p>
+<p>Esta lista de adjacência está implementada como um dicionário. Cada chave no dicionário representa um nó, e o valor associado a essa chave é uma lista com todos os vizinhos do nó correspondente:</p>
+<pre><code>adjacency_list = {
+    'A': ['B', 'C', 'D'],
+    'B': ['A', 'D'],
+    'C': ['A'],
+    'D': ['A', 'B']
+}</code></pre>
+<p>Alternativamente, poderíamos implementá-lo como uma lista 2D, onde cada índice representa um nó. Por exemplo, o índice 0 representa o nó A, o índice 1 representa o nó B e assim por diante:</p>
+<pre><code>adjacency_list = [
+    ['B', 'C', 'D'],  # Neighbors of A (index 0)
+    ['A', 'D'],       # Neighbors of B (index 1)
+    ['A'],            # Neighbors of C (index 2)
+    ['A', 'B']        # Neighbors of D (index 3)
+]</code></pre>
+<p>Note que mesmo que esta lista 2D possa parecer semelhante à matriz de adjacência, elas são bastante diferentes.</p>
+<ul>
+<li>A matriz de adjacência armazena 0s, 1s ou outros valores que representam as arestas ou os pesos das arestas no grafo.</li>
+<li>A lista de adjacência armazena a lista real de todos os vizinhos de cada nó.</li>
+</ul>
+<p>Esta é uma diferença muito importante com a qual você deve estar familiarizado.</p>
+<p>Matrizes de adjacência e listas de adjacência são muito importantes para implementar grafos. A escolha entre elas depende do tamanho do grafo e de como você precisa usar os dados. Matrizes de adjacência são úteis para grafos densos com muitas arestas, enquanto listas de adjacência geralmente são a escolha preferida para cenários do mundo real, onde grafos esparsos são mais comuns.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/76-lecture-understanding-graphs-and-trees/003-how-do-matrices-and-adjacency-lists-work.md">
+<fieldset class="q"><legend>1.</legend><p>Para qual dos seguintes cenários uma matriz de adjacência é a escolha mais eficiente para representar um grafo?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Uma rede social com bilhões de pessoas e muito poucas conexões por pessoa.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Uma rede de computadores com apenas cinco conexões.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Um grafo denso onde cada nó está conectado à maioria dos outros nós.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Um grafo onde a operação principal é encontrar todos os vizinhos de um nó específico.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Quando seria mais eficiente usar uma lista de adjacência em vez de uma matriz de adjacência?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Quando o grafo é denso e tem muitas arestas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Quando você precisa verificar se uma aresta existe entre dois nós muito rapidamente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Quando o grafo tem um alto número de vértices e muitas conexões.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Quando o grafo é esparso, com um alto número de vértices e um baixo número de arestas.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual das seguintes operações é mais rápida em uma matriz de adjacência comparada a uma lista de adjacência?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Encontrando todos os vizinhos de um único nó.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Verificando se existe uma aresta direta entre dois nós específicos.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Iterando por todos os nós no grafo.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Adicionando um novo nó ao grafo.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-graphs-and-trees/how-do-matrices-and-adjacency-lists-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../76-lecture-understanding-graphs-and-trees/002-how-do-depth-first-and-breadth-first-search-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/76-lecture-understanding-graphs-and-trees/003-how-do-matrices-and-adjacency-lists-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/76-lecture-understanding-graphs-and-trees/003-how-do-matrices-and-adjacency-lists-work.md" data-next="../76-lecture-understanding-graphs-and-trees/004-what-are-trees-and-tries-and-how-do-they-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 3, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

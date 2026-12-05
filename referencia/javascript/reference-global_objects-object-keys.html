@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.keys()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.keys()</h1><div class="lic"><p>O método <strong><code>Object.keys()</code></strong> retorna um array de propriedades enumeraveis de um determinado objeto, na mesma ordem em que é fornecida por um laço <code>for...in</code> (a diferença é que um laço for-in enumera propriedades que estejam na cadeia de protótipos).</p>
+<h3>Sintaxe</h3>
+<pre><code>Object.keys(obj)</code></pre>
+<h4>Parametros</h4>
+<ul>
+<li><code>obj</code> — O objeto cujas propriedades são enumeráveis.</li>
+</ul>
+<h3>Descrição</h3>
+<p><code>Object.keys()</code> retorna um array cujo os elementos são strings correspondentes para a propriedade enumerável encontrada diretamento sobre o objeto. A ordenação das propriedades é a mesma que a dada pelo loop sobre as propriedades do objeto manualmente.</p>
+<h3>Exemplos</h3>
+<pre><code>var arr = ["a", "b", "c"];
+console.log(Object.keys(arr)); // console: ['0', '1', '2']
+
+// array com objeto
+var obj = { 0: "a", 1: "b", 2: "c" };
+console.log(Object.keys(obj)); // console: ['0', '1', '2']
+
+// array como objeto com ordenação aleatória por chave
+var an_obj = { 100: "a", 2: "b", 7: "c" };
+console.log(Object.keys(an_obj)); // console: ['2', '7', '100']
+
+// getFoo é uma propriedade que não é enumerável
+var my_obj = Object.create(
+  {},
+  {
+    getFoo: {
+      value: function () {
+        return this.foo;
+      },
+    },
+  },
+);
+my_obj.foo = 1;
+
+console.log(Object.keys(my_obj)); // console: ['foo']</code></pre>
+<p>Se você quiser todas as propriedades, mesmo que não enumeráveis, consulte:<code>Object.getOwnPropertyNames()</code>.</p>
+<h3>Notas</h3>
+<p>Em ES5, Se o argumento para o método this não é um objeto(um primitivo), em seguida ele irá causar um <code>TypeError</code>. Em ES2015, um argumento não-objeto será forçado a um objeto.</p>
+<pre><code>Object.keys("foo");
+// TypeError: "foo" is not an object (ES5 code)
+
+Object.keys("foo");
+// ["0", "1", "2"]                   (ES2015 code)</code></pre>
+<h3>Polyfill</h3>
+<p>Para adicionar suporte Object.keys compatíveis em ambientes mais antigos que não têm suporte nativo para isso, copie o seguinte trecho:</p>
+<pre><code>// De https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Object/keys
+if (!Object.keys) {
+  Object.keys = (function () {
+    "use strict";
+    var hasOwnProperty = Object.prototype.hasOwnProperty,
+      hasDontEnumBug = !{ toString: null }.propertyIsEnumerable("toString"),
+      dontEnums = [
+        "toString",
+        "toLocaleString",
+        "valueOf",
+        "hasOwnProperty",
+        "isPrototypeOf",
+        "propertyIsEnumerable",
+        "constructor",
+      ],
+      dontEnumsLength = dontEnums.length;
+
+    return function (obj) {
+      if (
+        typeof obj !== "object" &amp;&amp;
+        (typeof obj !== "function" || obj === null)
+      ) {
+        throw new TypeError("Object.keys chamado de non-object");
+      }
+
+      var result = [],
+        prop,
+        i;
+
+      for (prop in obj) {
+        if (hasOwnProperty.call(obj, prop)) {
+          result.push(prop);
+        }
+      }
+
+      if (hasDontEnumBug) {
+        for (i = 0; i &lt; dontEnumsLength; i++) {
+          if (hasOwnProperty.call(obj, dontEnums[i])) {
+            result.push(dontEnums[i]);
+          }
+        }
+      }
+      return result;
+    };
+  })();
+}</code></pre>
+<p>Por favor, note que o código acima inclui chaves não-enumeráveis no IE7 (e talvez IE8), ao passar em um objeto a partir de uma janela diferente.</p>
+<p>Para um simples Browser Polyfill, veja <a href="https://tokenposts.blogspot.com.au/2012/04/javascript-objectkeys-browser.html" target="_blank" rel="noopener">Javascript - Object.keys Browser Compatibility</a>.</p>
+<h3>Especificações</h3>
+<h3>Browser compatibilidade</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/guide-enumerability_and_ownership_of_properties.html">Enumerability and ownership of properties</a></li>
+<li><code>Object.prototype.propertyIsEnumerable()</code></li>
+<li><code>Object.create()</code></li>
+<li><code>Object.getOwnPropertyNames()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usando promises</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Usando promises</h1><div class="lic"><p>Uma <code>Promise</code> é um objeto que representa a eventual conclusão ou falha de uma operação assíncrona. Como a maioria das pessoas consomem promises já criadas, este guia explicará o consumo de promises devolvidas antes de explicar como criá-las.</p>
+<p>Essencialmente, uma promise é um objeto retornado para o qual você adiciona callbacks, em vez de passar callbacks para uma função.</p>
+<p>Por exemplo, em vez de uma função old-style que espera dois callbacks, e chama um deles em uma eventual conclusão ou falha:</p>
+<pre><code>function successCallback(result) {
+  console.log("It succeeded with " + result);
+}
+
+function failureCallback(error) {
+  console.log("It failed with " + error);
+}
+
+doSomething(successCallback, failureCallback);</code></pre>
+<p>…funções modernas retornam uma promise e então você pode adicionar seus callbacks:</p>
+<pre><code>const promise = doSomething();
+promise.then(successCallback, failureCallback);</code></pre>
+<p>…ou simplesmente:</p>
+<pre><code>doSomething().then(successCallback, failureCallback);</code></pre>
+<p>Nós chamamos isso de _chamada de função assíncrona_. Essa convenção tem várias vantagens. Vamos explorar cada uma delas.</p>
+<h3>Garantias</h3>
+<p>Ao contrário dos callbacks com retornos de funções old-style, uma promise vem com algumas garantias:</p>
+<ul>
+<li>Callbacks nunca serão chamados antes da <a href="../javascript/reference-execution_model.html">conclusão da execução atual</a> do loop de eventos do JavaScript.</li>
+<li>Callbacks adicionadas com .then mesmo _depois_ do sucesso ou falha da operação assíncrona, serão chamadas, como acima.</li>
+<li>Multiplos callbacks podem ser adicionados chamando-se .then várias vezes, para serem executados independentemente da ordem de inserção.</li>
+</ul>
+<p>Mas o benefício mais imediato das promises é o encadeamento.</p>
+<h3>Encadeamento</h3>
+<p>Uma necessidade comum é executar duas ou mais operações assíncronas consecutivas, onde cada operação subsequente começa quando a operação anterior é bem sucedida, com o resultado do passo anterior. Nós conseguimos isso criando uma _cadeia de promises_.</p>
+<p>Aqui está a mágica: a função <code>then</code> retorna uma nova promise, diferente da original:</p>
+<pre><code>const promise = doSomething();
+const promise2 = promise.then(successCallback, failureCallback);</code></pre>
+<p>ou</p>
+<pre><code>const promise2 = doSomething().then(successCallback, failureCallback);</code></pre>
+<p>Essa segunda promise representa a conclusão não apenas de <code>doSomething()</code>, mas também do <code>successCallback</code> ou <code>failureCallback</code> que você passou, que podem ser outras funções assíncronas que retornam uma promise. Quando esse for o caso, quaisquer callbacks adicionados a <code>promise2</code> serão enfileiradas atrás da promise retornada por <code>successCallback</code> ou <code>failureCallback</code>.</p>
+<p>Basicamente, cada promise representa a completude de outro passo assíncrono na cadeia.</p>
+<p>Antigamente, realizar operações assíncronas comuns em uma linha levaria à clássica pirâmide da desgraça:</p>
+<pre><code>doSomething(function (result) {
+  doSomethingElse(
+    result,
+    function (newResult) {
+      doThirdThing(
+        newResult,
+        function (finalResult) {
+          console.log("Got the final result: " + finalResult);
+        },
+        failureCallback,
+      );
+    },
+    failureCallback,
+  );
+}, failureCallback);</code></pre>
+<p>Ao invés disso, com funções modernas, nós atribuímos nossas callbacks às promises retornadas, formando uma _cadeia de promise_:</p>
+<pre><code>doSomething()
+  .then(function (result) {
+    return doSomethingElse(result);
+  })
+  .then(function (newResult) {
+    return doThirdThing(newResult);
+  })
+  .then(function (finalResult) {
+    console.log("Got the final result: " + finalResult);
+  })
+  .catch(failureCallback);</code></pre>
+<p>Os argumentos para <code>then</code> são opcionais, e <code>catch(failureCallback)</code> é uma abreviação para <code>then(null, failureCallback)</code>. Você pode também pode ver isso escrito com <a href="../javascript/reference-functions-arrow_functions.html">arrow functions</a>:</p>
+<pre><code>doSomething()
+  .then((result) =&gt; doSomethingElse(result))
+  .then((newResult) =&gt; doThirdThing(newResult))
+  .then((finalResult) =&gt; {
+    console.log(`Got the final result: ${finalResult}`);
+  })
+  .catch(failureCallback);</code></pre>
+<p><strong>Importante:</strong> Sempre retorne um resultado, de outra forma as callbacks não vão capturar o resultado da promise anterior.</p>
+<h4>Encadeando depois de um catch</h4>
+<p>É possivel encadear _depois_ de uma falha, i.e um <code>catch</code>. Isso é muito útil para realizar novas ações mesmo depois de uma falha no encadeamento. Leia o seguinte exemplo:</p>
+<pre><code>new Promise((resolve, reject) =&gt; {
+  console.log("Initial");
+
+  resolve();
+})
+  .then(() =&gt; {
+    throw new Error("Something failed");
+
+    console.log("Do this");
+  })
+  .catch(() =&gt; {
+    console.log("Do that");
+  })
+  .then(() =&gt; {
+    console.log("Do this whatever happened before");
+  });</code></pre>
+<p>Isso vai produzir o seguinte texto:</p>
+<pre><code>Initial
+Do that
+Do this whatever happened before</code></pre>
+<p>Observe que o texto &quot;Do this&quot; não foi impresso por conta que o erro &quot;Something failed&quot; causou uma rejeição.</p>
+<h3>Propagação de erros</h3>
+<p>Na pirâmide da desgraça vista anteriormente, você pode se lembrar de ter visto <code>failureCallback</code> três vezes, em comparação a uma única vez no fim da corrente de promises:</p>
+<pre><code>doSomething()
+  .then((result) =&gt; doSomethingElse(result))
+  .then((newResult) =&gt; doThirdThing(newResult))
+  .then((finalResult) =&gt; console.log(`Got the final result: ${finalResult}`))
+  .catch(failureCallback);</code></pre>
+<p>Basicamente, uma corrente de promises para se houver uma exceção, procurando por catch handlers no lugar. Essa modelagem de código segue bastante a maneira de como o código síncrono funciona:</p>
+<pre><code>try {
+  const result = syncDoSomething();
+  const newResult = syncDoSomethingElse(result);
+  const finalResult = syncDoThirdThing(newResult);
+  console.log(`Got the final result: ${finalResult}`);
+} catch (error) {
+  failureCallback(error);
+}</code></pre>
+<p>Essa simetria com código assíncrono resulta no _syntactic sugar_ <a href="../javascript/reference-statements-async_function.html"><code>async</code>/<code>await</code></a> presente no ECMAScript 2017:</p>
+<pre><code>async function foo() {
+  try {
+    const result = await doSomething();
+    const newResult = await doSomethingElse(result);
+    const finalResult = await doThirdThing(newResult);
+    console.log(`Got the final result: ${finalResult}`);
+  } catch (error) {
+    failureCallback(error);
+  }
+}</code></pre>
+<p>É construído sobre promises, por exemplo, <code>doSomething()</code> é a mesma função que antes. Leia mais sobre a sintaxe <a href="https://developers.google.com/web/fundamentals/getting-started/primers/async-functions" target="_blank" rel="noopener">aqui</a>.</p>
+<p>Por pegar todos os erros, até mesmo exceções jogadas(_thrown exceptions_) e erros de programação, as promises acabam por solucionar uma falha fundamental presente na pirâmide da desgraça dos callbacks. Essa característica é essencial para a composição funcional das operações assíncronas.</p>
+<h3>Criando uma Promise em torno de uma callback API antiga</h3>
+<p>Uma <code>Promise</code> pode ser criada do zero utilizando o seu construtor. Isto deve ser necessário apenas para o envolvimento de APIs antigas.</p>
+<p>Em um mundo ideal, todas as funções assíncronas já retornariam promises. Infelizmente, algumas APIs ainda esperam que os retornos de sucesso e/ou falha sejam passados da maneira antiga. O exemplo por excelência é o <code>setTimeout()</code> function:</p>
+<pre><code>setTimeout(() =&gt; saySomething("10 seconds passed"), 10000);</code></pre>
+<p>Misturar chamadas de retorno e promises de _old-style_ é problemático. Se <code>saySomething</code> falhar ou contiver um erro de programação, nada o captura.</p>
+<p>Por sorte nós podemos envolvê-la em uma promise. É uma boa prática envolver funções problemáticas no menor nivel possível, e nunca chamá-las diretamente de novo:</p>
+<pre><code>const wait = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));
+
+wait(10000)
+  .then(() =&gt; saySomething("10 seconds"))
+  .catch(failureCallback);</code></pre>
+<p>Basicamente, um construtor de promises pega uma função executora que nos deixa resolver ou rejeitar uma promise manualmente. Desde que <code>setTimeout</code> não falhe, nós deixamos a rejeição de fora neste caso.</p>
+<h3>Composição</h3>
+<p><code>Promise.resolve()</code> e <code>Promise.reject()</code> são atalhos para se criar manualmente uma promise que já foi resolvida ou rejeitada, respectivamente. Isso pode ser útil em algumas situações.</p>
+<p><code>Promise.all()</code> e <code>Promise.race()</code> são duas ferramentas de composição para se executar operações assíncronas em paralelo.</p>
+<p>Uma composição sequencial é possível usando JavaScript de uma forma esperta:</p>
+<pre><code>[func1, func2].reduce((p, f) =&gt; p.then(f), Promise.resolve());</code></pre>
+<p>Basicamente reduzimos um vetor de funções assíncronas a uma cadeia de promises equivalentes a: <code>Promise.resolve().then(func1).then(func2);</code></p>
+<p>Isso também pode ser feito com uma função de composição reutilizável, que é comum em programação funcional:</p>
+<pre><code>const applyAsync = (acc, val) =&gt; acc.then(val);
+const composeAsync =
+  (...funcs) =&gt;
+  (x) =&gt;
+    funcs.reduce(applyAsync, Promise.resolve(x));</code></pre>
+<p>A função composeAsync aceitará qualquer número de funções como argumentos e retornará uma nova função que aceita um valor inicial a ser passado pelo pipeline de composição. Isso é benéfico porque alguma, ou todas as funções, podem ser assíncronas ou síncronas, e é garantido de que serão executadas na ordem correta.</p>
+<pre><code>const transformData = composeAsync(func1, asyncFunc1, asyncFunc2, func2);
+transformData(data);</code></pre>
+<p>No ECMAScript 2017, uma composição sequencial pode ser feita de forma mais simples com async/await:</p>
+<pre><code>for (const f of [func1, func2]) {
+  await f();
+}</code></pre>
+<h3>Cronometragem</h3>
+<p>Para evitar surpresas, funções passadas para <code>then</code> nunca serão chamadas sincronamente, mesmo com uma função já resolvida:</p>
+<pre><code>Promise.resolve().then(() =&gt; console.log(2));
+console.log(1); // 1, 2</code></pre>
+<p>Ao invés de rodar imediatamente, a função passada é colocada em uma micro tarefa, o que significa que ela roda depois que a fila estiver vazia no final do atual processo de evento de loop do Javascript, ou seja: muito em breve:</p>
+<pre><code>const wait = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));
+
+wait().then(() =&gt; console.log(4));
+Promise.resolve()
+  .then(() =&gt; console.log(2))
+  .then(() =&gt; console.log(3));
+console.log(1); // 1, 2, 3, 4</code></pre>
+<h3>Ver também</h3>
+<ul>
+<li><code>Promise.then()</code></li>
+<li><a href="https://promisesaplus.com/" target="_blank" rel="noopener">Promises/A+ specification</a></li>
+<li><a href="https://medium.com/@ramsunvtech/promises-of-promise-part-1-53f769245a53" target="_blank" rel="noopener">Venkatraman.R - JS Promise (Part 1, Basics)</a></li>
+<li><a href="https://medium.com/@ramsunvtech/js-promise-part-2-q-js-when-js-and-rsvp-js-af596232525c#.dzlqh6ski" target="_blank" rel="noopener">Venkatraman.R - JS Promise (Part 2 - Using Q.js, When.js and RSVP.js)</a></li>
+<li><a href="https://tech.io/playgrounds/11107/tools-for-promises-unittesting/introduction" target="_blank" rel="noopener">Venkatraman.R - Tools for Promises Unit Testing</a></li>
+<li><a href="https://pouchdb.com/2015/05/18/we-have-a-problem-with-promises.html" target="_blank" rel="noopener">Nolan Lawson: We have a problem with promises — Common mistakes with promises</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

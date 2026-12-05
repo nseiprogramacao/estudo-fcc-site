@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressões Regulares</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Expressões Regulares</h1><div class="lic"><p>Expressões regulares são padrões utilizados para selecionar combinações de caracteres em uma string. Em JavaScript, expressões regulares também são objetos. Elas podem ser utilizadas com os métodos <a href="../javascript/reference-global_objects-regexp-exec.html"><code>exec</code></a> e <a href="../javascript/reference-global_objects-regexp-test.html"><code>test</code></a> do objeto <a href="../javascript/reference-global_objects-regexp.html"><code>RegExp</code></a>, e com os métodos <a href="../javascript/reference-global_objects-string-match.html"><code>match</code></a>, <a href="../javascript/reference-global_objects-string-replace.html"><code>replace</code></a>,<a href="../javascript/reference-global_objects-string-search.html"><code>search</code></a>, e <a href="../javascript/reference-global_objects-string-split.html"><code>split</code></a> do objeto <a href="../javascript/reference-global_objects-string.html"><code>String</code></a>. Este capítulo descreve o uso de expressões regulares em JavaScript.</p>
+<h3>Criando uma Expressão Regular</h3>
+<p>Há duas maneiras de construir uma expressão regular:</p>
+<p>Usando uma expressão literal, que consiste em um padrão fechado entre barras, como o exemplo a seguir:</p>
+<pre><code>const re = /ab+c/;</code></pre>
+<p>As expressões regulares na forma literal são compiladas quando o script é carregado. Esta forma de construção possui melhor performace quando a expressão regular utilizada é uma constante, ou seja, não muda durante a execução.</p>
+<p>Ou chamando o construtor do objeto <a href="../javascript/reference-global_objects-regexp.html"><code>RegExp</code></a>:</p>
+<pre><code>let re = new RegExp("ab+c");</code></pre>
+<p>Usando o construtor, a compilação da expressão regular é realizada em tempo de execução. Use o construtor quando souber que o padrão da expressão regular irá mudar ou quando o padrão for desconhecido, oriundo de outra fonte, uma entrada de usuário por exemplo.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Se você já está familiarizado com as formas de uma expressão regular, também pode ler o <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_Expressions/Cheatsheet" target="_blank" rel="noopener">resumo</a> para uma rápida pesquisa de um padrão específico.</blockquote>
+<h3>Escrevendo um padrão de expressão regular</h3>
+<p>Um padrão de expressão é composto por um conjunto de caracteres simples, como <code>/abc/</code>, ou uma combinação de caracteres simples e especiais, como <code>/ab*c/</code> ou <code>/Capitulo (\d+)\.\d*/</code>. O último exemplo contém parênteses, que são usados como um mecanismo de armazenamento. A correspondência feita por essa parte da expressão é armazenada para uso posterior, como descrito em: Using Parenthesized Substring Matches.</p>
+<h4>Uso de Padrões Simples</h4>
+<p>Padrões simples são construídos utilizando os caracteres que você deseja encontrar correspondências diretas. Por exemplo, o padrão <code>/abc/</code> encontra combinações de caracteres em strings apenas quando os caracteres &#x27;abc&#x27; forem encontrados juntos e na ordem especificada. Esse padrão será encontrado com sucesso nas strings &quot;Olá, você conhece o <strong>abc</strong>?&quot; e &quot;Os mais recentes aviões evoluíram do sl<strong>abc</strong>raft.&quot;. Em ambos os casos, a correspondência estará no subconjunto &#x27;abc&#x27;. Porém, o padrão não será encontrado no texto &quot;Grab crab&quot; pois apesar de conter os mesmos caractes do padrão &#x27;ab c&#x27;, estes não aparecem na ordem especificada.</p>
+<h4>Uso dos Caracteres Especiais</h4>
+<p>Quando for necessário buscar algo além de uma correspondência direta, como encontrar uma ou mais ocorrências da letra &#x27;b&#x27;, ou encontrar espaços em branco, será necessário adicionar caracteres especiais ao padrão. Por exemplo, para encontrar uma única correspondência de &#x27;a&#x27; seguido de nenhum ou mais &#x27;b&#x27;s seguido de &#x27;c&#x27;, o padrão a utilizar seria <code>/ab*c/</code>. O caractere <code>*</code> seleciona zero ou mais ocorrências do item que o precede. Se aplicada ao texto &#x27;cbb<strong>abbbbc</strong>debc&#x27;, essa expressão regular encontraria o subconjunto grifado no texto.</p>
+<p>A tabela abaixo fornece uma lista completa dos caracteres especiais que podem ser utilizados nas expressões regulares, com sua respectiva descrição. Para testar os exemplos de expressão regular você pode usar o <a href="http://regexr.com/" target="_blank" rel="noopener">regExr</a>.</p>
+<p>&lt;table class=&quot;fullwidth-table&quot;&gt; &lt;caption&gt; Caracteres especiais utilizados em expressões regulares. &lt;/caption&gt; &lt;thead&gt; &lt;tr&gt; &lt;th scope=&quot;col&quot;&gt;Caractere&lt;/th&gt; &lt;th scope=&quot;col&quot;&gt;Descrição&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-backslash&quot; id=&quot;special-backslash&quot; name=&quot;special-backslash&quot;</p>
+<blockquote>&lt;code&gt;\&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt;Aplicado conforme as seguintes regras:&lt;/p&gt; &lt;p&gt; Uma barra invertida que preceda um caractere não especial significa que o caractere seguinte é especial e não deve ser interpretado de forma literal. Por exemplo, o caractere &#x27;b&#x27; quando não precedido de uma barra invertida significará uma ocorrência do próprio caractere &#x27;b&#x27; minúsculo, porém se precedido da barra invertida &lt;code&gt;&#x27;\b&#x27;&lt;/code&gt; ele passará a significar a ocorrência do caractere especial fronteira do caractere. &lt;/p&gt; &lt;p&gt; Quando a barra invertida preceder um caractere especial isso significará que o próximo caractere deve ser interpretado de forma literal. Por exemplo o padrão &lt;code&gt;/a*/&lt;/code&gt;, que selecionará a ocorrência de zero ou mais caracteres &#x27;a&#x27; quando utilizado sem a \ para escape. Por outro lado no padrão &lt;code&gt;/a\<em>/&lt;/code&gt; o asterisco deixa de ter seu significado especial, pois a &#x27;\&#x27; de escape fará com que o &#x27;</em>&#x27; seja interpretado de forma literal, passando o padrão a selecionar o caractere &#x27;a&#x27; seguido do caractere &#x27;*&#x27;. &lt;/p&gt; &lt;p&gt; Quando utilizar o construtor RegExp(&quot;padrao&quot;), não se esqueça de fazer o escape do caractere \, já que esse caractere é também utilizado como caractere de escape em strings. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-caret&quot; id=&quot;special-caret&quot; name=&quot;special-caret&quot;</p>
+<blockquote>&lt;code&gt;^&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde ao início do texto. Se a flag multilinhas é setada para true, também se aplica imediatamente após um caractere de quebra de linha. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/^A/&lt;/code&gt; não corresponde ao &#x27;A&#x27; em &quot;Um Alvo&quot;, mas corresponde ao &#x27;A&#x27; em &quot;Alvo Encontrado&quot;. &lt;/p&gt; &lt;p&gt; &lt;br /&gt;Este caractere tem um significado diferente quando aparece como o primeiro caractere em um conjunto padrão de caracteres. Veja &lt;a href=&quot;/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions#special-negated-character-set&quot;</p>
+<blockquote>conjunto de caracteres negados ou complementados&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>para detalhes e mais exemplos. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-dollar&quot; id=&quot;special-dollar&quot; name=&quot;special-dollar&quot;</p>
+<blockquote>&lt;code&gt;$&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde ao final do texto. Se a flag multilinhas é setada para true, também se aplica imediatamente antes de um caractere de quebra de linha. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/r$/&lt;/code&gt; não corresponde ao &#x27;r&#x27; em &quot;corre&quot;, mas acha correspondência em &quot;correr&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-asterisk&quot; id=&quot;special-asterisk&quot; name=&quot;special-asterisk&quot;</p>
+<blockquote>&lt;code&gt;*&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde a expressão que o precede repetida 0 ou mais vezes. Equivalente a {0,} &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/bo*/&lt;/code&gt; acha uma correspondência para &#x27;boo&#x27; em &quot;boolean&quot; e &#x27;b&#x27; em &quot;A bird warbled&quot;, mas nenhuma em &quot;A goat grunted&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-plus&quot; id=&quot;special-plus&quot; name=&quot;special-plus&quot;</p>
+<blockquote>&lt;code&gt;+&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde a expressão que o precede repetido 1 ou mais vezes. Equivalente a {1,}. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/a+/&lt;/code&gt; acha correspondência para o &#x27;a&#x27; em &quot;candy&quot; e todos os &quot;as&quot; em &quot;caaaaaaandy&quot;, mas nâo encontra em &quot;cndy&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-questionmark&quot; id=&quot;special-questionmark&quot; name=&quot;special-questionmark&quot;</p>
+<blockquote>&lt;code&gt;?&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Corresponde a expressão que o precede repetido 0 ou 1 vez. Equivalente à {0,1}. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/e?le?/&lt;/code&gt; encontra o &#x27;el&#x27; em &quot;angel&quot; e o &#x27;le&#x27; em &quot;angle&quot; e também o &#x27;l&#x27; em &quot;oslo&quot;. &lt;/p&gt; &lt;p&gt; Se usado imediatamente após qualquer um dos quantificadores &lt;code&gt;*&lt;/code&gt;, &lt;code&gt;+&lt;/code&gt;, &lt;code&gt;? &lt;/code&gt;ou &lt;code&gt;{}&lt;/code&gt;, faz o quantificador não guloso (combinando o número mínimo de vezes), como um oposto para o padrão que é guloso (combinar o número máximo possível). Por exemplo, aplicando &lt;code&gt;/\d+/&lt;/code&gt; em &quot;123abc&quot; encontra &quot;123&quot;. Mas aplicando &lt;code&gt;/\d+?/&lt;/code&gt;, apenas &quot;1&quot; será encontrado. &lt;/p&gt; &lt;p&gt; Também usado em declarações lookahead, descritas sob &lt;code&gt;x(?=y)&lt;/code&gt; e &lt;code&gt;x(?!y)&lt;/code&gt;logo abaixo na tabela. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-dot&quot; id=&quot;special-dot&quot; name=&quot;special-dot&quot;</p>
+<blockquote>&lt;code&gt;.&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; (O ponto decimal) corresponde com qualquer caracter, exceto o caracter de nova linha. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/.n/&lt;/code&gt; acha correspondência para o &#x27;an&#x27; e &#x27;on&#x27; em &quot;nove dias restantes para onze de agosto.&quot;, mas não encontra &#x27;no&#x27; em &#x27;nove&#x27;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-capturing-parentheses&quot; id=&quot;special-capturing-parentheses&quot; name=&quot;special-capturing-parentheses&quot;</p>
+<blockquote>&lt;code&gt;(x)&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa correspondência com o caractere &#x27;x&#x27; e memoriza-o, como a o exemplo a seguir mostra. Os parênteses são chamados &lt;em&gt;parênteses de captura&lt;/em&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, o &#x27;(foo)&#x27; e &#x27;(bar)&#x27; no padrão &lt;code&gt;/(foo) (bar) \1 \2/&lt;/code&gt; encontra e memoriza a primeira das duas palavras na string &quot;foo bar foo bar&quot;. O \1 e \2 no padrão combina as duas últimas palavras da string. Note que \1, \2, \n são utilizados na parte correspondente do regex. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-non-capturing-parentheses&quot; id=&quot;special-non-capturing-parentheses&quot; name=&quot;special-non-capturing-parentheses&quot;</p>
+<blockquote>&lt;code&gt;(?:x)&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Pesquisa correspondência com o caractere &#x27;x&#x27; porém não o memoriza. Os parênteses são chamados de&lt;em&gt; parênteses de não-captura&lt;/em&gt; e permitem que você defina uma subexpressão para operadores de expressão regular trabalhar com eles. Considere essa expressão de exemplo &lt;code&gt;/(?:foo){1,2}/&lt;/code&gt;. Se a expressão era &lt;code&gt;/foo{1,2}/&lt;/code&gt;, o {1,2} poderia ser aplicado apenas para o último &#x27;o&#x27; em &#x27;foo&#x27;. Com os parênteses de não-captura, o {1,2} é aplicado para toda a palavra &#x27;foo&#x27;. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-lookahead&quot; id=&quot;special-lookahead&quot; name=&quot;special-lookahead&quot;</p>
+<blockquote>&lt;code&gt;x(?=y)&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa correspondência em &#x27;x&#x27; apenas se &#x27;x&#x27; é seguido por &#x27;y&#x27;. Isso é chamado de &lt;em&gt;lookahead&lt;/em&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/Jack(?=Sprat)/&lt;/code&gt; busca &#x27;Jack&#x27; apenas se é seguido por &#x27;Sprat&#x27;. &lt;code&gt;/Jack(?=Sprat|Frost)/&lt;/code&gt; busca &#x27;Jack&#x27; apenas se ele é seguido por &#x27;Sprat&#x27; ou &#x27;Frost&#x27;. No entanto, &#x27;Sprat&#x27; nem &#x27;Frost&#x27; faz parte do resultado retornado. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-negated-look-ahead&quot; id=&quot;special-negated-look-ahead&quot; name=&quot;special-negated-look-ahead&quot;</p>
+<blockquote>&lt;code&gt;x(?!y)&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa correspondência em &#x27;x&#x27; apenas se &#x27;x&#x27; não é seguido por &#x27;y&#x27;. Isso é chamado &lt;em&gt;negação lookahead&lt;/em&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\d+(?!\.)/&lt;/code&gt; encontra um número apenas se ele não for seguido por um ponto decimal. A expressão regular &lt;code&gt;/\d+(?!\.)/.exec(&quot;3.141&quot;)&lt;/code&gt; encontra &#x27;141&#x27; mas não &#x27;3.141&#x27;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-or&quot; id=&quot;special-or&quot; name=&quot;special-or&quot;</p>
+<blockquote>&lt;code&gt;x|y&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt;Pesquisa correspondência em &#x27;x&#x27; ou &#x27;y&#x27;.&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/verde|vermelha/&lt;/code&gt; encontra &#x27;verde&#x27; em &quot;maçã verde&quot; e &#x27;vermelha&#x27; em &quot;maçã vermelha.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-quantifier&quot; id=&quot;special-quantifier&quot; name=&quot;special-quantifier&quot;</p>
+<blockquote>&lt;code&gt;{n}&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa n ocorrências correspondentes ao caracter precedido. Onde, &lt;code&gt;n&lt;/code&gt; deve ser um inteiro positivo. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/a{2}/&lt;/code&gt; não encontra o &#x27;a&#x27; em &quot;candy,&quot; mas encontra-o se houver a quantidade de a&#x27;s informarda em &quot;caandy,&quot; e os dois primeiros a&#x27;s em &quot;caaandy.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-quantifier-range&quot; id=&quot;special-quantifier-range&quot; name=&quot;special-quantifier-range&quot;</p>
+<blockquote>&lt;code&gt;{n,m}&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa a n menor correspondência e a m maior correspondência do caractere precedido. Quando n ou m é zero, ele poderá ser omitido. Onde, &lt;code&gt;n&lt;/code&gt; e &lt;code&gt;m&lt;/code&gt; devem ser inteiros positivo. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/a{1,3}/&lt;/code&gt; não encontra nada em &quot;cndy&quot;, mas encontra o &#x27;a&#x27; em &quot;candy&quot;, encontra os dois primeiros a&#x27;s em &quot;caandy,&quot; e encontra os três primeiros a&#x27;s em &quot;caaaaaaandy&quot;. Observe que, ao fazer a correspondência de &quot;caaaaaaandy&quot;, serão encontrados apenas os &quot;aaa&quot;, mesmo que a string tenha mais a&#x27;s. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-character-set&quot; id=&quot;special-character-set&quot; name=&quot;special-character-set&quot;</p>
+<blockquote>&lt;code&gt;[xyz]&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Um conjunto de caracteres. Pesquisa correspondência para qualquer um dos caracteres entre colchetes. Você pode especificar um intervalo de caracteres usando hífen. Caracteres especiais (como o ponto (.) e o asterisco(*)) não tem significado algum quando está dentro de um conjunto de caracteres. Não necessita utilizar escape neles. Mas, se utilizar escape também irá funcionar. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;[abcd]&lt;/code&gt; é o mesmo que &lt;code&gt;[a-d]&lt;/code&gt;. Com a expressão será encontrado o &#x27;b&#x27; em &quot;beijo&quot; e o &#x27;c&#x27; em &quot;chop&quot;. A expressão &lt;code&gt;/[a-z.]+/&lt;/code&gt; e &lt;code&gt;/[\w.]+/&lt;/code&gt; ambos encontraram as letras que formam &quot;test.i.ng&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-negated-character-set&quot; id=&quot;special-negated-character-set&quot; name=&quot;special-negated-character-set&quot;</p>
+<blockquote>&lt;code&gt;[^xyz]&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Um conjunto de caracteres negados ou complementados. Isto é, combina com qualquer coisa que não esteja listado entre os colchetes. Você pode especificar um intervalo de caracteres usando hífen. Tudo que funciona no conjunto de caracteres (apresentado acima) também funciona aqui. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;[^abc]&lt;/code&gt; é o mesmo que &lt;code&gt;[^a-c]&lt;/code&gt;. Com a expressão será encontrado inicialmente &#x27;e&#x27; em &quot;beijo&quot; e &#x27;h&#x27; em &quot;chop.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-backspace&quot; id=&quot;special-backspace&quot; name=&quot;special-backspace&quot;</p>
+<blockquote>&lt;code&gt;[\b]&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Pesquisa correspondência com espaço em branco (U+0008). É preciso utilizar os colchetes se você quer encontrar um espaço em branco. (Não confunda-o com &lt;code&gt;\b&lt;/code&gt;.) &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-word-boundary&quot; id=&quot;special-word-boundary&quot; name=&quot;special-word-boundary&quot;</p>
+<blockquote>&lt;code&gt;\b&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa correspondência em uma fronteira de caractere. Uma fronteira de caractere corresponde a posição onde um caractere/palavra não é seguido ou antecedido por outro caractere/palavra. Isto é, em fronteira de caractere não pode haver nenhum caractere ou espaço, seu tamanho deve ser vazio. (não confunda-o com [\b].) &lt;/p&gt; &lt;p&gt; Exemplos:&lt;br /&gt;&lt;code&gt;/\bmoo/&lt;/code&gt; encontra a substring &#x27;moo&#x27; em &quot;moon&quot; ;&lt;br /&gt;&lt;code&gt;/oo\b/&lt;/code&gt; não encontra o &#x27;oo&#x27; em &quot;moon&quot;, devido o &#x27;oo&#x27; ser seguido por &#x27;n&#x27; que é um caractere;&lt;br /&gt;&lt;code</p>
+<blockquote>/oon\b/&lt;/code</blockquote>
+<blockquote></blockquote>
+<p>encontra a substring &#x27;oon&#x27; em &quot;moon&quot;, devido &#x27;oon&#x27; ser o fim da string, ou seja, não é seguido por nenhum caractere;&lt;br /&gt;&lt;code</p>
+<blockquote>/\w\b\w/&lt;/code</blockquote>
+<blockquote></blockquote>
+<p>não encontrará nada, pois o caractere nunca será seguido por um não caractere e um caractere. &lt;/p&gt; &lt;div class=&quot;note&quot;&gt; &lt;p&gt; &lt;strong&gt;Nota:&lt;/strong&gt; O mecanismo de expressão regular no JavaScript define um conjunto específico de caracteres para serem caracteres &quot;palavras&quot;. Qualquer caractere que não esteja neste conjunto é considerado uma quebra de palavra. Este conjunto de caractere é bastante limitado: consiste apenas no alfabeto romano tanto maiúsculo como minúsculo, digítos decimais, e o caractere sublinhado. Caracteres acentuados, tal como &quot;é&quot; ou &quot;ã&quot; são, infelizmente, tratados como palavras quebradas. &lt;/p&gt; &lt;/div&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-non-word-boundary&quot; id=&quot;special-non-word-boundary&quot; name=&quot;special-non-word-boundary&quot;</p>
+<blockquote>&lt;code&gt;\B&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Pesquisa correspondência que não seja em uma fronteira de caractere. Para a correspondência é associada uma posição onde o caractere anterior e o próximo tem as mesmas características: ambos são caractere/palavra, ou ambos não sejam caractere/palavra. O início e o fim de uma string não considerados como não caractere/palavra. &lt;/p&gt; &lt;p&gt; Por exemplo, /\B../ encontra correspondente &#x27;oo&#x27; em &quot;boolean&quot;, e /y\B./ encontra correspondente &#x27;ye&#x27; em &quot;possibly yesterday.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-control&quot; id=&quot;special-control&quot; name=&quot;special-control&quot;</p>
+<blockquote>&lt;code&gt;\c&lt;em&gt;X&lt;/em&gt;&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde X é um caractere pertencente ao conjunto A-Z. Encontra correspondência de um &lt;a href=&quot;https://pt.wikipedia.org/wiki/Caractere_de_controle&quot;</p>
+<blockquote>caractere de controle&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>em uma string. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\cM/&lt;/code&gt; encontra correspondente control-M (U+000D) em uma string. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-digit&quot; id=&quot;special-digit&quot; name=&quot;special-digit&quot;</p>
+<blockquote>&lt;code&gt;\d&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt;Encontra correspondência com um número. Equivalente a [0-9].&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\d/&lt;/code&gt; ou &lt;code&gt;/[0-9]/&lt;/code&gt; encontra correspondente &#x27;8&#x27; em &quot;Dróide BB8&quot;. &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-non-digit&quot; id=&quot;special-non-digit&quot; name=&quot;special-non-digit&quot;</p>
+<blockquote>&lt;code&gt;\D&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Encontra correspondência com um caractere que não seja número. Equivalente a [^0-9]. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\D/&lt;/code&gt; ou &lt;code&gt;/[^0-9]/&lt;/code&gt; econtra correspondente &#x27;C&#x27; em &quot;C3 está ativada.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-form-feed&quot; id=&quot;special-form-feed&quot; name=&quot;special-form-feed&quot;</p>
+<blockquote>&lt;code&gt;\f&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Encontra correspondência com um caractere de escape &lt;em&gt;avanço de página&lt;/em&gt; (U+000C). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-line-feed&quot; id=&quot;special-line-feed&quot; name=&quot;special-line-feed&quot;</p>
+<blockquote>&lt;code&gt;\n&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Encontra correspondência com um caractere de escape &lt;em&gt;quebra de linha&lt;/em&gt; (U+000A). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-carriage-return&quot; id=&quot;special-carriage-return&quot; name=&quot;special-carriage-return&quot;</p>
+<blockquote>&lt;code&gt;\r&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Encontra correspondência com um caractere de escape &lt;em&gt;retorno de carro&lt;/em&gt; (U+000D). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-white-space&quot; id=&quot;special-white-space&quot; name=&quot;special-white-space&quot;</p>
+<blockquote>&lt;code&gt;\s&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Encontra correspondência com um único caractere de espaço em branco, espaço, tabulação, avanço de página, quebra de linha. Equivalente a &lt;code</p>
+<blockquote>[</blockquote>
+<p>\f\n\r\t\v\u00A0\u1680\u180e\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u2028\u2029\u202f\u205f\u3000]&lt;/code</p>
+<blockquote>.</blockquote>
+<p>&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\s\w*/&lt;/code&gt; encontra correspondente &#x27; bar&#x27; em &quot;foo bar.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-non-white-space&quot; id=&quot;special-non-white-space&quot; name=&quot;special-non-white-space&quot;</p>
+<blockquote>&lt;code&gt;\S&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Encontra correspondência em um único caractere que não seja espaço em branco. Equivalente a &lt;code</p>
+<blockquote>[^</blockquote>
+<p>\f\n\r\t\v\u00A0\u1680\u180e\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u2028\u2029\u202f\u205f\u3000]&lt;/code</p>
+<blockquote>.</blockquote>
+<p>&lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\S\w*/&lt;/code&gt; encontra correspondente &#x27;foo&#x27; em &quot;foo bar.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-tab&quot; id=&quot;special-tab&quot; name=&quot;special-tab&quot;</p>
+<blockquote>&lt;code&gt;\t&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt;Encontra correspondência em uma tabulação (U+0009).&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-vertical-tab&quot; id=&quot;special-vertical-tab&quot; name=&quot;special-vertical-tab&quot;</p>
+<blockquote>&lt;code&gt;\v&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt;Encontra correspondência em uma tabulação vertical (U+000B).&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-word&quot; id=&quot;special-word&quot; name=&quot;special-word&quot;</p>
+<blockquote>&lt;code&gt;\w&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Encontra correspondência de qualquer caractere alfanumérico incluindo underline. Equivalente a &lt;code&gt;[A-Za-z0-9_]&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\w/&lt;/code&gt; encontra correspondente &#x27;a&#x27; em &quot;apple,&quot; &#x27;5&#x27; em &quot;$5.28,&quot; e &#x27;3&#x27; em &quot;3D.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-non-word&quot; id=&quot;special-non-word&quot; name=&quot;special-non-word&quot;</p>
+<blockquote>&lt;code&gt;\W&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Encontra correspondência em um não caractere. Equivalente a &lt;code&gt;[^A-Za-z0-9_]&lt;/code&gt;. &lt;/p&gt; &lt;p&gt; Por exemplo, &lt;code&gt;/\W/&lt;/code&gt; ou &lt;code&gt;/[^A-Za-z0-9_]/&lt;/code&gt; encontra correspondente &#x27;%&#x27; em &quot;50%.&quot; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-backreference&quot; id=&quot;special-backreference&quot; name=&quot;special-backreference&quot;</p>
+<blockquote>&lt;code&gt;\&lt;em&gt;num&lt;/em&gt;&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; &lt;p&gt; Onde num é um inteiro positivo. Faz referência a substring pertencente à um grupo, um grupo é definido entre parênteses. Grupos são numerados de 1 até 9. &lt;/p&gt; &lt;p&gt; Por exemplo, /(muito) (cacique) pra \2 \1/ encontra &#x27;muito cacique pra cacique muito&#x27; em &#x27;Na aldeia tem muito cacique pra cacique muito.&#x27; &lt;/p&gt; &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-null&quot; id=&quot;special-null&quot; name=&quot;special-null&quot;</p>
+<blockquote>&lt;code&gt;\0&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Encontra correspondência em um caractere NULL (U+0000). Não adicione outro número após o zero, pois &lt;code&gt;\0&amp;#x3C;digitos&gt; é um escape para número octal&lt;/code&gt;. &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-hex-escape&quot; id=&quot;special-hex-escape&quot; name=&quot;special-hex-escape&quot;</p>
+<blockquote>&lt;code&gt;\xhh&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Encontra correspondência com o código hh (dois valores hexadecimal). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt; &lt;a href=&quot;#special-unicode-escape&quot; id=&quot;special-unicode-escape&quot; name=&quot;special-unicode-escape&quot;</p>
+<blockquote>&lt;code&gt;\uhhhh&lt;/code&gt;&lt;/a</blockquote>
+<blockquote></blockquote>
+<p>&lt;/td&gt; &lt;td&gt; Encontra correspondência com o código hhh (três valores hexadecimal). &lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;\u{hhhh}&lt;/td&gt; &lt;td&gt; (funciona apenas com a flag u) Encontra correspondência com o valor Unicode hhhh (dígitos hexadecimais). &lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;</p>
+<h4>Usando Parênteses</h4>
+<p>Usar parênteses em volta de qualquer parte de uma expressão regular faz com que essa parte seja lembrada para ser usada depois, como descrito em Usando as Substrings entre Parênteses na Expressão Regular.</p>
+<p>Por Exemplo, a expressão <code>/Capitulo (\d+)\.\d*/</code> ilustra caracteres adicionais escapados e especiais e indica que parte do padrão deve ser lembrado. Corresponde precisamente aos caracteres &#x27;Capitulo &#x27; seguidos por um ou mais caracteres numéricos (<code>\d</code> significa qualquer caracter numérico e <code>+</code> significa 1 ou mais vezes), seguidos por um ponto decimal (que é um caracter especial; preceder com um \ significa que a expressão regular deve buscar pelo caracter literal &#x27;.&#x27;), seguido por qualquer caracter numérico 0 ou mais vezes (<code>\d</code> significa caracter numérico, <code>*</code> significa 0 ou mais vezes). Além disso, os parenteses são usados para relembrar os primeiros caracteres numéricos correspondentes.</p>
+<p>Esse padrão é encontrado em &quot;Abra o capitulo 4.3, parágrafo 6&quot; o &#x27;4&#x27; é relembrado. O padrão não é encontrado em &quot;Capitulo 3 e 4&quot;, porque essa string não tem um período após o &#x27;3&#x27;.</p>
+<p>Para encontrar uma substring sem que a correspondência seja relembrada, dentro dos parênteses inicie o padrão com <code>?:</code>. Por exemplo, <code>(?:\d+)</code> corresponde a um ou mais caracteres numéricos mas não relembra os caracteres correspondentes.</p>
+<h3>Trabalhando com expressões regulares</h3>
+<p>Expressões Regulares são usadas com os metodos <code>test</code> e <code>exec</code> do objeto <code>RegExp</code>e com os metodos <code>match</code>, <code>replace</code>, <code>search</code>, e <code>split</code> do objeto <code>String</code>. Estes metodos são explicados em detalhe em <a href="../javascript/reference.html">JavaScript Reference</a>.</p>
+<table><thead><tr><th>Metodo</th><th>Descrição</th></tr></thead><tbody><tr><td><a href="../javascript/reference-global_objects-regexp-exec.html"><code>exec</code></a></td><td>Um método <code>RegExp</code> que execute uma pesquisa por uma correspondência em uma string. Retorna um array de informações.</td></tr><tr><td><a href="../javascript/reference-global_objects-regexp-test.html"><code>test</code></a></td><td>Um método <code>RegExp</code> que testa uma correspondência em uma string. Retorna true ou false.</td></tr><tr><td><a href="../javascript/reference-global_objects-string-match.html"><code>match</code></a></td><td>Um método <code>String</code> que executa uma pesquisa por uma correspondência em uma string. Retorna uma array de informações ou null caso não haja uma correspondência.</td></tr><tr><td><a href="../javascript/reference-global_objects-string-search.html"><code>search</code></a></td><td>Um método <code>String</code> que testa uma correspondência em uma string. Retorna o indice da correspondência ou -1 se o teste falhar.</td></tr><tr><td><a href="../javascript/reference-global_objects-string-replace.html"><code>replace</code></a></td><td>Um método <code>String</code> que executa uma pesquisa por uma correspondência em uma string, e substitui a substring correspondênte por uma substring de substituição.</td></tr><tr><td><a href="../javascript/reference-global_objects-string-split.html"><code>split</code></a></td><td>Um método <code>String</code> que usa uma expressão regular ou uma string fixa para quebrar uma string dentro de um array de substrings.</td></tr></tbody></table>
+<p>Quando você quer saber se um padrão é encontrado em uma string, use o método <code>test</code> ou <code>search</code>; para mais informações (mas execução mais lenta) use o método <code>exec</code> ou <code>match</code>. Se você usar <code>exec</code> ou <code>match</code> e se houver correspondência, estes métodos retornam um array e atualizam as propriedades do objeto da expressão regular associada e também do objeto da expressão regular predfinada <code>RegExp</code>. Se não houver corespondência, o método <code>exec</code> retorna <code>null</code> (convertido para <code>false</code>).</p>
+<p>No seguinte exemplo, o script usa o método <code>exec</code> para encontrar uma correspondência em uma string.</p>
+<pre><code>var myRe = /d(b+)d/g;
+var myArray = myRe.exec("cdbbdbsbz");</code></pre>
+<p>Se você não precisa acessar as propriedades da expressão regular, uma alternativa de criar <code>myArray</code> é com esse script:</p>
+<pre><code>var myArray = /d(b+)d/g.exec("cdbbdbsbz");</code></pre>
+<p>Se você quiser construir a expressão regular a partir de uma string, outra alternativa é esse script:</p>
+<pre><code>var myRe = new RegExp("d(b+)d", "g");
+var myArray = myRe.exec("cdbbdbsbz");</code></pre>
+<p>Com esses scripts, a correspondência é encontrada o array é retornado e são atualizadas as propriedades mostradas na tabela a seguir.</p>
+<p>&lt;table class=&quot;fullwidth-table&quot;&gt; &lt;caption&gt; Table 4.3 Resultados da execução de expressões regulares. &lt;/caption&gt; &lt;thead&gt; &lt;tr&gt; &lt;th scope=&quot;col&quot;&gt;Objeto&lt;/th&gt; &lt;th scope=&quot;col&quot;&gt;Propriedade or indice&lt;/th&gt; &lt;th scope=&quot;col&quot;&gt;Descrição&lt;/th&gt; &lt;th scope=&quot;col&quot;&gt;Nesse exemplo&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td rowspan=&quot;4&quot;&gt;&lt;code&gt;myArray&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;/td&gt; &lt;td&gt;A string correspondente e todas as substrings relembradas.&lt;/td&gt; &lt;td&gt;&lt;code&gt;[&quot;dbbd&quot;, &quot;bb&quot;]&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;index&lt;/code&gt;&lt;/td&gt; &lt;td&gt;O índice do encontro em relação à string original.&lt;/td&gt; &lt;td&gt;&lt;code&gt;1&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;input&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A string original.&lt;/td&gt; &lt;td&gt;&lt;code&gt;&quot;cdbbdbsbz&quot;&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;[0]&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Os últimos caracteres encontrados.&lt;/td&gt; &lt;td&gt;&lt;code&gt;&quot;dbbd&quot;&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td rowspan=&quot;2&quot;&gt;&lt;code&gt;myRe&lt;/code&gt;&lt;/td&gt; &lt;td&gt;&lt;code&gt;lastIndex&lt;/code&gt;&lt;/td&gt; &lt;td&gt; O índice no qual iniciar a próxima partida. (Esta propriedade é configurada apenas se a expressão regular usar a opção g, descrita em Advanced Searching With Flags.) &lt;/td&gt; &lt;td&gt;&lt;code&gt;5&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;source&lt;/code&gt;&lt;/td&gt; &lt;td&gt; O texto da expressão regular. Atualizado quando a expressão é criada, não executada. &lt;/td&gt; &lt;td&gt;&lt;code&gt;&quot;d(b+)d&quot;&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt;</p>
+<p>Como mostrado na segunda forma deste exemplo, você pode usar uma expressão regular criada com um inicializador de objeto sem atribuí-la à uma variável. Contudo, se você o fizer, toda ocorrência é uma nova expressão regular. Assim sendo, se você usar esta forma sem atribuí-la à uma variável, você não pode subsequentemente acessar as propriedades da expressão regular. Assumamos que tenha este script, por exemplo:</p>
+<pre><code>var myRe = /d(b+)d/g;
+var myArray = myRe.exec("cdbbdbsbz");
+console.log("O útltimo índice é " + myRe.lastIndex);</code></pre>
+<p>Este script mostra:</p>
+<pre><code>O último índice é 5</code></pre>
+<p>Contudo, se tem este script:</p>
+<pre><code>var myArray = /d(b+)d/g.exec("cdbbdbsbz");
+console.log("O último índice é " + /d(b+)d/g.lastIndex);</code></pre>
+<p>Ele mostra:</p>
+<pre><code>O último índice é 0</code></pre>
+<p>As ocorrências de <code>/d(b+)d/g</code> nas duas declarações são objetos expressões regulares diferentes e consequentemente têm diferentes valores para suas propriedades <code>lastIndex</code>. Se precisa acessar as propriedades de uma expressão regular criada com um inicializaor de objeto, você deve primeiro atribuí-la à uma variável.</p>
+<h4>Usando as Substrings entre Parênteses na Expressão Regular</h4>
+<p>A inclusão de parênteses em um padrão de expressão regular faz com que a sub-correspondência correspondente seja lembrada. Por exemplo, <code>/a(b)c/</code> corresponde aos caracteres &#x27;abc&#x27; e lembra &#x27;b&#x27;. Para recuperar essas correspondências de substring entre parênteses, use o <code>Arra[1]</code>, ..., <code>[n]</code>.</p>
+<p>O número de substring entre parênteses possíveis é ilimitado. A matriz retornada contém tudo o que foi encontrado. Os exemplos a seguir ilustram como usar parênteses entre parênteses.</p>
+<h5>Exemplo 1</h5>
+<p>O script a seguir usa o método <a href="../javascript/reference-global_objects-string-replace.html"><code>replace()</code></a> para alternar as palavras na string. Para o texto de substituição, o script usa o <code>$1</code> e <code>$2</code> na substituição para indicar a primeira e a segunda correspondências de substring entre parênteses.</p>
+<pre><code>var re = /(\w+)\s(\w+)/;
+var str = "John Smith";
+var newstr = str.replace(re, "$2, $1");
+console.log(newstr);</code></pre>
+<p>Isto imprime &quot;Smith, John&quot;.</p>
+<h4>Pesquisa avançada com Flags</h4>
+<p>As expressões regulares possuem quatro flags opcionais as quais se incluem a pesquisa global e case insensitive. Para realizar uma pesquisa global, utilize a flag g. Para realizar uma pesquisa sem diferenciar letras maiúsculas de minúsculas, utilize a flag i. Para realizar uma pesquisa multi-linhas, utilize a flag m. Ao realizar uma pesquisa &quot;sticky&quot;, o ponto de partida será a posição corrente da string alvo, use com a flag y.Estas flags podem ser usadas separadamente ou juntas, em qualquer ordem, e serão inclusas como parte da expressão regular.</p>
+<p>Para incluir um sinalizador com a expressão regular, use esta sintaxe:</p>
+<pre><code>var re = /pattern/flags;</code></pre>
+<p>ou</p>
+<pre><code>var re = new RegExp("pattern", "flags");</code></pre>
+<p>Observe que os sinalizadores são parte integrante de uma expressão regular. Eles não podem ser adicionados ou removidos posteriormente.</p>
+<p>Por exemplo, <code>re = /\w+\s/g</code> cria uma expressão regular que procura um ou mais caracteres seguidos por um espaço e procura essa combinação em toda a cadeia.</p>
+<pre><code>var re = /\w+\s/g;
+var str = "fee fi fo fum";
+var myArray = str.match(re);
+console.log(myArray);</code></pre>
+<p>Isso exibe \[&quot;fee &quot;, &quot;fi &quot;, &quot;fo &quot;]. Neste exemplo, você pode substituir a linha</p>
+<pre><code>var re = /\w+\s/g;</code></pre>
+<p>por:</p>
+<pre><code>var re = new RegExp("\\w+\\s", "g");</code></pre>
+<p>e obtenha o mesmo resultado.</p>
+<p>O sinalizador <code>m</code> é usado para especificar que uma sequência de entrada de múltiplas linhas deve ser tratada como várias linhas. Se o sinalizador <code>m</code> for usado, <code>^</code> e <code>$</code> combinam no início ou no final de qualquer linha na sequência de entrada, em vez do início ou no final de toda a sequência.</p>
+<h3>Exemplos</h3>
+<p>Os exemplos que se seguem mostram mais usos expressões regulares.</p>
+<h4>Alterando o pedido em uma string de entrada</h4>
+<p>O exemplo a seguir ilustra a formação de expressões regulares e o uso de <code>string.split()</code> e <code>string.replace()</code>. Ela limpa uma string de entrada formatada com nomes (primeiro nome sobrenome) separados por espaço em branco, tabulações e exatamente um ponto e virgula. Por fim, inverte a ordem do nome (sobrenome e primeiro nome) e ordena a lista</p>
+<pre><code>// A cadeia de nomes contém vários espaços e guias,
+// e pode ter vários espaços entre o nome e o sobrenome.
+var names = "Harry Trump ;Fred Barney; Helen Rigby ; Bill Abel ; Chris Hand ";
+
+var output = ["---------- String original\n", names + "\n"];
+
+// Prepare dois padrões de expressão regular e armazenamento em array.
+// Divide a string em elementos da matriz.
+
+// pattern: possível espaço em branco, em seguida, ponto e vírgula, em seguida, possível espaço em branco
+var pattern = /\s*;\s*/;
+
+// Quebra string em pedaços separados pelo padrão acima e
+// armazene as partes em uma matriz chamada nameList
+var nameList = names.split(pattern);
+
+// new pattern: um ou mais caracteres, espaços e caracteres.
+// Use parênteses para "memorizar" partes do padrão.
+// As partes memorizadas são referenciadas mais tarde.
+pattern = /(\w+)\s+(\w+)/;
+
+// Nova matriz para armazenar nomes sendo processados.
+var bySurnameList = [];
+
+// Exibe a matriz de nomes e preenche a nova matriz
+// com nomes separados por vírgula, último primeiro.
+//
+// O método replace remove qualquer coisa que corresponda ao padrão
+// e substitui-o pela sequência memorizada - segunda parte memorizada
+// seguido por espaço de vírgula seguido pela primeira parte memorizada.
+//
+// As variáveis $ 1 e $ 2 se referem às partes
+// memorizado enquanto corresponde ao padrão.
+
+output.push("---------- Após Separar pela Expressão Regular");
+
+var i, len;
+for (i = 0, len = nameList.length; i &lt; len; i++) {
+  output.push(nameList[i]);
+  bySurnameList[i] = nameList[i].replace(pattern, "$2, $1");
+}
+
+// Exibe a nova matriz.
+output.push("---------- Nomes Invertidos");
+for (i = 0, len = bySurnameList.length; i &lt; len; i++) {
+  output.push(bySurnameList[i]);
+}
+
+// Classifica pelo sobrenome e exibe a matriz classificada.
+bySurnameList.sort();
+output.push("---------- Ordenado");
+for (i = 0, len = bySurnameList.length; i &lt; len; i++) {
+  output.push(bySurnameList[i]);
+}
+
+output.push("---------- Fim");
+
+console.log(output.join("\n"));</code></pre>
+<h4>Usando caracteres especiais para verificar entradas</h4>
+<p>No exemplo a seguir, é esperado que o usuário informe um número de telefone. Quando o usuário pressionar o botão &quot;Check&quot;, o script verificará a validade do número. Se o número for válido (a sequência de caracteres especificada corresponderá a expressão regular), então, o script exibe uma mensagem agradecendo o usuário e confirmando o seu número. Se o número for inválido, o script informa ao usuário que o número de telefone não é válido.</p>
+<p>A expressão regular procura por zero ou uma ocorrência de parênteses de abertura \\(?, seguido de três dígitos \d{3}, seguido de zero ou uma ocorrência de parênteses de fechamento \\)?, seguido de um hífen, barra ou ponto decimal e, quando encontrado, guarda o caractere (\[-\\/\\.]), seguido de três dígitos \d{3}, seguido por um caractere de hífen, barra ou ponto decimal que fora guardado \1, seguido por quatro dígitos \d{4}.</p>
+<p>Com o evento Change ativo, quando o usuário pressionar Enter, o valor será capturado por RegExp.input.</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" /&gt;
+    &lt;meta http-equiv="Content-Script-Type" content="text/javascript" /&gt;
+    &lt;script type="text/javascript"&gt;
+      var re = /\(?\d{3}\)?([-\/\.])\d{3}\1\d{4}/;
+      function testInfo(phoneInput) {
+        var OK = re.exec(phoneInput.value);
+        if (!OK)
+          window.alert(
+            RegExp.input + " Não é um número de telefone com código de área!",
+          );
+        else window.alert("Obrigado, o seu número de telefone é " + OK[0]);
+      }
+    &lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;p&gt;
+      Informe o seu número de telefone (com código de área) e então clique em
+      "Check". &lt;br /&gt;O formato esperado é ###-###-####.
+    &lt;/p&gt;
+    &lt;form action="#"&gt;
+      &lt;input id="phone" /&gt;&lt;button
+        onclick="testInfo(document.getElementById('phone'));"&gt;
+        Check
+      &lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

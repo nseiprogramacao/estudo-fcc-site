@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>function*</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>function*</h1><div class="lic"><p>A declaração <strong><code>function*</code></strong> (palavra chave <code>function</code> seguida de um asterisco) define uma _função geradora_ (_generator function_), que retorna um objeto <code>Generator</code>.</p>
+<pre><code>function* generator(i) {
+  yield i;
+  yield i + 10;
+}
+
+const gen = generator(10);
+
+console.log(gen.next().value);
+// Expected output: 10
+
+console.log(gen.next().value);
+// Expected output: 20</code></pre>
+<p>Você também pode definir funções geradoras usando o construtor <code>GeneratorFunction</code> ou a sintaxe da expressão de uma função.</p>
+<h3>Sintaxe</h3>
+<pre><code>function* name([param[, param[, ... param]]]) {
+   statements
+}</code></pre>
+<ul>
+<li><code>name</code> — O nome da função.</li>
+<li><code>param</code> — O nome do argumento que será passado á função. Uma função pode ter até 255 argumentos.</li>
+<li><code>statements</code> — As instruções que formam o corpo da função.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Geradores são funções cuja execução pode ser interrompida e posteriormente reconduzida. Seus contextos (de associações de variáveis) ficarão salvos entre cada recondução.</p>
+<p>Geradores em JavaScript — especialmente quando combinados com _Promises_ — são uma ferramenta muito poderosa para programação assíncrona, por mitigarem — se não eliminarem — problemas com callbacks, como o <a href="http://callbackhell.com/" target="_blank" rel="noopener">Callback Hell</a> e <a href="https://frontendmasters.com/courses/rethinking-async-js/callback-problems-inversion-of-control/" target="_blank" rel="noopener">Inversão de Controle</a>. Funções <a href="../javascript/reference-statements-async_function.html"><code>async</code></a> são fundamentadas nisso.</p>
+<p>Chamar uma função geradora não executa seu conteúdo imediatamente; ao invés disso um objeto _<a href="../javascript/reference-iteration_protocols.html">iterator</a>_ é retornado. Quando o método <code>next()</code> do objeto _iterator_ é chamado, o conteúdo da função do gerador é executado até a primeira expressão <code>yield</code>, que especifica o valor a ser devolvido do _iterator_ ou com <code>yield*</code> que delega para outra função geradora. O método <code>next()</code> retorna um objeto com uma propriedade <code>value</code> contendo o valor retornado e a propriedade _boolean_: <code>done</code> indicando se o gerador produziu seu último valor. Chamar o método <code>next()</code> com um argumento resumirá a execução da função geradora, substituindo a expressão <code>yield</code> onde a execução foi pausada com o argumento de <code>next()</code>.</p>
+<p>Uma expressão <code>return</code> em um gerador, quando executada, fará com que o gerador termine (isto é, a propriedade <code>done</code> do objeto retornado será atribuído com o valor <code>true</code>). Se um valor foi retornado, este será usado como propriedade <code>value</code> do objeto retornado pelo gerador. Semelhantemente a uma expressão <code>return</code>, um erro lançado dentro do gerador o terminará — a não ser que tratado no corpo do gerador. Quando um gerador estiver terminado, chamadas <code>next</code> subsequentes não executarão nenhum código do gerador, retornarão simplesmente um objeto da seguinte forma: <code>{value: undefined, done: true}</code>.</p>
+<h3>Exemplos</h3>
+<h4>Exemplo simples</h4>
+<pre><code>function* idMaker() {
+  var index = 0;
+  while (true) yield index++;
+}
+
+var gen = idMaker();
+
+console.log(gen.next().value); // 0
+console.log(gen.next().value); // 1
+console.log(gen.next().value); // 2
+console.log(gen.next().value); // 3
+// ...</code></pre>
+<h4>Exemplo com yield\*</h4>
+<pre><code>function* outroGerador(i) {
+  yield i + 1;
+  yield i + 2;
+  yield i + 3;
+}
+
+function* gerador(i) {
+  yield i;
+  yield* outroGerador(i);
+  yield i + 10;
+}
+
+var gen = gerador(10);
+
+console.log(gen.next().value); // 10
+console.log(gen.next().value); // 11
+console.log(gen.next().value); // 12
+console.log(gen.next().value); // 13
+console.log(gen.next().value); // 20</code></pre>
+<h4>Passando argumentos em geradores</h4>
+<pre><code>function* logGenerator() {
+  console.log(0);
+  console.log(1, yield);
+  console.log(2, yield);
+  console.log(3, yield);
+}
+
+var gen = logGenerator();
+
+// a primeira chamada next é executada desde o início da função
+// até a primeira declaração yield
+gen.next();             // 0
+gen.next('pretzel');    // 1 pretzel
+gen.next('california'); // 2 california
+gen.next('mayonnaise'); // 3 mayonnaise</code></pre>
+<h4>Declaração de retono em um gerador</h4>
+<pre><code>function* yieldAndReturn() {
+  yield "Y";
+  return "R";
+  yield "unreachable";
+}
+
+var gen = yieldAndReturn()
+console.log(gen.next()); // { value: "Y", done: false }
+console.log(gen.next()); // { value: "R", done: true }
+console.log(gen.next()); // { value: undefined, done: true }</code></pre>
+<h4>Geradores não possuem construtor</h4>
+<pre><code>function* f() {}
+var obj = new f; // lança o TypeError: f não é construtor</code></pre>
+<h4>Gerador definido em uma expressão</h4>
+<pre><code>const foo = function* () {
+  yield 10;
+  yield 20;
+};
+
+const bar = foo();
+console.log(bar.next()); // {value: 10, done: false}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Observações específicas Firefox</h3>
+<h5>Generators e iterators no Firefox em versões anteriores a 26</h5>
+<p>Versões mais antigas do Firefox implementam uma versão antiga da proposta de _generators_. Na versão mais antiga, _generators_ foram intruídos a usarem a palavra chave <code>function</code>(sem um asterísco) dentre outras diferenças.</p>
+<h5>O retorno do objeto <code>IteratorResult</code> ao invés de um throw</h5>
+<p>Iniciando com Gecko 29, o _generator_ finalizado não lança mais um <code>TypeError</code> &quot;generator has already finished&quot;. Ao invés disso, ele retorna um objeto <code>IteratorResult</code>, como por exemplo <code>{ value: undefined, done: true }</code> (<a href="https://bugzil.la/958951" target="_blank" rel="noopener">Erro do Firefox 958951</a>).</p>
+<h3>Veja também</h3>
+<ul>
+<li><code>function* expression</code></li>
+<li><code>GeneratorFunction</code> object</li>
+<li><a href="../javascript/reference-iteration_protocols.html">The Iterator protocol</a></li>
+<li><code>yield</code></li>
+<li><code>yield*</code></li>
+<li><code>Function</code> object</li>
+<li><code>function declaration</code></li>
+<li><code>function expression</code></li>
+<li><code>Functions and function scope</code></li>
+<li>Outras fontes na web:</li>
+<li><a href="http://facebook.github.io/regenerator/" target="_blank" rel="noopener">Regenerator</a> um ES6 generator que compila para ES5</li>
+<li><a href="https://www.youtube.com/watch?v=qbKWsbJ76-s" target="_blank" rel="noopener">Forbes Lindesay: Promises and Generators: control flow utopia — JSConf EU 2013</a></li>
+<li><a href="https://www.youtube.com/watch?v=ZrgEZykBHVo&amp;list=PLuoyIZT5fPlG44bPq50Wgh0INxykdrYX7&amp;index=1" target="_blank" rel="noopener">Hemanth.HM: The New gen of \*gen(){}</a></li>
+<li><a href="http://taskjs.org/" target="_blank" rel="noopener">Task.js</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

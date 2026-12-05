@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>msvcrt — Rotinas úteis do runtime MS VC++</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-msvcrt">
+<span id="msvcrt-useful-routines-from-the-ms-vc-runtime"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">msvcrt</span></code> — Rotinas úteis do runtime MS VC++</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/PC/msvcrtmodule.c" rel="noopener" target="_blank">PC/msvcrtmodule.c</a></p>
+<hr class="docutils"/>
+<p class="untranslated">These functions provide access to some useful capabilities on Windows platforms.
+Some higher-level modules use these functions to build the Windows
+implementations of their services. For example, the <a class="reference internal" href="library-getpass.html#module-getpass" title="getpass: Portable reading of passwords and retrieval of the userid."><code class="xref py py-mod docutils literal notranslate"><span class="pre">getpass</span></code></a> module uses
+this in the implementation of the <a class="reference internal" href="library-getpass.html#getpass.getpass" title="getpass.getpass"><code class="xref py py-func docutils literal notranslate"><span class="pre">getpass()</span></code></a> function.</p>
+<p class="translated">Mais documentação sobre essas funções pode ser encontrada na documentação da API da plataforma.</p>
+<p class="translated">O módulo implementa as variantes normal e ampla de caracteres da API de E/S do console. A API normal lida apenas com caracteres ASCII e é de uso limitado para aplicativos internacionalizados. A API ampla de caracteres deve ser usada sempre que possível.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: Windows.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.3: </span>As operações neste módulo agora levantam <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> onde <a class="reference internal" href="builtins-exceptions.html#IOError" title="IOError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">IOError</span></code></a> foi levantado.</p>
+</div>
+<section id="file-operations">
+<span id="msvcrt-files"></span><h2 class="translated">Operações com arquivos</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.locking">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">locking</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nbytes</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Trava parte de um arquivo com base no descritor de arquivo <em>fd</em> do runtime do C. Levanta <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> em caso de falha. A região travada do arquivo se estende da posição atual do arquivo por <em>nbytes</em> bytes e pode continuar além do final do arquivo. <em>mode</em> deve ser uma das constantes <code class="xref py py-const docutils literal notranslate"><span class="pre">LK_*</span></code> listadas abaixo. Várias regiões em um arquivo podem ser travadas ao mesmo tempo, mas não podem se sobrepor. Regiões adjacentes não são mescladas; elas devem ser destravadas individualmente.</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">msvcrt.locking</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">fd</span></code>, <code class="docutils literal notranslate"><span class="pre">mode</span></code>, <code class="docutils literal notranslate"><span class="pre">nbytes</span></code>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.LK_LOCK">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">LK_LOCK</span></span></dt>
+<dt class="sig sig-object py" id="msvcrt.LK_RLCK">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">LK_RLCK</span></span></dt>
+<dd><p class="translated">Trava os bytes especificados. Se os bytes não puderem ser travados, o programa tenta novamente imediatamente após 1 segundo. Se, após 10 tentativas, os bytes não puderem ser travados, <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> é levantada.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.LK_NBLCK">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">LK_NBLCK</span></span></dt>
+<dt class="sig sig-object py" id="msvcrt.LK_NBRLCK">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">LK_NBRLCK</span></span></dt>
+<dd><p class="translated">Trava os bytes especificados. Se os bytes não puderem ser travados, uma exceção <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> é levantada.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.LK_UNLCK">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">LK_UNLCK</span></span></dt>
+<dd><p class="translated">Destrava os bytes especificados, que devem ter sido travados anteriormente.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.setmode">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">setmode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flags</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Defina o modo de conversão de final de linha para o descritor de arquivo <em>fd</em>. Para configurá-lo no modo de texto, <em>flags</em> deve ser <a class="reference internal" href="library-os.html#os.O_TEXT" title="os.O_TEXT"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_TEXT</span></code></a>; para binário, deve ser <a class="reference internal" href="library-os.html#os.O_BINARY" title="os.O_BINARY"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_BINARY</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.open_osfhandle">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">open_osfhandle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">handle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flags</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Crie um descritor de arquivo de tempo de execução do C a partir do identificador de arquivo <em>handle</em>. O parâmetro <em>flags</em> deve ser um OU bit a bit de <a class="reference internal" href="library-os.html#os.O_APPEND" title="os.O_APPEND"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_APPEND</span></code></a>, <a class="reference internal" href="library-os.html#os.O_RDONLY" title="os.O_RDONLY"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_RDONLY</span></code></a>, <a class="reference internal" href="library-os.html#os.O_TEXT" title="os.O_TEXT"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_TEXT</span></code></a> e <a class="reference internal" href="library-os.html#os.O_NOINHERIT" title="os.O_NOINHERIT"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_NOINHERIT</span></code></a>. O descritor de arquivo retornado pode ser usado como parâmetro para <a class="reference internal" href="library-os.html#os.fdopen" title="os.fdopen"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.fdopen()</span></code></a> para criar um objeto de arquivo.</p>
+<p class="translated">O descritor de arquivo é herdável por padrão. Passe o sinalizador <a class="reference internal" href="library-os.html#os.O_NOINHERIT" title="os.O_NOINHERIT"><code class="xref py py-const docutils literal notranslate"><span class="pre">os.O_NOINHERIT</span></code></a> para torná-lo não herdável.</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">msvcrt.open_osfhandle</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">handle</span></code>, <code class="docutils literal notranslate"><span class="pre">flags</span></code>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.get_osfhandle">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">get_osfhandle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fd</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o identificador de arquivo para o descritor de arquivo <em>fd</em>. Levanta <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a> se <em>fd</em> não for reconhecido.</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">msvcrt.get_osfhandle</span></code> com o argumento <code class="docutils literal notranslate"><span class="pre">fd</span></code>.</p>
+</dd></dl>
+</section>
+<section id="console-i-o">
+<span id="msvcrt-console"></span><h2 class="translated">E/S de console</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.kbhit">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">kbhit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna um valor diferente de zero se houver uma tecla pressionada aguardando leitura. Caso contrário, retorna 0.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.getch">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">getch</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Lê um pressionamento de tecla e retorna o caractere resultante como uma sequência de bytes. Nada é ecoado no console. Essa chamada será bloqueada se um pressionamento de tecla ainda não estiver disponível, mas não esperará que <kbd class="kbd docutils literal notranslate">Enter</kbd> seja pressionado. Se a tecla pressionada for uma tecla de função especial, ela retornará <code class="docutils literal notranslate"><span class="pre">'\000'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'\xe0'</span></code>; a próxima chamada retornará o código da chave. A tecla <kbd class="kbd docutils literal notranslate">Control</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd> não pode ser lida com esta função.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.getwch">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">getwch</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Variante com caractere largo de <a class="reference internal" href="#msvcrt.getch" title="msvcrt.getch"><code class="xref py py-func docutils literal notranslate"><span class="pre">getch()</span></code></a>, retornando um valor Unicode.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.getche">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">getche</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Semelhante a <a class="reference internal" href="#msvcrt.getch" title="msvcrt.getch"><code class="xref py py-func docutils literal notranslate"><span class="pre">getch()</span></code></a>, mas o pressionamento de tecla será repetido se representar um caractere imprimível.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.getwche">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">getwche</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Variante com caractere largo de <a class="reference internal" href="#msvcrt.getche" title="msvcrt.getche"><code class="xref py py-func docutils literal notranslate"><span class="pre">getche()</span></code></a>, retornando um valor Unicode.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.putch">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">putch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">char</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Imprime a string de bytes <em>char</em> no console sem armazenar em buffer.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.putwch">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">putwch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unicode_char</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Variante com caractere largo de <a class="reference internal" href="#msvcrt.putch" title="msvcrt.putch"><code class="xref py py-func docutils literal notranslate"><span class="pre">putch()</span></code></a>, retornando um valor Unicode.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.ungetch">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">ungetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">char</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Faz com que a string de bytes <em>char</em> seja “empurrada” para o buffer do console; será o próximo caractere lido por <a class="reference internal" href="#msvcrt.getch" title="msvcrt.getch"><code class="xref py py-func docutils literal notranslate"><span class="pre">getch()</span></code></a> ou <a class="reference internal" href="#msvcrt.getche" title="msvcrt.getche"><code class="xref py py-func docutils literal notranslate"><span class="pre">getche()</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.ungetwch">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">ungetwch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unicode_char</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Variante com caractere largo de <a class="reference internal" href="#msvcrt.ungetch" title="msvcrt.ungetch"><code class="xref py py-func docutils literal notranslate"><span class="pre">ungetch()</span></code></a>, retornando um valor Unicode.</p>
+</dd></dl>
+</section>
+<section id="other-functions">
+<span id="msvcrt-other"></span><h2 class="translated">Outras funções</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.heapmin">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">heapmin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Força o heap <code class="xref c c-func docutils literal notranslate"><span class="pre">malloc()</span></code> a ser limpado e retorna os blocos não utilizados ao sistema operacional. Em caso de falha, isso levanta <a class="reference internal" href="builtins-exceptions.html#OSError" title="OSError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">OSError</span></code></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.set_error_mode">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">set_error_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Altera o local onde o ambiente de execução C grava uma mensagem de erro para um erro que pode encerrar o programa. <em>mode</em> deve ser uma das constantes <code class="xref py py-const docutils literal notranslate"><span class="pre">OUT_*</span></code> listadas abaixo ou <a class="reference internal" href="#msvcrt.REPORT_ERRMODE" title="msvcrt.REPORT_ERRMODE"><code class="xref py py-const docutils literal notranslate"><span class="pre">REPORT_ERRMODE</span></code></a>. Retorna a configuração anterior ou -1 se ocorrer um erro. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.OUT_TO_DEFAULT">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">OUT_TO_DEFAULT</span></span></dt>
+<dd><p class="translated">O destino dos erros é determinado pelo tipo da aplicação. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.OUT_TO_STDERR">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">OUT_TO_STDERR</span></span></dt>
+<dd><p class="translated">O destino dos erros é um de erro padrão. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.OUT_TO_MSGBOX">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">OUT_TO_MSGBOX</span></span></dt>
+<dd><p class="translated">O destino dos erros é um de caixa de mensagem. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.REPORT_ERRMODE">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">REPORT_ERRMODE</span></span></dt>
+<dd><p class="translated">Relata o valor atual do modo de erro. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.CrtSetReportMode">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CrtSetReportMode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Especifica o destino ou destinos para um tipo de relatório específico gerado por <code class="xref c c-func docutils literal notranslate"><span class="pre">_CrtDbgReport()</span></code> no ambiente de execução do MS VC++. <em>type</em> deve ser uma das constantes <code class="xref py py-const docutils literal notranslate"><span class="pre">CRT_*</span></code> listadas abaixo. <em>mode</em> deve ser uma das constantes <code class="xref py py-const docutils literal notranslate"><span class="pre">CRTDBG_*</span></code> listadas abaixo. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="msvcrt.CrtSetReportFile">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CrtSetReportFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Após usar <a class="reference internal" href="#msvcrt.CrtSetReportMode" title="msvcrt.CrtSetReportMode"><code class="xref py py-func docutils literal notranslate"><span class="pre">CrtSetReportMode()</span></code></a> para especificar <a class="reference internal" href="#msvcrt.CRTDBG_MODE_FILE" title="msvcrt.CRTDBG_MODE_FILE"><code class="xref py py-const docutils literal notranslate"><span class="pre">CRTDBG_MODE_FILE</span></code></a>, você pode especificar o identificador do arquivo que receberá o texto da mensagem. <em>type</em> deve ser uma das constantes <code class="xref py py-const docutils literal notranslate"><span class="pre">CRT_*</span></code> listadas abaixo. <em>file</em> deve ser o identificador do arquivo que você deseja especificar. Disponível apenas na <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#debug-build"><span class="std std-ref">construção de depuração do Python</span></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRT_WARN">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRT_WARN</span></span></dt>
+<dd><p class="translated">Avisos, mensagens e informações que não exigem atenção imediata.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRT_ERROR">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRT_ERROR</span></span></dt>
+<dd><p class="translated">Erros, problemas irrecuperáveis e questões que exigem atenção imediata.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRT_ASSERT">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRT_ASSERT</span></span></dt>
+<dd><p class="translated">Falhas de asserção.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRTDBG_MODE_DEBUG">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRTDBG_MODE_DEBUG</span></span></dt>
+<dd><p class="translated">Escreve a mensagem na janela de saída do depurador.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRTDBG_MODE_FILE">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRTDBG_MODE_FILE</span></span></dt>
+<dd><p class="translated">Escreve a mensagem em um descritor de arquivo fornecido pelo usuário. <a class="reference internal" href="#msvcrt.CrtSetReportFile" title="msvcrt.CrtSetReportFile"><code class="xref py py-func docutils literal notranslate"><span class="pre">CrtSetReportFile()</span></code></a> deve ser chamada para definir o arquivo ou fluxo específico a ser usado como destino.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRTDBG_MODE_WNDW">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRTDBG_MODE_WNDW</span></span></dt>
+<dd><p class="translated">Cria uma caixa de mensagem para exibir a mensagem juntamente com os botões <code class="docutils literal notranslate"><span class="pre">Abort</span></code>, <code class="docutils literal notranslate"><span class="pre">Retry</span></code> e <code class="docutils literal notranslate"><span class="pre">Ignore</span></code>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRTDBG_REPORT_MODE">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRTDBG_REPORT_MODE</span></span></dt>
+<dd><p class="translated">Retorna o <em>modole</em> atual para o <em>type</em> especificado.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.CRT_ASSEMBLY_VERSION">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">CRT_ASSEMBLY_VERSION</span></span></dt>
+<dd><p class="translated">A versão do CRT Assembly, do arquivo de cabeçalho <code class="file docutils literal notranslate"><span class="pre">crtassem.h</span></code>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.VC_ASSEMBLY_PUBLICKEYTOKEN">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">VC_ASSEMBLY_PUBLICKEYTOKEN</span></span></dt>
+<dd><p class="translated">O token da chave pública do VC Assembly, do arquivo de cabeçalho <code class="file docutils literal notranslate"><span class="pre">crtassem.h</span></code>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="msvcrt.LIBRARIES_ASSEMBLY_NAME_PREFIX">
+<span class="sig-prename descclassname"><span class="pre">msvcrt.</span></span><span class="sig-name descname"><span class="pre">LIBRARIES_ASSEMBLY_NAME_PREFIX</span></span></dt>
+<dd><p class="translated">O prefixo do nome de Libraries Assembly, do arquivo de cabeçalho <code class="file docutils literal notranslate"><span class="pre">crtassem.h</span></code>.</p>
+</dd></dl>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

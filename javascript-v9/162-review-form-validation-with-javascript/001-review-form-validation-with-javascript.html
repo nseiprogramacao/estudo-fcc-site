@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validação de Formulário com Revisão em JavaScript</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Revisão: form validation with javascript <span class="mut">(840 de 1406)</span></div><h1>Validação de Formulário com Revisão em JavaScript</h1><div class="lic"><p>Contorno</p>
+<p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Validação de Formulário com Revisão em JavaScript</h2>
+<h3>Validando formulários com JavaScript</h3>
+<ul>
+<li><strong>Constraint Validation API</strong>: Certos elementos HTML, como os elementos <code>textarea</code> e <code>input</code>, expõem uma API de validação de restrições. Essa API permite que você assegure que o valor fornecido pelo usuário para aquele elemento passe por qualquer validação em nível HTML que você tenha escrito, como comprimento mínimo ou correspondência de padrão.</li>
+<li><strong>Método <code>checkValidity()</code></strong>: Este método retorna <code>true</code> se o elemento corresponder a toda a validação HTML (baseada em seus atributos), e <code>false</code> se falhar.</li>
+</ul>
+<pre><code>&lt;form&gt;
+  &lt;label&gt;
+    Email:
+    &lt;input
+      id="email"
+      type="email"
+      required
+      pattern=".+\.com$"
+      placeholder="example@site.com"
+    /&gt;
+  &lt;/label&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  const input = document.getElementById("email");
+
+  input.addEventListener("input", (e) =&gt; {
+    if (!e.target.checkValidity()) {
+      e.target.setCustomValidity("You must use a .com email.");
+    } else {
+      e.target.setCustomValidity("");
+    }
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Método <code>reportValidity()</code></strong>: Este método informa ao navegador que o <code>input</code> é inválido.</li>
+</ul>
+<pre><code>&lt;form&gt;
+  &lt;label&gt;
+    Email:
+    &lt;input
+      id="email2"
+      type="email"
+      required
+      pattern=".+\.com$"
+      placeholder="example@site.com"
+    /&gt;
+  &lt;/label&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  const input = document.getElementById("email2");
+
+  input.addEventListener("input", (e) =&gt; {
+    if (!e.target.checkValidity()) {
+      e.target.reportValidity();
+    }
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Propriedade <code>validity</code></strong>: Essa propriedade é usada para obter o estado de validade dos controles de formulário (como <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, etc.) e fornece informações sobre se a entrada do usuário atende às restrições definidas para aquele elemento (por exemplo, campos <code>required</code>, restrições de padrão, comprimento máximo, etc.).</li>
+</ul>
+<pre><code>&lt;input
+  id="age"
+  type="number"
+  min="18"
+  placeholder="Enter age (18+)"
+/&gt;
+
+&lt;script&gt;
+  const input = document.getElementById("age");
+
+  input.addEventListener("input", (e) =&gt; {
+    console.log(e.target.validity);
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Propriedade <code>patternMismatch</code></strong>: Isso será <code>true</code> se o valor não corresponder ao padrão de expressão regular especificado.</li>
+</ul>
+<h3>Método <code>preventDefault()</code></h3>
+<ul>
+<li><strong>Definição</strong>: Todo evento que ocorre no DOM tem algum tipo de comportamento padrão. O evento de clique em uma caixa de seleção alterna o estado dessa caixa, por padrão. Pressionar a <code>barra de espaço</code> em um botão com foco ativa o botão. O método <code>preventDefault()</code> nesses objetos <code>Event</code> impede que esse comportamento aconteça.</li>
+</ul>
+<pre><code>&lt;form id="form"&gt;
+  &lt;input type="text" placeholder="Try to submit" /&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;p id="status"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const form = document.getElementById("form");
+  const status = document.getElementById("status");
+
+  form.addEventListener("submit", (event) =&gt; {
+    event.preventDefault();
+    status.textContent = "Form submission prevented.";
+  });
+&lt;/script&gt;</code></pre>
+<h3>Enviando formulários</h3>
+<ul>
+<li><strong>Definição</strong>: Existem três formas de enviar um formulário. A primeira é quando o usuário clica em um botão no formulário que tem o atributo <code>type</code> definido como <code>submit</code>. A segunda é quando o usuário pressiona a tecla <code>Enter</code> em qualquer campo <code>input</code> editável do formulário. A terceira é por meio de uma chamada JavaScript aos métodos <code>requestSubmit()</code> ou <code>submit()</code> do elemento <code>form</code>.</li>
+<li><strong>Atributo <code>action</code></strong>: O atributo <code>action</code> deve conter uma URL ou um caminho relativo para o domínio atual. Esse valor determina para onde o formulário tenta enviar os dados — se você não definir um atributo <code>action</code>, o formulário enviará os dados para a URL da página atual.</li>
+</ul>
+<pre><code>&lt;form action="https://freecodecamp.org" method="GET"&gt;
+  &lt;input
+    type="number"
+    name="number"
+    placeholder="Enter a number"
+  /&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>method</code></strong>: Este atributo aceita um método <code>HTTP</code> padrão, como <code>GET</code> ou <code>POST</code>, e usa esse método ao fazer a requisição para a URL de ação. Quando um método não é definido, o formulário usará por padrão uma requisição <code>GET</code>. Os dados do formulário serão codificados em URL como pares <code>name=value</code> e anexados à URL de ação como parâmetros de consulta.</li>
+</ul>
+<pre><code>&lt;form action="/data" method="POST"&gt;
+  &lt;input
+    type="number"
+    id="input"
+    placeholder="Enter a number"
+    name="number"
+  /&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>enctype</code></strong>: O elemento <code>form</code> aceita um atributo <code>enctype</code>, que representa o tipo de codificação a ser usado para os dados. Este atributo aceita apenas três valores: <code>application/x-www-form-urlencoded</code> (que é o padrão, enviando os dados como corpo de formulário codificado em URL), <code>text/plain</code> (que envia os dados em texto simples, em pares <code>name=value</code> separados por novas linhas), ou <code>multipart/form-data</code>, que é especificamente para lidar com formulários com upload de arquivo.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de Validação de Formulário com JavaScript.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/review-form-validation-with-javascript/review-form-validation-with-javascript" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../161-lab-customer-complaint-form/001-build-a-customer-complaint-form.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/162-review-form-validation-with-javascript/001-review-form-validation-with-javascript.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/162-review-form-validation-with-javascript/001-review-form-validation-with-javascript.md" data-next="../163-quiz-form-validation-with-javascript/001-quiz-form-validation-with-javascript.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

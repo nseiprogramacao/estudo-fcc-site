@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array.prototype.forEach()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Array.prototype.forEach()</h1><div class="lic"><p>O método <code>forEach()</code> executa uma dada função em cada elemento de um array.</p>
+<pre><code>const array1 = ["a", "b", "c"];
+
+array1.forEach((element) =&gt; console.log(element));
+
+// Expected output: "a"
+// Expected output: "b"
+// Expected output: "c"</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>arr.forEach(callback(currentValue [, index [, array]])[, thisArg]);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>callback</code> — Função para executar em cada elemento, recebendo três argumentos:</li>
+<li><code>currentValue</code> — O valor atual do elemento sendo processado no array.</li>
+<li><code>index</code>  — O índice do elemento atual sendo processado no array.</li>
+<li><code>array</code>  — O array que <code>forEach()</code> está sendo aplicado.</li>
+</ul>
+<ul>
+<li><code>thisArg</code>  — Opcional. Valor a ser usado como <code>this</code> quando executar <code>callback</code>.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p><code>undefined</code>.</p>
+<h3>Descrição</h3>
+<p>O <code>forEach</code> executa o <code>callback</code> fornecido uma vez para cada elemento da ordem com um valor atribuido. Ele não é invocado para propriedades de índices que foram deletados ou que não foram inicializados (por ex. em arrays esparsos).</p>
+<p><code>callback</code> é invocado com <strong>três argumentos</strong>:</p>
+<ul>
+<li>o <strong>valor do elemento</strong></li>
+<li>o <strong>índice do elemento</strong></li>
+<li>o <strong>array que está sendo percorrido</strong></li>
+</ul>
+<p>Se um parâmetro <code>thisArg</code> for passado para <code>forEach()</code>, ele será passado para o <code>callback</code> quando invocado como valor para <code>this</code>. Caso contrário, o valor <code>undefined</code> será passado como valor para <code>this</code>. O valor de <code>this</code> assumido no <code>callback</code> é determinado de acordo com as <a href="../javascript/reference-operators-this.html">regras usuais para determinação do <code>this</code> visto por uma função</a>.</p>
+<p>O intervalo dos elementos processados por <code>forEach()</code> é determinado antes da primeira invocação do <code>callback</code>. Elementos que forem adicionados ao array depois da chamada ao <code>forEach()</code> começar não serão visitados pelo <code>callback</code>. Se os valores dos elementos existentes do array forem alterados, o valor passado para o <code>callback</code> será o valor no momento em que o <code>forEach()</code> visitá-los; elementos que forem deletados antes de serem visitados não serão visitados.</p>
+<p><code>forEach()</code> executa a a função <code>callback</code> uma vez para cada elemento do array – diferentemente de <code>map()</code> ou <code>reduce()</code>, ele sempre retorna o valor <code>undefined</code> e não é encadeável. O caso de uso típico é alterar o array no final do loop.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>A única maneira de parar ou interromper um loop <code>forEach()</code> é disparando uma exceção. Se você precisa desse recurso, o método <code>forEach()</code> é a ferramenta errada. Você estará mais bem servido com um loop simples nesse caso. Se estiver testando o array de elementos para um predicado e precisar de um valor de retorno Boleano, você pode usar <code>every()</code> ou <code>some()</code>. Se estiverem disponíveis, os novos métodos <code>find()</code> e <code>findIndex()</code> também podem ser usados para terminação antecipada em predicados verdadeiros.</blockquote>
+<h3>Exemplos</h3>
+<h4>Imprimindo os conteúdos de uma ordem</h4>
+<p>Os códigos a seguir logam uma linha para cada elemento na ordem:</p>
+<pre><code>function logArrayElements(element, index, array) {
+  console.log("a[" + index + "] = " + element);
+}
+[2, 5, 9].forEach(logArrayElements);
+// logs:
+// a[0] = 2
+// a[1] = 5
+// a[2] = 9</code></pre>
+<h4>Função para cópia de um objeto</h4>
+<p>O código a seguir cria uma cópia para cada objeto dado. Há diferentes formas de criar uma cópia para um objeto. Esta é somente uma forma de explicar como <code>Array.prototype.forEach</code> funciona. Ela usa um grupo de novas funções ECMAScript 5 Object.\*</p>
+<pre><code>function copy(o) {
+  var copy = Object.create(Object.getPrototypeOf(o));
+  var propNames = Object.getOwnPropertyNames(o);
+
+  propNames.forEach(function (name) {
+    var desc = Object.getOwnPropertyDescriptor(o, name);
+    Object.defineProperty(copy, name, desc);
+  });
+
+  return copy;
+}
+
+var o1 = { a: 1, b: 2 };
+var o2 = copy(o1); // o2 looks like o1 now</code></pre>
+<h3>Compatibilidade</h3>
+<p><code>forEach</code> é uma adição recente para o ECMA-262 standard; assim sendo, pode não estar presente em outras implementações do standard. Você pode contornar isto pela inserção do código a seguir no começo de seus scripts, permitindo o uso de <code>forEach</code> em implementações que normalmente não possuem este suporte.</p>
+<pre><code>if (!Array.prototype.forEach) {
+  Array.prototype.forEach = function (fn, scope) {
+    for (var i = 0, len = this.length; i &lt; len; ++i) {
+      fn.call(scope, this[i], i, this);
+    }
+  };
+}</code></pre>
+<p>Um algorítimo 100% verdadeiro para a 5ª Edição do ECMA-262, pode ser visto abaixo:</p>
+<p>O algoritmo é exatamente o especificado na 5ª Edição da ECMA-262, assumindo <code>Object</code> e <code>TypeError</code> possuem seus valores originais e avalia <code>callback.call</code> para o valor original de <a href="../javascript/reference-global_objects-function-call.html"><code>Function.prototype.call</code></a>.</p>
+<pre><code>// Production steps of ECMA-262, Edition 5, 15.4.4.18
+// Reference: http://es5.github.com/#x15.4.4.18
+if (!Array.prototype.forEach) {
+  Array.prototype.forEach = function forEach(callback, thisArg) {
+    var T, k;
+
+    if (this == null) {
+      throw new TypeError("this is null or not defined");
+    }
+
+    // 1. Let O be the result of calling ToObject passing the |this| value as the argument.
+    var O = Object(this);
+
+    // 2. Let lenValue be the result of calling the Get internal method of O with the argument "length".
+    // 3. Let len be ToUint32(lenValue).
+    var len = O.length &gt;&gt;&gt; 0; // Hack to convert O.length to a UInt32
+
+    // 4. If IsCallable(callback) is false, throw a TypeError exception.
+    // See: http://es5.github.com/#x9.11
+    if ({}.toString.call(callback) !== "[object Function]") {
+      throw new TypeError(callback + " is not a function");
+    }
+
+    // 5. If thisArg was supplied, let T be thisArg; else let T be undefined.
+    if (thisArg) {
+      T = thisArg;
+    }
+
+    // 6. Let k be 0
+    k = 0;
+
+    // 7. Repeat, while k &lt; len
+    while (k &lt; len) {
+      var kValue;
+
+      // a. Let Pk be ToString(k).
+      //   This is implicit for LHS operands of the in operator
+      // b. Let kPresent be the result of calling the HasProperty internal method of O with argument Pk.
+      //   This step can be combined with c
+      // c. If kPresent is true, then
+      if (Object.prototype.hasOwnProperty.call(O, k)) {
+        // i. Let kValue be the result of calling the Get internal method of O with argument Pk.
+        kValue = O[k];
+
+        // ii. Call the Call internal method of callback with T as the this value and
+        // argument list containing kValue, k, and O.
+        callback.call(T, kValue, k, O);
+      }
+      // d. Increase k by 1.
+      k++;
+    }
+    // 8. return undefined
+  };
+}</code></pre>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Especificações</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Array.prototype.find()</code></li>
+<li><code>Array.prototype.findIndex()</code></li>
+<li><code>Array.prototype.map()</code></li>
+<li><code>Array.prototype.every()</code></li>
+<li><code>Array.prototype.some()</code></li>
+<li><code>Map.prototype.forEach()</code></li>
+<li><code>Set.prototype.forEach()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são Closures e como eles funcionam?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with code quality and execution concepts <span class="mut">(481 de 1406)</span></div><h1>O que são Closures e como eles funcionam?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que são Closures e como eles funcionam?</h2>
+<p>Closures são um dos recursos mais poderosos e frequentemente mal compreendidos em JavaScript. No seu núcleo, um closure é uma função que tem acesso a variáveis no seu escopo léxico externo envolvente, mesmo depois que a função externa tenha retornado. Isso pode parecer complexo mas é um conceito fundamental que possibilita muitos padrões avançados de programação em JavaScript.</p>
+<p>Para entender closures, vamos começar com um exemplo:</p>
+<pre><code>function outerFunction(x) {
+    let y = 10;
+    function innerFunction(){
+        console.log(x + y);
+    }
+    return innerFunction;
+}
+
+let closure = outerFunction(5);
+closure(); // 15</code></pre>
+<p>Neste exemplo, <code>outerFunction</code> recebe um parâmetro <code>x</code> e define uma variável local <code>y</code>. Ele então define uma <code>innerFunction</code> que usa tanto <code>x</code> e <code>y</code>. Finalmente ele retorna <code>innerFunction</code>. Quando chamamos <code>outerFunction(5)</code> ela retorna <code>innerFunction</code> que atribuímos à variável <code>closure</code>. Quando chamamos <code>closure()</code> mais tarde, ele ainda tem acesso a <code>x</code> e <code>y</code> de <code>outerFunction</code> mesmo que <code>outerFunction</code> já tenha terminado de executar. Esta é a essência de um closure.</p>
+<p>A função interna mantém uma referência ao seu ambiente léxico externo, preservando o acesso às variáveis nesse ambiente mesmo depois que a função externa foi concluída.</p>
+<p>Closures são particularmente úteis para criar variáveis e funções privadas. Considere este exemplo:</p>
+<pre><code>function createCounter() {
+    let count = 0;
+    return function () {
+        count++;
+        return count;
+    };
+}
+
+let counter = createCounter();
+console.log(counter()); // 1
+console.log(counter()); // 2</code></pre>
+<p>Neste caso, <code>createCounter</code> retorna uma função que incrementa e retorna uma variável <code>count</code>. A variável <code>count</code> não é diretamente acessível de fora de <code>createCounter</code>, mas a função retornada (nosso closure) tem acesso a ela. Cada vez que chamamos <code>counter()</code>, ele incrementa e retorna o <code>count</code>.</p>
+<p>Closures também podem capturar múltiplas variáveis do seu escopo externo. Por exemplo:</p>
+<pre><code>function multiply(x) {
+    return function (y) {
+        return x * y;
+    };
+}
+
+let double = multiply(2);
+console.log(double(5)); // 10</code></pre>
+<p>Aqui a função interna captura o parâmetro <code>x</code> de <code>multiply</code>. Quando criamos <code>double</code> chamando <code>multiply(2)</code> ele retorna uma função que sempre multiplica seu argumento por <code>2</code>.</p>
+<p>Uma coisa importante a notar sobre closures é que elas capturam variáveis por referência, não por valor. Isso significa que se o valor de uma variável capturada mudar, a closure verá o novo valor. Por exemplo:</p>
+<pre><code>function createIncrementer() {
+    let count = 0;
+    return function () {
+        count++;
+        console.log(count);
+    };
+}
+
+let increment = createIncrementer();
+increment(); // 1
+increment(); // 2</code></pre>
+<p>Cada vez que chamamos <code>increment</code>, ele está trabalhando com a mesma variável <code>count</code>, não com uma cópia do seu valor inicial. Closures são uma ferramenta poderosa em JavaScript. Conforme você continuar trabalhando com JavaScript, verá que entender e usar closures de forma eficaz pode melhorar muito sua capacidade de escrever código limpo, eficiente e poderoso.</p>
+<h3>Perguntas</h3>
+<p>Como será a saída do seguinte código?</p>
+<pre><code>function outer(x) {
+    return function(y) {
+        return x + y;
+    };
+}
+
+let add5 = outer(5);
+console.log(add5(3));</code></pre>
+<p><code>5</code></p>
+<p><code>3</code></p>
+<p><code>8</code></p>
+<p><code>undefined</code></p>
+<p>Que conceito o seguinte código demonstra?</p>
+<pre><code>function createGreeter(greeting) {
+    return function(name) {
+        console.log(greeting + ", " + name);
+    };
+}
+
+let sayHello = createGreeter("Hello");
+sayHello("Alice");</code></pre>
+<p>Elevação.</p>
+<p>Fechamento.</p>
+<p>Recursão.</p>
+<p>Herança de protótipo.</p>
+<p>Como será a saída do seguinte código?</p>
+<pre><code>function counter() {
+    let count = 0;
+    return function() {
+        count++;
+        return count;
+    };
+}
+
+let increment = counter();
+console.log(increment());
+console.log(increment());
+console.log(increment());</code></pre>
+<pre><code>1
+1
+1</code></pre>
+<pre><code>1
+2
+3</code></pre>
+<pre><code>0
+1
+2</code></pre>
+<pre><code>undefined
+undefined
+undefined</code></pre>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-code-quality-and-execution-concepts/what-are-closures-and-how-do-they-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../90-lecture-working-with-code-quality-and-execution-concepts/002-what-is-memory-management-and-how-does-it-work-in-javascript.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/90-lecture-working-with-code-quality-and-execution-concepts/003-what-are-closures-and-how-do-they-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/90-lecture-working-with-code-quality-and-execution-concepts/003-what-are-closures-and-how-do-they-work.md" data-next="../91-lab-reverse-a-string/001-build-a-string-inverter.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

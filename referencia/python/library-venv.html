@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>venv — Criação de ambientes virtuais</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-venv">
+<span id="venv-creation-of-virtual-environments"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code> — Criação de ambientes virtuais</h1>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/venv/" rel="noopener" target="_blank">Lib/venv/</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated" id="venv-intro"><span id="venv-def"></span>O módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code> oferece suporte à criação de “ambientes virtuais” leves, cada um com seu próprio conjunto independente de pacotes Python instalados em seus diretórios <a class="reference internal" href="https://docs.python.org/pt-br/3/library/site.html#module-site" title="site: Module responsible for site-specific configuration."><code class="xref py py-mod docutils literal notranslate"><span class="pre">site</span></code></a>. Um ambiente virtual é criado sobre uma instalação Python existente, conhecido como o Python “base” do ambiente virtual, e por padrão é isolado dos pacotes no ambiente base, de forma que apenas aqueles explicitamente instalados no ambiente virtual estejam disponíveis. Consulte <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys_path_init.html#sys-path-init-virtual-environments"><span class="std std-ref">Ambientes virtuais</span></a> e a <a class="reference internal" href="https://docs.python.org/pt-br/3/library/site.html#site-virtual-environments-configuration"><span class="std std-ref">documentação sobre ambientes virtuais</span></a> do <code class="xref py py-mod docutils literal notranslate"><span class="pre">site</span></code> para obter mais informações.</p>
+<p class="translated">Quando usadas em um ambiente virtual, ferramentas de instalação comuns, como <a class="extlink-pypi reference external" href="https://pypi.org/project/pip/" rel="noopener" target="_blank">pip</a>, instalarão pacotes Python em um ambiente virtual sem precisar ser instruído a fazê-lo explicitamente.</p>
+<p class="translated">Um ambiente virtual é (dentre outras coisas):</p>
+<ul class="simple">
+<li><p class="translated">Usado para conter um interpretador Python específico e bibliotecas de software e binários necessários para dar suporte a um projeto (biblioteca ou aplicação). Eles são, por padrão, isolados de software em outros ambientes virtuais e de interpretadores e bibliotecas Python instalados no sistema operacional.</p></li>
+<li><p class="translated">Contido em um diretório, convencionalmente denominado <code class="docutils literal notranslate"><span class="pre">.venv</span></code> ou <code class="docutils literal notranslate"><span class="pre">venv</span></code> no diretório do projeto, ou em um diretório contêiner para vários ambientes virtuais, como <code class="docutils literal notranslate"><span class="pre">~/.virtualenvs</span></code>.</p></li>
+<li><p class="translated">Não inserido em sistemas de controle de código-fonte, como Git.</p></li>
+<li><p class="translated">Considerado descartável – deve ser simples excluí-lo e recriá-lo do zero. Você não coloca nenhum código de projeto no ambiente.</p></li>
+<li><p class="translated">Não é considerado móvel ou copiável – basta recriar o mesmo ambiente no local de destino.</p></li>
+</ul>
+<p class="translated">Veja <span class="target" id="index-9"></span><a class="pep reference external" href="https://peps.python.org/pep-0405/" rel="noopener" target="_blank"><strong>PEP 405</strong></a> para mais informações sobre ambientes virtuais do Python.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated"><a class="reference external" href="https://packaging.python.org/pt-br/latest/guides/installing-using-pip-and-virtual-environments/#create-and-use-virtual-environments" rel="noopener" target="_blank">Python Packaging User Guide: Criar e usar ambientes virtuais</a></p>
+</div>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: not Android, not iOS, not WASI.</p>
+<p class="translated">Este módulo não tem suporte em <a class="reference internal" href="library-intro.html#mobile-availability"><span class="std std-ref">plataformas móveis</span></a> ou <a class="reference internal" href="library-intro.html#wasm-availability"><span class="std std-ref">plataformas WebAssembly</span></a>.</p>
+</div>
+<section id="creating-virtual-environments">
+<h2 class="translated">Criando ambientes virtuais</h2>
+<p class="translated">As <a class="reference internal" href="#venv-def"><span class="std std-ref">ambiente virtuais</span></a> são criadas executando o módulo <code class="docutils literal notranslate"><span class="pre">venv</span></code>:</p>
+<div class="translated highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>/caminho/para/novo/ambiente/virtual
+</pre></div>
+</div>
+<p class="translated">Isso cria o diretório de destino (incluindo diretórios pais conforme necessário) e coloca um arquivo <code class="file docutils literal notranslate"><span class="pre">pyvenv.cfg</span></code> nele com uma chave <code class="docutils literal notranslate"><span class="pre">home</span></code> apontando para a instalação do Python da qual o comando foi executado. Ele também cria um subdiretório <code class="file docutils literal notranslate"><span class="pre">bin</span></code> (ou <code class="file docutils literal notranslate"><span class="pre">Scripts</span></code> no Windows) contendo uma cópia ou link simbólico do executável Python (conforme apropriado para a plataforma ou argumentos usados no momento da criação do ambiente). Ele também cria um subdiretório <code class="file docutils literal notranslate"><span class="pre">lib/pythonX.Y/site-packages</span></code> (no Windows, este é <code class="file docutils literal notranslate"><span class="pre">Lib\site-packages</span></code>). Se um diretório existente for especificado, ele será reutilizado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O uso de <code class="docutils literal notranslate"><span class="pre">venv</span></code> agora é recomendado para a criação de ambientes virtuais.</p>
+</div>
+<div class="deprecated-removed">
+<p><span class="versionmodified removed">Descontinuado desde a versão 3.6, removido na versão 3.8: </span><strong class="program">pyvenv</strong> era a ferramenta recomendada para criar ambientes virtuais para Python 3.3 e 3.4, e foi substituída na versão 3.5 pela execução direta de <code class="docutils literal notranslate"><span class="pre">venv</span></code>.</p>
+</div>
+<p class="translated">No Windows, invoque o comando <code class="docutils literal notranslate"><span class="pre">venv</span></code> da seguinte forma:</p>
+<div class="translated highlight-ps1con notranslate"><div class="highlight"><pre><span></span><span class="gp">PS&gt; </span><span class="n">python</span> <span class="n">-m</span> <span class="n">venv</span> <span class="n">C</span><span class="p">:\</span><span class="n">caminho</span><span class="p">\</span><span class="n">para</span><span class="p">\</span><span class="n">novo</span><span class="p">\</span><span class="n">ambiente</span><span class="p">\</span><span class="n">virtual</span>
+</pre></div>
+</div>
+<p class="translated">O comando, se executado com <code class="docutils literal notranslate"><span class="pre">-h</span></code>, mostrará as opções disponíveis:</p>
+<div class="translated highlight-none notranslate"><div class="highlight"><pre><span></span>usage: venv [-h] [--system-site-packages] [--symlinks | --copies] [--clear]
+            [--upgrade] [--without-pip] [--prompt PROMPT] [--upgrade-deps]
+            [--without-scm-ignore-files]
+            ENV_DIR [ENV_DIR ...]
+
+Creates virtual Python environments in one or more target directories.
+
+Once an environment has been created, you may wish to activate it, e.g. by
+sourcing an activate script in its bin directory.
+</pre></div>
+</div>
+<dl class="std option" id="venv-cli">
+<dt class="sig sig-object std" id="cmdoption-venv-arg-ENV_DIR">
+<span class="sig-name descname"><span class="pre">ENV_DIR</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Um argumento obrigatório que especifica o diretório para criar o ambiente.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-system-site-packages">
+<span class="sig-name descname"><span class="pre">--system-site-packages</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Fornece ao ambiente virtual acesso ao diretório site-packages do sistema.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-symlinks">
+<span class="sig-name descname"><span class="pre">--symlinks</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Tenta usar links simbólicos em vez de cópias, quando links simbólicos não forem o padrão para a plataforma.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-copies">
+<span class="sig-name descname"><span class="pre">--copies</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Tenta usar cópias em vez de links simbólicos, mesmo quando os links simbólicos forem o padrão para a plataforma.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-clear">
+<span class="sig-name descname"><span class="pre">--clear</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Exclui o conteúdo do diretório do ambiente, se ele já existir, antes da criação do ambiente.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-upgrade">
+<span class="sig-name descname"><span class="pre">--upgrade</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Atualiza o diretório do ambiente para usar esta versão do Python, supondo que o Python tenha sido atualizado no local.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-without-pip">
+<span class="sig-name descname"><span class="pre">--without-pip</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Ignora a instalação ou atualização do pip no ambiente virtual (o pip é inicializado por padrão).</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-prompt">
+<span class="sig-name descname"><span class="pre">--prompt</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;PROMPT&gt;</span></span></dt>
+<dd><p class="translated">Fornece um prefixo de prompt alternativo para este ambiente.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-upgrade-deps">
+<span class="sig-name descname"><span class="pre">--upgrade-deps</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Atualiza as dependências principais (pip) para a versão mais recente no PyPI.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-venv-without-scm-ignore-files">
+<span class="sig-name descname"><span class="pre">--without-scm-ignore-files</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Ignora a adição de arquivos para ignorar do SCM ao diretório do ambiente (o Git é suportado por padrão).</p>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Instala o pip por padrão, adicionadas as opções <code class="docutils literal notranslate"><span class="pre">--without-pip</span></code> e <code class="docutils literal notranslate"><span class="pre">--copies</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Nas versões anteriores, se o diretório de destino já existia, era levantado um erro, a menos que a opção <code class="docutils literal notranslate"><span class="pre">--clear</span></code> ou <code class="docutils literal notranslate"><span class="pre">--upgrade</span></code> fosse fornecida.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Adiciona a opção <code class="docutils literal notranslate"><span class="pre">--upgrade-deps</span></code> para atualizar pip + setuptools para a última no PyPI.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span><code class="docutils literal notranslate"><span class="pre">setuptools</span></code> não é mais uma dependência central do venv.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Adicionada a opção <code class="docutils literal notranslate"><span class="pre">--without-scm-ignore-files</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span><code class="docutils literal notranslate"><span class="pre">venv</span></code> agora cria um arquivo <code class="file docutils literal notranslate"><span class="pre">.gitignore</span></code> para Git por padrão.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Embora haja suporte a links simbólicos no Windows, eles não são recomendados. É importante notar que clicar duas vezes em <code class="docutils literal notranslate"><span class="pre">python.exe</span></code> no Explorador de Arquivos resolverá o link simbólico com entusiasmo e ignorará o ambiente virtual.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">No Microsoft Windows, pode ser necessário ativar o script <code class="docutils literal notranslate"><span class="pre">Activate.ps1</span></code>, definindo a política de execução para o usuário. Você pode fazer isso executando o seguinte comando do PowerShell:</p>
+<div class="translated highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">PS </span><span class="n">C</span><span class="p">:\&gt;</span> <span class="nb">Set-ExecutionPolicy</span> <span class="n">-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
+</pre></div>
+</div>
+<p class="translated">Consulte <a class="reference external" href="https://go.microsoft.com/fwlink/?LinkID=135170" rel="noopener" target="_blank">About Execution Policies</a> para mais informações.</p>
+</div>
+<p class="translated">O arquivo <code class="file docutils literal notranslate"><span class="pre">pyvenv.cfg</span></code> criado também inclui a chave <code class="docutils literal notranslate"><span class="pre">include-system-site-packages</span></code>, definida como <code class="docutils literal notranslate"><span class="pre">true</span></code> se <code class="docutils literal notranslate"><span class="pre">venv</span></code> for executado com a opção <code class="docutils literal notranslate"><span class="pre">--system-site-packages</span></code>; caso contrário, <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
+<p class="translated">A menos que a opção <code class="docutils literal notranslate"><span class="pre">--without-pip</span></code> seja dada, <a class="reference internal" href="library-ensurepip.html#module-ensurepip" title='ensurepip: Bootstrapping the "pip" installer into an existing Python installation or virtual environment.'><code class="xref py py-mod docutils literal notranslate"><span class="pre">ensurepip</span></code></a> será chamado para inicializar o <code class="docutils literal notranslate"><span class="pre">pip</span></code> no ambiente virtual.</p>
+<p class="translated">Vários caminhos podem ser dados para <code class="docutils literal notranslate"><span class="pre">venv</span></code>, caso em que um ambiente virtual idêntico será criado, de acordo com as opções fornecidas, em cada caminho fornecido.</p>
+</section>
+<section id="how-venvs-work">
+<span id="venv-explanation"></span><h2 class="translated">Como funcionam os venvs</h2>
+<p class="translated">Quando um interpretador Python está sendo executado a partir de um ambiente virtual, <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.prefix" title="sys.prefix"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.prefix</span></code></a> e <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exec_prefix" title="sys.exec_prefix"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.exec_prefix</span></code></a> apontam para os diretórios do ambiente virtual, enquanto <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.base_prefix" title="sys.base_prefix"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.base_prefix</span></code></a> e <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.base_exec_prefix" title="sys.base_exec_prefix"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.base_exec_prefix</span></code></a> apontam para aqueles do Python base usado para criar o ambiente. É suficiente verificar <code class="docutils literal notranslate"><span class="pre">sys.prefix</span> <span class="pre">!=</span> <span class="pre">sys.base_prefix</span></code> para determinar se o interpretador atual está sendo executado a partir de um ambiente virtual.</p>
+<p class="translated">Um ambiente virtual pode ser “ativado” usando um script em seu diretório binário (<code class="docutils literal notranslate"><span class="pre">bin</span></code> no POSIX; <code class="docutils literal notranslate"><span class="pre">Scripts</span></code> no Windows). Isso precederá esse diretório ao seu <span class="target" id="index-10"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PATH</span></code>, de modo que a execução de <strong class="program">python</strong> invoque o interpretador Python do ambiente e você possa executar os scripts instalados sem precisar usar o caminho completo. A invocação do script de ativação é específica da plataforma (<code class="samp docutils literal notranslate"><em><span class="pre">&lt;venv&gt;</span></em></code> deve ser substituído pelo caminho para o diretório que contém o ambiente virtual):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">Plataforma</p></th>
+<th class="head"><p class="translated">Shell</p></th>
+<th class="head"><p class="translated">Comando para ativar o ambiente virtual</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td rowspan="4"><p class="translated">POSIX</p></td>
+<td><p class="translated">bash/zsh</p></td>
+<td><p class="translated"><code class="samp docutils literal notranslate"><span class="pre">$</span> <span class="pre">source</span> <em><span class="pre">&lt;venv&gt;</span></em><span class="pre">/bin/activate</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">fish</p></td>
+<td><p class="translated"><code class="samp docutils literal notranslate"><span class="pre">$</span> <span class="pre">source</span> <em><span class="pre">&lt;venv&gt;</span></em><span class="pre">/bin/activate.fish</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated">csh/tcsh</p></td>
+<td><p class="translated"><code class="samp docutils literal notranslate"><span class="pre">$</span> <span class="pre">source</span> <em><span class="pre">&lt;venv&gt;</span></em><span class="pre">/bin/activate.csh</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">pwsh</p></td>
+<td><p class="translated"><code class="samp docutils literal notranslate"><span class="pre">$</span> <em><span class="pre">&lt;venv&gt;</span></em><span class="pre">/bin/Activate.ps1</span></code></p></td>
+</tr>
+<tr class="row-even"><td rowspan="2"><p class="translated">Windows</p></td>
+<td><p class="translated">cmd.exe</p></td>
+<td><p class="translated"><code class="samp docutils literal notranslate"><span class="pre">C:\&gt;</span> <em><span class="pre">&lt;venv&gt;</span></em><span class="pre">\Scripts\activate.bat</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated">PowerShell</p></td>
+<td><p class="translated"><code class="samp docutils literal notranslate"><span class="pre">PS</span> <span class="pre">C:\&gt;</span> <em><span class="pre">&lt;venv&gt;</span></em><span class="pre">\Scripts\Activate.ps1</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4: </span>Os scripts de ativação <strong class="program">fish</strong> e <strong class="program">csh</strong>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.8: </span>Scripts de ativação de PowerShell instalados sob POSIX para suporte a PowerShell Core.</p>
+</div>
+<p class="translated">Você não <em>precisa</em> especificamente ativar um ambiente virtual, pois pode apenas especificar o caminho completo para o interpretador Python desse ambiente ao invocar o Python. Além disso, todos os scripts instalados no ambiente devem ser executáveis sem ativá-lo.</p>
+<p class="translated">Para isso, os scripts instalados em ambientes virtuais possuem uma linha “shebang” que aponta para o interpretador Python do ambiente <code class="samp docutils literal notranslate"><span class="pre">#!/</span><em><span class="pre">&lt;caminho-para-venv&gt;</span></em><span class="pre">/bin/python</span></code>. Isso significa que o script será executado com esse interpretador independentemente do valor de <span class="target" id="index-11"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PATH</span></code>. No Windows, o processamento de linha “shebang” é suportado se você tiver o <a class="reference internal" href="https://docs.python.org/pt-br/3/using/windows.html#launcher"><span class="std std-ref">Gerenciador de instalação do Python</span></a> instalado. Assim, clicar duas vezes em um script instalado em uma janela do Windows Explorer deve executá-lo com o interpretador correto sem que o ambiente precise ser ativado ou no <span class="target" id="index-12"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PATH</span></code>.</p>
+<p class="translated">Quando um ambiente virtual é ativado, a variável de ambiente <code class="xref std std-envvar docutils literal notranslate"><span class="pre">VIRTUAL_ENV</span></code> é definida como o caminho do ambiente. Como não é necessário ativar explicitamente um ambiente virtual para usá-lo, <code class="xref std std-envvar docutils literal notranslate"><span class="pre">VIRTUAL_ENV</span></code> não pode ser usado para determinar se um ambiente virtual está sendo usado.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated">Como os scripts instalados em ambientes não devem esperar que o ambiente seja ativado, suas linhas shebang contêm os caminhos absolutos para os interpretadores de seus ambientes. Por causa disso, os ambientes são inerentemente não portáteis, no caso geral. Você sempre deve ter um meio simples de recriar um ambiente (por exemplo, se você tiver um arquivo de requisitos <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code>, você pode invocar <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-r</span> <span class="pre">requirements.txt</span></code> usando o <code class="docutils literal notranslate"><span class="pre">pip</span></code> do ambiente  para instalar todos os pacotes necessários para o ambiente). Se por algum motivo você precisar mover o ambiente para um novo local, deverá recriá-lo no local desejado e excluir o do local antigo. Se você mover um ambiente porque moveu um diretório pai dele, deverá recriar o ambiente em seu novo local. Caso contrário, o software instalado no ambiente pode não funcionar conforme o esperado.</p>
+</div>
+<p class="translated">Você pode desativar um ambiente virtual digitando <code class="docutils literal notranslate"><span class="pre">deactivate</span></code> em seu shell. O mecanismo exato é específico da plataforma e é um detalhe de implementação interna (normalmente, um script ou função de shell será usado).</p>
+</section>
+<section id="api">
+<span id="venv-api"></span><h2 class="translated">API</h2>
+<p class="translated">O método de alto nível descrito acima utiliza uma API simples que fornece mecanismos para que criadores de ambientes virtuais de terceiros personalizem a criação do ambiente de acordo com suas necessidades, a classe <a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="venv.EnvBuilder">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">venv.</span></span><span class="sig-name descname"><span class="pre">EnvBuilder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">system_site_packages</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clear</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symlinks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upgrade</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_pip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upgrade_deps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scm_ignore_files</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset()</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">A classe <a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a> aceita os seguintes argumentos nomeados na instanciação:</p>
+<ul class="simple">
+<li><p class="translated"><em>system_site_packages</em> – um valor booleano indicando que os pacotes de sites do sistema Python devem estar disponíveis para o ambiente (o padrão é <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p class="translated"><em>clear</em> – um valor booleano que, se verdadeiro, excluirá o conteúdo de qualquer diretório de destino existente, antes de criar o ambiente.</p></li>
+<li><p class="translated"><em>symlinks</em> – um valor booleano que indica se você deseja vincular o binário Python ao invés de copiar.</p></li>
+<li><p class="translated"><em>upgrade</em> – um valor booleano que, se verdadeiro, atualizará um ambiente existente com o Python em execução - para uso quando o Python tiver sido atualizado localmente (o padrão é <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p class="translated"><em>with_pip</em> – um valor booleano que, se verdadeiro, garante que o pip seja instalado no ambiente virtual. Isso usa <a class="reference internal" href="library-ensurepip.html#module-ensurepip" title='ensurepip: Bootstrapping the "pip" installer into an existing Python installation or virtual environment.'><code class="xref py py-mod docutils literal notranslate"><span class="pre">ensurepip</span></code></a> com a opção <code class="docutils literal notranslate"><span class="pre">--default-pip</span></code>.</p></li>
+<li><p class="translated"><em>prompt</em> – uma string a ser usada após o ambiente virtual ser ativado (o padrão é <code class="docutils literal notranslate"><span class="pre">None</span></code>, o que significa que o nome do diretório do ambiente seria usado). Se a string especial <code class="docutils literal notranslate"><span class="pre">"."</span></code> for fornecida, o nome da base do diretório atual será usado como prompt.</p></li>
+<li><p class="translated"><em>upgrade_deps</em> – Atualiza os módulos base do venv para os mais recentes no PyPI</p></li>
+<li><p class="translated"><em>scm_ignore_files</em> – Cria arquivos com lista de ignorados com base nos gerenciadores de controle de fonte (SCM) especificados no iterável. O suporte é definido por ter um método chamado <code class="docutils literal notranslate"><span class="pre">create_{scm}_ignore_file</span></code>. O único valor suportado por padrão é <code class="docutils literal notranslate"><span class="pre">"git"</span></code> via <a class="reference internal" href="#venv.EnvBuilder.create_git_ignore_file" title="venv.EnvBuilder.create_git_ignore_file"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_git_ignore_file()</span></code></a>.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Adicionado o parâmetro <code class="docutils literal notranslate"><span class="pre">with_pip</span></code></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Adicionado o parâmetro <code class="docutils literal notranslate"><span class="pre">prompt</span></code></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Adicionado o parâmetro <code class="docutils literal notranslate"><span class="pre">upgrade_deps</span></code></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Adicionado o parâmetro <code class="docutils literal notranslate"><span class="pre">scm_ignore_files</span></code></p>
+</div>
+<p class="translated"><a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a> pode ser usado como uma classe base.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env_dir</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um ambiente virtual especificando o diretório de destino (absoluto ou relativo ao diretório atual) que deve conter o ambiente virtual. O método <code class="docutils literal notranslate"><span class="pre">create</span></code> cria o ambiente no diretório especificado ou levanta uma exceção apropriada.</p>
+<p class="translated">O método <code class="docutils literal notranslate"><span class="pre">create</span></code> da classe <a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a> ilustra os ganchos disponíveis para personalização de subclasse:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">env_dir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Cria um ambiente Python virtualizado em um diretório.</span>
+<span class="sd">    env_dir é o diretório de destino para criar um ambiente.</span>
+<span class="sd">    """</span>
+    <span class="n">env_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">env_dir</span><span class="p">)</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ensure_directories</span><span class="p">(</span><span class="n">env_dir</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">create_configuration</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setup_python</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">setup_scripts</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">post_setup</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Cada um dos métodos <a class="reference internal" href="#venv.EnvBuilder.ensure_directories" title="venv.EnvBuilder.ensure_directories"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ensure_directories()</span></code></a>, <a class="reference internal" href="#venv.EnvBuilder.create_configuration" title="venv.EnvBuilder.create_configuration"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_configuration()</span></code></a>, <a class="reference internal" href="#venv.EnvBuilder.setup_python" title="venv.EnvBuilder.setup_python"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_python()</span></code></a>, <a class="reference internal" href="#venv.EnvBuilder.setup_scripts" title="venv.EnvBuilder.setup_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_scripts()</span></code></a> e <a class="reference internal" href="#venv.EnvBuilder.post_setup" title="venv.EnvBuilder.post_setup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">post_setup()</span></code></a> pode ser substituído.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.ensure_directories">
+<span class="sig-name descname"><span class="pre">ensure_directories</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env_dir</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria o diretório do ambiente e todos os subdiretórios necessários que ainda não existem e retorna um objeto de contexto. Este objeto de contexto é apenas um detentor de atributos (como caminhos) para uso pelos outros métodos. Se o <a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a> for criado com o argumento <code class="docutils literal notranslate"><span class="pre">clear=True</span></code>, o conteúdo do diretório do ambiente será limpo e todos os subdiretórios necessários serão recriados.</p>
+<p class="translated">O objeto de contexto retornado é um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><code class="xref py py-class docutils literal notranslate"><span class="pre">types.SimpleNamespace</span></code></a> com os seguintes atributos:</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">env_dir</span></code> - A localização do ambiente virtual. Usado para <code class="docutils literal notranslate"><span class="pre">__VENV_DIR__</span></code> em scripts de ativação (veja <a class="reference internal" href="#venv.EnvBuilder.install_scripts" title="venv.EnvBuilder.install_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">install_scripts()</span></code></a>).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">env_name</span></code> - O nome do ambiente virtual. Usado para <code class="docutils literal notranslate"><span class="pre">__VENV_NAME__</span></code> em scripts de ativação (veja <a class="reference internal" href="#venv.EnvBuilder.install_scripts" title="venv.EnvBuilder.install_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">install_scripts()</span></code></a>).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">prompt</span></code> - O prompt a ser usado pelos scripts de ativação. Usado para <code class="docutils literal notranslate"><span class="pre">__VENV_PROMPT__</span></code> em scripts de ativação (veja <a class="reference internal" href="#venv.EnvBuilder.install_scripts" title="venv.EnvBuilder.install_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">install_scripts()</span></code></a>).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">executable</span></code> - O executável Python subjacente usado pelo ambiente virtual. Isso leva em consideração o caso em que um ambiente virtual é criado a partir de outro ambiente virtual.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">inc_path</span></code> - O caminho de inclusão para o ambiente virtual.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">lib_path</span></code> - O caminho purelib para o ambiente virtual.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">platlib_path</span></code> - O caminho platlib para o ambiente virtual.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">bin_path</span></code> - O caminho do script para o ambiente virtual.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">bin_name</span></code> - O nome do caminho do script relativo ao local do ambiente virtual. Usado para <code class="docutils literal notranslate"><span class="pre">__VENV_BIN_NAME__</span></code> em scripts de ativação (consulte <a class="reference internal" href="#venv.EnvBuilder.install_scripts" title="venv.EnvBuilder.install_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">install_scripts()</span></code></a>).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">env_exe</span></code> - O nome do interpretador Python no ambiente virtual. Usado para <code class="docutils literal notranslate"><span class="pre">__VENV_PYTHON__</span></code> em scripts de ativação (veja <a class="reference internal" href="#venv.EnvBuilder.install_scripts" title="venv.EnvBuilder.install_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">install_scripts()</span></code></a>).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">env_exec_cmd</span></code> - O nome do interpretador Python, levando em consideração os redirecionamentos do sistema de arquivos. Isso pode ser usado para executar o Python no ambiente virtual.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.11: </span>O <a class="reference internal" href="library-sysconfig.html#installation-paths"><span class="std std-ref">esquema de instalação de sysconfig</span></a> do <em>venv</em> é usado para construir os caminhos dos diretórios criados.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span>O atributo <code class="docutils literal notranslate"><span class="pre">lib_path</span></code> foi adicionado ao contexto, e o objeto de contexto foi documentado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.15: </span>O atributo <code class="docutils literal notranslate"><span class="pre">platlib_path</span></code> foi adicionado ao contexto.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.create_configuration">
+<span class="sig-name descname"><span class="pre">create_configuration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria o arquivo de configuração <code class="docutils literal notranslate"><span class="pre">pyvenv.cfg</span></code> no ambiente.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.setup_python">
+<span class="sig-name descname"><span class="pre">setup_python</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria uma cópia ou link simbólico para o executável Python no ambiente. Nos sistemas POSIX, se um executável específico <code class="docutils literal notranslate"><span class="pre">python3.x</span></code> foi usado, links simbólicos para <code class="docutils literal notranslate"><span class="pre">python</span></code> e <code class="docutils literal notranslate"><span class="pre">python3</span></code> serão criados apontando para esse executável, a menos que já existam arquivos com esses nomes.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.setup_scripts">
+<span class="sig-name descname"><span class="pre">setup_scripts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Instala scripts de ativação apropriados para a plataforma no ambiente virtual.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.upgrade_dependencies">
+<span class="sig-name descname"><span class="pre">upgrade_dependencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Atualiza os principais pacotes de dependência do venv (atualmente <a class="extlink-pypi reference external" href="https://pypi.org/project/pip/" rel="noopener" target="_blank">pip</a>) no ambiente. Isso é feito através da distribuição do executável <code class="docutils literal notranslate"><span class="pre">pip</span></code> no ambiente.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.9.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span><a class="extlink-pypi reference external" href="https://pypi.org/project/setuptools/" rel="noopener" target="_blank">setuptools</a> não é mais uma dependência central do venv.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.post_setup">
+<span class="sig-name descname"><span class="pre">post_setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Um método de espaço reservado que pode ser substituído em implementações de terceiros para pré-instalar pacotes no ambiente virtual ou executar outras etapas pós-criação.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.install_scripts">
+<span class="sig-name descname"><span class="pre">install_scripts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método utilitário que pode ser chamado de <a class="reference internal" href="#venv.EnvBuilder.setup_scripts" title="venv.EnvBuilder.setup_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_scripts()</span></code></a> ou <a class="reference internal" href="#venv.EnvBuilder.post_setup" title="venv.EnvBuilder.post_setup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">post_setup()</span></code></a> nas subclasses para ajudar na instalação de scripts personalizados no ambiente virtual.</p>
+<p class="translated"><em>path</em> é o caminho para um diretório que deve conter subdiretórios <code class="docutils literal notranslate"><span class="pre">common</span></code>, <code class="docutils literal notranslate"><span class="pre">posix</span></code>, <code class="docutils literal notranslate"><span class="pre">nt</span></code>; cada um contendo scripts destinados ao diretório <code class="docutils literal notranslate"><span class="pre">bin</span></code> no ambiente. O conteúdo de <code class="docutils literal notranslate"><span class="pre">common</span></code> e o diretório correspondente a <a class="reference internal" href="library-os.html#os.name" title="os.name"><code class="xref py py-data docutils literal notranslate"><span class="pre">os.name</span></code></a> são copiados após alguma substituição de texto dos espaços reservados:</p>
+<ul class="simple">
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">__VENV_DIR__</span></code> é substituído pelo caminho absoluto do diretório do ambiente.</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">__VENV_NAME__</span></code> é substituído pelo nome do ambiente (segmento do caminho final do diretório do ambiente).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">__VENV_PROMPT__</span></code> é substituído pelo prompt (o nome do ambiente entre parênteses e com o seguinte espaço)</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">__VENV_BIN_NAME__</span></code> é substituído pelo nome do diretório bin (<code class="docutils literal notranslate"><span class="pre">bin</span></code> ou <code class="docutils literal notranslate"><span class="pre">Scripts</span></code>).</p></li>
+<li><p class="translated"><code class="docutils literal notranslate"><span class="pre">__VENV_PYTHON__</span></code> é substituído pelo caminho absoluto do executável do ambiente.</p></li>
+</ul>
+<p class="translated">É permitido que os diretórios existam (para quando um ambiente existente estiver sendo atualizado).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="venv.EnvBuilder.create_git_ignore_file">
+<span class="sig-name descname"><span class="pre">create_git_ignore_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um arquivo <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> dentro do ambiente virtual que faz com que todo o diretório seja ignorado pelo gerenciador de controle de fonte Git.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.13.</span></p>
+</div>
+</dd></dl>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7.2: </span>O Windows agora usa scripts redirecionadores para <code class="docutils literal notranslate"><span class="pre">python[w].exe</span></code> em vez de copiar os binários reais. No 3.7.2, somente <a class="reference internal" href="#venv.EnvBuilder.setup_python" title="venv.EnvBuilder.setup_python"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_python()</span></code></a> não faz nada a menos que seja executado a partir de uma construção na árvore de origem.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7.3: </span>O Windows copia os scripts redirecionadores como parte do <a class="reference internal" href="#venv.EnvBuilder.setup_python" title="venv.EnvBuilder.setup_python"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_python()</span></code></a> em vez de <a class="reference internal" href="#venv.EnvBuilder.setup_scripts" title="venv.EnvBuilder.setup_scripts"><code class="xref py py-meth docutils literal notranslate"><span class="pre">setup_scripts()</span></code></a>. Este não foi o caso em 3.7.2. Ao usar links simbólicos, será feito link para os executáveis originais.</p>
+</div>
+</dd></dl>
+<p class="translated">Há também uma função de conveniência no nível do módulo:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="venv.create">
+<span class="sig-prename descclassname"><span class="pre">venv.</span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">system_site_packages</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clear</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symlinks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_pip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upgrade_deps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scm_ignore_files</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset()</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um <a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a> com os argumentos nomeados fornecidos e chame seu método <a class="reference internal" href="#venv.EnvBuilder.create" title="venv.EnvBuilder.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create()</span></code></a> com o argumento <em>env_dir</em>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3.</span></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Adicionado o parâmetro <em>with_pip</em></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.6: </span>Adicionado o parâmetro <em>prompt</em></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Adicionado o parâmetro <em>upgrade_deps</em></p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.13: </span>Adicionado o parâmetro <em>scm_ignore_files</em></p>
+</div>
+</dd></dl>
+</section>
+<section id="an-example-of-extending-envbuilder">
+<h2 class="translated">Um exemplo de extensão de <code class="docutils literal notranslate"><span class="pre">EnvBuilder</span></code></h2>
+<p class="translated">O script a seguir mostra como estender <a class="reference internal" href="#venv.EnvBuilder" title="venv.EnvBuilder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvBuilder</span></code></a> implementando uma subclasse que instala setuptools e pip em um ambiente virtual criado:</p>
+<div class="untranslated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">subprocess</span><span class="w"> </span><span class="kn">import</span> <span class="n">Popen</span><span class="p">,</span> <span class="n">PIPE</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Thread</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">venv</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ExtendedEnvBuilder</span><span class="p">(</span><span class="n">venv</span><span class="o">.</span><span class="n">EnvBuilder</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    This builder installs setuptools and pip so that you can pip or</span>
+<span class="sd">    easy_install other packages into the created virtual environment.</span>
+
+<span class="sd">    :param nodist: If true, setuptools and pip are not installed into the</span>
+<span class="sd">                   created virtual environment.</span>
+<span class="sd">    :param nopip: If true, pip is not installed into the created</span>
+<span class="sd">                  virtual environment.</span>
+<span class="sd">    :param progress: If setuptools or pip are installed, the progress of the</span>
+<span class="sd">                     installation can be monitored by passing a progress</span>
+<span class="sd">                     callable. If specified, it is called with two</span>
+<span class="sd">                     arguments: a string indicating some progress, and a</span>
+<span class="sd">                     context indicating where the string is coming from.</span>
+<span class="sd">                     The context argument can have one of three values:</span>
+<span class="sd">                     'main', indicating that it is called from</span>
+<span class="sd">                     install_script() itself, and 'stdout' and 'stderr',</span>
+<span class="sd">                     which are obtained by reading lines from the output</span>
+<span class="sd">                     streams of a subprocess which is used to install</span>
+<span class="sd">                     the app.</span>
+
+<span class="sd">                     If a callable is not specified, default progress</span>
+<span class="sd">                     information is output to sys.stderr.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nodist</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'nodist'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nopip</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'nopip'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">progress</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'progress'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'verbose'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">post_setup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Set up any packages which need to be pre-installed into the</span>
+<span class="sd">        virtual environment being created.</span>
+
+<span class="sd">        :param context: The information for the virtual environment</span>
+<span class="sd">                        creation request being processed.</span>
+<span class="sd">        """</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'VIRTUAL_ENV'</span><span class="p">]</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">env_dir</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodist</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">install_setuptools</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="c1"># Can't install pip without setuptools</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">nopip</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodist</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">install_pip</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">reader</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stream</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Read lines from a subprocess' output stream and either pass to a progress</span>
+<span class="sd">        callable (if specified) or write progress information to sys.stderr.</span>
+<span class="sd">        """</span>
+        <span class="n">progress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">progress</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">s</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="n">progress</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">progress</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
+                    <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">install_script</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+        <span class="n">fn</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">path</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">binpath</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">bin_path</span>
+        <span class="n">distpath</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">binpath</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span>
+        <span class="c1"># Download script into the virtual environment's binaries folder</span>
+        <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">distpath</span><span class="p">)</span>
+        <span class="n">progress</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">progress</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
+            <span class="n">term</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">term</span> <span class="o">=</span> <span class="s1">''</span>
+        <span class="k">if</span> <span class="n">progress</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">progress</span><span class="p">(</span><span class="s1">'Installing </span><span class="si">%s</span><span class="s1"> ...</span><span class="si">%s</span><span class="s1">'</span> <span class="o">%</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">term</span><span class="p">),</span> <span class="s1">'main'</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Installing </span><span class="si">%s</span><span class="s1"> ...</span><span class="si">%s</span><span class="s1">'</span> <span class="o">%</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">term</span><span class="p">))</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+        <span class="c1"># Install in the virtual environment</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="p">[</span><span class="n">context</span><span class="o">.</span><span class="n">env_exe</span><span class="p">,</span> <span class="n">fn</span><span class="p">]</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">Popen</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">binpath</span><span class="p">)</span>
+        <span class="n">t1</span> <span class="o">=</span> <span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">reader</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="s1">'stdout'</span><span class="p">))</span>
+        <span class="n">t1</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="n">t2</span> <span class="o">=</span> <span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">reader</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span> <span class="s1">'stderr'</span><span class="p">))</span>
+        <span class="n">t2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+        <span class="n">t1</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+        <span class="n">t2</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">progress</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">progress</span><span class="p">(</span><span class="s1">'done.'</span><span class="p">,</span> <span class="s1">'main'</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'done.</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="c1"># Clean up - no longer needed</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">distpath</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">install_setuptools</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Install setuptools in the virtual environment.</span>
+
+<span class="sd">        :param context: The information for the virtual environment</span>
+<span class="sd">                        creation request being processed.</span>
+<span class="sd">        """</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="s2">"https://bootstrap.pypa.io/ez_setup.py"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">install_script</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="s1">'setuptools'</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+        <span class="c1"># clear up the setuptools archive which gets downloaded</span>
+        <span class="n">pred</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">o</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'setuptools-'</span><span class="p">)</span> <span class="ow">and</span> <span class="n">o</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'.tar.gz'</span><span class="p">)</span>
+        <span class="n">files</span> <span class="o">=</span> <span class="nb">filter</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">bin_path</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">bin_path</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">install_pip</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Install pip in the virtual environment.</span>
+
+<span class="sd">        :param context: The information for the virtual environment</span>
+<span class="sd">                        creation request being processed.</span>
+<span class="sd">        """</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="s1">'https://bootstrap.pypa.io/get-pip.py'</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">install_script</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="s1">'pip'</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">prog</span><span class="o">=</span><span class="vm">__name__</span><span class="p">,</span>
+                                     <span class="n">description</span><span class="o">=</span><span class="s1">'Creates virtual Python '</span>
+                                                 <span class="s1">'environments in one or '</span>
+                                                 <span class="s1">'more target '</span>
+                                                 <span class="s1">'directories.'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'dirs'</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s1">'ENV_DIR'</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s1">'+'</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s1">'A directory in which to create the '</span>
+                             <span class="s1">'virtual environment.'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--no-setuptools'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                        <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s1">'nodist'</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Don't install setuptools or pip in the "</span>
+                             <span class="s2">"virtual environment."</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--no-pip'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                        <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s1">'nopip'</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Don't install pip in the virtual "</span>
+                             <span class="s2">"environment."</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--system-site-packages'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                        <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s1">'system_site'</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s1">'Give the virtual environment access to the '</span>
+                             <span class="s1">'system site-packages dir.'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'nt'</span><span class="p">:</span>
+        <span class="n">use_symlinks</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">use_symlinks</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--symlinks'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">use_symlinks</span><span class="p">,</span>
+                        <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s1">'symlinks'</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s1">'Try to use symlinks rather than copies, '</span>
+                             <span class="s1">'when symlinks are not the default for '</span>
+                             <span class="s1">'the platform.'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--clear'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+                        <span class="n">dest</span><span class="o">=</span><span class="s1">'clear'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Delete the contents of the '</span>
+                                           <span class="s1">'virtual environment '</span>
+                                           <span class="s1">'directory if it already '</span>
+                                           <span class="s1">'exists, before virtual '</span>
+                                           <span class="s1">'environment creation.'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--upgrade'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+                        <span class="n">dest</span><span class="o">=</span><span class="s1">'upgrade'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Upgrade the virtual '</span>
+                                             <span class="s1">'environment directory to '</span>
+                                             <span class="s1">'use this version of '</span>
+                                             <span class="s1">'Python, assuming Python '</span>
+                                             <span class="s1">'has been upgraded '</span>
+                                             <span class="s1">'in-place.'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--verbose'</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+                        <span class="n">dest</span><span class="o">=</span><span class="s1">'verbose'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Display the output '</span>
+                                             <span class="s1">'from the scripts which '</span>
+                                             <span class="s1">'install setuptools and pip.'</span><span class="p">)</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">upgrade</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">clear</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'you cannot supply --upgrade and --clear together.'</span><span class="p">)</span>
+    <span class="n">builder</span> <span class="o">=</span> <span class="n">ExtendedEnvBuilder</span><span class="p">(</span><span class="n">system_site_packages</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">system_site</span><span class="p">,</span>
+                                   <span class="n">clear</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">clear</span><span class="p">,</span>
+                                   <span class="n">symlinks</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">symlinks</span><span class="p">,</span>
+                                   <span class="n">upgrade</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">upgrade</span><span class="p">,</span>
+                                   <span class="n">nodist</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">nodist</span><span class="p">,</span>
+                                   <span class="n">nopip</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">nopip</span><span class="p">,</span>
+                                   <span class="n">verbose</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">verbose</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">dirs</span><span class="p">:</span>
+        <span class="n">builder</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">rc</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">main</span><span class="p">()</span>
+        <span class="n">rc</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Error: </span><span class="si">%s</span><span class="s1">'</span> <span class="o">%</span> <span class="n">e</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">rc</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Esse script também está disponível para download <a class="reference external" href="https://gist.github.com/vsajip/4673395" rel="noopener" target="_blank">online</a>.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

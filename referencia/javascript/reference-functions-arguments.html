@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arguments object</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Arguments object</h1><div class="lic"><p>O objeto <strong><code>arguments</code></strong> é como um objeto Array correspondendo aos argumentos passados para uma função.</p>
+<h3>Sintaxe</h3>
+<pre><code>arguments</code></pre>
+<h3>Descrição</h3>
+<p>O objeto <code>arguments</code> é uma variável local disponível dentro de todas as funções. Você pode referenciar os argumentos de uma função dentro da função usando o objeto <code>arguments</code>. Esse objeto contém um registro para cada argumento fornecido para a função, com o índice do primeiro registro começando em 0. Por exemplo, se são passados três argumentos para uma função, você pode referenciá-los como a seguir:</p>
+<pre><code>arguments[0];
+arguments[1];
+arguments[2];</code></pre>
+<p>Os argumentos também podem ser definidos:</p>
+<pre><code>arguments[1] = "novo valor";</code></pre>
+<p>O objeto <code>argumentos</code> não é um <code>Array</code>. É similar a um Array, mas não possui as propriedades de <code>Array</code>, exceto <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Functions/arguments/length" target="_blank" rel="noopener"><code>length</code></a>. Por exemplo, ele não possui o método <a href="../javascript/reference-global_objects-array-pop.html"><code>pop</code></a>. Entretanto, ele pode ser convertido em um <code>Array</code> real:</p>
+<pre><code>var args = Array.prototype.slice.call(arguments);
+var args = [].slice.call(arguments);
+
+// ES2015
+var args = Array.from(arguments);</code></pre>
+<blockquote>[!WARNING]</blockquote>
+<blockquote>Usar slice nos argumentos impedem otimizações em alguns motores JavaScript (V8 por exemplo - <a href="https://github.com/petkaantonov/bluebird/wiki/Optimization-killers#3-managing-arguments" target="_blank" rel="noopener">mais informações</a>). Se você precisar, tente construir um novo array iterando através dos argumentos do objeto. Uma alternativa seria usar o construtor do <code>Array</code> como uma função:</blockquote>
+<blockquote></blockquote>
+<blockquote>```js</blockquote>
+<blockquote>var args =</blockquote>
+<blockquote>  arguments.length === 1 ? [arguments[0]] : Array.apply(null, arguments);</blockquote>
+<blockquote>```</blockquote>
+<p>Você pode usar o objeto <code>arguments</code> se você chamar uma função com mais argumentos do que ele é formalmente declarado para aceitar. Esta técnica é útil para funções que podem ser passada em um número de variáveis de argumentos. Você pode usar <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Functions/arguments/length" target="_blank" rel="noopener"><code>arguments.length</code></a> para determinar o número de argumentos passado para a função, e então processar cada argumento usando o objeto <code>arguments</code>. Para determinar o número de parâmetros declarados na <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Signature/Function" target="_blank" rel="noopener">assinatura</a> da função, use a propriedade <a href="../javascript/reference-global_objects-function-length.html"><code>Function.length</code></a>.</p>
+<h4>Usando typeof com Arguments</h4>
+<p>O comando <code>typeof arguments</code> retorna &#x27;object&#x27;.</p>
+<pre><code>console.log(typeof arguments); // 'object'</code></pre>
+<p>O <code>typeof</code> de argumentos individuais pode ser determinado com o uso do índice.</p>
+<pre><code>console.log(typeof arguments[0]); //this will return the typeof individual arguments.</code></pre>
+<h4>Usando a Sintaxe Spread com Arguments</h4>
+<p>Você também pode usar o método <code>Array.from()</code> ou o <a href="../javascript/reference-operators-spread_syntax.html">operador spread</a> para converter argumentos em um Array real:</p>
+<pre><code>var args = Array.from(arguments);
+var args = [...arguments];</code></pre>
+<h3>Propriedades</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Functions/arguments/callee" target="_blank" rel="noopener"><code>arguments.callee</code></a> — Referência para a função atualmente em execução.</li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Functions/arguments/caller" target="_blank" rel="noopener"><code>arguments.caller</code></a> — Referência para a função que invocou a função atualmente em execução.</li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Functions/arguments/length" target="_blank" rel="noopener"><code>arguments.length</code></a> — Referência para o número de argumentos passados para a função.</li>
+<li>[<code>arguments[@@iterator]</code>](/pt-BR/docs/Web/JavaScript/Reference/Functions/arguments/@@iterator) — Retorna um novo objeto Array Iterator que contém os valores para cada índice dos argumentos.</li>
+</ul>
+<h3>Exemplos</h3>
+<h4>Definindo uma função que concatena várias strings</h4>
+<p>Este exemplo define uma função que concatena várias strings. O único argumento formal para a função é uma string que especifica os caracteres que separam os itens a concatenar. A função é definida como se segue:</p>
+<pre><code>function myConcat(separator) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return args.join(separator);
+}</code></pre>
+<p>Você pode passar qualquer número de argumentos para essa função e ela cria uma lista usando cada argumento como um item na lista.</p>
+<pre><code>// returns "red, orange, blue"
+myConcat(", ", "red", "orange", "blue");
+
+// returns "elephant; giraffe; lion; cheetah"
+myConcat("; ", "elephant", "giraffe", "lion", "cheetah");
+
+// returns "sage. basil. oregano. pepper. parsley"
+myConcat(". ", "sage", "basil", "oregano", "pepper", "parsley");</code></pre>
+<h4>Definindo uma função que cria listas HTML</h4>
+<p>Este exemplo define uma função que cria uma string contatenado HTML para uma lista. O único argumento formal para a função é uma string que é &quot;u&quot; se a lista for desordenada (marcadores), ou &quot;o&quot; se a lista for ordenada (numerada). A função é definida como se segue:</p>
+<pre><code>function list(type) {
+  var result = "&lt;" + type + "l&gt;&lt;li&gt;";
+  var args = Array.prototype.slice.call(arguments, 1);
+  result += args.join("&lt;/li&gt;&lt;li&gt;");
+  result += "&lt;/li&gt;&lt;/" + type + "l&gt;"; // end list
+
+  return result;
+}</code></pre>
+<p>Você pode passar qualquer número de argumentos para essa função, e ela adiciona cada argumento como um item para uma lista do tipo indicado. Por exemplo:</p>
+<pre><code>var listHTML = list("u", "One", "Two", "Three");
+
+/* listHTML is:
+
+"&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;li&gt;Two&lt;/li&gt;&lt;li&gt;Three&lt;/li&gt;&lt;/ul&gt;"
+
+*/</code></pre>
+<h4>Rest, default e parâmetros desestruturados</h4>
+<p>O objeto <code>arguments</code> pode ser usado em conjunto com os parâmetros <a href="../javascript/reference-functions-rest_parameters.html">rest</a>, <a href="../javascript/reference-functions-default_parameters.html">default</a> e <a href="../javascript/reference-operators-destructuring.html">destruturados</a>.</p>
+<pre><code>function foo(...args) {
+  return args;
+}
+foo(1, 2, 3); // [1,2,3]</code></pre>
+<p>Enquanto a presença dos parâmetros <a href="../javascript/reference-functions-rest_parameters.html">rest</a>, <a href="../javascript/reference-functions-default_parameters.html">default</a>, ou <a href="../javascript/reference-operators-destructuring.html">desestruturados</a> não alteram o <a href="../javascript/reference-strict_mode.html">comportamento do objeto <code>arguments</code> no código em strict mode</a>, existe uma sutil diferença para o código non-strict.</p>
+<p>Quando uma função não-strict <strong>não</strong> contém parâmetros <a href="../javascript/reference-functions-rest_parameters.html">rest</a>, <a href="../javascript/reference-functions-default_parameters.html">default</a>, ou <a href="../javascript/reference-operators-destructuring.html">desestruturados</a>, os valores no objeto <code>arguments</code> <strong>modificam</strong> os valores dos argumentos (e vice-versa). Veja o código:</p>
+<pre><code>function func(a) {
+  arguments[0] = 99; // updating arguments[0] also updates a
+  console.log(a);
+}
+func(10); // 99</code></pre>
+<p>e</p>
+<pre><code>function func(a) {
+  a = 99; // updating a also updates arguments[0]
+  console.log(arguments[0]);
+}
+func(10); // 99</code></pre>
+<p>Quando uma função não-strict <strong>contém</strong> parâmetros <a href="../javascript/reference-functions-rest_parameters.html">rest</a>, <a href="../javascript/reference-functions-default_parameters.html">default</a>, ou <a href="../javascript/reference-operators-destructuring.html">desestruturados</a>, os valores no objeto <code>arguments</code> <strong>não modificam</strong> os valores dos argumentos (e vice-versa). Ao invés disso, eles refletem os argumentos fornecidos no momento da chamada:</p>
+<pre><code>function func(a = 55) {
+  arguments[0] = 99; // updating arguments[0] does not also update a
+  console.log(a);
+}
+func(10); // 10</code></pre>
+<p>e</p>
+<pre><code>function func(a = 55) {
+  a = 99; // updating a does not also update arguments[0]
+  console.log(arguments[0]);
+}
+func(10); // 10</code></pre>
+<p>e</p>
+<pre><code>function func(a = 55) {
+  console.log(arguments[0]);
+}
+func(); // undefined</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Function</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

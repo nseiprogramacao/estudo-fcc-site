@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de Bash Scripting</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Revisão: bash scripting <span class="mut">(28 de 65)</span></div><h1>Revisão de Bash Scripting</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de Bash Scripting</h2>
+<h3>Noções Básicas de Bash Scripting</h3>
+<ul>
+<li><strong>Script Bash</strong>: Escrever uma sequência de comandos Bash em um arquivo, que você pode então executar com Bash para rodar o conteúdo do arquivo.</li>
+<li><strong>Shebang</strong>: A linha comentada no início de um script (por exemplo, <code>#!/bin/bash</code>) que indica qual interpretador deve ser usado para o script.</li>
+</ul>
+<pre><code>  #!/bin/bash</code></pre>
+<ul>
+<li><strong>Atribuição de variável</strong>: Instancie variáveis usando a sintaxe <code>variable_name=value</code>.</li>
+</ul>
+<pre><code>  servers=("prod" "dev")</code></pre>
+<ul>
+<li><strong>Regras para criação de variáveis</strong>: Crie variáveis com a sintaxe <code>VARIABLE_NAME=VALUE</code>. Não são permitidos espaços ao redor do sinal de igual (<code>=</code>). Use aspas duplas se o valor contiver espaços.</li>
+</ul>
+<pre><code>  NAME=John
+  MESSAGE="Hello World"
+  COUNT=5
+  TEXT="The next number is, "</code></pre>
+<ul>
+<li><strong>Uso de variáveis</strong>: Acesse os valores das variáveis colocando <code>$</code> na frente do nome da variável.</li>
+</ul>
+<pre><code>  echo $NAME
+  echo "The message is: $MESSAGE"</code></pre>
+<ul>
+<li><strong>Interpolação de variável</strong>: Use <code>$variable_name</code> para acessar o valor de uma variável dentro de strings e comandos.</li>
+</ul>
+<pre><code>  TEXT="The next number is, "
+  NUMBER=42
+  echo $TEXT B:$NUMBER
+  echo $TEXT I:$NUMBER
+
+  echo "Pulling $server"
+  rsync --archive --verbose $server:/etc/nginx/conf.d/server.conf configs/$server.conf</code></pre>
+<ul>
+<li><strong>Escopo de variável</strong>: Scripts shell são executados de cima para baixo, então variáveis só podem ser usadas abaixo de onde são criadas.</li>
+</ul>
+<pre><code>  NAME="Alice"
+  echo $NAME</code></pre>
+<ul>
+<li><strong>Entrada do usuário</strong>: Use <code>read</code> para aceitar entrada dos usuários e armazená-la em uma variável.</li>
+</ul>
+<pre><code>  read USERNAME
+  echo "Hello $USERNAME"</code></pre>
+<ul>
+<li><strong>Comentários</strong>: Adicione comentários aos seus scripts usando <code>#</code> seguido do texto do seu comentário.</li>
+</ul>
+<ul>
+<li>Comentários de linha única começam com <code>#</code> e continuam até o final da linha</li>
+<li>Comentários são ignorados pelo shell e não afetam a execução do script</li>
+</ul>
+<pre><code>  # This is a single-line comment
+  NAME="John"  # Comment at end of line</code></pre>
+<ul>
+<li><strong>Comentários multilinha</strong>: Comente blocos de código usando dois pontos e aspas.</li>
+</ul>
+<pre><code>  : '
+  This is a multi-line comment
+  Everything between the quotes is ignored
+  Useful for debugging or documentation
+  '</code></pre>
+<ul>
+<li><strong>Comandos embutidos e ajuda</strong>:</li>
+</ul>
+<ul>
+<li>Use <code>help</code> para ver uma lista de comandos bash embutidos</li>
+<li>Use <code>help &lt;command&gt;</code> para obter informações sobre comandos internos específicos</li>
+<li>Alguns comandos (como <code>if</code>) são internos e não possuem páginas de manual</li>
+<li>Comandos embutidos são executados diretamente pelo shell em vez de como programas externos</li>
+<li>Use a <code>help function</code> para ver informações sobre como criar funções</li>
+</ul>
+<pre><code>  help
+  help if
+  help function</code></pre>
+<ul>
+<li><strong>Encontrando localizações de comandos</strong>: Use <code>which</code> para localizar onde os executáveis estão instalados.</li>
+</ul>
+<ul>
+<li>Mostra o caminho completo para arquivos executáveis</li>
+<li>Útil para encontrar localizações de interpretadores (como bash)</li>
+<li>Ajuda a verificar qual versão de um comando será executada</li>
+</ul>
+<pre><code>  which bash
+  which python
+  which ls</code></pre>
+<ul>
+<li><strong>Páginas de manual</strong>: Use <code>man</code> para acessar documentação detalhada dos comandos.</li>
+</ul>
+<ul>
+<li>Fornece informações completas sobre o uso do comando</li>
+<li>Mostra todas as opções disponíveis e exemplos</li>
+<li>Use as <code>teclas de seta</code> para navegar, <code>q</code> para sair</li>
+<li>Nem todos os comandos têm páginas de manual (comandos embutidos usam <code>help</code> em vez disso)</li>
+</ul>
+<pre><code>  man echo
+  man ls
+  man bash</code></pre>
+<ul>
+<li><strong>Flags de ajuda</strong>: Muitos comandos suportam <code>--help</code> para informações rápidas de ajuda.</li>
+</ul>
+<ul>
+<li>Alternativa às páginas manuais para referência rápida</li>
+<li>Mostra a sintaxe do comando e as opções comuns</li>
+<li>Nem todos os comandos suportam esta flag (alguns podem mostrar erro)</li>
+</ul>
+<pre><code>  ls --help
+  chmod --help
+  mv --help</code></pre>
+<ul>
+<li><strong>Opções do comando Echo</strong>: O comando <code>echo</code> suporta várias opções:</li>
+</ul>
+<ul>
+<li>A opção <code>-e</code> habilita a interpretação de escapes com barra invertida</li>
+<li><code>\n</code> cria uma nova linha</li>
+<li>Linhas vazias são impressas apenas quando os valores estão entre aspas</li>
+<li>Útil para criar saída formatada e títulos de programas</li>
+</ul>
+<pre><code>  echo -e "Line 1\nLine 2"
+  echo ""
+  echo -e "\n~~ Program Title ~~\n"
+  echo "Line 1\nLine 2"</code></pre>
+<ul>
+<li><strong>Argumentos do script</strong>: Programas podem aceitar argumentos que são acessíveis usando variáveis <code>$</code>.</li>
+</ul>
+<ul>
+<li><code>$*</code> imprime todos os argumentos passados para o script</li>
+<li><code>$@</code> imprime todos os argumentos passados para o script como strings separadas entre aspas</li>
+<li><code>$&lt;number&gt;</code> acessa argumentos específicos pela posição (por exemplo, <code>$1</code>, <code>$2</code> e <code>$3</code>)</li>
+</ul>
+<pre><code>  echo $*
+  echo $@
+  echo $1
+  echo $2</code></pre>
+<h3>Expressões de Dupla Colchete <code>[[ ]]</code></h3>
+<ul>
+<li><strong>Sintaxe de colchetes duplos</strong>: Use <code>[[ ]]</code> para testes condicionais e correspondência de padrões.</li>
+</ul>
+<ul>
+<li>Deve haver espaços dentro dos colchetes e ao redor dos operadores</li>
+<li>Retorna o status de saída 0 (true) ou 1 (false) com base no resultado do teste</li>
+</ul>
+<pre><code>  [[ $variable == "value" ]]
+  [[ $number -gt 10 ]]
+  [[ -f filename.txt ]]</code></pre>
+<ul>
+<li><strong>Operadores de comparação de strings</strong>: Compare strings usando vários operadores dentro de <code>[[ ]]</code>.</li>
+</ul>
+<ul>
+<li><code>==</code> (equal): Testa se duas strings são idênticas</li>
+<li><code>!=</code> (diferente): Testa se duas strings são diferentes</li>
+<li><code>&lt;</code> (lexicograficamente menor): Comparação de strings em ordem alfabética</li>
+<li><code>&gt;</code> (lexicograficamente maior): Comparação de strings em ordem alfabética</li>
+</ul>
+<pre><code>  [[ "apple" == "apple" ]]
+  [[ "apple" != "orange" ]]
+  [[ "apple" &lt; "banana" ]]
+  [[ "zebra" &gt; "apple" ]]</code></pre>
+<ul>
+<li><strong>Operadores de comparação numérica</strong>: Compare números usando operadores numéricos específicos.</li>
+</ul>
+<ul>
+<li><code>-eq</code> (equal): Comparação de igualdade numérica</li>
+<li><code>-ne</code> (not equal): Comparação de desigualdade numérica</li>
+<li><code>-lt</code> (less than): Comparação numérica menor que</li>
+<li><code>-le</code> (menor ou igual): comparação numérica menor ou igual</li>
+<li><code>-gt</code> (greater than): Comparação numérica maior que</li>
+<li><code>-ge</code> (greater than or equal): Comparação numérica maior ou igual</li>
+</ul>
+<pre><code>  [[ $number -eq 5 ]]
+  [[ $count -ne 0 ]]
+  [[ $age -ge 18 ]]
+  [[ $score -lt 100 ]]</code></pre>
+<ul>
+<li><strong>Operadores lógicos</strong>: Combine múltiplas condições usando operadores lógicos.</li>
+</ul>
+<ul>
+<li><code>&amp;&amp;</code> (e): Ambas as condições devem ser verdadeiras</li>
+<li><code>||</code> (ou): Pelo menos uma condição deve ser verdadeira</li>
+<li><code>!</code> (not): Nega a condição (torna true em false, false em true)</li>
+</ul>
+<pre><code>  [[ $age -ge 18 &amp;&amp; $age -le 65 ]]
+  [[ $name == "John" || $name == "Jane" ]]
+  [[ ! -f missing_file.txt ]]</code></pre>
+<ul>
+<li><strong>Operadores de teste de arquivo</strong>: Teste propriedades e existência de arquivo.</li>
+</ul>
+<ul>
+<li><code>-e file</code>: Verdadeiro se o arquivo existir</li>
+<li><code>-f file</code>: Verdadeiro se o arquivo existir e for um arquivo regular</li>
+<li><code>-d file</code>: Verdadeiro se o arquivo existir e for um diretório</li>
+<li><code>-r file</code>: Verdadeiro se o arquivo existir e for legível</li>
+<li><code>-w file</code>: Verdadeiro se o arquivo existir e for gravável</li>
+<li><code>-x file</code>: Verdadeiro se o arquivo existir e for executável</li>
+<li><code>-s file</code>: Verdadeiro se o arquivo existir e tiver tamanho maior que zero</li>
+</ul>
+<pre><code>  [[ -e /path/to/file ]]
+  [[ -f script.sh ]]
+  [[ -d /home/user ]]
+  [[ -x program ]]</code></pre>
+<ul>
+<li><strong>Correspondência de padrão com <code>=~</code></strong>: Use expressões regulares para correspondência avançada de padrões.</li>
+</ul>
+<ul>
+<li>O operador <code>=~</code> permite correspondência de padrão regex</li>
+<li>O padrão não deve ser colocado entre aspas ao usar metacaracteres de regex</li>
+<li>Suporta a sintaxe completa de expressões regulares</li>
+<li>Sensível a maiúsculas e minúsculas por padrão</li>
+</ul>
+<pre><code>  [[ "hello123" =~ [0-9]+ ]]
+  [[ "email@domain.com" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]
+  [[ "filename.txt" =~ \.txt$ ]]</code></pre>
+<ul>
+<li><strong>Teste de existência de variável</strong>: Verifique se as variáveis estão definidas ou vazias.</li>
+</ul>
+<ul>
+<li>Teste se a variável está vazia: <code>[[ ! $variable ]]</code></li>
+</ul>
+<pre><code>  [[ ! $undefined_var ]]</code></pre>
+<h3>Expressões de Parênteses Duplos <code>(( ))</code></h3>
+<ul>
+<li><strong>Avaliação aritmética</strong>: Use <code>(( ))</code> para cálculos matemáticos e comparações numéricas.</li>
+</ul>
+<ul>
+<li>Avalia expressões aritméticas usando sintaxe estilo C</li>
+<li>Variáveis não precisam do prefixo <code>$</code> dentro de parênteses duplos</li>
+<li>Retorna o status de saída 0 se o resultado for diferente de zero, 1 se o resultado for zero</li>
+<li>Suporta todos os operadores aritméticos padrão</li>
+</ul>
+<pre><code>  (( result = 10 + 5 ))
+  (( count++ ))
+  (( total += value ))</code></pre>
+<ul>
+<li><strong>Operadores aritméticos</strong>: Operadores matemáticos disponíveis em <code>(( ))</code>.</li>
+</ul>
+<ul>
+<li><code>+</code> (adição): Soma dois números</li>
+<li><code>-</code> (subtração): Subtrai o segundo número do primeiro</li>
+<li><code>*</code> (multiplicação): Multiplica dois números</li>
+<li><code>/</code> (divisão): Divide o primeiro número pelo segundo (divisão inteira)</li>
+<li><code>%</code> (módulo): Resto após a divisão</li>
+<li><code>**</code> (exponenciação): Elevar o primeiro número à potência do segundo</li>
+</ul>
+<pre><code>  (( sum = a + b ))
+  (( diff = x - y ))
+  (( product = width * height ))
+  (( remainder = num % 10 ))
+  (( power = base ** exponent ))</code></pre>
+<ul>
+<li><strong>Operadores de atribuição</strong>: Modifique variáveis usando operadores de atribuição aritmética.</li>
+</ul>
+<ul>
+<li><code>=</code> (atribuição): Atribuir valor à variável</li>
+<li><code>+=</code> (adicionar e atribuir): Adiciona valor à variável</li>
+<li><code>-=</code> (subtrair e atribuir): Subtrai valor da variável</li>
+<li><code>*=</code> (multiplicar e atribuir): Multiplica a variável pelo valor</li>
+<li><code>/=</code> (divide e atribui): Divide a variável pelo valor</li>
+<li><code>%=</code> (módulo e atribuir): Atribuir variável ao resto</li>
+</ul>
+<pre><code>  (( counter = 0 ))
+  (( counter += 5 ))
+  (( total -= cost ))
+  (( area *= 2 ))
+  (( value /= 3 ))</code></pre>
+<ul>
+<li><strong>Operadores de incremento e decremento</strong>: Modificam variáveis em uma unidade.</li>
+</ul>
+<ul>
+<li><code>++variable</code> (pré-incremento): Incrementa antes do uso</li>
+<li><code>variable++</code> (pós-incremento): Incrementa após o uso</li>
+<li><code>--variable</code> (pré-decremento): Decrementa antes do uso</li>
+<li><code>variable--</code> (pós-decremento): Decrementa após o uso</li>
+</ul>
+<pre><code>  (( ++counter ))
+  (( index++ ))
+  (( --remaining ))
+  (( attempts-- ))</code></pre>
+<ul>
+<li><strong>Operadores de comparação</strong>: Compare números usando comparação aritmética.</li>
+</ul>
+<ul>
+<li><code>==</code> (equal): Números são iguais</li>
+<li><code>!=</code> (not equal): Números não são iguais</li>
+<li><code>&lt;</code> (menor que): O primeiro número é menor que o segundo</li>
+<li><code>&lt;=</code> (menor ou igual): O primeiro número é menor ou igual ao segundo</li>
+<li><code>&gt;</code> (maior que): O primeiro número é maior que o segundo</li>
+<li><code>&gt;=</code> (maior ou igual): O primeiro número é maior ou igual ao segundo</li>
+</ul>
+<pre><code>  (( age &gt;= 18 ))
+  (( score &lt; 100 ))
+  (( count == 0 ))
+  (( temperature &gt; freezing ))</code></pre>
+<ul>
+<li><strong>Operadores lógicos</strong>: Combine condições aritméticas.</li>
+</ul>
+<ul>
+<li><code>&amp;&amp;</code> (e): Ambas as condições devem ser verdadeiras</li>
+<li><code>||</code> (ou): Pelo menos uma condição deve ser verdadeira</li>
+<li><code>!</code> (not): Nega a condição</li>
+</ul>
+<pre><code>  (( age &gt;= 18 &amp;&amp; age &lt;= 65 ))
+  (( score &gt;= 90 || extra_credit &gt; 0 ))
+  (( !(count == 0) ))</code></pre>
+<ul>
+<li><strong>Operadores bit a bit</strong>: Executam operações em nível de bit em inteiros.</li>
+</ul>
+<ul>
+<li><code>&amp;</code> (bitwise AND): operação AND em cada bit</li>
+<li><code>|</code> (bitwise OR): operação OR em cada bit</li>
+<li><code>^</code> (bitwise XOR): operação XOR em cada bit</li>
+<li><code>~</code> (bitwise NOT): Inverte todos os bits</li>
+<li><code>&lt;&lt;</code> (left shift): Desloca os bits para a esquerda</li>
+<li><code>&gt;&gt;</code> (right shift): Desloca bits para a direita</li>
+</ul>
+<pre><code>  (( result = a &amp; b ))
+  (( flags |= new_flag ))
+  (( shifted = value &lt;&lt; 2 ))</code></pre>
+<ul>
+<li><strong>Operador condicional (ternário)</strong>: Use a sintaxe <code>condition ? true_value : false_value</code>.</li>
+</ul>
+<ul>
+<li>Fornece uma maneira concisa de atribuir valores com base em condições</li>
+<li>Semelhante ao operador ternário em linguagens do estilo C</li>
+<li>Avalia a condição e retorna um dos dois valores</li>
+</ul>
+<pre><code>  (( result = (score &gt;= 60) ? 1 : 0 ))
+  (( max = (a &gt; b) ? a : b ))
+  (( sign = (num &gt;= 0) ? 1 : -1 ))</code></pre>
+<ul>
+<li><strong>Substituição de comando com aritmética</strong>: Use <code>$(( ))</code> para capturar resultados aritméticos.</li>
+</ul>
+<ul>
+<li>Retorna o resultado da expressão aritmética como uma string</li>
+<li>Pode ser usado em atribuições ou argumentos de comando</li>
+<li>Útil para cálculos que precisam ser usados em outro lugar</li>
+</ul>
+<pre><code>  result=$(( 10 + 5 ))
+  echo "The answer is $(( a * b ))"
+  array_index=$(( RANDOM % array_length ))</code></pre>
+<h3>Fluxo de Controle e Condicionais</h3>
+<ul>
+<li><strong>Instruções condicionais</strong>: Use <code>if</code> statements para executar código com base em condições.</li>
+</ul>
+<ul>
+<li>Sintaxe básica: <code>if [[ CONDITION ]] then STATEMENTS fi</code></li>
+<li>Sintaxe completa: <code>if [[ CONDITION ]] then STATEMENTS elif [[ CONDITION ]] then STATEMENTS else STATEMENTS fi</code></li>
+<li>Pode usar tanto expressões <code>[[ ]]</code> e <code>(( ))</code> para diferentes tipos de condições</li>
+<li><strong>elif (else if)</strong>: Opcional, pode ser repetido várias vezes para testar condições adicionais em sequência</li>
+<li><strong>else</strong>: Opcional, executa quando todas as condições anteriores são falsas</li>
+<li>Pode misturar parênteses duplos <code>(( ... ))</code> e colchetes duplos <code>[[ ... ]]</code> na mesma cadeia condicional</li>
+</ul>
+<pre><code>  if (( NUMBER &lt;= 15 ))
+  then
+      echo "B:$NUMBER"
+  elif [[ $NUMBER -le 30 ]]
+  then
+      echo "I:$NUMBER"
+  elif (( NUMBER &lt; 46 ))
+  then
+      echo "N:$NUMBER"
+  elif [[ $NUMBER -lt 61 ]]
+  then
+      echo "G:$NUMBER"
+  else
+      echo "O:$NUMBER"
+  fi</code></pre>
+<h3>Execução de Comandos e Controle de Processos</h3>
+<ul>
+<li><strong>Separação de comandos</strong>: Use ponto e vírgula (<code>;</code>) para executar múltiplos comandos em uma única linha.</li>
+</ul>
+<ul>
+<li>Os comandos são executados sequencialmente da esquerda para a direita</li>
+<li>O status de saída de cada comando pode ser verificado individualmente</li>
+</ul>
+<pre><code>  [[ 4 -ge 5 ]]; echo $?
+  ls -l; echo "Done"</code></pre>
+<ul>
+<li><strong>Status de saída</strong>: Todo comando tem um status de saída que indica sucesso ou falha.</li>
+</ul>
+<ul>
+<li>Acesse o status de saída do último comando com <code>$?</code></li>
+<li>O status de saída <code>0</code> significa sucesso (verdadeiro/sem erros)</li>
+<li>Qualquer status de saída diferente de zero significa falha (ocorreram erros/falso)</li>
+<li>Códigos de erro comuns: <code>127</code> (comando não encontrado) e <code>1</code> (erro geral)</li>
+</ul>
+<pre><code>  echo $?
+  [[ 4 -le 5 ]]; echo $?
+  ls; echo $?
+  bad_command; echo $?</code></pre>
+<ul>
+<li><strong>Subshells e substituição de comando</strong>: Usos diferentes de parênteses para contextos de execução.</li>
+</ul>
+<ul>
+<li>Parênteses simples <code>( ... )</code> criam uma subshell</li>
+<li><code>$( ... )</code> realiza substituição de comando</li>
+<li>Subshells são executados em ambientes separados e não afetam as variáveis do shell pai</li>
+</ul>
+<pre><code>  ( cd /tmp; echo "Current dir: $(pwd)" )
+  current_date=$(date)
+  file_count=$(ls | wc -l)
+  echo "Today is $current_date"
+  echo "Found $file_count files"</code></pre>
+<ul>
+<li><strong>Comando Sleep</strong>: Pausa a execução do script por um número especificado de segundos.</li>
+</ul>
+<ul>
+<li>Útil para criar atrasos em scripts</li>
+<li>Pode ser usado com valores decimais para atrasos de subsegundos</li>
+</ul>
+<pre><code>  sleep 3
+  sleep 0.5
+  sleep 1</code></pre>
+<h3>Laços</h3>
+<ul>
+<li><strong>Laços while</strong>: Execute o código repetidamente enquanto uma condição for verdadeira.</li>
+</ul>
+<ul>
+<li>Sintaxe: <code>while [[ CONDITION ]] do STATEMENTS done</code></li>
+</ul>
+<pre><code>  I=5
+  while [[ $I -ge 0 ]]
+  do
+      echo $I
+      (( I-- ))
+      sleep 1
+  done</code></pre>
+<ul>
+<li><strong>Laços Until</strong>: Execute o código repetidamente até que uma condição se torne verdadeira.</li>
+</ul>
+<ul>
+<li>Sintaxe: <code>until [[ CONDITION ]] do STATEMENTS done</code></li>
+</ul>
+<pre><code>  until [[ $QUESTION =~ \?$ ]]
+  do
+      echo "Please enter a question ending with ?"
+      read QUESTION
+  done
+  until [[ $QUESTION =~ \?$ ]]
+  do
+      GET_FORTUNE again
+  done</code></pre>
+<ul>
+<li><strong>Laços for</strong>: Itere por arrays ou listas usando laços <code>for</code> com <code>do</code> e <code>done</code> para definir o bloco lógico do laço.</li>
+</ul>
+<pre><code>  for server in "${servers[@]}"
+  do
+      echo "Processing $server"
+  done
+  for (( i = 1; i &lt;= 5; i++ ))
+  do
+      echo "Number: $i"
+  done
+  for (( i = 5; i &gt;= 1; i-- ))
+  do
+      echo "Countdown: $i"
+  done
+  for i in {1..5}
+  do
+      echo "Count: $i"
+  done</code></pre>
+<h3>Arrays</h3>
+<ul>
+<li><strong>Arrays</strong>: Armazenam múltiplos valores em uma única variável.</li>
+</ul>
+<ul>
+<li>Crie arrays com parênteses: <code>ARRAY=(&quot;value1&quot; &quot;value2&quot; &quot;value3&quot;)</code></li>
+<li>Acesse elementos pelo índice: <code>${ARRAY[0]}</code>, <code>${ARRAY[1]}</code></li>
+<li>Acesse todos os elementos: <code>${ARRAY[@]}</code> ou <code>${ARRAY[*]}</code></li>
+<li>O índice de arrays começa em 0</li>
+</ul>
+<pre><code>  RESPONSES=("Yes" "No" "Maybe" "Ask again later")
+  echo ${RESPONSES[0]}     # Yes          
+  echo ${RESPONSES[1]}     # No         
+  echo ${RESPONSES[5]}     # Index 5 doesn't exist; empty string              
+  echo ${RESPONSES[@]}     # Yes No Maybe Ask again later   
+  echo ${RESPONSES[*]}     # Yes No Maybe Ask again later</code></pre>
+<ul>
+<li><strong>Inspeção de array com declare</strong>: Use <code>declare -p</code> para visualizar detalhes do array.</li>
+</ul>
+<ul>
+<li>Mostra o tipo do array com a flag <code>-a</code></li>
+<li>Exibe todos os elementos do array e sua estrutura</li>
+</ul>
+<pre><code>  ARR=("a" "b" "c")
+  declare -p ARR # ARR=([0]="a" [1]="b" [2]="c")</code></pre>
+<ul>
+<li><strong>Expansão de array</strong>: Use a sintaxe <code>&quot;${array_name[@]}&quot;</code> para expandir um array em elementos individuais.</li>
+</ul>
+<pre><code>  for server in "${servers[@]}"</code></pre>
+<h3>Funções</h3>
+<ul>
+<li><strong>Funções</strong>: Crie blocos reutilizáveis de código.</li>
+</ul>
+<ul>
+<li>Defina com <code>FUNCTION_NAME() { STATEMENTS }</code></li>
+<li>Chame usando o nome da função</li>
+<li>Pode aceitar argumentos acessíveis como <code>$1</code>, <code>$2</code>, etc.</li>
+</ul>
+<pre><code>  GET_FORTUNE() {
+      echo "Ask a question:"
+      read QUESTION
+  }
+  GET_FORTUNE</code></pre>
+<ul>
+<li><strong>Argumentos de função</strong>: Funções podem aceitar argumentos assim como scripts.</li>
+</ul>
+<ul>
+<li>Os argumentos são passados ao chamar a função</li>
+<li>Acesse os argumentos dentro da função usando <code>$1</code>, <code>$2</code>, etc.</li>
+<li>Use lógica condicional para lidar com diferentes argumentos</li>
+</ul>
+<pre><code>  GET_FORTUNE() {
+      if [[ ! $1 ]]
+      then
+          echo "Ask a yes or no question:"
+      else
+          echo "Try again. Make sure it ends with a question mark:"
+      fi
+      read QUESTION
+  }
+  GET_FORTUNE
+  GET_FORTUNE again</code></pre>
+<h3>Números Aleatórios e Operações Matemáticas</h3>
+<ul>
+<li><strong>Números aleatórios</strong>: Gere valores aleatórios usando a variável <code>$RANDOM</code>.</li>
+</ul>
+<ul>
+<li><code>$RANDOM</code> gera números entre 0 e 32767</li>
+<li>Use o operador modulo para limitar o intervalo: <code>$RANDOM % 75</code></li>
+<li>Adicione 1 para evitar zero: <code>$(( RANDOM % 75 + 1 ))</code></li>
+<li>Deve usar a sintaxe <code>$(( ... ))</code> para cálculos com <code>$RANDOM</code></li>
+</ul>
+<pre><code>  NUMBER=$(( RANDOM % 6 ))
+  DICE=$(( RANDOM % 6 + 1 ))
+  BINGO=$(( RANDOM % 75 + 1 ))
+  echo $(( RANDOM % 10 ))</code></pre>
+<ul>
+<li><strong>Acesso aleatório a arrays</strong>: Use números aleatórios para acessar elementos do array de forma aleatória.</li>
+</ul>
+<ul>
+<li>Gerar índice aleatório dentro dos limites do array</li>
+<li>Use índice aleatório para acessar elementos do array</li>
+<li>Útil para seleções aleatórias a partir de opções predefinidas</li>
+</ul>
+<pre><code>  RESPONSES=("Yes" "No" "Maybe" "Outlook good" "Don't count on it" "Ask again later")
+  N=$(( RANDOM % 6 ))
+  echo ${RESPONSES[$N]}</code></pre>
+<ul>
+<li><strong>Operador de módulo</strong>: Use <code>%</code> para obter o resto das operações de divisão.</li>
+</ul>
+<ul>
+<li>Essencial para limitar os intervalos de números aleatórios</li>
+<li>Funciona com <code>$RANDOM</code> para criar valores aleatórios limitados</li>
+<li><code>RANDOM % n</code> gera números de 0 a n-1</li>
+</ul>
+<pre><code>  echo $(( 15 % 4 ))
+  echo $(( RANDOM % 100 ))
+  echo $(( RANDOM % 10 + 1 ))</code></pre>
+<h3>Ambiente e Informações do Sistema</h3>
+<ul>
+<li><strong>Variáveis de ambiente</strong>: Variáveis predefinidas disponíveis no ambiente do shell.</li>
+</ul>
+<ul>
+<li><code>$RANDOM</code>: Gera números aleatórios entre 0 e 32767</li>
+<li><code>$LANG</code>: Configuração do idioma do sistema</li>
+<li><code>$HOME</code>: caminho do diretório home do usuário</li>
+<li><code>$PATH</code>: Diretórios pesquisados para comandos executáveis</li>
+<li>Veja todos com <code>printenv</code> ou <code>declare -p</code></li>
+</ul>
+<pre><code>  echo $RANDOM
+  echo $HOME
+  echo $LANG
+  printenv</code></pre>
+<ul>
+<li><strong>Inspeção de variáveis</strong>: Use <code>declare</code> para visualizar e trabalhar com variáveis.</li>
+</ul>
+<ul>
+<li><code>declare -p</code>: Imprime todas as variáveis e seus valores</li>
+<li><code>declare -p VARIABLE</code>: Exibe detalhes específicos da variável</li>
+<li>Mostra o tipo da variável (string, array, etc.) e os atributos</li>
+</ul>
+<pre><code>  declare -p
+  declare -p RANDOM
+  declare -p MY_ARRAY</code></pre>
+<ul>
+<li><strong>Tipos de comando</strong>: Diferentes categorias de comandos disponíveis no bash.</li>
+</ul>
+<ul>
+<li><strong>Comandos embutidos</strong>: Executados diretamente pelo shell (por exemplo, <code>echo</code>, <code>read</code> e <code>if</code>)</li>
+<li><strong>Comandos externos</strong>: Arquivos binários em diretórios do sistema (por exemplo, <code>ls</code>, <code>sleep</code> e <code>bash</code>)</li>
+<li><strong>Palavras-chave do Shell</strong>: Construções da linguagem (por exemplo, <code>then</code>, <code>do</code>, <code>done</code>)</li>
+<li>Use <code>type &lt;command&gt;</code> para ver qual é o tipo de um comando</li>
+</ul>
+<pre><code>  type echo
+  type ls
+  type if
+  type ./script.sh</code></pre>
+<h3>Criação e Gerenciamento de Arquivos</h3>
+<ul>
+<li><strong>Criação de arquivo</strong>: Use <code>touch</code> para criar novos arquivos vazios.</li>
+</ul>
+<ul>
+<li>Cria um novo arquivo se ele não existir</li>
+<li>Atualiza o carimbo de data/hora se o arquivo já existir</li>
+<li>Comumente usado para criar arquivos de script antes da edição</li>
+</ul>
+<pre><code>  touch script.sh
+  touch bingo.sh
+  touch filename.txt</code></pre>
+<h3>Criando e Executando Scripts Bash</h3>
+<ul>
+<li><strong>Métodos de execução de script</strong>: Múltiplas formas de executar scripts bash:</li>
+</ul>
+<ul>
+<li><strong><code>sh scriptname.sh</code></strong>: Execute com o interpretador de shell sh.</li>
+<li><strong><code>bash scriptname.sh</code></strong>: Execute com o interpretador de shell bash.</li>
+<li><strong><code>./scriptname.sh</code></strong>: Execute diretamente (requer permissões de execução).</li>
+</ul>
+<pre><code>  sh questionnaire.sh
+  bash questionnaire.sh
+  ./questionnaire.sh</code></pre>
+<h3>Permissões de Arquivo e Execução de Script</h3>
+<ul>
+<li><strong>Erro de permissão negada</strong>: Ao usar <code>./scriptname.sh</code>, você pode receber &quot;permission denied&quot; se o arquivo não tiver permissões de execução.</li>
+<li><strong>Verificando permissões</strong>: Use <code>ls -l</code> para visualizar as permissões do arquivo.</li>
+</ul>
+<pre><code>  ls -l questionnaire.sh</code></pre>
+<ul>
+<li><strong>Formato de permissão</strong>: A saída mostra as permissões como <code>-rw-r--r--</code> onde:</li>
+</ul>
+<ul>
+<li>Primeiro caractere (<code>-</code>): Tipo de arquivo (- para arquivo regular, d para diretório)</li>
+<li>Próximos 9 caracteres: Permissões para proprietário, grupo e outros</li>
+<li><code>r</code> = read, <code>w</code> = write, <code>x</code> = execute</li>
+<li><strong>Adicionando permissões de execução</strong>: Use <code>chmod +x</code> para dar permissões de execução a todos.</li>
+</ul>
+<pre><code>  chmod +x questionnaire.sh</code></pre>
+<ul>
+<li><strong>Organização de script</strong>: Melhores práticas para estruturar scripts bash.</li>
+</ul>
+<ul>
+<li>Comece com shebang (<code>#!/bin/bash</code>)</li>
+<li>Adicione comentários descritivos sobre o propósito do script</li>
+<li>Defina variáveis no topo</li>
+<li>Agrupe funções relacionadas juntas</li>
+<li>Lógica principal do script na parte inferior</li>
+</ul>
+<pre><code>  #!/bin/bash
+  NAME="value"
+  ARRAY=("item1" "item2")
+  my_function() {
+      echo "Function code here"
+  }
+  my_function
+  echo "Script complete"</code></pre>
+<ul>
+<li><strong>Execução sequencial de scripts</strong>: Crie scripts mestre que executem múltiplos programas em sequência.</li>
+</ul>
+<ul>
+<li>Útil para automatizar fluxos de trabalho que envolvem múltiplos scripts</li>
+<li>Cada script é executado até a conclusão antes que o próximo comece</li>
+<li>Pode combinar diferentes programas em um único fluxo de execução</li>
+<li>Argumentos podem ser passados para scripts individuais conforme necessário</li>
+<li>Pode incluir diferentes tipos de programas (interativos, automatizados, etc.)</li>
+</ul>
+<pre><code>  #!/bin/bash
+  ./setup.sh
+  ./interactive.sh
+  ./processing.sh
+  ./cleanup.sh</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de Bash Scripting.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/review-bash-scripting/review-bash-scripting" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../12-workshop-bash-five-programs/001-build-five-programs.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/13-review-bash-scripting/001-review-bash-scripting.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/13-review-bash-scripting/001-review-bash-scripting.md" data-next="../14-quiz-bash-scripting/001-quiz-bash-scripting.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

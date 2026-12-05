@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o módulo Crypto e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: working with node core modules <span class="mut">(9 de 112)</span></div><h1>O que é o módulo Crypto e como ele funciona?</h1><div class="lic"><h3>O que é o módulo crypto?</h3>
+<p>Crypto é outro módulo principal que está incorporado no Node.js. Ele inclui ferramentas para coisas como hashing, criptografia, descriptografia e criação de assinaturas digitais, todas usadas para proteger informações sensíveis e manter seu app seguro.</p>
+<p>Dito isso, <code>crypto</code> oferece blocos de construção de baixo nível, não segurança plug-and-play. Escrever seu próprio código de criptografia ou autenticação pode ser inseguro se você não tomar cuidado. Na maioria dos casos, é melhor usar bibliotecas bem testadas como <code>bcrypt</code> para hash de senhas ou <code>jsonwebtoken</code> (JWT) para gerenciar logins e tokens.</p>
+<h3>Usando métodos do módulo crypto</h3>
+<p>Dito isso, ainda é útil entender como alguns dos métodos no módulo crypto funcionam.</p>
+<p>Para usar esses métodos, você precisa importar o módulo <code>crypto</code>:</p>
+<pre><code>const crypto = require("crypto");</code></pre>
+<p>Alguns dos métodos são usados para fins de transformação de dados, como os de hashing e criptografia de dados, e outros são para gerenciamento de chaves e segurança, como os de geração de valores aleatórios e criação de segredos.</p>
+<h3>Hashing e criptografia de dados</h3>
+<p>Vamos primeiro analisar os métodos para hashing e criptografia de dados.</p>
+<p>O método <code>createHash()</code> cria um objeto hash utilizando algoritmos como <code>sha256</code>, <code>sha512</code> e <code>md5</code>. É uma operação unidirecional, então você não pode revertê-la.</p>
+<p><code>createHash()</code> é útil para hash de senhas e fingerprinting de arquivos. Para usá-lo, você passa seu algoritmo, usa o método <code>update()</code> para fornecer os dados e finalmente usa <code>digest()</code> com uma codificação para obter o valor do hash:</p>
+<pre><code>const crypto = require("crypto");
+
+const hashedPassword = crypto
+  .createHash("sha256")
+  .update("myStrongPassword")
+  .digest("hex");
+
+console.log("createHash result:", hashedPassword);
+// createHash result: f92c9cfa0ead1bcec05ca75888a4074ba994ad237e5e2a8c7cc6a620378c061d</code></pre>
+<p><code>createHmac()</code> faz quase a mesma coisa que <code>createHash()</code>, mas leva as coisas para o próximo nível ao aceitar uma chave secreta, para que somente alguém com essa chave possa verificar o hash. É ideal para autenticação e verificação da integridade dos dados:</p>
+<pre><code>const crypto = require("crypto");
+
+const hashedMessage = crypto
+  .createHmac("sha256", "secretkey")
+  .update("important-secret-message")
+  .digest("hex");
+
+console.log("createHmac result:", hashedMessage);
+// createHmac result: da48d6f026b6036286b1fb872c63264130d5cc4271f3a213bb6ddca5a023e77e</code></pre>
+<p>Os métodos <code>createCipheriv()</code> e <code>createDecipheriv()</code> criptografam e descriptografam dados. Ambos recebem um algoritmo, uma chave e um <code>iv</code>, que é um bloco de dados aleatórios ou únicos usado no início do processo de criptografia:</p>
+<pre><code>createCipheriv(algorithm, key, iv);
+createDecipheriv(algorithm, key, iv);</code></pre>
+<p>Para descriptografar os dados, a chave deve ser a mesma, caso contrário, a descriptografia falhará e você receberá um erro ou um texto ilegível em vez da mensagem original.</p>
+<p>Aqui estão os dois em ação:</p>
+<pre><code>const crypto = require("crypto");
+
+// A key must match the algorithm length. Here AES-256 is 32 bytes
+const key = Buffer.from("12345678901234567890123456789012");
+
+// A fixed IV, 16 bytes for AES
+const iv = Buffer.from("1234567890123456");
+
+const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
+
+let encrypted = cipher.update("Hello campers!", "utf8", "hex");
+encrypted += cipher.final("hex");
+
+console.log("Encrypted data:", encrypted);
+// Encrypted data: 4ee93aa398ab44e3540e4a67ca96bc8c
+
+// Decrypt the "Hello campers!" message
+const decipher = crypto.createDecipheriv("aes-256-cbc", key, iv);
+let decrypted = decipher.update(encrypted, "hex", "utf8");
+decrypted += decipher.final("utf8");
+
+console.log("Decrypted data:", decrypted);
+// Decrypted data: Hello campers!</code></pre>
+<h3>Outros métodos de transformação de dados</h3>
+<p>Outros métodos do crypto para transformação de dados são <code>sign()</code> e <code>verify()</code>.</p>
+<p><code>sign()</code> cria uma assinatura digital a partir de alguns dados usando uma chave privada. Essa assinatura prova que os dados vieram do titular da chave privada e não foram alterados.</p>
+<p><code>verify()</code> então verifica essa assinatura e falha se os dados ou a assinatura não corresponderem.</p>
+<h3>Gerando valores aleatórios e criando segredos</h3>
+<p>Agora, vamos analisar os métodos de criptografia para gerar valores aleatórios e criar segredos.</p>
+<p><code>randomBytes()</code> recebe um <code>size</code> e gera tokens criptograficamente seguros. Isso o torna bom para gerar UUIDs (identificadores universalmente únicos). Além disso, é uma boa substituição para <code>Math.random()</code>, que não é seguro para tokens e chaves.</p>
+<pre><code>console.log("Random Bytes:", crypto.randomBytes(16));
+// Random Bytes: &lt;Buffer 01 88 aa 1e 2c 38 48 39 26 e1 6b a9 d8 c5 ed 49&gt;</code></pre>
+<p>A saída é um buffer por padrão. Como você aprendeu na lição sobre o módulo Buffer, você pode converter esse Buffer em uma string com o método <code>toString()</code>:</p>
+<pre><code>console.log("Random Bytes:", crypto.randomBytes(16).toString("hex"));
+// Random Bytes: a6154ef5a296fa176ad0f332bd94d712</code></pre>
+<p>O argumento <code>&#x27;hex&#x27;</code> em <code>toString(&#x27;hex&#x27;)</code> aqui indica ao Node para codificar os dados binários do Buffer como uma string hexadecimal.</p>
+<p>O método <code>randomInt()</code> recebe valores <code>min</code> e <code>max</code> e gera um número inteiro aleatório seguro entre eles. É útil para OTPs e seleção aleatória.</p>
+<pre><code>console.log("Random Int:", crypto.randomInt(0, 100)); // 89</code></pre>
+<p>Novamente, a melhoria em relação a <code>Math.random()</code> e <code>Math.floor()</code> é que o método usa aleatoriedade criptograficamente segura por trás dos panos, então os atacantes não podem prever o número aleatório resultante.</p>
+<p>Outro método é <code>createSecretKey()</code>. Ele recebe um buffer e gera um byte bruto encapsulado em um <code>KeyObject</code>:</p>
+<pre><code>const crypto = require("crypto");
+
+const secret = crypto.createSecretKey(crypto.randomBytes(32));
+console.log(secret); // SecretKeyObject [KeyObject] { [Symbol(kKeyType)]: 'secret' }</code></pre>
+<p>Você pode então usar o método <code>export</code> para enviar esse <code>KeyObject</code>:</p>
+<pre><code>const secret = crypto.createSecretKey(crypto.randomBytes(32));
+console.log(secret.export());
+// &lt;Buffer 53 06 a1 c7 75 69 8b 38 8b a4 b2 f7 1b bc b8
+// ae e2 d1 bf 67 af 1a 6a 0a 6e a0 29 62 bb 52 52 32&gt;</code></pre>
+<p>E finalmente, use <code>toString()</code> no buffer para ver a representação em string dele:</p>
+<pre><code>const secret = crypto.createSecretKey(crypto.randomBytes(32));
+console.log(secret.export().toString('hex'));
+// 32dfe5917668580160986f1623bf8152913329c71163be9c3404a110cd78efd6</code></pre>
+<h3>Outros métodos importantes do módulo crypto</h3>
+<p>Além destes, existem:</p>
+<ul>
+<li><code>createPublicKey()</code> e <code>createPrivateKey()</code> que permitem trabalhar com chaves geradas em outro lugar</li>
+<li><code>createDiffieHellman()</code> para duas partes gerarem um segredo compartilhado sem enviar o segredo diretamente</li>
+<li><code>Certificate()</code> para trabalhar com o usado em HTTPS, para que você possa analisar, exportar e verificar o conteúdo do certificado</li>
+</ul>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/003-what-is-the-crypto-module-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual destas é a maneira correta de importar o módulo crypto do Node.js?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>const crypto = require(&#x27;crypto&#x27;)</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>const crypto = import(&#x27;crypto&#x27;)</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>import crypto from &#x27;nodes:crypto&#x27;</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>crypto = requireModule(&#x27;crypto&#x27;)</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual dessas afirmações sobre <code>sign()</code> e <code>verify()</code> está correta?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>sign()</code> usa uma chave pública para criar uma assinatura e <code>verify()</code> a verifica com uma chave privada.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Tanto <code>sign()</code> quanto <code>verify()</code> requerem apenas uma chave privada.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>sign()</code> cria uma assinatura digital com uma chave privada e <code>verify()</code> a verifica com a chave pública correspondente.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>verify()</code> pode verificar assinaturas sem precisar de nenhuma chave.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual método no módulo crypto cria um objeto de hash unidirecional usando algoritmos como <code>sha256</code>, <code>sha512</code> ou <code>md5</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>createCipheriv()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>createDiffieHellman()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>createSign()</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>createHash()</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-working-with-node-core-modules/what-is-the-crypto-module-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../05-lecture-working-with-node-core-modules/002-what-is-the-buffer-module-and-how-does-it-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/003-what-is-the-crypto-module-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/05-lecture-working-with-node-core-modules/003-what-is-the-crypto-module-and-how-does-it-work.md" data-next="../05-lecture-working-with-node-core-modules/004-what-is-the-os-module-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 2, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

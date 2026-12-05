@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>html.parser — Analisador simples de HTML e XHTML</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-html.parser">
+<span id="html-parser-simple-html-and-xhtml-parser"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">html.parser</span></code> — Analisador simples de HTML e XHTML</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/html/parser.py" rel="noopener" target="_blank">Lib/html/parser.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">Este módulo define uma classe <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a> que serve como base para analisar arquivos de texto formatados em HTML (HyperText Markup Language) e XHTML.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="html.parser.HTMLParser">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">html.parser.</span></span><span class="sig-name descname"><span class="pre">HTMLParser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">convert_charrefs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scripting</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria uma instância de analisador sintático capaz de analisar marcação inválida.</p>
+<p class="translated">Se <em>convert_charrefs</em> for verdadeiro (o padrão), todas as referências de caracteres (exceto as de elementos como <code class="docutils literal notranslate"><span class="pre">script</span></code> e <code class="docutils literal notranslate"><span class="pre">style</span></code>) serão convertidas automaticamente para os caracteres Unicode correspondentes.</p>
+<p class="translated">Se <em>scripting</em> for falso (o padrão), o conteúdo do elemento <code class="docutils literal notranslate"><span class="pre">noscript</span></code> será analisado normalmente; se for verdadeiro, será retornado como está, sem ser analisado.</p>
+<p class="translated">Uma instância de <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a> recebe dados HTML e chama métodos de tratamento quando encontra tags de abertura, tags de fechamento, texto, comentários e outros elementos de marcação. O usuário deve criar uma subclasse de <code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code> e substituir seus métodos para implementar o comportamento desejado.</p>
+<p class="translated">Este analisador sintático não verifica se as tags de fechamento correspondem às tags de abertura nem chama o manipulador de tags de fechamento para elementos que são fechados implicitamente pelo fechamento de um elemento externo.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>Adicionado o argumento nomeado <em>convert_charrefs</em>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O valor padrão para o argumento <em>convert_charrefs</em> agora é <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.14.1: </span>Adicionado o parâmetro <em>scripting</em>.</p>
+</div>
+</dd></dl>
+<section id="example-html-parser-application">
+<h2 class="translated">Exemplo de aplicação para análise de HTML</h2>
+<p class="translated">Como exemplo básico, abaixo está um analisador HTML simples que usa a classe <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a> para exibir as tags de abertura, tags de fechamento e dados à medida que são encontrados:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">html.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTMLParser</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyHTMLParser</span><span class="p">(</span><span class="n">HTMLParser</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_starttag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">attrs</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Encontrada a tag de abertura  :"</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_endtag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Encontrada a tag de fechamento:"</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Encontrados alguns dados      :"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+<span class="n">parser</span> <span class="o">=</span> <span class="n">MyHTMLParser</span><span class="p">()</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;html&gt;&lt;head&gt;&lt;title&gt;Teste&lt;/title&gt;&lt;/head&gt;'</span>
+            <span class="s1">'&lt;body&gt;&lt;h1&gt;Me analise!&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">A saída então será:</p>
+<div class="translated highlight-none notranslate"><div class="highlight"><pre><span></span>Encontrada a tag de abertura  : html
+Encontrada a tag de abertura  : head
+Encontrada a tag de abertura  : title
+Encontrados alguns dados      : Teste
+Encontrada a tag de fechamento: title
+Encontrada a tag de fechamento: head
+Encontrada a tag de abertura  : body
+Encontrada a tag de abertura  : h1
+Encontrados alguns dados      : Me analise!
+Encontrada a tag de fechamento: h1
+Encontrada a tag de fechamento: body
+Encontrada a tag de fechamento: html
+</pre></div>
+</div>
+</section>
+<section id="htmlparser-methods">
+<h2 class="translated">Métodos <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a></h2>
+<p class="translated">Instâncias de <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a> têm os seguintes métodos:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.feed">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">feed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fornece algum texto ao analisador. Ele será processado na medida em que consistir em elementos completos; dados incompletos serão armazenados em buffer até que mais dados sejam fornecidos ou que o método <a class="reference internal" href="#html.parser.HTMLParser.close" title="html.parser.HTMLParser.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> seja chamado. Os dados devem ser do tipo <a class="reference internal" href="builtins-stdtypes.html#str" title="str"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.close">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Força o processamento de todos os dados em buffer como se fossem seguidos por uma marca de fim de arquivo. Este método pode ser redefinido por uma classe derivada para definir processamento adicional no final da entrada, mas a versão redefinida deve sempre chamar o método <a class="reference internal" href="#html.parser.HTMLParser.close" title="html.parser.HTMLParser.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a> da classe base <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.reset">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Reinicializa a instância. Perde todos os dados não processados. Este método é chamado implicitamente no momento da instanciação.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.getpos">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">getpos</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o número da linha atual e o deslocamento.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.get_starttag_text">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">get_starttag_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o texto da tag de abertura aberta mais recentemente. Normalmente, isso não é necessário para processamento estruturado, mas pode ser útil ao lidar com HTML “como implantado” ou para regenerar a entrada com alterações mínimas (o espaço em branco entre os atributos pode ser preservado, etc.).</p>
+</dd></dl>
+<p class="translated">Os seguintes métodos são chamados quando elementos de dados ou de marcação são encontrados e devem ser sobrescritos em uma subclasse. As implementações da classe base não fazem nada (exceto por <a class="reference internal" href="#html.parser.HTMLParser.handle_startendtag" title="html.parser.HTMLParser.handle_startendtag"><code class="xref py py-meth docutils literal notranslate"><span class="pre">handle_startendtag()</span></code></a>):</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_starttag">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_starttag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrs</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado para manipular a tag de abertura de um elemento (por exemplo, <code class="docutils literal notranslate"><span class="pre">&lt;div</span> <span class="pre">id="main"&gt;</span></code>).</p>
+<p class="untranslated">The <em>tag</em> argument is the name of the tag converted to lower case. The <em>attrs</em>
+argument is a list of <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">value)</span></code> pairs containing the attributes found
+inside the tag’s <code class="docutils literal notranslate"><span class="pre">&lt;&gt;</span></code> brackets.  The <em>name</em> will be translated to lower case,
+and quotes in the <em>value</em> have been removed, and character and entity references
+have been replaced.  For empty attributes, <em>value</em> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p class="translated">Por exemplo, para a tag <code class="docutils literal notranslate"><span class="pre">&lt;A</span> <span class="pre">HREF="https://www.cwi.nl/"&gt;</span></code>, este método seria chamado como <code class="docutils literal notranslate"><span class="pre">handle_starttag('a',</span> <span class="pre">[('href',</span> <span class="pre">'https://www.cwi.nl/')])</span></code>.</p>
+<p class="translated">Todas as referências de entidade de <a class="reference internal" href="library-html.entities.html#module-html.entities" title="html.entities: Definitions of HTML general entities."><code class="xref py py-mod docutils literal notranslate"><span class="pre">html.entities</span></code></a> são substituídas nos valores dos atributos.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_endtag">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_endtag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado para manipular a tag de fechamento de um elemento (por exemplo, <code class="docutils literal notranslate"><span class="pre">&lt;/div&gt;</span></code>).</p>
+<p class="translated">O argumento <em>tag</em> é o nome da etiqueta convertido para letras minúsculas.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_startendtag">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_startendtag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrs</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Similar a <a class="reference internal" href="#html.parser.HTMLParser.handle_starttag" title="html.parser.HTMLParser.handle_starttag"><code class="xref py py-meth docutils literal notranslate"><span class="pre">handle_starttag()</span></code></a>, mas chamado quando o analisador sintático encontra uma tag vazia no estilo XHTML (<code class="docutils literal notranslate"><span class="pre">&lt;img</span> <span class="pre">...</span> <span class="pre">/&gt;</span></code>). Este método pode ser substituído por subclasses que requerem essa informação lexical específica; a implementação padrão simplesmente chama <code class="xref py py-meth docutils literal notranslate"><span class="pre">handle_starttag()</span></code> e <a class="reference internal" href="#html.parser.HTMLParser.handle_endtag" title="html.parser.HTMLParser.handle_endtag"><code class="xref py py-meth docutils literal notranslate"><span class="pre">handle_endtag()</span></code></a>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_data">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado para processar dados arbitrários (por exemplo, nós de texto e o conteúdo de elementos como <code class="docutils literal notranslate"><span class="pre">script</span></code> e <code class="docutils literal notranslate"><span class="pre">style</span></code>).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_entityref">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_entityref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado para processar uma referência de caractere nomeada no formato <code class="docutils literal notranslate"><span class="pre">&amp;name;</span></code> (por exemplo, <code class="docutils literal notranslate"><span class="pre">&amp;gt;</span></code>), onde <em>name</em> é uma referência de entidade genérica (por exemplo, <code class="docutils literal notranslate"><span class="pre">'gt'</span></code>). Este método só é chamado se <em>convert_charrefs</em> for falso.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_charref">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_charref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado para processar referências de caracteres numéricos decimais e hexadecimais no formato <code class="samp docutils literal notranslate"><span class="pre">&amp;#</span><em><span class="pre">NNN</span></em><span class="pre">;</span></code> e <code class="samp docutils literal notranslate"><span class="pre">&amp;#x</span><em><span class="pre">NNN</span></em><span class="pre">;</span></code>. Por exemplo, o equivalente decimal para <code class="docutils literal notranslate"><span class="pre">&amp;gt;</span></code> é <code class="docutils literal notranslate"><span class="pre">&amp;#62;</span></code>, enquanto o hexadecimal é <code class="docutils literal notranslate"><span class="pre">&amp;#x3E;</span></code>; neste caso, o método receberá <code class="docutils literal notranslate"><span class="pre">'62'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'x3E'</span></code>. Este método só é chamado se <em>convert_charrefs</em> for falso.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_comment">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_comment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado quando um comentário é encontrado (por exemplo, <code class="docutils literal notranslate"><span class="pre">&lt;!--comentário--&gt;</span></code>).</p>
+<p class="translated">Por exemplo, o comentário <code class="docutils literal notranslate"><span class="pre">&lt;!--</span> <span class="pre">comentário</span> <span class="pre">--&gt;</span></code> fará com que este método seja chamado com o argumento <code class="docutils literal notranslate"><span class="pre">'</span> <span class="pre">comentário</span> <span class="pre">'</span></code>.</p>
+<p class="translated">O conteúdo dos comentários condicionais do Internet Explorer (condcoms) também será enviado para este método, portanto, para <code class="docutils literal notranslate"><span class="pre">&lt;!--[if</span> <span class="pre">IE</span> <span class="pre">9]&gt;conteúdo</span> <span class="pre">específico</span> <span class="pre">do</span> <span class="pre">IE9&lt;![endif]--&gt;</span></code>, este método receberá <code class="docutils literal notranslate"><span class="pre">'[if</span> <span class="pre">IE</span> <span class="pre">9]&gt;conteúdo</span> <span class="pre">específico</span> <span class="pre">do</span> <span class="pre">IE9&lt;![endif]'</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_decl">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_decl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">decl</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado para lidar com uma declaração de doctype HTML (por exemplo, <code class="docutils literal notranslate"><span class="pre">&lt;!DOCTYPE</span> <span class="pre">html&gt;</span></code>).</p>
+<p class="translated">O parâmetro <em>decl</em> será todo o conteúdo da declaração dentro da marcação <code class="docutils literal notranslate"><span class="pre">&lt;!...&gt;</span></code> (por exemplo, <code class="docutils literal notranslate"><span class="pre">'DOCTYPE</span> <span class="pre">html'</span></code>).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.handle_pi">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">handle_pi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Método chamado quando uma instrução de processamento é encontrada. O parâmetro <em>data</em> conterá a instrução de processamento completa. Por exemplo, para a instrução de processamento <code class="docutils literal notranslate"><span class="pre">&lt;?proc</span> <span class="pre">color='red'&gt;</span></code>, este método seria chamado como <code class="docutils literal notranslate"><span class="pre">handle_pi("proc</span> <span class="pre">color='red'")</span></code>. Ele foi projetado para ser substituído por uma classe derivada; a implementação da classe base não faz nada.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">A classe <a class="reference internal" href="#html.parser.HTMLParser" title="html.parser.HTMLParser"><code class="xref py py-class docutils literal notranslate"><span class="pre">HTMLParser</span></code></a> usa as regras sintáticas SGML para processar instruções. Uma instrução de processamento XHTML que usa o caractere <code class="docutils literal notranslate"><span class="pre">'?'</span></code> no final fará com que o <code class="docutils literal notranslate"><span class="pre">'?'</span></code> seja incluído em <em>data</em>.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="html.parser.HTMLParser.unknown_decl">
+<span class="sig-prename descclassname"><span class="pre">HTMLParser.</span></span><span class="sig-name descname"><span class="pre">unknown_decl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Este método é chamado quando uma declaração não reconhecida é lida pelo analisador sintático.</p>
+<p class="translated">O parâmetro <em>data</em> será todo o conteúdo da declaração dentro da marcação <code class="docutils literal notranslate"><span class="pre">&lt;![...]&gt;</span></code>. Às vezes, é útil que ele seja sobrescrito por uma classe derivada. A implementação da classe base não faz nada.</p>
+</dd></dl>
+</section>
+<section id="examples">
+<span id="htmlparser-examples"></span><h2 class="translated">Exemplos</h2>
+<p class="translated">A classe a seguir implementa um analisador sintático que será usado para ilustrar mais exemplos:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">html.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTMLParser</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">html.entities</span><span class="w"> </span><span class="kn">import</span> <span class="n">name2codepoint</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyHTMLParser</span><span class="p">(</span><span class="n">HTMLParser</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_starttag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">attrs</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Tag inicial:"</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"     attr:"</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_endtag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Tag final  :"</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Dados      :"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_comment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Comentário :"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_entityref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="nb">chr</span><span class="p">(</span><span class="n">name2codepoint</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Ent nomeada:"</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_charref</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'x'</span><span class="p">):</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="nb">chr</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">name</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="mi">16</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="nb">chr</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Num ent    :"</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_decl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Decl       :"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+<span class="n">parser</span> <span class="o">=</span> <span class="n">MyHTMLParser</span><span class="p">()</span>
+</pre></div>
+</div>
+<p class="translated">Analisando um doctype:</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" '</span>
+<span class="gp">... </span>            <span class="s1">'"http://www.w3.org/TR/html4/strict.dtd"&gt;'</span><span class="p">)</span>
+<span class="go">Decl       : DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd"</span>
+</pre></div>
+</div>
+<p class="translated">Analisando um elemento com alguns atributos e um título:</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;img src="python-logo.png" alt="The Python logo"&gt;'</span><span class="p">)</span>
+<span class="go">Tag inicial: img</span>
+<span class="go">     attr: ('src', 'python-logo.png')</span>
+<span class="go">     attr: ('alt', 'The Python logo')</span>
+<span class="gp">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;h1&gt;Python&lt;/h1&gt;'</span><span class="p">)</span>
+<span class="go">Tag inicial: h1</span>
+<span class="go">Dados      : Python</span>
+<span class="go">Tag final  : h1</span>
+</pre></div>
+</div>
+<p class="translated">O conteúdo de elementos como <code class="docutils literal notranslate"><span class="pre">script</span></code> e <code class="docutils literal notranslate"><span class="pre">style</span></code> é retornado como está, sem mais análises:</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;style type="text/css"&gt;#python { color: green }&lt;/style&gt;'</span><span class="p">)</span>
+<span class="go">Tag inicial: style</span>
+<span class="go">     attr: ('type', 'text/css')</span>
+<span class="go">Dados      : #python { color: green }</span>
+<span class="go">Tag final  : style</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;script type="text/javascript"&gt;'</span>
+<span class="gp">... </span>            <span class="s1">'alert("&lt;strong&gt;hello! &amp;#9786;&lt;/strong&gt;");&lt;/script&gt;'</span><span class="p">)</span>
+<span class="go">Tag inicial: script</span>
+<span class="go">     attr: ('type', 'text/javascript')</span>
+<span class="go">Dados      : alert("&lt;strong&gt;hello! &amp;#9786;&lt;/strong&gt;");</span>
+<span class="go">Tag final  : script</span>
+</pre></div>
+</div>
+<p class="untranslated">Attribute names are converted to lowercase, quotes from attribute values removed,
+and <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned as <em>value</em> for empty attributes (such as <code class="docutils literal notranslate"><span class="pre">checked</span></code>):</p>
+<div class="untranslated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s2">"&lt;input TYPE='checkbox' checked required='' disabled=disabled&gt;"</span><span class="p">)</span>
+<span class="go">Start tag: input</span>
+<span class="go">     attr: ('type', 'checkbox')</span>
+<span class="go">     attr: ('checked', None)</span>
+<span class="go">     attr: ('required', '')</span>
+<span class="go">     attr: ('disabled', 'disabled')</span>
+</pre></div>
+</div>
+<p class="translated">Analisando comentários:</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;!-- a comment --&gt;'</span>
+<span class="gp">... </span>            <span class="s1">'&lt;!--[if IE 9]&gt;IE-specific content&lt;![endif]--&gt;'</span><span class="p">)</span>
+<span class="go">Comentário : a comment</span>
+<span class="go">Comentário : [if IE 9]&gt;IE-specific content&lt;![endif]</span>
+</pre></div>
+</div>
+<p class="translated">Analisando referências de caracteres nomeadas e numéricas e convertendo-as para o caractere correto (nota: essas 3 referências são todas equivalentes a <code class="docutils literal notranslate"><span class="pre">'&gt;'</span></code>):</p>
+<div class="untranslated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span> <span class="o">=</span> <span class="n">MyHTMLParser</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&amp;gt;&amp;#62;&amp;#x3E;'</span><span class="p">)</span>
+<span class="go">Data     : &gt;&gt;&gt;</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span> <span class="o">=</span> <span class="n">MyHTMLParser</span><span class="p">(</span><span class="n">convert_charrefs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&amp;gt;&amp;#62;&amp;#x3E;'</span><span class="p">)</span>
+<span class="go">Named ent: &gt;</span>
+<span class="go">Num ent  : &gt;</span>
+<span class="go">Num ent  : &gt;</span>
+</pre></div>
+</div>
+<p class="translated">Alimentar o <a class="reference internal" href="#html.parser.HTMLParser.feed" title="html.parser.HTMLParser.feed"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feed()</span></code></a> com blocos incompletos funciona, mas <a class="reference internal" href="#html.parser.HTMLParser.handle_data" title="html.parser.HTMLParser.handle_data"><code class="xref py py-meth docutils literal notranslate"><span class="pre">handle_data()</span></code></a> pode ser chamado mais de uma vez se <em>convert_charrefs</em> for falso:</p>
+<div class="untranslated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'&lt;sp'</span><span class="p">,</span> <span class="s1">'an&gt;buff'</span><span class="p">,</span> <span class="s1">'ered'</span><span class="p">,</span> <span class="s1">' text&lt;/s'</span><span class="p">,</span> <span class="s1">'pan&gt;'</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">Start tag: span</span>
+<span class="go">Data     : buff</span>
+<span class="go">Data     : ered</span>
+<span class="go">Data     :  text</span>
+<span class="go">End tag  : span</span>
+</pre></div>
+</div>
+<p class="translated">Analisando HTML inválido (por exemplo, atributos sem aspas) também funciona:</p>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;p&gt;&lt;a class=link href=#main&gt;tag soup&lt;/p &gt;&lt;/a&gt;'</span><span class="p">)</span>
+<span class="go">Tag inicial: p</span>
+<span class="go">Tag inicial: a</span>
+<span class="go">     attr: ('class', 'link')</span>
+<span class="go">     attr: ('href', '#main')</span>
+<span class="go">Dados      : tag soup</span>
+<span class="go">Tag final  : p</span>
+<span class="go">Tag final  : a</span>
+</pre></div>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

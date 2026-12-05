@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de autenticação e autorização</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: authentication and authorization <span class="mut">(108 de 112)</span></div><h1>Revisão de autenticação e autorização</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de autenticação e autorização</h2>
+<h3>Autenticação vs autorização</h3>
+<p><strong>Autenticação</strong> é o processo de verificar a identidade de um usuário. Responde à pergunta <em>&quot;Esta pessoa é quem diz ser?&quot;</em> Quando um usuário faz login, o servidor backend compara suas credenciais com os registros armazenados durante o cadastro.</p>
+<p>Desenvolvedores backend usam três categorias principais de fatores de autenticação:</p>
+<ul>
+<li><strong>Algo que você sabe:</strong> Uma senha, PIN ou resposta a uma pergunta de segurança.</li>
+<li><strong>Algo que você tem:</strong> Um código SMS no smartphone ou um token temporário de um app autenticador.</li>
+<li><strong>Algo que você é:</strong> Dados biométricos como impressão digital ou reconhecimento facial.</li>
+</ul>
+<p><strong>Autorização</strong> acontece após a autenticação e decide o que o usuário autenticado tem permissão para fazer. Responde à pergunta <em>&quot;Quais permissões essa identidade possui?&quot;</em> Papéis comuns incluem:</p>
+<ul>
+<li><strong>Usuário padrão:</strong> Pode editar seu próprio perfil, mas não pode ver dados privados de outros usuários.</li>
+<li><strong>Editor:</strong> Pode escrever e publicar conteúdo, mas não pode excluir o código.</li>
+<li><strong>Admin:</strong> Tem permissão total para modificar bancos de dados, excluir usuários e alterar configurações do sistema.</li>
+</ul>
+<p><strong>A autenticação deve sempre acontecer primeiro, depois a autorização.</strong> Você não pode decidir quais permissões conceder até saber quem é o usuário.</p>
+<h3>JSON Web Tokens (JWTs)</h3>
+<p>Um JWT é um cartão-chave digital que o servidor emite para o usuário após um login bem-sucedido. O usuário o apresenta em cada requisição subsequente para provar sua identidade sem precisar digitar a senha novamente.</p>
+<p>O fluxo de quatro passos do JWT:</p>
+<ol>
+<li><strong>Login:</strong> O usuário envia as credenciais para o servidor.</li>
+<li><strong>Emissão:</strong> O servidor verifica as credenciais e gera um JWT, então o envia de volta.</li>
+<li><strong>Armazenamento:</strong> O cliente armazena o JWT, normalmente em um cookie do navegador ou no armazenamento local.</li>
+<li><strong>Requisição:</strong> Para cada requisição futura a uma rota protegida, o cliente envia o JWT e o servidor o verifica.</li>
+</ol>
+<p>Um JWT consiste em três partes separadas por dois pontos:</p>
+<ul>
+<li><strong>Cabeçalho:</strong> JSON codificado declarando o tipo do token (JWT) e o algoritmo de hash usado, como HMAC SHA256.</li>
+<li><strong>Payload:</strong> JSON codificado contendo declarações sobre o usuário, como id, nome de usuário ou papel. O cabeçalho e o payload são codificados em Base64, não criptografados, então nunca armazene dados sensíveis como senhas aqui.</li>
+<li><strong>Assinatura:</strong> Criada ao fazer hash do cabeçalho e payload codificados junto com uma chave secreta conhecida apenas pelo servidor. Se o payload for alterado, a assinatura não corresponderá e o servidor rejeitará a requisição com uma resposta <code>401 Unauthorized</code>.</li>
+</ul>
+<p>JWTs permitem <strong>autenticação sem estado</strong>. O servidor não precisa armazenar dados de sessão no banco de dados porque a assinatura prova que ele criou o token.</p>
+<h3>Falsificação de requisição entre sites (CSRF)</h3>
+<p>CSRF é um ataque que força um usuário autenticado a executar ações indesejadas em uma aplicação web sem saber. Um site malicioso engana o navegador da vítima para enviar uma requisição fraudulenta a um servidor backend, explorando o fato de que navegadores anexam automaticamente cookies a qualquer requisição para o servidor alvo.</p>
+<p><strong>Fluxo de ataque exemplo:</strong></p>
+<ol>
+<li>Você faz login, por exemplo, em <code>trusted-bank.com</code>. O banco armazena um token de sessão no cookie do seu navegador.</li>
+<li>Sem fazer logout, você visita <code>evil-hacker-site.com</code>.</li>
+<li>O site malicioso envia silenciosamente uma requisição para <code>trusted-bank.com/transfer?amount=1000&amp;to=hacker</code>.</li>
+<li>Seu navegador automaticamente adiciona o cookie de sessão do banco, então o servidor processa a requisição.</li>
+</ol>
+<p>O site malicioso não pode ler seu cookie. Ele apenas se aproveita do fato de que seu navegador anexa cookies automaticamente a qualquer requisição para o servidor alvo.</p>
+<p><strong>Defesas contra CSRF:</strong></p>
+<ul>
+<li><strong><code>SameSite=Strict</code>:</strong> O navegador nunca envia o cookie se a requisição vier de um site de terceiros.</li>
+<li><strong><code>SameSite=Lax</code>:</strong> Permite cookies em navegação segura (clicando em um link), mas bloqueia em envios de formulários e requisições API cross-site.</li>
+<li><strong>Tokens CSRF:</strong> Quando o usuário carrega uma página, o servidor gera um token aleatório, único e imprevisível e o anexa ao formulário frontend ou sessão. O cliente deve incluí-lo nos cabeçalhos da requisição ou dados do formulário. Como um site malicioso não pode acessar o frontend para copiar o token, requisições forjadas falham na validação.</li>
+</ul>
+<h3>Passport.js</h3>
+<p>Passport.js é um middleware de autenticação para Node.js que padroniza como você autentica requisições usando plugins modulares chamados <strong>Strategies</strong>. Com mais de 500 estratégias disponíveis, você pode adicionar qualquer método de autenticação instalando o pacote relevante:</p>
+<ul>
+<li><code>passport-local</code>: nome de usuário e senha contra seu próprio banco de dados.</li>
+<li><code>passport-jwt</code>: valida JSON Web Tokens em rotas API protegidas.</li>
+<li><code>passport-google-oauth20</code>: login com contas Google.</li>
+<li><code>passport-github2</code>: login com contas GitHub.</li>
+</ul>
+<p>Instale o pacote principal e uma estratégia:</p>
+<pre><code>npm install passport passport-local</code></pre>
+<p>Integre o Passport no seu app Express antes de definir as rotas:</p>
+<pre><code>const passport = require('passport');
+const LocalStrategy = require('passport-local').Strategy;
+
+app.use(passport.initialize());
+
+passport.use(new LocalStrategy((username, password, done) =&gt; {
+  // database look-up and password verification logic
+}));</code></pre>
+<p>Proteja uma rota de login com Passport como middleware:</p>
+<pre><code>app.post('/login', passport.authenticate('local'), (req, res) =&gt; {
+  res.send(`Welcome back, ${req.user.username}!`);
+});</code></pre>
+<p>Após a autenticação bem-sucedida, o Passport gerencia automaticamente <strong>a sessão</strong> (armazena dados do usuário no cookie de sessão) e <strong>decora a requisição</strong> (anexa o objeto do usuário em <code>req.user</code> para uso nos manipuladores de rota seguintes).</p>
+<h3>Helmet.js</h3>
+<p>Helmet.js é uma coleção de middleware de segurança para Node.js que protege sua aplicação configurando, modificando ou removendo automaticamente cabeçalhos HTTP de resposta que o Express expõe por padrão.</p>
+<p>Instale e aplique em um único passo:</p>
+<pre><code>npm install helmet</code></pre>
+<pre><code>const helmet = require('helmet');
+app.use(helmet());</code></pre>
+<p>Colocar <code>app.use(helmet())</code> no topo da sua pilha de middleware aplica essas proteções a toda resposta:</p>
+<ul>
+<li><strong>X-Powered-By removido:</strong> O Express anuncia sua presença por padrão com <code>X-Powered-By: Express</code>. O Helmet remove esse cabeçalho, impedindo que atacantes explorem vulnerabilidades específicas de versão.</li>
+<li><strong>Content-Security-Policy configurado:</strong> Restringe de onde o navegador pode carregar scripts, imagens e estilos, defendendo contra ataques Cross-Site Scripting (XSS).</li>
+<li><strong>X-Frame-Options configurado para SAMEORIGIN:</strong> Impede que seu site seja incorporado em um iframe externo, bloqueando ataques de clickjacking.</li>
+<li><strong>Strict-Transport-Security configurado:</strong> Obriga navegadores a se comunicarem com seu servidor apenas via HTTPS, protegendo dados contra interceptação em redes não confiáveis.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os conceitos de autenticação e autorização abordados nas palestras antes de fazer o quiz.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-authentication-and-authorization/review-authentication-and-authorization" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../50-workshop-jwt-protected-routes/001-build-jwt-protected-routes.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/51-review-authentication-and-authorization/001-review-authentication-and-authorization.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/51-review-authentication-and-authorization/001-review-authentication-and-authorization.md" data-next="../52-quiz-authentication-and-authorization/001-quiz-authentication-and-authorization.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

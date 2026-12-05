@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Normalização em SQL?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bancos de dados relacionais</a> &rsaquo; Aula: working with sql <span class="mut">(30 de 65)</span></div><h1>O que é Normalização em SQL?</h1><div class="lic"><p>Normalização é o processo de organizar um banco de dados relacional usando formas normais estabelecidas para reduzir a redundância de dados e melhorar a integridade dos dados.</p>
+<p>Para normalizar um banco de dados, você analisa os atributos e relacionamentos nas suas estruturas de tabelas para identificar oportunidades de simplificação com base nas regras de normalização. Então, você divide os dados em tabelas menores e mais focadas e estabelece relacionamentos entre elas usando chaves primárias e estrangeiras. Essas tabelas menores armazenarão todos os dados que você tinha originalmente, mas serão mais fáceis de gerenciar, organizar e trabalhar, em comparação com tabelas maiores.</p>
+<p>Ao minimizar a redundância de dados, a normalização reduz o espaço de armazenamento e previne inconsistências. Por exemplo, se o endereço de um cliente mudar, você só precisa atualizá-lo em uma tabela de clientes em vez de em todos os registros de pedidos.</p>
+<p>Também ajuda a preservar a integridade dos dados garantindo que as dependências sejam aplicadas por meio de restrições de chave primária e estrangeira. Isso reduz a probabilidade de anomalias de inserção, atualização e exclusão.</p>
+<p>Um banco de dados normalizado é mais fácil de entender e manter, o que contribui para um sistema de banco de dados bem projetado.</p>
+<h3>primeira forma normal (1NF)</h3>
+<p>O conjunto de regras que você deve seguir para organizar suas tabelas é chamado de formas normais. Cada forma normal se baseia nas anteriores, com regras se tornando mais rigorosas à medida que você avança para formas normais superiores. A Primeira Forma Normal (1NF) é a forma fundamental, com as regras mais básicas.</p>
+<p>Uma tabela está na Primeira Forma Normal (1NF) se:</p>
+<ul>
+<li>Cada célula deve conter apenas um valor. Por exemplo, se você tiver uma tabela <code>students</code>, pode haver um estudante com vários números de telefone. Em vez de armazená-los como uma lista separada por vírgulas em uma célula, você deve criar uma tabela <code>phone_numbers</code> separada com uma chave estrangeira apontando para a tabela <code>students</code> e armazenar apenas um valor em cada célula. Isso mantém cada valor atômico e o design normalizado.</li>
+<li>Cada registro (linha) deve ser único. Enquanto as chaves primárias garantem esse requisito, a 1NF exige explicitamente que não existam linhas duplicadas na tabela.</li>
+<li>A ordem das linhas e colunas não deve ser relevante. Os dados não devem depender da sua localização física.</li>
+</ul>
+<p>Essencialmente, a Primeira Forma Normal (1NF) foca em tornar os valores simples e atômicos.</p>
+<h3>segunda forma normal (2NF)</h3>
+<p>A Segunda Forma Normal (2NF) baseia-se na 1NF, exigindo que todos os requisitos da 1NF sejam atendidos além de restrições adicionais.</p>
+<h4>superchaves e chaves candidatas</h4>
+<p>Entender 2NF requer familiaridade com dois conceitos-chave: superkeys e candidate keys. Uma superchave é qualquer conjunto de atributos que identifica exclusivamente cada linha em uma tabela, significando que nenhuma duas linhas podem ter valores idênticos em todas as colunas da superchave.</p>
+<p>Por exemplo, se tivermos uma tabela <code>customers</code> com três colunas:</p>
+<pre><code>customer_id | name | email</code></pre>
+<p>Vamos supor que <code>customer_id</code> e <code>email</code> devem ser únicos para cada registro. Alguns exemplos de superkeys para esta tabela seriam:</p>
+<ul>
+<li><code>customer_id</code></li>
+<li><code>{ customer_id, name }</code>, essa combinação identifica linhas de forma única porque <code>customer_id</code> sozinho é único, independentemente da unicidade de <code>name</code>.</li>
+<li><code>{ customer_id, name, email }</code></li>
+<li><code>email</code>, já que estamos adicionando a restrição única a esta coluna também, cada registro pode ser identificado de forma única pelo email.</li>
+</ul>
+<p>Qualquer conjunto de atributos que, juntos, identificam cada linha pode ser uma superchave.</p>
+<p>Uma chave candidata é semelhante e ainda assim, um pouco diferente. É um conjunto de uma ou mais colunas na tabela que podem identificar exclusivamente cada registro. Uma tabela pode ter várias chaves candidatas mas você precisará escolher uma para atuar como a chave primária.</p>
+<p>Eles soam bastante semelhantes, certo? A diferença deles é que a superkey também pode conter atributos adicionais que não são necessários para identificar cada linha de forma única, enquanto a candidate key contém apenas atributos que identificam a linha de forma única.</p>
+<p>No nosso exemplo de <code>customers</code>, mencionamos que <code>customer_id</code>, <code>{ customer_id, name }</code>, <code>{ customer_id, name, email }</code> e <code>email</code> podem ser superchaves. Neste caso, somente <code>customer_id</code> e <code>email</code> podem ser chaves candidatas porque chaves candidatas não podem incluir atributos que não identificam a linha de forma única, como <code>name</code>. Isto ilustra o princípio da minimalidade que distingue chaves candidatas de superchaves.</p>
+<p>Agora que você está familiarizado com esses conceitos, vamos voltar para a Second Normal Form (2NF).</p>
+<h4>dependências parciais</h4>
+<p>A Segunda Forma Normal (2NF) é baseada em resolver dependências parciais. Uma dependência parcial ocorre em uma tabela quando um atributo que não faz parte da chave primária depende apenas de parte de uma chave primária composta (uma chave composta é uma chave primária formada por múltiplas colunas). Isso pode levar à redundância de dados e anomalias de atualização.</p>
+<p>Por exemplo, digamos que temos uma tabela <code>orders</code> com estas colunas:</p>
+<pre><code>order_id | item_id | order_date | quantity | order_shipping_city</code></pre>
+<p>Nesta tabela, a chave primária é a combinação de <code>order_id</code> e <code>item_id</code> porque o mesmo ID de item pode estar em pedidos diferentes, mas a combinação deles será única. Você pode ver que há uma dependência parcial entre <code>order_id</code> e <code>order_shipping_city</code>. <code>order_id</code> é parte da chave primária. <code>order_shipping_city</code> depende de <code>order_id</code> porque todo pedido com o mesmo ID terá a mesma cidade de envio. No entanto, a cidade de envio não depende do <code>item_id</code>, mas esta também faz parte da chave primária. Portanto, <code>order_shipping_city</code> não depende de toda a chave primária.</p>
+<p>Para corrigir isso, você pode dividir a tabela em duas tabelas menores, como <code>order_header</code> e <code>order_items</code>. Na tabela <code>order_header</code>, você pode armazenar as informações de nível superior sobre os pedidos:</p>
+<pre><code>order_id | order_date | order_shipping_city</code></pre>
+<p>Na tabela <code>order_items</code>, você pode armazenar informações sobre os itens nos diferentes pedidos que foram enviados:</p>
+<pre><code>order_id | item_id | quantity</code></pre>
+<p>Com essas mudanças, ambas as tabelas estarão na Segunda Forma Normal (2NF).</p>
+<h3>terceira forma normal (3NF)</h3>
+<p>E isso nos leva à Terceira Forma Normal (3NF). Esta forma normal baseia-se na segunda forma normal.</p>
+<p>Para uma tabela estar na Terceira Forma Normal, ela deve:</p>
+<ul>
+<li>Esteja na Segunda Forma Normal.</li>
+<li>Tenha todos os atributos não-chave dependendo diretamente da chave primária, ou seja, nenhum atributo não-chave deve depender de outro atributo não-chave.</li>
+</ul>
+<h4>dependências transitivas</h4>
+<p>Para entender a Terceira Forma Normal (3NF), você precisa entender dependências transitivas. Uma dependência transitiva ocorre quando um atributo que não faz parte da chave primária depende de outro atributo que não faz parte da chave primária, que por sua vez depende da chave primária.</p>
+<p>Por exemplo, vamos modificar nossa tabela <code>orders</code> para ter essas colunas:</p>
+<pre><code>order_id | customer_id | customer_city | city_postal_code | order_date | quantity</code></pre>
+<p>A chave primária nesta nova tabela é <code>order_id</code> porque ela identifica exclusivamente cada linha.</p>
+<p>Há uma dependência transitiva nesta tabela:</p>
+<pre><code>order_id &gt; customer_id &gt; customer_city &gt; city_postal_code</code></pre>
+<p>O código postal da cidade é determinado pela cidade do cliente, que é determinada pelo ID do cliente, que é determinado pelo ID do pedido. <code>city_postal_code</code>, um atributo que não faz parte da chave primária, é determinado por <code>customer_city</code>, que também não faz parte da chave primária, mas <code>customer_city</code> é determinado por <code>order_id</code> através de <code>customer_id</code>. Isso significa que o código postal da cidade será repetido para cada pedido feito por clientes que moram na mesma cidade. Isso levará à redundância de dados. Além disso, qualquer alteração no código postal de uma cidade exigiria atualizações em vários registros.</p>
+<p>Para resolver a dependência transitiva, você precisaria dividir a tabela em várias tabelas. Primeiro, uma tabela <code>orders</code>:</p>
+<pre><code>order_id | customer_id | order_date | quantity</code></pre>
+<p>Então, uma tabela <code>customers</code>:</p>
+<pre><code>customer_id | city_name</code></pre>
+<p>E uma tabela <code>cities</code>:</p>
+<pre><code>city_name | city_postal_code</code></pre>
+<p>Isso remove a dependência transitiva da tabela.</p>
+<h3>forma normal de boyce-codd (BCNF)</h3>
+<p>E finalmente, temos a Boyce-Codd Normal Form (BCNF). Isto também é conhecido como Forma Normal 3.5 porque resolve algumas anomalias que a Terceira Forma Normal pode não resolver. Para uma tabela estar na Boyce-Codd Normal Form (BCNF), ela precisa:</p>
+<ul>
+<li>Esteja na Terceira Forma Normal.</li>
+<li>Tenha todo lado esquerdo de uma dependência funcional como uma superchave.</li>
+</ul>
+<p>O objetivo desta forma normal é garantir que todo atributo ou conjunto de atributos que determina outro atributo seja uma superchave, que é uma chave candidata ou um superconjunto delas.</p>
+<p>Entender e aplicar as formas normais é essencial para projetar bancos de dados relacionais robustos e eficientes. Ao eliminar a redundância de dados e garantir dependências lógicas de dados, a normalização leva a uma integridade de dados aprimorada, redução dos requisitos de armazenamento e simplificação da manutenção do banco de dados. Você geralmente deve buscar alcançar a Terceira Forma Normal (3NF).</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="relational-databases-v9/15-lecture-working-with-sql/001-what-is-normalization-in-sql.md">
+<fieldset class="q"><legend>1.</legend><p>Com qual forma normal se preocupa principalmente em substituir grupos de dados dentro de uma única linha por valores únicos?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Primeira Forma Normal (1NF)</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Segunda Forma Normal (2NF)</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Terceira Forma Normal (3NF)</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Forma Normal de Boyce-Codd (BCNF)</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Uma tabela está na Segunda Forma Normal (2NF) se estiver na Primeira Forma Normal (1NF) e se alguma das seguintes condições for verdadeira?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Todos os atributos não-chave são transitivamente dependentes da chave primária.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Todos os atributos não-chave são totalmente dependentes funcionalmente de toda a chave primária.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Todo determinante é uma chave candidata.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Não há grupos repetidos de dados.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual forma normal trata dependências transitivas, onde um atributo não-chave depende de outro atributo não-chave?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Primeira Forma Normal (1NF)</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Segunda Forma Normal (2NF)</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Terceira Forma Normal (3NF)</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Forma Normal de Boyce-Codd (BCNF)</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/relational-databases-v9/lecture-working-with-sql/what-is-normalization-in-sql" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../14-quiz-bash-scripting/001-quiz-bash-scripting.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="relational-databases-v9/15-lecture-working-with-sql/001-what-is-normalization-in-sql.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="relational-databases-v9/15-lecture-working-with-sql/001-what-is-normalization-in-sql.md" data-next="../15-lecture-working-with-sql/002-what-is-sql-injection-and-what-are-some-ways-to-prevent-it.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 1, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

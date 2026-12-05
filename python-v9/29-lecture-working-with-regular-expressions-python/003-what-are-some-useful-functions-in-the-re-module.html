@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais são algumas funções úteis no módulo re?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: working with regular expressions python <span class="mut">(189 de 591)</span></div><h1>Quais são algumas funções úteis no módulo re?</h1><div class="lic"><p>Até agora, você usou <code>re.search</code> para buscar um padrão em qualquer lugar de uma string. O módulo <code>re</code> tem muitas outras funções que trabalham com padrões regex. Nesta lição, você vai aprender sobre algumas das mais úteis.</p>
+<h3>A função <code>match</code></h3>
+<p>A função <code>match</code> funciona como <code>search</code>, mas ela só busca o padrão no início da string. Ela retorna um objeto de correspondência se o começo da string corresponder ao padrão, e <code>None</code> caso contrário:</p>
+<pre><code>import re
+
+print(re.match(r'\d+', '42 apples'))
+# &lt;re.Match object; span=(0, 2), match='42'&gt;
+
+print(re.match(r'\d+', 'apples: 42')) # None</code></pre>
+<p>No segundo exemplo, a string contém dígitos, então <code>re.search</code> os encontraria. Mas a string não começa com dígitos, então <code>re.match</code> retorna <code>None</code>.</p>
+<h3>A função <code>fullmatch</code></h3>
+<p>O padrão <code>r&#x27;\d+:\d+&#x27;</code> corresponde a um ou mais dígitos, seguidos por dois pontos e um ou mais dígitos. Essa é a forma de um horário como <code>10:30</code>.</p>
+<p>Imagine que você quer verificar se uma entrada do usuário é um horário, e nada mais. Se você usar <code>re.search</code>, vai encontrar um problema:</p>
+<pre><code>import re
+
+user_input = '10:30pm'
+print(re.search(r'\d+:\d+', user_input))
+# &lt;re.Match object; span=(0, 5), match='10:30'&gt;</code></pre>
+<p>Isso retorna um objeto de correspondência, mesmo que <code>10:30pm</code> não siga o formato esperado. Isso acontece porque <code>re.search</code> busca o padrão em qualquer lugar da string e ignora quaisquer caracteres extras ao redor da correspondência. <code>re.match</code> teria o mesmo problema, porque <code>10:30pm</code> começa com um horário válido.</p>
+<p>Quando você está validando dados, geralmente quer que a string inteira siga o padrão. Para isso, você pode usar a função <code>fullmatch</code>. Ela retorna um objeto de correspondência somente quando o padrão corresponde à string inteira, e <code>None</code> caso contrário:</p>
+<pre><code>import re
+
+print(re.fullmatch(r'\d+:\d+', '10:30pm')) # None
+
+print(re.fullmatch(r'\d+:\d+', '10:30'))
+# &lt;re.Match object; span=(0, 5), match='10:30'&gt;</code></pre>
+<h3>A função <code>findall</code></h3>
+<p><code>search</code>, <code>match</code> e <code>fullmatch</code> retornam no máximo uma correspondência. Quando você quer todas as correspondências em uma string, pode usar a função <code>findall</code>. Ela retorna uma lista de strings com todas as correspondências que encontrar:</p>
+<pre><code>import re
+
+menu = 'Coffee costs 3 dollars, tea costs 2, and cake costs 5.'
+print(re.findall(r'\d+', menu)) # ['3', '2', '5']</code></pre>
+<p>Se não houver correspondências, <code>findall</code> retorna uma lista vazia:</p>
+<pre><code>import re
+
+print(re.findall(r'\d+', 'No numbers here')) # []</code></pre>
+<h3>A função <code>sub</code></h3>
+<p>A função <code>sub</code> substitui cada correspondência de um padrão por outra string. Ela recebe o padrão, a string de substituição e a string para buscar, e retorna uma nova string:</p>
+<pre><code>import re
+
+message = 'My phone number is 555 0123'
+print(re.sub(r'\d', '*', message))
+# My phone number is *** ****</code></pre>
+<p><code>sub</code> também tem dois parâmetros opcionais. O primeiro é <code>count</code>, que limita quantas correspondências serão substituídas:</p>
+<pre><code>import re
+
+message = 'My phone number is 555 0123'
+print(re.sub(r'\d', '*', message, count=3))
+# My phone number is *** 0123</code></pre>
+<p>O segundo é <code>flags</code>. Como as outras funções, <code>sub</code> pode usar flags como <code>re.IGNORECASE</code>:</p>
+<pre><code>import re
+
+sentence = 'Cat and cat'
+print(re.sub('cat', 'dog', sentence, flags=re.IGNORECASE))
+# dog and dog</code></pre>
+<p>Sempre passe <code>count</code> e <code>flags</code> como argumentos nomeados. Se você passar <code>re.IGNORECASE</code> como quarto argumento posicional, o Python vai tratá-lo como o valor de <code>count</code> em vez disso.</p>
+<h3>Perguntas</h3>
+<p>Qual das seguintes chamadas retorna <code>None</code>?</p>
+<p><code>re.fullmatch(r&#x27;\d+:\d+&#x27;, &#x27;9:45&#x27;)</code></p>
+<p><code>re.search(r&#x27;\d+:\d+&#x27;, &#x27;Call at 9:45pm&#x27;)</code></p>
+<p><code>re.fullmatch(r&#x27;\d+:\d+&#x27;, &#x27;9:45pm&#x27;)</code></p>
+<p><code>re.match(r&#x27;\d+:\d+&#x27;, &#x27;9:45 sharp&#x27;)</code></p>
+<p>O que o código a seguir imprime?</p>
+<pre><code>import re
+
+print(re.findall(r'\d+', 'Rooms 12, 7, and 105'))</code></pre>
+<p><code>12</code></p>
+<p><code>[&#x27;12&#x27;, &#x27;7&#x27;, &#x27;105&#x27;]</code></p>
+<p><code>[12, 7, 105]</code></p>
+<p><code>[&#x27;1&#x27;, &#x27;2&#x27;, &#x27;7&#x27;, &#x27;1&#x27;, &#x27;0&#x27;, &#x27;5&#x27;]</code></p>
+<p>O que o código a seguir imprime?</p>
+<pre><code>import re
+
+print(re.sub(r'\d', '#', 'Card ending in 4821'))</code></pre>
+<p><code>Card ending in #</code></p>
+<p><code>#### ###### ## 4821</code></p>
+<p><code>Card ending in 4821</code></p>
+<p><code>Card ending in ####</code></p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-working-with-regular-expressions-python/what-are-some-useful-functions-in-the-re-module" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../29-lecture-working-with-regular-expressions-python/002-how-do-special-sequences-and-quantifiers-work-in-regular-exp.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/29-lecture-working-with-regular-expressions-python/003-what-are-some-useful-functions-in-the-re-module.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/29-lecture-working-with-regular-expressions-python/003-what-are-some-useful-functions-in-the-re-module.md" data-next="../30-workshop-medical-data-validator/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

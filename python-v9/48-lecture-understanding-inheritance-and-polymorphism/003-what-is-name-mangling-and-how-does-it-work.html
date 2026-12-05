@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é name mangling e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding inheritance and polymorphism <span class="mut">(364 de 591)</span></div><h1>O que é name mangling e como ele funciona?</h1><div class="lic"><p>Em uma lição anterior, você aprendeu sobre prefixar atributos com um único underscore e um duplo underscore.</p>
+<p>Para lembrar a diferença entre eles, um único underscore é uma convenção que significa que o atributo é destinado ao uso interno na classe e não deve ser acessado diretamente de fora da classe. Duplo underscore, por outro lado, impede que esse atributo seja acessado diretamente de fora da classe.</p>
+<p>Aqui está um exemplo que demonstra como os dois funcionam:</p>
+<pre><code>class Example:
+    def __init__(self):
+        self._internal = 'I can be accessed from outside the class, but should not'
+        self.__private = 'You cannot access me directly from outside the class'
+
+obj = Example()
+
+print(obj._internal) # I can be accessed from outside the class, but should not
+print(obj.__private)  # AttributeError: 'Example' object has no attribute '__private'</code></pre>
+<p>Prefixar um atributo com dois underscores aciona o processo de name mangling do Python, no qual o Python renomeia internamente o atributo adicionando um underscore e o nome da classe como prefixo, transformando <code>__attribute</code> em <code>_ClassName__attribute</code>.</p>
+<p>Para ver isso em ação, você cria uma instância da classe e usa o atributo especial <code>__dict__</code> dessa instância, que é um dicionário contendo os atributos do objeto:</p>
+<pre><code>class Example:
+    def __init__(self, internal, private):
+        self._internal = internal
+        self.__private = private
+
+example1 = Example(
+    'I can be accessed from outside the class, but should not',
+    'I cannot be accessed directly from outside the class'
+)
+
+print(example1.__dict__)</code></pre>
+<p>O resultado seria:</p>
+<pre><code>{
+  '_internal': 'I can be accessed from outside the class, but should not',
+  '_Example__private': 'I cannot be accessed directly from outside the class'
+}</code></pre>
+<p>Como você pode ver, o atributo <code>__private</code> é armazenado como <code>_Example__private</code>. Isso significa que você ainda pode acessar esse atributo fora da classe dessa maneira:</p>
+<pre><code>class Example:
+    def __init__(self, internal, private):
+        self._internal = internal
+        self.__private = private
+
+example1 = Example(
+    'I can be accessed from outside the class, but should not',
+    'I cannot be accessed directly from outside the class'
+)
+example2 = Example(
+    'I should not be accessed from outside the class',
+    'But I can be accessed from outside the class with name mangling'
+)
+
+print(example1._Example__private) # I cannot be accessed directly from outside the class
+print(example2._Example__private) # But I can be accessed from outside the class with name mangling</code></pre>
+<p>Então, por que o Python faz name mangling?</p>
+<p>O principal objetivo do name mangling é evitar a sobrescrição acidental de atributos e métodos quando você usa herança. Aqui está um exemplo que deixa isso claro:</p>
+<pre><code>class Parent:
+    def __init__(self):
+        self.__data = 'Parent data'
+
+class Child(Parent):
+    def __init__(self):
+        super().__init__()
+        self.__data = 'Child data'
+
+c = Child()
+print(c.__dict__) # {'_Parent__data': 'Parent data', '_Child__data': 'Child data'}</code></pre>
+<p>Você pode ver que tanto a classe <code>Parent</code> quanto a <code>Child</code> que herda dela têm seus próprios atributos <code>_class__data</code> separados. Isso é possível graças ao name mangling. Caso contrário, a <code>Child</code> teria sobrescrito os dados da <code>Parent</code> por acidente.</p>
+<p>Aqui está o que teria acontecido sem permitir que o Python fizesse o name mangling, ou seja, se você não prefixar os atributos em ambas as classes com duplo underscore:</p>
+<pre><code>class Parent:
+   def __init__(self):
+       self.data = 'Parent data'
+
+class Child(Parent):
+   def __init__(self):
+       super().__init__()
+       self.data = 'Child data'
+
+c = Child()
+print(c.__dict__)  # {'data': 'Child data'}</code></pre>
+<p>Então, qual você deve usar para prefixar atributos entre underscore simples (<code>_</code>) e underscore duplo (<code>__</code>)? Depende. Se um atributo é destinado apenas para uso interno dentro da classe, use underscore simples.</p>
+<p>Mas se você estiver trabalhando com uma classe que será herdada, você deve usar um duplo underscore para que o atributo do pai não seja sobrescrito.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/48-lecture-understanding-inheritance-and-polymorphism/003-what-is-name-mangling-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é a diferença entre um underscore simples e um underscore duplo?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Um underscore simples e um underscore duplo são tratados da mesma forma pelo Python.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Um underscore simples torna os atributos completamente privados, enquanto um underscore duplo os torna protegidos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Um underscore simples impede o acesso direto, enquanto um underscore duplo permite o acesso direto.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Um único underscore é apenas uma convenção, enquanto um duplo underscore aciona name mangling.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>O que é name mangling?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Um processo no qual Python converte todos os atributos em métodos para facilitar o acesso.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Um processo no qual o Python exclui atributos com um único underscore para mantê-los ocultos.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Um processo no qual Python transforma <code>__attribute</code> em <code>_ClassName__attribute</code> para evitar sobrescrita acidental em subclasses.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Um processo no qual o Python criptografa dados privados para torná-los inacessíveis de fora da classe.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que acontece quando você não prefixa os atributos nas classes pai e filho com um duplo underscore?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Ambas as classes mantêm suas próprias cópias separadas do atributo sem interferir uma na outra.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>A classe filha substitui completamente o atributo da classe pai e os dados do pai são perdidos.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Os atributos da classe pai tornam-se somente leitura e não podem ser alterados pela classe filha.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Python gera um erro porque os atributos devem sempre ser prefixados com um duplo underscore.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-inheritance-and-polymorphism/what-is-name-mangling-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../48-lecture-understanding-inheritance-and-polymorphism/002-what-is-polymorphism-and-how-does-it-promote-code-reuse.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/48-lecture-understanding-inheritance-and-polymorphism/003-what-is-name-mangling-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/48-lecture-understanding-inheritance-and-polymorphism/003-what-is-name-mangling-and-how-does-it-work.md" data-next="../49-workshop-media-catalogue/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

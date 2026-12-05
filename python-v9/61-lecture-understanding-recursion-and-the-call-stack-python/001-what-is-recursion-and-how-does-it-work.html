@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Recursão e Como Ela Funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding recursion and the call stack python <span class="mut">(476 de 591)</span></div><h1>O que é Recursão e Como Ela Funciona?</h1><div class="lic"><h3>O que é recursão?</h3>
+<p>Recursão é uma técnica em que uma função chama a si mesma. Cada chamada trabalha em uma versão menor do problema original até atingir uma condição que para a recursão. Essa condição de parada é chamada de caso base.</p>
+<p>Funções recursivas podem resolver problemas com profundidade desconhecida, como percorrer uma árvore de arquivos. Elas também podem realizar tarefas mais simples, como contar regressivamente a partir de um número dado.</p>
+<p>Aqui está uma função chamada <code>recursive_countdown</code> que aceita um número e o imprime:</p>
+<pre><code>def recursive_countdown(number):
+    print(number)
+
+recursive_countdown(5)</code></pre>
+<h3>Adicionando um caso base</h3>
+<p>Chamar a função imprime <code>5</code>, mas ainda não conta regressivamente. Antes de fazer a função chamar a si mesma, você precisa definir seu caso base. Sem um caso base alcançável, a função continuará se chamando. O Python eventualmente para as chamadas e gera um <code>RecursionError</code>.</p>
+<p>Para essa contagem regressiva, a função deve parar quando <code>number</code> for menor que <code>1</code>:</p>
+<pre><code>def recursive_countdown(number):
+    if number &lt; 1:
+        return
+    print(number)
+
+recursive_countdown(5)</code></pre>
+<p>A declaração <code>if</code> é o caso base. Quando <code>number</code> é menor que <code>1</code>, o <code>return</code> termina aquela chamada da função.</p>
+<h3>Adicionando um caso recursivo</h3>
+<p>A função ainda precisa de um caso recursivo. O caso recursivo chama a função novamente com um argumento que a aproxima do caso base. Para contar regressivamente, chame <code>recursive_countdown</code> com <code>number - 1</code>:</p>
+<pre><code>def recursive_countdown(number):
+    if number &lt; 1:
+        return
+    print(number)
+    recursive_countdown(number - 1)
+
+recursive_countdown(5)</code></pre>
+<p>Isso imprime os números <code>5</code>, <code>4</code>, <code>3</code>, <code>2</code> e <code>1</code>.</p>
+<h3>Mudando a ordem de execução</h3>
+<p>A posição da chamada recursiva muda quando os números são impressos. Se a chamada <code>print()</code> vier depois da chamada recursiva, a função imprime os números em ordem crescente:</p>
+<pre><code>def recursive_countdown(number):
+    if number &lt; 1:
+        return
+    recursive_countdown(number - 1)
+    print(number)
+
+recursive_countdown(5)</code></pre>
+<p>Isso imprime os números <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> e <code>5</code>. Para entender por quê, você precisa entender a pilha de chamadas.</p>
+<h3>O que é a pilha de chamadas?</h3>
+<p>A pilha de chamadas é uma estrutura de dados last-in, first-out que o Python usa para acompanhar as chamadas de função ativas. Quando uma função é chamada, o Python adiciona um frame para essa chamada no topo da pilha. O frame contém informações como os argumentos da função e variáveis locais.</p>
+<h3>Rastreando a pilha de chamadas</h3>
+<p>Considere esta versão da contagem regressiva:</p>
+<pre><code>def recursive_countdown(number):
+    print(f'Function call started for number: {number}')
+    if number &lt; 1:
+        print('Base case reached')
+        return
+    print(f'Calling recursive_countdown with number: {number - 1}')
+    recursive_countdown(number - 1)
+    print(f'Function call completed for number: {number}')
+
+recursive_countdown(3)</code></pre>
+<p>A saída é:</p>
+<pre><code>Function call started for number: 3
+Calling recursive_countdown with number: 2
+Function call started for number: 2
+Calling recursive_countdown with number: 1
+Function call started for number: 1
+Calling recursive_countdown with number: 0
+Function call started for number: 0
+Base case reached
+Function call completed for number: 1
+Function call completed for number: 2
+Function call completed for number: 3</code></pre>
+<p>A chamada para <code>recursive_countdown(3)</code> pausa quando chama <code>recursive_countdown(2)</code>. A chamada com <code>2</code> pausa quando chama a função com <code>1</code>, e a chamada com <code>1</code> pausa quando chama a função com <code>0</code>.</p>
+<p>A chamada com <code>0</code> alcança o caso base e retorna. O Python remove essa chamada do topo da pilha, então a chamada com <code>1</code> retoma após sua chamada recursiva. As chamadas restantes então retomam e retornam em ordem inversa: <code>1</code>, <code>2</code> e <code>3</code>.</p>
+<p>Toda função recursiva precisa de um caso base e um caso recursivo que o aproxime. Quando o caso base retorna, as chamadas anteriores retomam na ordem last-in, first-out.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/61-lecture-understanding-recursion-and-the-call-stack-python/001-what-is-recursion-and-how-does-it-work.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito de um caso base em uma função recursiva?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Fazer a função chamar a si mesma pela primeira vez.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Parar as chamadas recursivas quando uma condição é atendida.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Fazer toda função recursiva rodar mais rápido que um loop.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Armazenar o resultado de cada chamada de função em uma variável global.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Para que o Python usa a pilha de chamadas durante a recursão?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para acompanhar as chamadas de função ativas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para converter funções recursivas em loops.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para impedir que funções tenham variáveis locais.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para armazenar todo valor criado pelo programa.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que acontece depois que uma chamada recursiva alcança seu caso base e retorna?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>A função reinicia a recursão com seu argumento original.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>A chamada de função anterior retoma após sua chamada recursiva.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>O Python converte todas as chamadas restantes em um loop.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Cada chamada restante gera um <code>RecursionError</code>.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-recursion-and-the-call-stack-python/what-is-recursion-and-how-does-it-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../60-lab-hash-table/001-build-a-hash-table.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/61-lecture-understanding-recursion-and-the-call-stack-python/001-what-is-recursion-and-how-does-it-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/61-lecture-understanding-recursion-and-the-call-stack-python/001-what-is-recursion-and-how-does-it-work.md" data-next="../62-workshop-countup-python/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 0, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

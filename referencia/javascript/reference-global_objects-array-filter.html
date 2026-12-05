@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array.prototype.filter()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Array.prototype.filter()</h1><div class="lic"><p>O método <strong><code>filter()</code></strong> cria um novo array com todos os elementos que passaram no teste implementado pela função fornecida.</p>
+<pre><code>const words = ["spray", "elite", "exuberant", "destruction", "present"];
+
+const result = words.filter((word) =&gt; word.length &gt; 6);
+
+console.log(result);
+// Expected output: Array ["exuberant", "destruction", "present"]</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>var newArray = arr.filter(callback[, thisArg])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>callback</code> — Função é um predicado, para testar cada elemento do array. Retorna <code>true</code> para manter o elemento, <code>false</code> caso contrário, recebendo três argumentos:</li>
+<li><code>element</code> — O elemento que está sendo processado no array.</li>
+<li><code>index</code> — O índice do elemento atual que está sendo processado no array.</li>
+<li><code>array</code> — O array para qual <code>filter</code> foi chamada.</li>
+</ul>
+<ul>
+<li><code>thisArg </code> — Opcional. Valor a ser usado como <code>this</code> durante a execução do <code>callback</code>.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>Um novo array com os elementos que passaram no teste.</p>
+<h3>Descrição</h3>
+<p><code>filter()</code> chama a função callback fornecida, uma vez para cada elemento do array, e constrói um novo array com todos os valores para os quais o <code>callback</code> retornou o valor <code>true</code> ou <a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Truthy" target="_blank" rel="noopener">um valor que seja convertido para true</a>. O <code>callback</code> é chamado apenas para índices do array que possuem valores atribuídos; Ele não é invocado para índices que foram excluídos ou para aqueles que não tiveram valor atribuído. Elementos do array que não passaram no teste do <code>callback</code> são simplesmente ignorados, e não são incluídos no novo array.</p>
+<p><code>callback</code> é invocado com estes três argumentos:</p>
+<ol>
+<li>o valor do elemento</li>
+<li>o índice do elemento</li>
+<li>o objeto do array a ser preenchido</li>
+</ol>
+<p>Se o parâmetro <code>thisArg</code> for provido para o filter, ele será passado para o <code>callback</code> quando invocado, para ser usado como o valor do this. Caso contrário, será passado <code>undefined</code> como o valor de <code>this</code>. O valor do <code>this</code> finalmente observado pela função de <code>callback</code> é determinado de acordo com <a href="../javascript/reference-operators-this.html">a regra que define o valor do <code>this</code> geralmente visto por uma função</a>.</p>
+<p><code>filter()</code> não altera o <code>array</code> a partir da qual foi invocado.</p>
+<p>O intervalo de elementos processados pela função <code>filter()</code> é definido antes da invocação do primeiro callback. Elementos que forem adicionados ao array depois da invocação do <code>filter()</code> não serão visitados pelo <code>callback</code>. Se elementos existentes no array forem alterados ou deletados, os valores deles que serão passados para o callback são os que eles tiverem quando o <code>filter()</code> visitá-los; Elementos que forem deletados não são visitados.</p>
+<h3>Exemplos</h3>
+<h4>Exemplo: Filtrando todos os valores pequenos</h4>
+<p>Os exemplos a seguir usam <code>filter()</code> para criar um <code>array</code> filtrado em que todos os elementos com valores menores que 10 são removidos.</p>
+<pre><code>function isBigEnough(value) {
+  return value &gt;= 10;
+}
+var filtered = [12, 5, 8, 130, 44].filter(isBigEnough);
+// filtered is [12, 130, 44]</code></pre>
+<h4>Exemplo: Filtrando entradas inválidas para JSON</h4>
+<p>O exemplo a seguir usa <code>filter()</code> para criar um <code>JSON</code> filtrado com todos seus elementos diferentes de zero, e <code>id</code> numérico.</p>
+<pre><code>var arr = [
+  { id: 15 },
+  { id: -1 },
+  { id: 0 },
+  { id: 3 },
+  { id: 12.2 },
+  {},
+  { id: null },
+  { id: NaN },
+  { id: "undefined" },
+];
+
+var invalidEntries = 0;
+
+function filterByID(obj) {
+  if ("id" in obj &amp;&amp; typeof obj.id === "number" &amp;&amp; !isNaN(obj.id)) {
+    return true;
+  } else {
+    invalidEntries++;
+    return false;
+  }
+}
+
+var arrByID = arr.filter(filterByID);
+
+console.log("Filtered Array\n", arrByID);
+// [{ id: 15 }, { id: -1 }, { id: 0 }, { id: 3 }, { id: 12.2 }]
+
+console.log("Number of Invalid Entries = ", invalidEntries);
+// Number of Invalid Entries = 4</code></pre>
+<h4>Procurando em um array</h4>
+<p>O exemplo a seguir usa <code>filter()</code> para filtrar o conteúdo de um array baseado em um critério de busca</p>
+<pre><code>var fruits = ["apple", "banana", "grapes", "mango", "orange"];
+
+/**
+ * Array filters items based on search criteria (query)
+ */
+function filterItems(query) {
+  return fruits.filter(function (el) {
+    return el.toLowerCase().indexOf(query.toLowerCase()) &gt; -1;
+  });
+}
+
+console.log(filterItems("ap")); // ['apple', 'grapes']
+console.log(filterItems("an")); // ['banana', 'mango', 'orange']</code></pre>
+<h4>Implementação ES2015</h4>
+<pre><code>const fruits = ["apple", "banana", "grapes", "mango", "orange"];
+
+/**
+ * Array filters items based on search criteria (query)
+ */
+const filterItems = (query) =&gt; {
+  return fruits.filter(
+    (el) =&gt; el.toLowerCase().indexOf(query.toLowerCase()) &gt; -1,
+  );
+};
+
+console.log(filterItems("ap")); // ['apple', 'grapes']
+console.log(filterItems("an")); // ['banana', 'mango', 'orange']</code></pre>
+<h3>Polyfill</h3>
+<p><code>filter()</code> foi adicionado ao padrão ECMA-262 na 5ª edição; assim como pode não estar presente em todas as implementações do padrão. Você pode trabalhar com isso adicionando o seguinte código no início de seus scripts, permitindo o uso do <code>filter()</code> na implementação ECMA-262 que não tem suporte nativo. Esse algoritmo é exatamente aquele especificado na 5ª edição do ECMA-262, assumindo que <code>fn.call</code> veja o valor original de <code>Function.prototype.call()</code>, e que <code>Array.prototype.push()</code> tenha seu valor original.</p>
+<pre><code>if (!Array.prototype.filter) {
+  Array.prototype.filter = function (fun /*, thisArg*/) {
+    "use strict";
+
+    if (this === void 0 || this === null) {
+      throw new TypeError();
+    }
+
+    var t = Object(this);
+    var len = t.length &gt;&gt;&gt; 0;
+    if (typeof fun !== "function") {
+      throw new TypeError();
+    }
+
+    var res = [];
+    var thisArg = arguments.length &gt;= 2 ? arguments[1] : void 0;
+    for (var i = 0; i &lt; len; i++) {
+      if (i in t) {
+        var val = t[i];
+
+        // NOTE: Technically this should Object.defineProperty at
+        //       the next index, as push can be affected by
+        //       properties on Object.prototype and Array.prototype.
+        //       But that method's new, and collisions should be
+        //       rare, so use the more-compatible alternative.
+        if (fun.call(thisArg, val, i, t)) {
+          res.push(val);
+        }
+      }
+    }
+
+    return res;
+  };
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Array.prototype.forEach()</code></li>
+<li><code>Array.prototype.every()</code></li>
+<li><code>Array.prototype.some()</code></li>
+<li><code>Array.prototype.reduce()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

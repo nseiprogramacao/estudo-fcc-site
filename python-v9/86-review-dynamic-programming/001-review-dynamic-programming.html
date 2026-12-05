@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de Programação Dinâmica</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Revisão: dynamic programming <span class="mut">(588 de 591)</span></div><h1>Revisão de Programação Dinâmica</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de Programação Dinâmica</h2>
+<h3>Introdução à programação dinâmica</h3>
+<ul>
+<li><strong>Definição</strong>: Programação dinâmica é uma técnica algorítmica que resolve problemas complexos dividindo-os em subproblemas mais simples e armazenando os resultados para evitar cálculos redundantes.</li>
+<li><strong>Subproblemas sobrepostos</strong>: Os mesmos subproblemas menores aparecem várias vezes ao resolver o problema maior. Em vez de recalcular esses subproblemas repetidamente, armazenamos suas soluções.</li>
+<li><strong>Subestrutura ótima</strong>: A solução ótima para o problema contém soluções ótimas para seus subproblemas. Isso significa que podemos construir a melhor solução combinando as melhores soluções para partes menores.</li>
+</ul>
+<h3>O problema de subir escadas</h3>
+<p>Uma ilustração clássica de programação dinâmica é contar as maneiras distintas de chegar ao topo de uma escada com um número positivo de degraus <code>n</code>, onde cada movimento pode subir 1 ou 2 degraus:</p>
+<ul>
+<li><strong>Recursão ingênua</strong>: Como o número de maneiras de chegar ao degrau <code>n</code> é a soma das maneiras de chegar ao degrau <code>n - 1</code> e ao degrau <code>n - 2</code>, uma solução recursiva direta recalcula subproblemas idênticos repetidamente. Por exemplo, calcular o degrau <code>5</code> recalcula o degrau <code>3</code> duas vezes e o degrau <code>2</code> três vezes. Isso leva a uma complexidade de tempo exponencial <code>O(2^n)</code> no pior caso e espaço <code>O(n)</code> na pilha de chamadas.</li>
+</ul>
+<h3>Soluções de programação dinâmica</h3>
+<p>A programação dinâmica elimina cálculos redundantes por meio de duas abordagens principais:</p>
+<ul>
+<li><strong>Memoização (abordagem de cima para baixo)</strong>: A memoização armazena os resultados das chamadas de função em um cache (como um dicionário) e retorna o resultado armazenado quando o mesmo subproblema é encontrado novamente:</li>
+</ul>
+<pre><code>def climb_stairs_memo(n, memo={}):
+    """Dynamic programming with memoization"""
+    # Check if we've already calculated this value
+    if n in memo:
+        return memo[n]  # Return cached result - O(1) lookup!
+    
+    # Base cases
+    if n &lt;= 2:
+        return n
+    
+    # Calculate once and store in memo for future use
+    memo[n] = climb_stairs_memo(n-1, memo) + climb_stairs_memo(n-2, memo)
+    return memo[n]</code></pre>
+<p>Com um cache inicialmente vazio, a memoização reduz a complexidade de tempo para linear <code>O(n)</code>, exigindo espaço <code>O(n)</code> para armazenar os subproblemas em cache junto com a pilha de chamadas recursivas.</p>
+<ul>
+<li><strong>Tabulação (abordagem de baixo para cima)</strong>: A tabulação elimina a recursão construindo iterativamente a solução a partir dos menores subproblemas até o alvo, armazenando resultados intermediários em uma lista:</li>
+</ul>
+<pre><code>def climb_stairs_tabulation(n):
+    """Dynamic programming with tabulation"""
+    if n &lt;= 2:
+        return n
+    
+    # Create array to store results for all steps from 0 to n
+    dp = [0] * (n + 1)
+    dp[1] = 1  # 1 way to reach step 1
+    dp[2] = 2  # 2 ways to reach step 2
+    
+    # Build up the solution iteratively
+    for i in range(3, n + 1):
+        # Ways to reach step i = ways to reach (i-1) + ways to reach (i-2)
+        dp[i] = dp[i-1] + dp[i-2]
+    
+    return dp[n]</code></pre>
+<p>A tabulação executa em tempo <code>O(n)</code> e usa espaço <code>O(n)</code> para a lista, com a vantagem principal de evitar o crescimento da pilha de chamadas recursivas.</p>
+<ul>
+<li><strong>Otimização da tabulação com espaço constante</strong>: Como cada novo degrau depende apenas dos dois valores anteriores, a tabela completa pode ser substituída por duas variáveis que armazenam as duas últimas contagens:</li>
+</ul>
+<pre><code>def climb_stairs_optimized(n):
+    if n &lt;= 2:
+        return n
+    
+    prev2, prev1 = 1, 2  # Only store the last two values
+    for i in range(3, n + 1):
+        current = prev1 + prev2
+        prev2, prev1 = prev1, current
+    return prev1</code></pre>
+<p>Considerando cada operação aritmética como tempo constante e cada contagem armazenada como uma unidade de espaço, essa otimização mantém o tempo <code>O(n)</code> enquanto reduz a complexidade de espaço auxiliar para <code>O(1)</code>.</p>
+<h3>Exemplo Prático: Problema da Troca de Moedas</h3>
+<p>O problema da troca de moedas é um problema clássico de otimização que pergunta pelo número mínimo de moedas necessárias para formar um valor alvo:</p>
+<ul>
+<li><strong>Algoritmo</strong>: O algoritmo usa tabulação criando um array <code>dp</code> de tamanho <code>amount + 1</code>, inicializado com infinito (<code>float(&#x27;inf&#x27;)</code>) para representar valores inicialmente inalcançáveis. O caso base é <code>dp[0] = 0</code> porque nenhuma moeda é necessária para formar o valor <code>0</code>. Para cada valor <code>i</code> de <code>1</code> até <code>amount</code>, o algoritmo minimiza <code>dp[i - coin] + 1</code> entre todas as denominações de moedas elegíveis (<code>coin &lt;= i</code>). Se <code>dp[amount]</code> permanecer infinito, o alvo não pode ser formado, então retorna <code>-1</code>:</li>
+</ul>
+<pre><code>def min_coins(amount, coins):
+    """Find minimum number of coins needed to make the given amount"""
+    dp = [float('inf')] * (amount + 1)
+    dp[0] = 0  # Base case: 0 coins needed for amount 0
+    
+    for i in range(1, amount + 1):
+        for coin in coins:
+            if coin &lt;= i:
+                dp[i] = min(dp[i], dp[i - coin] + 1)
+    
+    return dp[amount] if dp[amount] != float('inf') else -1</code></pre>
+<p>Para as denominações <code>[1, 3, 4]</code> e alvo <code>6</code>, o algoritmo calcula <code>dp[6] = min(dp[5] + 1, dp[3] + 1, dp[2] + 1) = 2</code>, produzindo uma combinação ótima de duas moedas (<code>3 + 3</code>).</p>
+<ul>
+<li><strong>Complexidade</strong>: O algoritmo verifica cada denominação para cada sub-valor até o alvo, resultando em complexidade de tempo <code>O(amount * number_of_coins)</code> e complexidade de espaço auxiliar <code>O(amount)</code> para o array DP.</li>
+</ul>
+<h3>Aplicações reais usando programação dinâmica</h3>
+<ul>
+<li><strong>Otimização de rotas</strong>: sistemas de GPS usam algoritmos de programação dinâmica para buscar os caminhos mais curtos entre locais.</li>
+<li><strong>Processamento de texto</strong>: corretores ortográficos e recursos de autocompletar frequentemente dependem de programação dinâmica para calcular distâncias de edição entre palavras.</li>
+<li><strong>Modelagem financeira</strong>: estratégias de investimento e otimização de portfólio frequentemente empregam técnicas de programação dinâmica.</li>
+<li><strong>Alocação de recursos</strong>: o problema da mochila e suas variantes aparecem em escalonamento, orçamento e gerenciamento de recursos.</li>
+</ul>
+<h3>Quando usar programação dinâmica</h3>
+<p>Você deve considerar usar programação dinâmica nos seguintes cenários:</p>
+<ul>
+<li>O problema pode ser dividido em subproblemas que se sobrepõem.</li>
+<li>O problema apresenta subestrutura ótima.</li>
+<li>Uma solução recursiva ingênua envolveria cálculos repetidos.</li>
+<li>Você precisa otimizar a complexidade de tempo em detrimento da complexidade de espaço.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de Programação Dinâmica.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/review-dynamic-programming/review-dynamic-programming" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../85-lab-nth-fibonacci-number/001-build-an-nth-fibonacci-number-calculator.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/86-review-dynamic-programming/001-review-dynamic-programming.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/86-review-dynamic-programming/001-review-dynamic-programming.md" data-next="../87-quiz-dynamic-programming/001-quiz-dynamic-programming.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>getter</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>getter</h1><div class="lic"><p>A sintaxe de <strong>get</strong> associa uma propriedade de um objeto a uma função que será chamada quando tal propriedade é acessada.</p>
+<h3>Sintaxe</h3>
+<pre><code>{get prop() { ... } }
+{get [expression]() { ... } }</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>prop</code> — O nome da propriedade à qual a função dada será associada.</li>
+<li>expression — A partir do ECMAScript 6, você pode também utilizar expressões para um nome computado de uma propriedade para associar à função dada.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Às vezes é desejável que se permita acesso a uma propriedade que retorna um valor computado dinamicamente, ou você pode querer refletir o status de uma variável interna sem requerer o uso de chamadas de método explícitas. Em Javascript, isso pode ser feito com o uso de um _getter_. Não é possível simultaneamente ter um getter associado a uma propriedade e a mesma possuir um valor, embora seja possível usar um getter e um setter em conjunto para criar algo como uma pseudo-propriedade.</p>
+<p>Note o seguinte quando for trabalhar com a sintaxe _get_:</p>
+<ul>
+<li>Pode haver um identificador que seja um número ou uma string;</li>
+<li>Deve haver exatamente zero parâmetros (veja <a href="https://whereswalden.com/2010/08/22/incompatible-es5-change-literal-getter-and-setter-functions-must-now-have-exactly-zero-or-one-arguments/" target="_blank" rel="noopener">Incompatible ES5 change: literal getter and setter functions must now have exactly zero or one arguments</a> para mais informações)</li>
+<li>Não deve haver mais de um getter para a mesma propriedade nem uma propriedade comum como o mesmo nome do getter (<code>{ get x() { }, get x() { } }</code> and <code>{ x: ..., get x() { } }</code> são proibidos).</li>
+</ul>
+<p>Um getter pode ser removido usando o operador <code>delete.</code></p>
+<h3>Exemplos</h3>
+<h4>Definindo um getter em novos objetos em inicializadores de objetos</h4>
+<p>O exemplo abaixo irá criar a pseudo-propriedade <code>latest</code> para o objeto <code>obj</code>, que irá retornar o último item do array em <code>log</code>.</p>
+<pre><code>var log = ["test"];
+var obj = {
+  get latest() {
+    if (log.length == 0) return undefined;
+    return log[log.length - 1];
+  },
+};
+console.log(obj.latest); // Retornará "test".</code></pre>
+<p>Note que a tentativa de atribuir um valor a <code>latest não irá alterá-la.</code></p>
+<h4>Removendo um getter usando o operador <code>delete</code></h4>
+<p>Se você quer remover um getter, você pode apenas utilizar <code>delete.</code></p>
+<pre><code>delete obj.latest;</code></pre>
+<h4>Definindo um getter em objetos existentes usando <code>defineProperty</code></h4>
+<p>Para adicionar um getter a um objeto existente a qualquer momento, use <code>Object.defineProperty()</code>.</p>
+<pre><code>var o = { a: 0 };
+
+Object.defineProperty(o, "b", {
+  get: function () {
+    return this.a + 1;
+  },
+});
+
+console.log(o.b); // Executa o getter, que retornará a + 1 (que é 1)</code></pre>
+<h4>Usando uma propriedade com nome computado</h4>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Propriedades com nome computado são uma tecnologia experimenta, parte da proposta do ECMAScript 6 e não é amplamente suportada pelos navegadores ainda. O exemplo abaixo irá disparar um <code>SyntaxError em ambientes sem suporte.</code></blockquote>
+<pre><code>var expr = "foo";
+
+var obj = {
+  get [expr]() {
+    return "bar";
+  },
+};
+
+console.log(obj.foo); // "bar"</code></pre>
+<h4>Smart / self-overwriting / lazy getters</h4>
+<p>Getters lhe dão uma maneira de definir uma propriedade de um objeto, mas eles não calculam o valor da propriedade até que sejam acessados. Um getter adia o custo de cálculo do valor até que o valor seja necessário e, se nunca o for, você não precisa pagar esse custo.</p>
+<p>Uma técnica de otimização adicional para atrasar o cálculo do valor de uma propriedade e cacheá-lo para acesso futuro são os <strong>smart ou <a href="https://en.wikipedia.org/wiki/Memoization" target="_blank" rel="noopener">memoized</a> getters</strong>. O valor é calculado na primeira vez que o getter é invocado, sendo então cacheado para que acessos subsequentes retornem o valor em cache sem recalculá-lo. Isso é util nas seguintes situações:</p>
+<ul>
+<li>Se o cálculo da propriedade é caro (usa muita RAM ou CPU, cria um worker, retorna um arquivo remoto, etc).</li>
+<li>Se o valor não é necessário agora. Ele será utilizado depois ou, em alguns casos, nem mesmo o será.</li>
+<li>Se for utilizado, ele será acessado diversas vezes e não há necessidade de recalcular um valor que nunca será alterado, ou não deveria ser recalculado.</li>
+</ul>
+<p>Isso significa que você não deveria utilizar um lazy getter para uma propriedade cujo valor você espera mudar, porque o getter nunca irá recalcular o valor.</p>
+<p>No exemplo a seguir, o objeto tem um getter como uma propriedade própria (own property). Ao tentar obter essa propriedade que foi removida, ela será readicionada, mas implicitamente como uma propriedade comum desta vez. Finalmente, o valor será retornado.</p>
+<pre><code>get notifier() {
+  delete this.notifier;
+  return this.notifier = document.getElementById("bookmarked-notification-anchor");
+},</code></pre>
+<p>Para o Firefox, veja também o código do módulo XPCOMUtils.jsm, que define a função [defineLazyGetter()](&lt;/pt-BR/docs/Mozilla/JavaScript_code_modules/XPCOMUtils.jsm#defineLazyGetter()&gt;).</p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-functions-set.html">setter</a></li>
+<li><code>delete</code></li>
+<li><code>Object.defineProperty()</code></li>
+<li><a href="../javascript/reference-global_objects-object-__definegetter__.html"><code>Object.prototype.__defineGetter__()</code></a></li>
+<li><a href="../javascript/reference-global_objects-object-__definesetter__.html"><code>Object.prototype.__defineSetter__()</code></a></li>
+<li><a href="../javascript/guide-working_with_objects.html">Defining Getters and Setters</a> in JavaScript Guide</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

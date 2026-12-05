@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que são bibliotecas de gerenciamento de estado e quando você deve usá-las?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: react strategies and debugging <span class="mut">(150 de 529)</span></div><h1>O que são bibliotecas de gerenciamento de estado e quando você deve usá-las?</h1><div class="lic"><p>À medida que seu app cresce, gerenciar como os dados fluem entre os componentes pode se tornar complexo.</p>
+<p>Ao começar, o hook <code>useState</code> do React pode ser suficiente, mas à medida que você adiciona recursos, pode encontrar problemas com:</p>
+<ul>
+<li>Passar props por componentes que não precisam deles, também conhecido como prop drilling</li>
+<li>Manter os dados sincronizados entre diferentes partes do seu app</li>
+<li>Manipulando atualizações complexas que afetam múltiplos componentes simultaneamente</li>
+</ul>
+<p>Esses e outros desafios podem surgir, o que pode levar a uma base de código mais difícil de manter, depurar e testar. É aí que entram as bibliotecas de gerenciamento de estado – elas fornecem um local centralizado onde os componentes podem obter ou atualizar os dados de que precisam.</p>
+<p>Vamos dar uma olhada em algumas opções diferentes de gerenciamento de estado que você tem e quando usá-las.</p>
+<h3>a API de contexto</h3>
+<p>A Context API é um gerenciador de estado integrado ao React que permite compartilhar estado entre componentes sem usar uma biblioteca de terceiros. É uma atualização bem estabelecida em relação ao hook <code>useState</code>, então é perfeita para casos como alternância de tema ou status de autenticação do usuário.</p>
+<p>No entanto, a Context API não lida bem com atualizações frequentes e pode causar re-renderizações desnecessárias, tornando-a menos adequada para necessidades complexas de estado em aplicações como eCommerce e plataformas de mídia social.</p>
+<h4>criando o contexto</h4>
+<p>Aqui está um componente counter que demonstra o uso básico da Context API:</p>
+<pre><code>import { useState, createContext } from 'react';
+
+const CounterContext = createContext();
+
+const CounterProvider = ({ children }) =&gt; {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;CounterContext.Provider value={{ count, setCount }}&gt;
+      {children}
+    &lt;/CounterContext.Provider&gt;
+  );
+};
+
+export { CounterContext, CounterProvider };</code></pre>
+<p>Este código cria um contexto e um provider para compartilhar um estado <code>count</code> em toda a aplicação.</p>
+<p><code>CounterProvider</code> usa o hook <code>useState</code> para inicializar e gerenciar o estado <code>count</code> e seu setter. Ambos são então passados para componentes filhos através do <code>Provider</code>.</p>
+<p>Então, quando você envolve seu aplicativo inteiro com o <code>CounterProvider</code>, o estado <code>count</code> fica disponível em toda a sua aplicação.</p>
+<h4>envolvendo o app</h4>
+<p>Veja como você pode envolver <code>CounterProvider</code> ao redor da sua aplicação:</p>
+<pre><code>import { CounterProvider } from './context/CounterContext';
+
+function App() {
+  return (
+    &lt;CounterProvider&gt;
+        {/* App components */}
+    &lt;/CounterProvider&gt;
+  );
+}
+
+export default App;</code></pre>
+<h4>usando o contexto</h4>
+<p>E aqui está como você pode usar o estado <code>count</code>:</p>
+<pre><code>import React, { useContext } from 'react';
+import { CounterContext } from '../context/CounterContext';
+
+const Counter = () =&gt; {
+  const { count, setCount } = useContext(CounterContext);
+
+  return (
+    &lt;&gt;
+      &lt;div style={{ textAlign: 'center' }}&gt;
+        &lt;h1&gt;Context API Counter&lt;/h1&gt;
+        &lt;button style={{ marginRight: '5px' }} onClick={() =&gt; setCount(count - 1)}&gt;
+          Decrease
+        &lt;/button&gt;
+        &lt;span&gt;{count}&lt;/span&gt;
+        &lt;button style={{ marginLeft: '5px' }} onClick={() =&gt; setCount(count + 1)}&gt;
+          Increase
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+};
+
+export default Counter;</code></pre>
+<p>Como você pode ver, o <code>count</code> e sua função setter, <code>setCount</code>, são inicializados através da função <code>useContext</code>.</p>
+<p>O estado atual <code>count</code> é então exibido, e <code>setCount</code> é usado para aumentar e diminuir o estado <code>count</code> quando o usuário clica nos botões de decremento e incremento respectivamente.</p>
+<h3>redux</h3>
+<p>Outra biblioteca popular de gerenciamento de estado é o Redux, que é uma das bibliotecas de gerenciamento de estado mais populares para usar com React. Está por aí há muito tempo e é ideal para aplicações maiores como eCommerce e plataformas de mídia social, fóruns e assim por diante.</p>
+<p>Redux gerencia o estado fornecendo uma store central e controle rigoroso sobre as atualizações de estado. Ele usa um padrão previsível com actions, reducers e middleware.</p>
+<p>Ações são cargas úteis de informação que enviam dados da sua aplicação para o Redux store, frequentemente acionadas por interações do usuário.</p>
+<p>Reducers são funções que especificam como o estado deve mudar em resposta a essas ações, garantindo que o estado seja atualizado de forma imutável.</p>
+<p>Middleware, por outro lado, atua como uma ponte entre o despacho de ações e o reducer, permitindo que você estenda a funcionalidade do Redux (por exemplo, logging, handling async operations) sem modificar o fluxo principal.</p>
+<p>A reclamação mais comum sobre Redux é todo o código boilerplate que você precisa para começar. Em resposta, a equipe do Redux introduziu &quot;Redux Toolkit&quot; e &quot;RTK Query&quot;, que simplificam bastante o processo de configuração.</p>
+<p>Normalmente você define tanto as actions quanto os reducers em um único arquivo usando a função <code>createSlice()</code>. É comum nomear o arquivo para que termine com a palavra <code>Slice</code>, por exemplo, <code>productSlice</code>, <code>userSlice</code>, <code>counterSlice</code> e assim por diante.</p>
+<h4>o arquivo <code>counterSlice</code></h4>
+<p>Aqui está um arquivo <code>counterSlice</code> para mostrar o básico:</p>
+<pre><code>import { createSlice } from '@reduxjs/toolkit';
+
+const counterSlice = createSlice({
+  name: 'counter',
+
+  initialState: { count: 0 },
+
+  reducers: {
+    increment: (state) =&gt; {
+      state.count += 1;
+    },
+    decrement: (state) =&gt; {
+      state.count -= 1;
+    },
+  },
+});
+
+export const { increment, decrement } = counterSlice.actions;
+
+export default counterSlice.reducer;</code></pre>
+<p>A partir daqui, você precisa envolver todo o app com o <code>Provider</code>, selecionar uma parte do estado do slice com <code>useSelector()</code>, e então usar <code>useDispatch()</code> para ativar o estado.</p>
+<h3>zustand</h3>
+<p>Outra opção a considerar é Zustand.</p>
+<p>Zustand é uma biblioteca leve de gerenciamento de estado com uma API simples. É baseado em hooks, então há menos boilerplate comparado ao Redux, tornando mais fácil e rápido de configurar.</p>
+<p>Zustand é ideal para aplicações de pequeno a médio porte. Ele funciona usando um hook <code>useStore</code> para acessar o estado diretamente em componentes e páginas. Isso permite modificar e acessar dados sem precisar de actions, reducers ou um provider.</p>
+<h4>um exemplo de contador com zustand</h4>
+<p>Aqui está um <code>useCounterStore</code> que implementa outra funcionalidade de contador:</p>
+<pre><code>import { create } from 'zustand';
+
+const useCounterStore = create((set) =&gt; ({
+  count: 0,
+  increment: () =&gt; set((state) =&gt; ({ count: state.count + 1 })),
+  decrement: () =&gt; set((state) =&gt; ({ count: state.count - 1 })),
+}));
+
+export default useCounterStore;</code></pre>
+<p>E aqui está como inicializar e usar os estados no seu app:</p>
+<pre><code>// Import the useCounterStore (it's just a hook)
+import useCounterStore from '../useCounterStore';
+
+const Counter = () =&gt; {
+  // Initialize the states with the useCounterStore hook
+  const { count, increment, decrement } = useCounterStore();
+
+  return (
+    &lt;&gt;
+      &lt;div style={{ textAlign: 'center' }}&gt;
+        &lt;h1&gt;Zustand Counter&lt;/h1&gt;
+        &lt;button style={{ marginRight: '5px' }} onClick={() =&gt; decrement()}&gt;
+          Decrease
+        &lt;/button&gt;
+        &lt;span&gt;{count}&lt;/span&gt;
+        &lt;button style={{ marginLeft: '5px' }} onClick={() =&gt; increment()}&gt;
+          Increase
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+};
+
+export default Counter;</code></pre>
+<p>Embora o ecossistema de front-end esteja em constante evolução e novas bibliotecas de gerenciamento de estado surjam regularmente, as que discutimos são amplamente usadas na indústria.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/23-lecture-react-strategies-and-debugging/002-what-are-state-management-libraries-and-when-should-you-use-.md">
+<fieldset class="q"><legend>1.</legend><p>Qual destes é um motivo para usar uma biblioteca de gerenciamento de estado?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para evitar escrever qualquer lógica de estado na sua aplicação.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para atualizar automaticamente a UI sem re-renderizar.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para criar um fluxo de dados consistente e previsível.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para eliminar completamente a necessidade de props.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual destes NÃO é uma biblioteca de gerenciamento de estado?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Context API</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Redux</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Zustand</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Axios</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual era uma reclamação comum sobre Redux e como ela foi resolvida?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Tinha suporte limitado nos navegadores, o que foi resolvido criando polyfills.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Teve problemas de desempenho que foram resolvidos otimizando seu middleware.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Exigia muito código boilerplate complexo, que foi resolvido pelo Redux Toolkit e RTK Query.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Havia uma falta de documentação, que foi resolvida adicionando mais exemplos.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-react-strategies-and-debugging/what-are-state-management-libraries-and-when-should-you-use-them" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../23-lecture-react-strategies-and-debugging/001-what-is-prop-drilling.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/23-lecture-react-strategies-and-debugging/002-what-are-state-management-libraries-and-when-should-you-use-.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/23-lecture-react-strategies-and-debugging/002-what-are-state-management-libraries-and-when-should-you-use-.md" data-next="../23-lecture-react-strategies-and-debugging/003-how-can-you-debug-your-react-components-using-react-devtools.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 3, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

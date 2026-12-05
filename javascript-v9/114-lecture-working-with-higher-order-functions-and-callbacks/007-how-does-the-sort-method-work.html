@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o Método Sort Funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with higher order functions and callbacks <span class="mut">(513 de 1406)</span></div><h1>Como o Método Sort Funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Como o Método Sort Funciona?</h2>
+<p>Existem muitas maneiras diferentes de ordenar seus dados em programação. Nesta lição, vamos focar no método embutido <code>sort</code> em JavaScript.</p>
+<p>O método <code>sort</code> é usado para organizar os elementos de um array e retorna uma referência para o array ordenado. Nenhuma cópia é feita porque os elementos são ordenados no local.</p>
+<p>Aqui está a sintaxe básica para o método <code>sort</code>:</p>
+<pre><code>array.sort(compareFunction);</code></pre>
+<p>A <code>compareFunction</code> é um parâmetro opcional que especifica uma função que define a ordem de classificação. Vamos ver mais tarde como usar uma função de comparação ao ordenar números.</p>
+<h3>Ordenando strings</h3>
+<p>Neste primeiro exemplo, temos um array de strings em ordem aleatória.</p>
+<pre><code>const fruits = ["Banana", "Orange", "Apple", "Mango"];</code></pre>
+<p>Nosso objetivo é ordenar o array em ordem alfabética. Podemos fazer isso chamando o método <code>sort</code> no array <code>fruits</code>.</p>
+<pre><code>const fruits = ["Banana", "Orange", "Apple", "Mango"];
+fruits.sort();
+
+console.log(fruits); // ["Apple", "Banana", "Mango", "Orange"]</code></pre>
+<p>O resultado será um array ordenado de frutas em ordem alfabética começando com a fruta <code>Apple</code>.</p>
+<h3>Ordenando números</h3>
+<p>No próximo exemplo, queremos ordenar o seguinte array de números:</p>
+<pre><code>const numbers = [414, 200, 5, 10, 3];</code></pre>
+<p>Se tentarmos usar o método <code>sort</code> neste array <code>numbers</code>, obteremos resultados inesperados.</p>
+<pre><code>const numbers = [414, 200, 5, 10, 3];
+numbers.sort();
+
+console.log(numbers); // [10, 200, 3, 414, 5]</code></pre>
+<p>Esperávamos ver o resultado <code>[3, 5, 10, 200, 414]</code>, mas em vez disso obtivemos <code>[10, 200, 3, 414, 5]</code>.</p>
+<p>Isso acontece porque o método <code>sort</code> converte os elementos em strings e depois compara suas sequências de valores de unidades de código UTF-16.</p>
+<p>Unidades de código UTF-16 são os valores numéricos que representam os caracteres na string. Exemplos de unidades de código UTF-16 são os números <code>65</code>, <code>66</code> e <code>67</code> que representam os caracteres <code>A</code>, <code>B</code> e <code>C</code> respectivamente.</p>
+<p>Então, o número <code>200</code> aparece antes do número <code>3</code> no array, porque a string <code>200</code> vem antes da string <code>3</code> ao comparar suas unidades de código UTF-16.</p>
+<p>A solução para este problema é fornecer uma função de comparação para o método <code>sort</code>.</p>
+<p>Aqui está um exemplo de como ordenar o array <code>numbers</code> usando uma função de comparação:</p>
+<pre><code>const numbers = [414, 200, 5, 10, 3];
+
+numbers.sort((a, b) =&gt; a - b);
+
+console.log(numbers); // [3, 5, 10, 200, 414]</code></pre>
+<p>Os parâmetros <code>a</code> e <code>b</code> são os dois elementos sendo comparados. A função de comparação deve retornar um valor negativo se <code>a</code> deve vir antes de <code>b</code>, um valor positivo se <code>a</code> deve vir depois de <code>b</code>, e zero se <code>a</code> e <code>b</code> forem iguais.</p>
+<p>A primeira comparação é entre os números <code>414</code> e <code>200</code>. O resultado de <code>414 - 200</code> é <code>214</code>, que é um valor positivo. Isso significa que <code>414</code> deve vir depois de <code>200</code> no array ordenado.</p>
+<p>A próxima comparação é entre os números <code>200</code> e <code>5</code>. O resultado de <code>200 - 5</code> é <code>195</code>, que é um valor positivo. Isso significa que <code>200</code> deve vir depois de <code>5</code> no array ordenado.</p>
+<p>Repetimos esse processo para todos os elementos no array e o resultado é um array de números ordenado.</p>
+<h3>Lidando com valores <code>undefined</code> e espaços vazios</h3>
+<p>Também é importante entender como o método <code>sort</code> lida com valores <code>undefined</code> e espaços vazios em um array.</p>
+<p>Quando o método <code>sort</code> encontra um valor <code>undefined</code>, ele não passa esse valor para a função de comparação. Em vez disso, os valores <code>undefined</code> são automaticamente movidos para o final do array.</p>
+<p>Aqui está um exemplo que mostra como o <code>sort</code> lida com um array que contém um valor <code>undefined</code>:</p>
+<pre><code>const fruits = ["Banana", undefined, "Apple", "Mango"];
+fruits.sort();
+
+console.log(fruits); // ["Apple", "Banana", "Mango", undefined]</code></pre>
+<p>Note que o <code>undefined</code> é colocado no final do array ordenado, depois de todos os outros elementos.</p>
+<p>Da mesma forma, quando o método <code>sort</code> encontra um espaço vazio em um array esparso, ele preserva esse espaço vazio e o move para o final do array. Se houver valores <code>undefined</code> e espaços vazios, os valores <code>undefined</code> virão primeiro, seguidos pelos espaços vazios no final.</p>
+<p>Aqui está um exemplo que demonstra esse comportamento:</p>
+<pre><code>const arr = [, undefined, "banana", "apple"];
+arr.sort();
+
+console.log(arr); // ["apple", "banana", undefined, ]</code></pre>
+<p>Neste exemplo, as strings <code>&quot;apple&quot;</code> e <code>&quot;banana&quot;</code> são ordenadas alfabeticamente primeiro. Depois, o valor <code>undefined</code> é colocado após elas. Por fim, o espaço vazio é preservado no final do array.</p>
+<p>Embora existam muitas outras formas de ordenar dados em programação, o método <code>sort</code> em JavaScript pode ser útil e eficiente em muitos casos quando você precisa ordenar um array de elementos.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/114-lecture-working-with-higher-order-functions-and-callbacks/007-how-does-the-sort-method-work.md">
+<fieldset class="q"><legend>1.</legend><p>O que o método <code>sort</code> faz em JavaScript?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ele cria uma cópia do array e ordena a cópia.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Ele ordena os elementos de um array no local.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ele só ordena números.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele ordena os elementos em ordem decrescente por padrão.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que os números não são ordenados como esperado ao usar o método <code>sort</code> sem uma função de comparação?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>O método <code>sort</code> não pode ordenar números.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Os elementos são comparados como strings com base nas unidades de código UTF-16.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>O método <code>sort</code> diferencia maiúsculas de minúsculas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>O método funciona apenas para strings.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que uma função de comparação deve retornar se <code>a</code> deve vir depois de <code>b</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Um valor negativo.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Zero.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Um valor positivo.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>undefined</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-higher-order-functions-and-callbacks/how-does-the-sort-method-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../114-lecture-working-with-higher-order-functions-and-callbacks/006-what-is-method-chaining-and-how-does-it-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/114-lecture-working-with-higher-order-functions-and-callbacks/007-how-does-the-sort-method-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/114-lecture-working-with-higher-order-functions-and-callbacks/007-how-does-the-sort-method-work.md" data-next="../114-lecture-working-with-higher-order-functions-and-callbacks/008-how-do-the-every-and-some-methods-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

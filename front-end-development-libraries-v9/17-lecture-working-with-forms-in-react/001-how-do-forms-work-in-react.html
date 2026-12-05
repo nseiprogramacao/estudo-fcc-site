@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como os Formulários Funcionam no React?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with forms in react <span class="mut">(88 de 529)</span></div><h1>Como os Formulários Funcionam no React?</h1><div class="lic"><p>Formulários são fundamentais para toda aplicação web porque permitem que você lide com a entrada do usuário, colete dados e acione ações.</p>
+<p>No React, formulários são gerenciados usando state ou refs, dando a você controle total sobre seu comportamento e validação. Essas duas formas de gerenciar formulários são chamadas de entrada &quot;controlled&quot; e &quot;uncontrolled&quot;.</p>
+<p>Vamos ver o que são entradas controladas e não controladas.</p>
+<h3>Entradas controladas</h3>
+<p>Entrada controlada é a forma mais &quot;React-like&quot; de lidar com inputs de formulário. Com entradas controladas, você armazena o valor do campo de entrada no estado e o atualiza através de eventos <code>onChange</code>. Isso lhe dá controle completo sobre os dados do formulário e permite validação instantânea e renderização condicional.</p>
+<p>O processo funciona assim: o React mantém o estado do formulário com o hook <code>useState</code> e você o atualiza a cada alteração. Quando um usuário digita em um campo de entrada, o evento <code>onChange</code> é disparado, atualiza o estado e o React re-renderiza o componente com o novo valor.</p>
+<pre><code>import { useState } from "react";
+
+function App() {
+  const [name, setName] = useState("");
+
+  const handleChange = (e) =&gt; {
+    setName(e.target.value);
+  };
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    console.log(name);
+  };
+
+  return (
+    &lt;&gt;
+      &lt;form onSubmit={handleSubmit}&gt;
+        &lt;label htmlFor="name"&gt;Your name&lt;/label&gt; &lt;br /&gt;
+        &lt;input value={name} id="name" onChange={handleChange} type="text" /&gt;
+        &lt;button type="submit"&gt;Submit&lt;/button&gt;
+      &lt;/form&gt; 
+    &lt;/&gt;
+  );
+}
+
+export default App;</code></pre>
+<p>Os benefícios dos inputs controlados incluem o seguinte:</p>
+<ul>
+<li>Acesso imediato aos dados do formulário.</li>
+<li>Você pode implementar validação instantânea.</li>
+<li>Você pode desabilitar condicionalmente o botão de envio.</li>
+<li>Você pode controlar o valor de entrada programaticamente.</li>
+</ul>
+<h3>Entradas não controladas</h3>
+<p>Entradas não controladas por outro lado são mais vistas em formulários HTML tradicionais. Então, ao invés de lidar com as entradas através do hook <code>useState</code>, as entradas não controladas em HTML mantêm seu próprio estado interno com a ajuda do DOM.</p>
+<p>Como o DOM controla os valores de entrada, o que você precisa é obter os valores dos campos de entrada com ref. Esta abordagem requer menos código e tem melhor desempenho porque refs não fazem o React re-renderizar.</p>
+<p>Aqui está um exemplo de entradas não controladas:</p>
+<pre><code>import { useRef } from "react";
+
+function App() {
+  const nameRef = useRef();
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    console.log(nameRef.current.value);
+  };
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;label htmlFor="name"&gt;Your&lt;/label&gt;{" "}
+      &lt;input type="text" ref={nameRef} id="name" /&gt;
+      &lt;button type="submit"&gt;Submit&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default App;</code></pre>
+<p>Uma vantagem muito perceptível dos inputs não controlados é que eles exigem menos código. Eles também têm um desempenho melhor e parecem mais naturais para iniciantes em React que estão familiarizados com HTML.</p>
+<h3>Escolhendo entre entradas controladas e não controladas</h3>
+<p>Então, qual você deve usar entre inputs controlados e não controlados?</p>
+<p>Use entradas controladas quando precisar de atualizações dinâmicas de formulário, validação em tempo real ou quando quiser sincronizar valores de entrada com o estado. Eles fornecem melhor controle mas exigem mais re-renderizações.</p>
+<p>Use entradas não controladas quando precisar de formulários mais simples, quiser acessar valores apenas na submissão ou quando estiver trabalhando com código não React.</p>
+<h3>Melhores práticas para formulários</h3>
+<p>Independentemente de você usar inputs controlados ou não controlados, aqui estão algumas melhores práticas que você deve seguir ao criar formulários em React:</p>
+<ul>
+<li>Sempre previna o envio padrão do formulário.</li>
+<li>Certifique-se de validar as entradas antes da submissão.</li>
+<li>Sempre forneça feedback claro aos usuários com carregamento, erros de validação ou outros estados relacionados.</li>
+</ul>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/17-lecture-working-with-forms-in-react/001-how-do-forms-work-in-react.md">
+<fieldset class="q"><legend>1.</legend><p>Como você gerencia os valores dos campos de entrada em um input controlado?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Armazenando o valor no estado e atualizando-o através de eventos <code>onChange</code>.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Modificando diretamente o valor de entrada do DOM e usando JavaScript para obter os valores.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ao usar refs para rastrear alterações e atribuir o atributo ref a cada input.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Definindo o valor de entrada como <code>null</code> inicialmente e escrevendo uma função para obtê-los depois.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual destes é um benefício dos inputs controlados?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Eles atualizam o DOM diretamente sem gerenciamento de estado.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Eles permitem mais controle sobre os dados do formulário.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Eles impedem a validação do formulário.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Eles desativam o manipulador de eventos <code>onChange</code>.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Como entradas não controladas lidam com dados de formulário em React?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Eles armazenam o valor de entrada no estado do componente.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Eles usam o hook <code>useReducer</code> para gerenciamento de estado.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>O React atualiza o valor de entrada através dos eventos <code>onChange</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>O DOM gerencia os dados do formulário internamente.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-forms-in-react/how-do-forms-work-in-react" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../16-quiz-react-state-and-hooks/001-quiz-react-state-and-hooks.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/17-lecture-working-with-forms-in-react/001-how-do-forms-work-in-react.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/17-lecture-working-with-forms-in-react/001-how-do-forms-work-in-react.md" data-next="../17-lecture-working-with-forms-in-react/002-what-is-the-useactionstate-hook-and-how-does-it-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

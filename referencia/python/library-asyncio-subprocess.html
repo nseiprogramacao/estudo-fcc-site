@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subprocessos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="subprocesses">
+<span id="asyncio-subprocess"></span><h1 class="translated">Subprocessos</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/asyncio/subprocess.py" rel="noopener" target="_blank">Lib/asyncio/subprocess.py</a>, <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/asyncio/base_subprocess.py" rel="noopener" target="_blank">Lib/asyncio/base_subprocess.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Esta seção descreve APIs async/await asyncio de alto nível para criar e gerenciar subprocessos.</p>
+<p class="translated" id="asyncio-example-subprocess-shell">Aqui está um exemplo de como asyncio pode executar um comando shell e obter o seu resultado:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">):</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_subprocess_shell</span><span class="p">(</span>
+        <span class="n">cmd</span><span class="p">,</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">asyncio</span><span class="o">.</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span>
+        <span class="n">stderr</span><span class="o">=</span><span class="n">asyncio</span><span class="o">.</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">)</span>
+
+    <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="k">await</span> <span class="n">proc</span><span class="o">.</span><span class="n">communicate</span><span class="p">()</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[</span><span class="si">{</span><span class="n">cmd</span><span class="si">!r}</span><span class="s1"> exited with </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s1">]'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">stdout</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[stdout]</span><span class="se">\n</span><span class="si">{</span><span class="n">stdout</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">stderr</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[stderr]</span><span class="se">\n</span><span class="si">{</span><span class="n">stderr</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="s1">'ls /zzz'</span><span class="p">))</span>
+</pre></div>
+</div>
+<p class="translated">irá exibir:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">'ls /zzz'</span> <span class="n">exited</span> <span class="k">with</span> <span class="mi">1</span><span class="p">]</span>
+<span class="p">[</span><span class="n">stderr</span><span class="p">]</span>
+<span class="n">ls</span><span class="p">:</span> <span class="o">/</span><span class="n">zzz</span><span class="p">:</span> <span class="n">No</span> <span class="n">such</span> <span class="n">file</span> <span class="ow">or</span> <span class="n">directory</span>
+</pre></div>
+</div>
+<p class="translated">Devido ao fato que todas as funções de subprocessos asyncio são assíncronas e asyncio fornece muitas ferramentas para trabalhar com tais funções, é fácil executar e monitorar múltiplos subprocessos em paralelo. É na verdade trivial modificar o exemplo acima para executar diversos comandos simultaneamente:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+        <span class="n">run</span><span class="p">(</span><span class="s1">'ls /zzz'</span><span class="p">),</span>
+        <span class="n">run</span><span class="p">(</span><span class="s1">'sleep 1; echo "hello"'</span><span class="p">))</span>
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</pre></div>
+</div>
+<p class="translated">Veja também a subseção <a class="reference internal" href="#examples">Exemplos</a>.</p>
+<section id="creating-subprocesses">
+<h2 class="translated">Criando subprocessos</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.create_subprocess_exec">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">create_subprocess_exec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">program</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um subprocesso.</p>
+<p class="translated">O argumento <em>limit</em> define o limite do buffer para os invólucros <a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamReader" title="asyncio.StreamReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamReader</span></code></a> para <a class="reference internal" href="#asyncio.subprocess.Process.stdout" title="asyncio.subprocess.Process.stdout"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stdout</span></code></a> e <a class="reference internal" href="#asyncio.subprocess.Process.stderr" title="asyncio.subprocess.Process.stderr"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stderr</span></code></a> (se <a class="reference internal" href="library-subprocess.html#subprocess.PIPE" title="subprocess.PIPE"><code class="xref py py-const docutils literal notranslate"><span class="pre">subprocess.PIPE</span></code></a> for passado para os argumentos <em>stdout</em> e <em>stderr</em>).</p>
+<p class="translated">Retorna uma instância de <a class="reference internal" href="#asyncio.subprocess.Process" title="asyncio.subprocess.Process"><code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></a>.</p>
+<p class="translated">Veja a documentação de <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.loop.subprocess_exec" title="asyncio.loop.subprocess_exec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">loop.subprocess_exec()</span></code></a> para outros parâmetros.</p>
+<p class="translated">Se o objeto do processo for coletado pelo coletor de lixo enquanto o processo ainda estiver em execução, o processo filho será finalizado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Removido o parâmetro <em>loop</em>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="asyncio.create_subprocess_shell">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">asyncio.</span></span><span class="sig-name descname"><span class="pre">create_subprocess_shell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cmd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stdout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Executa o comando <em>cmd</em> no shell.</p>
+<p class="translated">O argumento <em>limit</em> define o limite do buffer para os invólucros <a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamReader" title="asyncio.StreamReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamReader</span></code></a> para <a class="reference internal" href="#asyncio.subprocess.Process.stdout" title="asyncio.subprocess.Process.stdout"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stdout</span></code></a> e <a class="reference internal" href="#asyncio.subprocess.Process.stderr" title="asyncio.subprocess.Process.stderr"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stderr</span></code></a> (se <a class="reference internal" href="library-subprocess.html#subprocess.PIPE" title="subprocess.PIPE"><code class="xref py py-const docutils literal notranslate"><span class="pre">subprocess.PIPE</span></code></a> for passado para os argumentos <em>stdout</em> e <em>stderr</em>).</p>
+<p class="translated">Retorna uma instância de <a class="reference internal" href="#asyncio.subprocess.Process" title="asyncio.subprocess.Process"><code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></a>.</p>
+<p class="translated">Veja a documentação de <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.loop.subprocess_shell" title="asyncio.loop.subprocess_shell"><code class="xref py py-meth docutils literal notranslate"><span class="pre">loop.subprocess_shell()</span></code></a> para outros parâmetros.</p>
+<p class="translated">Se o objeto do processo for coletado pelo coletor de lixo enquanto o processo ainda estiver em execução, o processo filho será finalizado.</p>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p class="translated">É responsabilidade da aplicação garantir que todos os espaços em branco e caracteres especiais tenham aspas apropriadamente para evitar vulnerabilidades de <a class="reference external" href="https://en.wikipedia.org/wiki/Shell_injection#Shell_injection" rel="noopener" target="_blank">injeção de shell</a>. A função <a class="reference internal" href="library-shlex.html#shlex.quote" title="shlex.quote"><code class="xref py py-func docutils literal notranslate"><span class="pre">shlex.quote()</span></code></a> pode ser usada para escapar espaços em branco e caracteres especiais de shell apropriadamente em strings que serão usadas para construir comandos shell.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.10: </span>Removido o parâmetro <em>loop</em>.</p>
+</div>
+</dd></dl>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Subprocessos estão disponíveis para Windows se uma <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.ProactorEventLoop" title="asyncio.ProactorEventLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProactorEventLoop</span></code></a> for usada. Veja <a class="reference internal" href="https://docs.python.org/pt-br/3/library/asyncio-platforms.html#asyncio-windows-subprocess"><span class="std std-ref">Suporte para subprocesso para Windows</span></a> para detalhes.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated">asyncio também tem as seguintes APIs <em>de baixo nível</em> para trabalhar com subprocessos: <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.loop.subprocess_exec" title="asyncio.loop.subprocess_exec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">loop.subprocess_exec()</span></code></a>, <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.loop.subprocess_shell" title="asyncio.loop.subprocess_shell"><code class="xref py py-meth docutils literal notranslate"><span class="pre">loop.subprocess_shell()</span></code></a>, <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.loop.connect_read_pipe" title="asyncio.loop.connect_read_pipe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">loop.connect_read_pipe()</span></code></a>, <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.loop.connect_write_pipe" title="asyncio.loop.connect_write_pipe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">loop.connect_write_pipe()</span></code></a>, assim como os <a class="reference internal" href="library-asyncio-protocol.html#asyncio-subprocess-transports"><span class="std std-ref">Transportes de Subprocesso</span></a> e <a class="reference internal" href="library-asyncio-protocol.html#asyncio-subprocess-protocols"><span class="std std-ref">Protocolos de Subprocesso</span></a>.</p>
+</div>
+</section>
+<section id="constants">
+<h2 class="translated">Constantes</h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="asyncio.subprocess.PIPE">
+<span class="sig-prename descclassname"><span class="pre">asyncio.subprocess.</span></span><span class="sig-name descname"><span class="pre">PIPE</span></span></dt>
+<dd><p class="translated">Pode ser passado para os parâmetros <em>stdin</em>, <em>stdout</em> ou <em>stderr</em>.</p>
+<p class="translated">Se <em>PIPE</em> for passado para o argumento <em>stdin</em>, o atributo <a class="reference internal" href="#asyncio.subprocess.Process.stdin" title="asyncio.subprocess.Process.stdin"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Process.stdin</span></code></a> irá apontar para uma instância <a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamWriter" title="asyncio.StreamWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamWriter</span></code></a>.</p>
+<p class="translated">Se <em>PIPE</em> for passado para os argumentos <em>stdout</em> ou <em>stderr</em>, os atributos <a class="reference internal" href="#asyncio.subprocess.Process.stdout" title="asyncio.subprocess.Process.stdout"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Process.stdout</span></code></a> e <a class="reference internal" href="#asyncio.subprocess.Process.stderr" title="asyncio.subprocess.Process.stderr"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Process.stderr</span></code></a> irão apontar para instâncias <a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamReader" title="asyncio.StreamReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamReader</span></code></a>.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="asyncio.subprocess.STDOUT">
+<span class="sig-prename descclassname"><span class="pre">asyncio.subprocess.</span></span><span class="sig-name descname"><span class="pre">STDOUT</span></span></dt>
+<dd><p class="translated">Valor especial que pode ser usado como o argumento <em>stderr</em> e indica que a saída de erro padrão deve ser redirecionada para a saída padrão.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="asyncio.subprocess.DEVNULL">
+<span class="sig-prename descclassname"><span class="pre">asyncio.subprocess.</span></span><span class="sig-name descname"><span class="pre">DEVNULL</span></span></dt>
+<dd><p class="translated">Valor especial que pode ser usado como argumento <em>stdin</em>, <em>stdout</em> ou <em>stderr</em> para funções de criação de processos. Ele indica que o arquivo especial <a class="reference internal" href="library-os.html#os.devnull" title="os.devnull"><code class="xref py py-data docutils literal notranslate"><span class="pre">os.devnull</span></code></a> será usado para o fluxo de subprocesso correspondente.</p>
+</dd></dl>
+</section>
+<section id="interacting-with-subprocesses">
+<h2 class="translated">Interagindo com subprocessos</h2>
+<p class="translated">Ambas as funções <a class="reference internal" href="#asyncio.create_subprocess_exec" title="asyncio.create_subprocess_exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_exec()</span></code></a> e <a class="reference internal" href="#asyncio.create_subprocess_shell" title="asyncio.create_subprocess_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_shell()</span></code></a> retornam instâncias da classe <em>Process</em>. <em>Process</em> é um invólucro de alto nível que permite a comunicação com subprocessos e observar eles serem completados.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">asyncio.subprocess.</span></span><span class="sig-name descname"><span class="pre">Process</span></span></dt>
+<dd><p class="translated">Um objeto que envolve processos do sistema operacional criados pelas funções <a class="reference internal" href="#asyncio.create_subprocess_exec" title="asyncio.create_subprocess_exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_exec()</span></code></a> e <a class="reference internal" href="#asyncio.create_subprocess_shell" title="asyncio.create_subprocess_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_shell()</span></code></a>.</p>
+<p class="translated">Esta classe é projetada para ter uma API similar a classe <a class="reference internal" href="library-subprocess.html#subprocess.Popen" title="subprocess.Popen"><code class="xref py py-class docutils literal notranslate"><span class="pre">subprocess.Popen</span></code></a>, mas existem algumas diferenças notáveis:</p>
+<ul class="simple">
+<li><p class="translated">ao contrário de Popen, instâncias de Process não têm um equivalente ao método <a class="reference internal" href="library-subprocess.html#subprocess.Popen.poll" title="subprocess.Popen.poll"><code class="xref py py-meth docutils literal notranslate"><span class="pre">poll()</span></code></a>;</p></li>
+<li><p class="translated">os métodos <a class="reference internal" href="#asyncio.subprocess.Process.communicate" title="asyncio.subprocess.Process.communicate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">communicate()</span></code></a> e <a class="reference internal" href="#asyncio.subprocess.Process.wait" title="asyncio.subprocess.Process.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code></a> não têm um parâmetro <em>timeout</em>: utilize a função <a class="reference internal" href="library-asyncio-task.html#asyncio.wait_for" title="asyncio.wait_for"><code class="xref py py-func docutils literal notranslate"><span class="pre">wait_for()</span></code></a>;</p></li>
+<li><p class="translated">o método <a class="reference internal" href="#asyncio.subprocess.Process.wait" title="asyncio.subprocess.Process.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Process.wait()</span></code></a> é assíncrono, enquanto que o método <a class="reference internal" href="library-subprocess.html#subprocess.Popen.wait" title="subprocess.Popen.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">subprocess.Popen.wait()</span></code></a> é implementado como um laço bloqueante para indicar que está ocupado;</p></li>
+<li><p class="translated">o parâmetro <em>universal_newlines</em> não é suportado.</p></li>
+</ul>
+<p class="translated">Esta classe <a class="reference internal" href="https://docs.python.org/pt-br/3/library/asyncio-dev.html#asyncio-multithreading"><span class="std std-ref">não é segura para thread</span></a>.</p>
+<p class="translated">Veja também a seção <a class="reference internal" href="#asyncio-subprocess-threads"><span class="std std-ref">Subprocesso e Threads</span></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.wait">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">wait</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Aguarda o processo filho encerrar.</p>
+<p class="translated">Define e retorna o atributo <a class="reference internal" href="#asyncio.subprocess.Process.returncode" title="asyncio.subprocess.Process.returncode"><code class="xref py py-attr docutils literal notranslate"><span class="pre">returncode</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Este método pode entrar em deadlock ao usar <code class="docutils literal notranslate"><span class="pre">stdout=PIPE</span></code> ou <code class="docutils literal notranslate"><span class="pre">stderr=PIPE</span></code> e o processo filho gera tantas saídas que ele bloqueia a espera pelo encadeamento de buffer do sistema operacional para aceitar mais dados. Use o método <a class="reference internal" href="#asyncio.subprocess.Process.communicate" title="asyncio.subprocess.Process.communicate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">communicate()</span></code></a> ao usar encadeamentos para evitar essa condição.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.communicate">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">communicate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Interage com processo:</p>
+<ol class="arabic simple">
+<li><p class="translated">envia dados para <em>stdin</em> (se <em>input</em> for diferente de <code class="docutils literal notranslate"><span class="pre">None</span></code>);</p></li>
+<li><p class="translated">fecha <em>stdin</em>;</p></li>
+<li><p class="translated">lê dados a partir de <em>stdout</em> e <em>stderr</em>, até que EOF (fim do arquivo) seja atingido;</p></li>
+<li><p class="translated">aguarda o processo encerrar.</p></li>
+</ol>
+<p class="translated">O argumento opcional <em>input</em> é a informação (objeto <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a>) que será enviada para o processo filho.</p>
+<p class="translated">Retorna uma tupla <code class="docutils literal notranslate"><span class="pre">(stdout_data,</span> <span class="pre">stderr_data)</span></code>.</p>
+<p class="translated">Se qualquer exceção <a class="reference internal" href="builtins-exceptions.html#BrokenPipeError" title="BrokenPipeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">BrokenPipeError</span></code></a> ou <a class="reference internal" href="builtins-exceptions.html#ConnectionResetError" title="ConnectionResetError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ConnectionResetError</span></code></a> for levantada ao escrever <em>input</em> em <em>stdin</em>, a exceção é ignorada. Esta condição ocorre quando o processo encerra antes de todos os dados serem escritos em <em>stdin</em>.</p>
+<p class="translated">Se for desejado enviar dados para o <em>stdin</em> do processo, o mesmo precisa ser criado com <code class="docutils literal notranslate"><span class="pre">stdin=PIPE</span></code>. De forma similar, para obter qualquer coisa além de <code class="docutils literal notranslate"><span class="pre">None</span></code> na tupla resultante, o processo precisa ser criado com os argumentos <code class="docutils literal notranslate"><span class="pre">stdout=PIPE</span></code> e/ou <code class="docutils literal notranslate"><span class="pre">stderr=PIPE</span></code>.</p>
+<p class="translated">Perceba que, os dados lidos são armazenados em um buffer na memória, então não use este método se o tamanho dos dados é grande ou ilimitado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span><em>stdin</em> é fechado quando <code class="docutils literal notranslate"><span class="pre">input=None</span></code> é também.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.send_signal">
+<span class="sig-name descname"><span class="pre">send_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">signal</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Envia o sinal <em>signal</em> para o processo filho.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">No Windows, <a class="reference internal" href="library-signal.html#signal.SIGTERM" title="signal.SIGTERM"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGTERM</span></code></a> é um apelido para <a class="reference internal" href="#asyncio.subprocess.Process.terminate" title="asyncio.subprocess.Process.terminate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">terminate()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">CTRL_C_EVENT</span></code> e <code class="docutils literal notranslate"><span class="pre">CTRL_BREAK_EVENT</span></code> podem ser enviados para processos iniciados com um parâmetro <em>creationflags</em>, o qual inclui <code class="docutils literal notranslate"><span class="pre">CREATE_NEW_PROCESS_GROUP</span></code>.</p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.terminate">
+<span class="sig-name descname"><span class="pre">terminate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Interrompe o processo filho.</p>
+<p class="translated">Em sistemas POSIX este método envia <a class="reference internal" href="library-signal.html#signal.SIGTERM" title="signal.SIGTERM"><code class="xref py py-const docutils literal notranslate"><span class="pre">SIGTERM</span></code></a> para o processo filho.</p>
+<p class="translated">No Windows a função <code class="xref c c-func docutils literal notranslate"><span class="pre">TerminateProcess()</span></code> da API Win32 é chamada para interromper o processo filho.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.kill">
+<span class="sig-name descname"><span class="pre">kill</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Mata o processo filho.</p>
+<p class="translated">Em sistemas POSIX este método envia <a class="reference internal" href="library-signal.html#signal.SIGKILL" title="signal.SIGKILL"><code class="xref py py-data docutils literal notranslate"><span class="pre">SIGKILL</span></code></a> para o processo filho.</p>
+<p class="translated">No Windows, este método é um atalho para <a class="reference internal" href="#asyncio.subprocess.Process.terminate" title="asyncio.subprocess.Process.terminate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">terminate()</span></code></a>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.stdin">
+<span class="sig-name descname"><span class="pre">stdin</span></span></dt>
+<dd><p class="translated">Fluxo de entrada padrão (<a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamWriter" title="asyncio.StreamWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamWriter</span></code></a>) ou <code class="docutils literal notranslate"><span class="pre">None</span></code> se o processo foi criado com <code class="docutils literal notranslate"><span class="pre">stdin=None</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.stdout">
+<span class="sig-name descname"><span class="pre">stdout</span></span></dt>
+<dd><p class="translated">Fluxo de saída padrão (<a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamReader" title="asyncio.StreamReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamReader</span></code></a>) ou <code class="docutils literal notranslate"><span class="pre">None</span></code> se o processo foi criado com <code class="docutils literal notranslate"><span class="pre">stdout=None</span></code>.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.stderr">
+<span class="sig-name descname"><span class="pre">stderr</span></span></dt>
+<dd><p class="translated">Erro de fluxo padrão (<a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamReader" title="asyncio.StreamReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamReader</span></code></a>) ou <code class="docutils literal notranslate"><span class="pre">None</span></code> se o processo foi criado com <code class="docutils literal notranslate"><span class="pre">stderr=None</span></code>.</p>
+</dd></dl>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="translated">Use o método <a class="reference internal" href="#asyncio.subprocess.Process.communicate" title="asyncio.subprocess.Process.communicate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">communicate()</span></code></a> ao invés de <a class="reference internal" href="#asyncio.subprocess.Process.stdin" title="asyncio.subprocess.Process.stdin"><code class="xref py py-attr docutils literal notranslate"><span class="pre">process.stdin.write()</span></code></a>, <a class="reference internal" href="#asyncio.subprocess.Process.stdout" title="asyncio.subprocess.Process.stdout"><code class="xref py py-attr docutils literal notranslate"><span class="pre">await</span> <span class="pre">process.stdout.read()</span></code></a> ou <a class="reference internal" href="#asyncio.subprocess.Process.stderr" title="asyncio.subprocess.Process.stderr"><code class="xref py py-attr docutils literal notranslate"><span class="pre">await</span> <span class="pre">process.stderr.read()</span></code></a>. Isso evita deadlocks devido a fluxos pausando a leitura ou escrita, e bloqueando o processo filho.</p>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.pid">
+<span class="sig-name descname"><span class="pre">pid</span></span></dt>
+<dd><p class="translated">Número de identificação do processo (PID).</p>
+<p class="translated">Perceba que para processos criados pela função <a class="reference internal" href="#asyncio.create_subprocess_shell" title="asyncio.create_subprocess_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_shell()</span></code></a>, este atributo é o PID do console gerado.</p>
+</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="asyncio.subprocess.Process.returncode">
+<span class="sig-name descname"><span class="pre">returncode</span></span></dt>
+<dd><p class="translated">Retorna o código do processo quando o mesmo terminar.</p>
+<p class="translated">Um valor <code class="docutils literal notranslate"><span class="pre">None</span></code> indica que o processo ainda não terminou.</p>
+<p class="untranslated">For processes created with <a class="reference internal" href="#asyncio.create_subprocess_exec" title="asyncio.create_subprocess_exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_exec()</span></code></a>, a negative
+value <code class="docutils literal notranslate"><span class="pre">-N</span></code> indicates that the child was terminated by signal <code class="docutils literal notranslate"><span class="pre">N</span></code>
+(POSIX only).</p>
+<p class="untranslated">For processes created with <a class="reference internal" href="#asyncio.create_subprocess_shell" title="asyncio.create_subprocess_shell"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_shell()</span></code></a>, the
+return code reflects the exit status of the shell itself (e.g. <code class="docutils literal notranslate"><span class="pre">/bin/sh</span></code>),
+which may map signals to codes such as <code class="docutils literal notranslate"><span class="pre">128+N</span></code>. See the
+documentation of the shell (for example, the Bash manual’s Exit Status)
+for details.</p>
+</dd></dl>
+</dd></dl>
+<section id="subprocess-and-threads">
+<span id="asyncio-subprocess-threads"></span><h3 class="translated">Subprocesso e Threads</h3>
+<p class="translated">Laço de eventos padrão do asyncio suporta a execução de subprocessos a partir de diferentes threads por padrão.</p>
+<p class="translated">No Windows, subprocessos são fornecidos pela classe <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.ProactorEventLoop" title="asyncio.ProactorEventLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProactorEventLoop</span></code></a> apenas (por padrão), a classe <a class="reference internal" href="library-asyncio-eventloop.html#asyncio.SelectorEventLoop" title="asyncio.SelectorEventLoop"><code class="xref py py-class docutils literal notranslate"><span class="pre">SelectorEventLoop</span></code></a> não tem suporte a subprocesso.</p>
+<p class="translated">Perceba que implementações alternativas do laço de eventos podem ter limitações próprias; por favor, verifique a sua documentação.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated">A seção <a class="reference internal" href="https://docs.python.org/pt-br/3/library/asyncio-dev.html#asyncio-multithreading"><span class="std std-ref">Concorrência e multithreading em asyncio</span></a>.</p>
+</div>
+</section>
+<section id="examples">
+<h3 class="translated">Exemplos</h3>
+<p class="translated">Um exemplo de uso da classe <a class="reference internal" href="#asyncio.subprocess.Process" title="asyncio.subprocess.Process"><code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></a> para controlar um subprocesso e a classe <a class="reference internal" href="library-asyncio-stream.html#asyncio.StreamReader" title="asyncio.StreamReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">StreamReader</span></code></a> para ler a partir da sua saída padrão.</p>
+<p class="translated" id="asyncio-example-create-subprocess-exec">O subprocesso é criado pela função <a class="reference internal" href="#asyncio.create_subprocess_exec" title="asyncio.create_subprocess_exec"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_subprocess_exec()</span></code></a>:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_date</span><span class="p">():</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="s1">'import datetime as dt; print(dt.datetime.now())'</span>
+
+    <span class="c1"># Create the subprocess; redirect the standard output</span>
+    <span class="c1"># into a pipe.</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_subprocess_exec</span><span class="p">(</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s1">'-c'</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">asyncio</span><span class="o">.</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">)</span>
+
+    <span class="c1"># Read one line of output.</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">proc</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="n">line</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+
+    <span class="c1"># Wait for the subprocess exit.</span>
+    <span class="k">await</span> <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">line</span>
+
+<span class="n">date</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_date</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Current date: </span><span class="si">{</span><span class="n">date</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Veja também o <a class="reference internal" href="library-asyncio-protocol.html#asyncio-example-subprocess-proto"><span class="std std-ref">mesmo exemplo</span></a> escrito usando APIs de baixo nível.</p>
+</section>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

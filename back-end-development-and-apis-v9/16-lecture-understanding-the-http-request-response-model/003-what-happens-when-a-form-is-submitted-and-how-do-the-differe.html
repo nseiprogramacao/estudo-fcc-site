@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que acontece quando um formulário é enviado e como funcionam as diferentes submissões de formulário?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: understanding the http request response model <span class="mut">(38 de 112)</span></div><h1>O que acontece quando um formulário é enviado e como funcionam as diferentes submissões de formulário?</h1><div class="lic"><h3>Por que usar formulários?</h3>
+<p>Sites e aplicativos precisam coletar dados e processá-los ou gerar algo que o usuário precise, como resultados de busca. Então, assim como o texto, os formulários também são uma parte fundamental da web.</p>
+<p>Com formulários, os usuários podem se registrar e fazer login em um site, enviar mensagens e buscar itens. Por exemplo, você acessa a página de resultados de pesquisa do Google digitando sua consulta no formulário mais popular da web, o Google search input.</p>
+<h3>Do que é composto um formulário?</h3>
+<p>Vamos ver do que é composto um formulário, como campos de entrada, o atributo <code>action</code>, métodos de formulário e, mais importante, o que acontece quando você envia um formulário.</p>
+<p>Formulários são incorporados em uma página web com o elemento <code>form</code>, mas para que os inputs apareçam, você também precisa dos elementos <code>input</code>, conforme sua necessidade. Alguns desses elementos de input são texto, email, senha, seleção, arquivo, inputs ocultos e mais.</p>
+<p>Para usar esses campos de entrada, você precisa envolvê-los com o elemento <code>form</code>. Cada um dos inputs precisa de um atributo <code>name</code> para que o servidor saiba quais dados correspondem a cada campo.</p>
+<p>Aqui está um exemplo:</p>
+<pre><code>&lt;form&gt;
+   &lt;input type="text" name="username" /&gt;
+   &lt;input type="email" name="email" /&gt;
+   &lt;input type="file" name="profilePicture" /&gt;
+   &lt;input type="radio" name="gender" /&gt;
+   &lt;input type="checkbox" name="subscribe" /&gt;
+   &lt;input type="hidden" name="userId" /&gt;
+&lt;/form&gt;</code></pre>
+<h3>Validação do formulário</h3>
+<p>Os campos de entrada também precisam ser validados para garantir que o usuário insira as informações corretas.</p>
+<p>Essa validação pode acontecer tanto no lado do cliente quanto no lado do servidor. O HTML permite que você faça validação básica no lado do cliente com os atributos <code>required</code> e <code>pattern</code>. Mesmo assim, você também deve validar no lado do servidor para maior segurança, já que a validação em HTML é principalmente para experiência do usuário e feedback imediato.</p>
+<p>O atributo <code>required</code> especifica que o campo de entrada deve ser preenchido, enquanto o atributo <code>pattern</code> permite que você insira expressões regulares que obrigam o usuário a digitar a informação da maneira que você precisa.</p>
+<p>Aqui está um exemplo disso para um campo de nome de usuário:</p>
+<pre><code>&lt;input type="text" name="username" required pattern="[A-Za-z0-9]{3,}" /&gt;</code></pre>
+<h3>Envio do formulário</h3>
+<p>Após os campos de entrada serem validados, o envio deve ocorrer. Então, o que acontece quando o formulário é enviado?</p>
+<p>Primeiro, para que o envio aconteça, o formulário precisa ter um atributo <code>action</code> que especifique para onde o navegador deve enviar os valores dos campos de entrada e um atributo <code>method</code> que especifique como os dados do formulário são enviados. Mais sobre o atributo <code>method</code> depois.</p>
+<p>Aqui está como um atributo action poderia ser:</p>
+<pre><code>&lt;form action="/register"&gt;
+	&lt;!-- input fields --&gt;
+&lt;/form&gt;</code></pre>
+<p>O atributo <code>method</code> pode ser <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code> ou <code>DELETE</code>:</p>
+<ul>
+<li><code>GET</code> recupera algo do servidor, por exemplo, resultados de busca.</li>
+<li><code>POST</code> envia algo para o servidor, por exemplo, informações de login ou registro inseridas através dos campos de entrada.</li>
+<li><code>PUT</code> modifica algo no servidor.</li>
+<li><code>PATCH</code> modifica parcialmente algo no servidor.</li>
+<li><code>DELETE</code> remove algo do servidor.</li>
+</ul>
+<p>Observe que o HTML não suporta diretamente os métodos <code>PUT</code>, <code>PATCH</code> e <code>DELETE</code>, mas existem soluções alternativas. Se você trabalhar com JavaScript puro, pode usar a Fetch API para especificar o método e, no Node.js e Express, pode usar o pacote <code>method-override</code>.</p>
+<p>Veja como um formulário fazendo uma requisição <code>GET</code> poderia ser:</p>
+<pre><code>&lt;form action="/search" method="GET"&gt;
+   &lt;input type="text" name="q"&gt;
+   &lt;button type="submit"&gt;Search&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p>E aqui está como um formulário fazendo uma requisição <code>POST</code> poderia ser:</p>
+<pre><code>&lt;form action="/submit" method="POST"&gt;
+   &lt;input type="text" name="username" required pattern="[A-Za-z0-9]{3,}" /&gt;
+   &lt;input type="password" name="password" /&gt;
+   &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<h3>O que acontece quando um formulário é enviado?</h3>
+<p>Após a requisição <code>GET</code> ou <code>POST</code>, o servidor verifica a validação do lado do servidor e processa ou rejeita os valores de entrada.</p>
+<p>Se a validação for bem-sucedida, o servidor envia as informações solicitadas ou gera um erro se a validação não for bem-sucedida.</p>
+<p>Se a validação for bem-sucedida, a resposta do servidor pode ser um redirecionamento em caso de autenticação ou busca ou uma mensagem de sucesso confirmando a ação.</p>
+<p>Aqui está um resumo do que acontece quando um formulário é enviado:</p>
+<ul>
+<li>O usuário preenche os campos do formulário.</li>
+<li>O navegador verifica a validação do lado do cliente (se houver) e prossegue se a validação for bem-sucedida.</li>
+<li>O navegador envia os dados do formulário para o servidor com base nos atributos action e method.</li>
+<li>O servidor recebe os dados e os processa (armazenando-os em um banco de dados, registrando um usuário, fazendo login de um usuário, enviando uma consulta de pesquisa e assim por diante).</li>
+<li>Se houver uma validação do lado do servidor, o servidor verifica os dados novamente antes de processar.</li>
+<li>O servidor responde com uma mensagem de sucesso, erro ou redireciona o usuário com base no estado da validação (sucesso ou falha).</li>
+<li>O usuário vê o feedback baseado na resposta do servidor.</li>
+</ul>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/16-lecture-understanding-the-http-request-response-model/003-what-happens-when-a-form-is-submitted-and-how-do-the-differe.md">
+<fieldset class="q"><legend>1.</legend><p>Como você pode realizar a validação do lado do cliente usando HTML?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Ao usar o atributo <code>validate</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Usando apenas JavaScript</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ao usar os atributos <code>required</code> e <code>pattern</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ao usar apenas a validação do lado do servidor</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual solução alternativa está disponível para usar os métodos <code>PUT</code>, <code>PATCH</code> e <code>DELETE</code> em um formulário HTML ao trabalhar com Node.js ou Express?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>HTML suporta nativamente esses métodos</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Ao usar a Fetch API em JavaScript</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Ao usar o atributo <code>method=&quot;PUT&quot;</code> em um formulário</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Ao usar o pacote <code>method-override</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é a diferença entre os métodos HTTP <code>PUT</code> e <code>PATCH</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>PUT</code> modifica algo no servidor, enquanto <code>PATCH</code> modifica parcialmente</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>PATCH</code> deleta dados, enquanto <code>PUT</code> os atualiza</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>PUT</code> é usado para recuperar dados, enquanto <code>PATCH</code> é para enviar dados</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>PATCH</code> substitui o recurso inteiro, enquanto <code>PUT</code> modifica apenas partes dele</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-understanding-the-http-request-response-model/what-happens-when-a-form-is-submitted-and-how-do-the-different-form-submissions-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../16-lecture-understanding-the-http-request-response-model/002-what-are-the-different-kinds-of-assets-that-are-returned-in-.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/16-lecture-understanding-the-http-request-response-model/003-what-happens-when-a-form-is-submitted-and-how-do-the-differe.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/16-lecture-understanding-the-http-request-response-model/003-what-happens-when-a-form-is-submitted-and-how-do-the-differe.md" data-next="../17-lecture-understanding-the-web-standards-model/001-how-do-standards-bodies-operate.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 3, 0], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

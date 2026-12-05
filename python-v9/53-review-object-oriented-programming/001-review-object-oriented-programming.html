@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de programação orientada a objetos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Revisão: object oriented programming <span class="mut">(440 de 591)</span></div><h1>Revisão de programação orientada a objetos</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de programação orientada a objetos</h2>
+<h3>o que é programação orientada a objetos?</h3>
+<ul>
+<li><strong>Programação orientada a objetos</strong>: Um estilo de programação em que desenvolvedores tratam tudo no código como um objeto do mundo real. É popularmente chamada de OOP. Os quatro princípios-chave que ajudam você a organizar e gerenciar o código de forma eficaz são <strong>encapsulamento</strong>, <strong>herança</strong>, <strong>polimorfismo</strong> e <strong>abstração</strong>.</li>
+<li><strong>Classes</strong>: O modelo para criar objetos. Cada objeto criado a partir de uma classe tem atributos que definem dados e métodos que determinam os comportamentos do objeto.</li>
+</ul>
+<h3>o que é encapsulamento?</h3>
+<ul>
+<li><strong>Encapsulamento</strong>: O agrupamento dos atributos e métodos de um objeto em uma única unidade. Ele permite esconder o estado interno do objeto atrás de um conjunto simples de métodos e atributos públicos que funcionam como portas. Por trás dessas portas estão atributos e métodos privados que controlam como os dados mudam e quem pode vê-los.</li>
+<li><strong>Exemplo de encapsulamento</strong>: Se você quer controlar o saldo de uma carteira, permitirá depósitos e retiradas, mas não vai querer que ninguém mexa diretamente no saldo da carteira:</li>
+</ul>
+<pre><code>class Wallet:
+   def __init__(self, balance):
+       self.__balance = balance # Private attribute
+
+   def deposit(self, amount):
+       if amount &gt; 0:
+           self.__balance += amount # Add to the balance safely
+
+   def withdraw(self, amount):
+       if 0 &lt; amount &lt;= self.__balance:
+           self.__balance -= amount # Remove from the balance safely
+
+account = Wallet(500)
+print(account.__balance) # AttributeError: 'Wallet' object has no attribute '__balance'</code></pre>
+<ul>
+<li><strong>Diferença entre prefixar atributos com um ou dois underscores</strong>: Prefixar atributos e métodos com um underscore sinaliza que eles são para uso interno. Isso é apenas uma convenção, e o Python não restringe o acesso a eles fora da classe. Prefixar atributos e métodos com dois underscores ativa o name mangling, que renomeia <code>__balance</code> para <code>_Wallet__balance</code>. Isso ajuda a evitar colisões acidentais de nomes em subclasses, mas não torna o acesso externo impossível:</li>
+</ul>
+<pre><code>print(account._Wallet__balance) # 500</code></pre>
+<h3>O que são getters e setters?</h3>
+<ul>
+<li><strong>Getters e setters</strong>: métodos que permitem controlar como os atributos de uma classe são acessados e modificados. Você recupera valores com getters e define valores com setters.</li>
+<li><strong>Propriedades</strong>: conectam getters e setters e permitem o acesso aos dados. Elas executam lógica extra nos bastidores quando você obtém, define ou exclui valores.</li>
+<li><strong>Por que propriedades em vez de métodos</strong>: propriedades são usadas em vez de métodos para melhor legibilidade e código mais limpo. Elas permitem acessar valores com notação de ponto, como atributos normais, sem parênteses.</li>
+<li><strong>Decorators</strong>: um decorator é uma função que modifica ou envolve outras funções ou classes, sem alterar seu código original. Você aplica um decorator colocando <code>@decorator_name</code> diretamente acima da definição de uma função ou classe. Por exemplo, colocar o decorator <code>@property</code> acima de um método o transforma em uma propriedade, para que possa ser acessado como um atributo enquanto internamente chama o método decorado.</li>
+<li><strong>Criando um getter</strong>: para criar um getter, você usa o decorator <code>@property</code>. Aqui está um getter que obtém o raio de um círculo:</li>
+</ul>
+<pre><code>class Circle:
+    def __init__(self, radius):
+        self._radius = radius
+
+    @property
+    def radius(self): # A getter to get the radius
+        return self._radius
+  
+    @property
+    def area(self):  # A getter to calculate area
+        return 3.14 * (self._radius ** 2)
+
+my_circle = Circle(3)
+
+print(my_circle.radius) # 3
+print(my_circle.area) # 28.26</code></pre>
+<ul>
+<li><strong>Criando um setter</strong>: Para criar o setter que vai atribuir o raio, você precisa definir outro método com o mesmo nome e usar <code>@&lt;property_name&gt;.setter</code> acima dele:</li>
+</ul>
+<pre><code>class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    @property
+    def radius(self):  # A getter to get the radius
+        return self._radius
+
+    @radius.setter
+    def radius(self, value):  # A setter to set the radius
+        if value &lt;= 0:
+            raise ValueError('Radius must be positive')
+        self._radius = value
+
+my_circle = Circle(3)
+print('Initial radius:', my_circle.radius) # Initial radius: 3
+
+my_circle.radius = 8
+print('After modifying the radius:', my_circle.radius) # After modifying the radius: 8</code></pre>
+<ul>
+<li><strong>Como o Python lida com getters e setters</strong>: Depois de definir getters e setters, o Python os chama automaticamente nos bastidores sempre que você usa a sintaxe normal de atributo assim:</li>
+</ul>
+<pre><code>my_circle.radius # This will call the getter
+my_circle.radius = 4 # This will call the setter</code></pre>
+<p>Dentro do setter, você não deve atribuir ao nome da propriedade em si porque isso causará um <code>RecursionError</code>.</p>
+<ul>
+<li><strong>Deleter</strong>: Depois de atribuir e obter um valor com setter e getter, você pode controlar como ele é excluído com um <code>deleter</code>. Um deleter executa lógica personalizada quando você usa a declaração <code>del</code> em uma propriedade. Para criar um deleter, você usa o decorador <code>@&lt;property_name&gt;.deleter</code>.</li>
+</ul>
+<pre><code>  # Deleter
+    @radius.deleter
+    def radius(self):
+        print("Deleting radius...")
+        del self._radius</code></pre>
+<h3>O que é herança e como ela promove a reutilização de código?</h3>
+<ul>
+<li><strong>Herança</strong>: o processo pelo qual uma classe filho usa os atributos e métodos de uma classe pai. A herança promove a reutilização de código, fornece hierarquias claras e personaliza comportamentos sem precisar reescrever tudo. Para implementar herança, uma classe filho recebe o nome de uma classe pai:</li>
+</ul>
+<pre><code>class Parent:
+    # Parent attributes and methods
+
+class Child(Parent):
+    # Child inherits, extends, and/or overrides where necessary</code></pre>
+<ul>
+<li><strong>Herança simples e múltipla</strong>: quando uma classe filho herda propriedades e métodos de um único pai, como você viu acima, esse processo é chamado de <strong>herança simples</strong>. Quando uma classe filho herda propriedades e métodos de mais de um pai, isso é <strong>herança múltipla</strong>. Veja a sintaxe para isso:</li>
+</ul>
+<pre><code>class Parent:
+    # Attributes and methods for Parent
+
+class Child:
+    # Attributes and methods for Child
+
+class GrandChild(Parent, Child):
+    # GrandChild inherits from both Parent and Child
+    # GrandChild can combine or override behavior from each</code></pre>
+<ul>
+<li><strong>Função <code>super()</code></strong>: uma função que permite você fazer a <strong>chamada</strong> de um método de uma classe pai, quando uma classe tem uma implementação diferente desse método, ou estende o método, sem duplicar código.</li>
+</ul>
+<h3>O que é polimorfismo e como ele promove a reutilização de código?</h3>
+<ul>
+<li><strong>Polimorfismo</strong>: O princípio da POO que permite que diferentes classes usem o mesmo nome de método, mas cada classe o implemente de forma diferente quando chamado. Aqui está a sintaxe para isso:</li>
+</ul>
+<pre><code>class A:
+   def action(self): ...
+
+class B:
+   def action(self): ...
+
+class C:
+   def action(self): ...
+
+Class().method()  # Works for A, B, or C</code></pre>
+<ul>
+<li><strong>Polimorfismo baseado em herança</strong>: Um pai define um método, e cada classe filho o adapta para seu uso.</li>
+</ul>
+<h3>O que é name mangling e como ele funciona?</h3>
+<ul>
+<li><strong>Name mangling</strong>: Um processo em que o Python renomeia internamente um atributo prefixado com dois underscores adicionando um underscore e o nome da classe como prefixo, transformando <code>__attribute</code> em <code>_ClassName__attribute</code>.</li>
+<li><strong>O propósito do name mangling</strong>: O principal objetivo do name mangling é evitar a sobrescrição acidental de atributos e métodos quando você usa herança. Aqui está um exemplo de código que torna isso mais compreensível:</li>
+</ul>
+<pre><code>class Parent:
+    def __init__(self):
+        self.__data = 'Parent data'
+
+class Child(Parent):
+    def __init__(self):
+        super().__init__()
+        self.__data = 'Child data'
+
+c = Child()
+print(c.__dict__) # {'_Parent__data': 'Parent data', '_Child__data': 'Child data'}</code></pre>
+<h3>O que é abstração e como ela ajuda a manter sistemas complexos organizados?</h3>
+<ul>
+<li><strong>Abstração</strong>: Um conceito de programação em que detalhes complexos de implementação de um objeto ou sistema são ocultados e apenas os recursos essenciais são mostrados. Em Python e outras linguagens, a abstração simplifica sistemas complexos aumentando a reutilização.</li>
+<li><strong>Exemplo de abstração</strong>: Um bom exemplo de abstração no dia a dia é um carro que permite usar apenas o volante, os pedais e a alavanca de câmbio sem saber como o motor ou os freios funcionam.</li>
+<li><strong>Como o Python implementa abstração</strong>: Você pode criar abstrações com funções e classes comuns ocultando detalhes de implementação atrás de uma interface simples. Para interfaces mais formais, o módulo <code>abc</code> do Python fornece a classe auxiliar <code>ABC</code> e o decorator <code>@abstractmethod</code>. Uma classe base abstrata define os métodos e propriedades comuns que as subclasses concretas devem fornecer.</li>
+<li><strong>Como métodos abstratos são definidos</strong>: Um método abstrato é definido com <code>@abstractmethod</code>. Uma classe só pode ser instanciada se fornecer ou herdar implementações concretas de todos os seus métodos abstratos. Uma subclasse que deixa algum método abstrato sem implementação permanece abstrata. Um método abstrato ainda pode ter uma implementação padrão, que as subclasses podem chamar com <code>super()</code>. Herdar de <code>ABC</code> sozinho não bloqueia a instanciação: <code>ABC()</code> e subclasses sem métodos abstratos podem ser instanciadas. A sintaxe básica da abstração é esta:</li>
+</ul>
+<pre><code>from abc import ABC, abstractmethod
+
+# Define an abstract base class
+class AbstractClass(ABC):
+    @abstractmethod
+    def abstract_method(self):
+        pass
+
+# Concrete subclass that implements the abstract method
+class ConcreteClassOne(AbstractClass):
+    def abstract_method(self):
+        print('Implementation in ConcreteClassOne')
+
+# Another concrete subclass
+class ConcreteClassTwo(AbstractClass):
+    def abstract_method(self):
+        print('Implementation in ConcreteClassTwo')
+
+AbstractClass() # TypeError
+ConcreteClassOne().abstract_method() # Implementation in ConcreteClassOne</code></pre>
+<h3>Representações de objetos</h3>
+<ul>
+<li><strong>Método <code>__repr__</code></strong>: Um método especial que retorna uma representação em string de um objeto. Idealmente, essa string parece com o código usado para criar o objeto. Por exemplo, <code>Employee(&#x27;Charlie&#x27;, &#x27;developer&#x27;)</code> deve ser representado como <code>Employee(&#x27;Charlie&#x27;, &#x27;developer&#x27;)</code>.</li>
+<li><strong>Função <code>repr()</code></strong>: Quando você chama <code>repr()</code> em um objeto, o Python chama o método <code>__repr__</code> desse objeto nos bastidores. Para strings, <code>repr()</code> adiciona aspas e faz escape de quaisquer caracteres necessários:</li>
+</ul>
+<pre><code>print(repr('Charlie')) # 'Charlie'
+print(repr("O'Reilly")) # "O'Reilly"
+print('C:\\new', repr('C:\\new')) # C:\new 'C:\\new'</code></pre>
+<ul>
+<li><strong>Conversão <code>!r</code></strong>: Dentro de uma f-string, adicionar <code>!r</code> após uma expressão aplica <code>repr()</code> a ela. Usar <code>!r</code> em <code>__repr__</code> mantém a representação válida quando um valor contém aspas ou barras invertidas, diferente de envolver valores em aspas manualmente:</li>
+</ul>
+<pre><code>class Employee:
+    def __init__(self, name, level):
+        self.name = name
+        self.level = level
+
+    def __repr__(self):
+        return f'Employee({self.name!r}, {self.level!r})'
+
+print(repr(Employee("O'Reilly", 'junior'))) # Employee("O'Reilly", 'junior')</code></pre>
+<h3>Docstrings e verificações de tipo</h3>
+<ul>
+<li><strong>Docstrings</strong>: Uma docstring é uma string colocada como a primeira declaração em uma classe ou função para documentá-la. Docstrings geralmente são envolvidas por três aspas duplas:</li>
+</ul>
+<pre><code>class Movie:
+    """Parent class representing a movie."""
+
+def add(x, y):
+    """A function that returns the sum of two numbers."""
+    return x + y</code></pre>
+<ul>
+<li><strong><code>isinstance()</code> vs. <code>type()</code></strong>: <code>isinstance(obj, ClassName)</code> retorna <code>True</code> se <code>obj</code> for uma instância de <code>ClassName</code> ou de qualquer uma de suas subclasses, porque considera toda a cadeia de herança. Para verificar uma classe exata, compare <code>type(obj)</code> em vez disso:</li>
+</ul>
+<pre><code>class Movie:
+    pass
+
+class TVSeries(Movie):
+    pass
+
+series = TVSeries()
+print(isinstance(series, Movie)) # True
+print(type(series) == Movie) # False
+print(type(series) == TVSeries) # True</code></pre>
+<h3>Exceções personalizadas com contexto extra</h3>
+<ul>
+<li><strong>Armazenando contexto em uma exceção</strong>: Uma exceção personalizada pode aceitar dados extras junto com sua mensagem. Chamar <code>super().__init__(message)</code> permite que a classe embutida <code>Exception</code> armazene e exiba a mensagem, e você pode então armazenar os dados extras como um atributo. Quando você captura a exceção, pode ler esse atributo para ajudar na depuração:</li>
+</ul>
+<pre><code>class MediaError(Exception):
+    """Custom exception for media-related errors."""
+
+    def __init__(self, message, obj):
+        super().__init__(message)
+        self.obj = obj
+
+try:
+    raise MediaError('Only Movie or TVSeries instances can be added', 42)
+except MediaError as e:
+    print(f'Media Error: {e}') # Media Error: Only Movie or TVSeries instances can be added
+    print(f'Unable to add {e.obj}: {type(e.obj)}') # Unable to add 42: &lt;class 'int'&gt;</code></pre>
+<h3>Anotações de tipo</h3>
+<ul>
+<li><strong>Anotações de tipo</strong>: Anotações opcionais que indicam a outros desenvolvedores qual tipo de dado se espera para uma variável, parâmetro ou valor de retorno. O Python não as aplica em tempo de execução.</li>
+<li><strong>Anotações de tipo para parâmetros e valor de retorno</strong>: Você adiciona uma anotação de tipo para um parâmetro com dois pontos após o nome do parâmetro, e uma anotação de tipo para o valor de retorno com <code>-&gt; return_type</code> após a lista de parâmetros. Como <code>__init__</code> é um inicializador cujo valor de retorno deve ser <code>None</code>, sua anotação de tipo para valor de retorno é <code>None</code>:</li>
+</ul>
+<pre><code>class Product:
+    def __init__(self, name: str, price: float) -&gt; None:
+        self.name = name
+        self.price = price
+
+    def is_affordable(self, budget: float) -&gt; bool:
+        return self.price &lt;= budget</code></pre>
+<ul>
+<li><strong>Classes personalizadas e listas como tipos</strong>: Você pode usar suas próprias classes como anotações de tipo, e <code>list[ClassName]</code> especifica uma lista contendo objetos daquela classe:</li>
+</ul>
+<pre><code>class DiscountStrategy:
+    pass
+
+class DiscountEngine:
+    def __init__(self, strategies: list[DiscountStrategy]) -&gt; None:
+        self.strategies = strategies</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de programação orientada a objetos.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/review-object-oriented-programming/review-object-oriented-programming" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../52-lab-player-interface/001-build-a-player-interface.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/53-review-object-oriented-programming/001-review-object-oriented-programming.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/53-review-object-oriented-programming/001-review-object-oriented-programming.md" data-next="../54-quiz-object-oriented-programming/001-quiz-object-oriented-programming.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

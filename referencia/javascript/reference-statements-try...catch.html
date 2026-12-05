@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try...catch</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>try...catch</h1><div class="lic"><p>As declarações <strong>try...catch</strong> marcam um bloco de declarações para testar (<strong>try</strong>), e especifica uma resposta, caso uma exceção seja lançada.</p>
+<h3>Sintaxe</h3>
+<pre><code>try {
+   try_statements
+}
+[catch (exception_var_1 if condition_1) {
+   catch_statements_1
+}]
+...
+[catch (exception_var_2) {
+   catch_statements_2
+}]
+[finally {
+   finally_statements
+}]</code></pre>
+<ul>
+<li><code>try_statements</code> — Declarações (statements) a serem executadas.</li>
+<li><code>catch_statements_1</code>, <code>catch_statements_2</code> — Declarações que são executadas se uma exceção é lançada no bloco <code>try.</code></li>
+<li><code>exception_var_1</code>, <code>exception_var_2</code> — Um indentificador que leva um objeto exceção para uma cláusula <code>catch</code> associada.</li>
+<li><code>condition_1</code> — Uma expressão condicional.</li>
+<li><code>finally_statements</code> — Declarações que são executadas depois que a declaração <code>try</code> é completada. Essas declarações são executadas independetemente se uma exceção foi ou não lançada ou capturada.</li>
+</ul>
+<h3>Descrição</h3>
+<p>A declaração <code>try</code> consiste em um bloco <code>try</code>, que contém uma ou mais declarações, e ao menos uma cláusula <code>catch</code> ou uma cláusula <code>finally</code>, ou ambas. Ou seja, há 3 formas de declarações <code>try</code> :</p>
+<ol>
+<li><code>try...catch</code></li>
+<li><code>try...finally</code></li>
+<li><code>try...catch...finally</code></li>
+</ol>
+<p>Uma cláusula <code>catch</code> contém declarações que especificam o que fazer caso uma exceção seja lançada no bloco <code>try</code>. Ou seja, se você quer que o bloco <code>try</code> tenha êxito, e caso não tenha, você quer que o controle passe para o bloco <code>catch</code>. Caso qualquer declaração dentro do bloco <code>try</code> (ou em uma função chamada no interior do bloco <code>try</code>) lançar uma exceção o controle imediatamente muda para a cláusula <code>catch</code>. Se nenhuma exceção for lançada no bloco <code>try</code> a cláusula <code>catch</code> é ignorada.</p>
+<p>A cláusula <code>finally</code> é executada após a excecução do bloco <code>try</code> e da(s) cláusula(s) <code>catch</code> porém antes das declarações seguintes ao <code>try</code>. Ela sempre é executada, independente se uma exceção for lançada ou capturada.</p>
+<p>Você pode aninhar uma ou mais declarações <code>try</code>. Caso uma declaração <code>try</code> interior não tenha uma cláusula <code>catch</code>, a cláusula catch pertencente a declaração <code>try</code> que a envolve é introduzida.</p>
+<p>Você pode usar a declaração try para manipular exceções em JavaScript. Veja o <a href="../javascript/guide.html">Guia Javascript</a> para informações sobre exceções em JavaScript.</p>
+<h4>Cláusula catch incondicional</h4>
+<p>Quando uma única, incondicional cláusula <code>catch</code> é utilizada, o bloco <code>catch</code> é inserido quando qualquer exceção for lançada. Por exemplo, quando a exceção ocorre no código a seguir, o controle é transferido para a cláusula <code>catch</code>.</p>
+<pre><code>try {
+  throw "myException"; // gera uma exceção
+} catch (e) {
+  // declarações para manipular quaisquer exceções
+  logMyErrors(e); // passa o objeto de exceção para o manipulador de erro
+}</code></pre>
+<h4>Cláusulas <code>catch</code> condicionais</h4>
+<p>Você pode utilizar uma ou mais cláusulas <code>catch</code> condicionals para manipular exceções específicas. Nesse caso a cláusula <code>catch</code> apropriada será inserida quando a exceção espeficica for lançada. No exemplo a seguir, o código no bloco <code>try</code> pode potencialmente jogar três exceções: <a href="../javascript/reference-global_objects-typeerror.html"><code>TypeError</code></a>, <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RangeError" target="_blank" rel="noopener"><code>RangeError</code></a>, e <a href="../javascript/reference-global_objects-evalerror.html"><code>EvalError</code></a>. Quando a exceção ocorre, o controle transfere para a cláusula <code>catch</code> apropriada. Caso a exceção não seja uma das especificadas e uma cláusula <code>catch</code> incondicional for encontrada, o controle é transferido para essa cláusula <code>catch</code>.</p>
+<p>Se utilizar uma cláusula <code>catch</code> incondicional com uma ou mais cláusulas <code>catch</code> condicionais, o catch incondicional deve ser especificado por último. Caso contrário, o catch incondicional interceptará todos os tipos de exceção antes que eles alcancem os condicionais.</p>
+<p>Nota: Essa funcionalidade não é parte da especificação ECMAScript.</p>
+<pre><code>try {
+    myroutine(); // pode lançar três tipos de exceções
+} catch (e if e instanceof TypeError) {
+    // declarações para manipular exceções TypeError
+} catch (e if e instanceof RangeError) {
+    // declarações para manipular exceções RangeError
+} catch (e if e instanceof EvalError) {
+    // declarações para manipular exceções EvalError
+} catch (e) {
+    // declarações para manipular quaisquer exceções não especificadas
+    logMyErrors(e); // passa o objeto de exceção para o manipulador de erro
+}</code></pre>
+<p>E aqui temos como implementar as mesmas &quot;cláusulas <code>catch</code> condicionais&quot; utilizando apenas JavaScript puro conforme a especificação ECMAScript (obviamente é mais verboso, porém, funciona em qualquer lugar):</p>
+<pre><code>try {
+    myroutine(); // pode lançar três tipos de exceções
+} catch (e) {
+    if (e instanceof TypeError) {
+        // declarações para manipular exceções TypeError
+    } else if (e instanceof RangeError) {
+        // declarações para manipular exceções RangeError
+    } else if (e instanceof EvalError) {
+        // declarações para manipular exceções EvalError
+    } else {
+       // declarações para manipular quaisquer exceções não especificadas
+       logMyErrors(e); // passa o objeto de exceção para o manipulador de erro
+    }
+}</code></pre>
+<h4>O identificador de exceção</h4>
+<p>Quando uma exceção é lançada no bloco <code>try</code>, <code>exception_var</code> (ex. o <code>e</code> dentro de <code>catch (e)</code>) armazena o valor especificado pela declaração <code>throw</code>. Você pode usar esse identificador para conseguir informação sobre a exceção que foi lançanda.</p>
+<p>Esse identificador é local para a cláusula <code>catch</code>. Ou seja, é criado quando a cláusula <code>catch</code> é introduzida e após terminar sua excecução o identificador não se torna mais disponível.</p>
+<h4>A cláusula <code>finally</code></h4>
+<p>A cláusula <code>finally</code> é executada após a excecução do bloco <code>try</code> e da(s) cláusula(s) <code>catch</code> porém antes das declarações seguintes a declaração <code>try</code>. Ela sempre é executada, independente se uma exceção for lançada ou capturada.</p>
+<p>A cláusula <code>finally</code> contém declarações para executarem após a execução do bloco <code>try</code> e da(s) cláusula(s) <code>catch</code> porém antes das declarações seguintes a declaração <code>try</code>. A cláusula <code>finally</code> é excutada independente se uma exceção for lançada ou não. Caso uma exceção seja lançada, as declarações no interior da cláusula <code>finally</code> são executadas mesmo que nenhum <code>catch</code> manipule a exceção.</p>
+<p>Você pode utilizar a cláusula <code>finally</code> para fazer seu script falhar graciosamente quando uma exceção ocorrer; por exemplo, você pode precisar liberar um recurso que seu script possui vinculado. O exemplo seguinte abre um aquivo e então executa declarações que utilizam o arquivo (server-side JavaScript permite que você acesse arquivos). Se uma exceção for lançada enquanto o arquivo estiver aberto, a cláusula <code>finally</code> fecha o arquivo antes que o script falhe.</p>
+<pre><code>openMyFile();
+try {
+  // vincula o recurso
+  writeMyFile(theData);
+} finally {
+  closeMyFile(); // sempre fecha o recurso
+}</code></pre>
+<h3>Exemplos</h3>
+<h4>Blocos try aninhados</h4>
+<p>Primeiro vamos ver o que acontece com isso:</p>
+<pre><code>try {
+  try {
+    throw new Error("oops");
+  }
+  finally {
+    console.log("finally");
+  }
+}
+catch (ex) {
+  console.error("outer", ex.message);
+}
+
+// Resultado
+// "finally"
+// "outer" "oops"</code></pre>
+<p>Agora, caso nós já capturamos a exceção no bloco <code>try</code> interno adicionando um bloco <code>catch</code></p>
+<pre><code>try {
+  try {
+    throw new Error("oops");
+  }
+  catch (ex) {
+    console.error("inner", ex.message);
+  }
+  finally {
+    console.log("finally");
+  }
+}
+catch (ex) {
+  console.error("outer", ex.message);
+}
+
+// Resultado:
+// "inner" "oops"
+// "finally"</code></pre>
+<p>E agora, vamos relançar o erro.</p>
+<pre><code>try {
+  try {
+    throw new Error("oops");
+  }
+  catch (ex) {
+    console.error("inner", ex.message);
+    throw ex;
+  }
+  finally {
+    console.log("finally");
+  }
+}
+catch (ex) {
+  console.error("outer", ex.message);
+}
+
+// Resultado:
+// "inner" "oops"
+// "finally"
+// "outer" "oops"</code></pre>
+<p>Qualquer exceção lançada será capturada apenas uma vez pelo bloco <code>catch</code> envolvente mais próximo, a não ser que seja relançada. Obviamente qualquer nova exceção elevada no bloco &quot;interno&quot; (pois código em um bloco <code>catch</code> pode fazer algo que lance), será capturado pelo bloco &quot;externo&quot;.</p>
+<h4>Retornando de um bloco <code>finally</code></h4>
+<p>Caso o bloco <code>finally</code> retorne um valor, esse valor torna-se o valor de retorno do produto de <code>try-catch-finally</code> inteiro, independente de qualquer declaração return nos blocos <code>try</code> e <code>catch</code>. Isso inclui exceções lançadas dentro do bloco <code>catch</code>:</p>
+<pre><code>try {
+  try {
+    throw new Error("oops");
+  }
+  catch (ex) {
+    console.error("inner", ex.message);
+    throw ex;
+  }
+  finally {
+    console.log("finally");
+    return;
+  }
+}
+catch (ex) {
+  console.error("outer", ex.message);
+}
+
+// Resultado:
+// "inner" "oops"
+// "finally"</code></pre>
+<p>O &quot;oops&quot; externo não é lançado devido ao retorno do bloco <code>finally</code>. O mesmo se aplicaria a qualquer valor retornado do bloco <code>catch</code>.</p>
+<h3>Vejam também</h3>
+<ul>
+<li><a href="../javascript/reference-statements-throw.html">throw</a></li>
+<li><a href="../javascript/reference-global_objects-error.html">Error</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

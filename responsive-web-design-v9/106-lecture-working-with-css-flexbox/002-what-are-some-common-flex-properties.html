@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quais São Algumas Propriedades Comuns do Flex e Como Elas Funcionam?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Design responsivo para web (HTML e CSS)</a> &rsaquo; Aula: working with css flexbox <span class="mut">(783 de 1553)</span></div><h1>Quais São Algumas Propriedades Comuns do Flex e Como Elas Funcionam?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Quais São Algumas Propriedades Comuns do Flex e Como Elas Funcionam?</h2>
+<p>As propriedades flex controlam como os elementos se comportam dentro de um layout flex, desde a distribuição no nível do container até o autoalinhamento no nível do item. Vamos cobrir algumas das mais usadas nesta lição: <code>flex-wrap</code>, <code>flex-flow</code>, <code>justify-content</code>, <code>align-items</code> e <code>align-self</code>.</p>
+<h3>Quebrando itens com <code>flex-wrap</code></h3>
+<p>Vamos começar com <code>flex-wrap</code>. Essa propriedade determina como os itens flexíveis são quebrados dentro de um container flex para caber no espaço disponível. <code>flex-wrap</code> pode assumir três valores possíveis: <code>nowrap</code>, <code>wrap</code> e <code>wrap-reverse</code>. <code>nowrap</code> é o valor padrão: os itens flexíveis não serão quebrados em uma nova linha, mesmo que sua largura ultrapasse a largura do container.</p>
+<p>No código abaixo, temos três elementos <code>div</code>. Vamos focar na <code>width</code>. O container <code>main</code> com borda tem uma <code>width</code> de <code>200px</code>, enquanto seus três elementos <code>div</code> filhos combinados têm uma <code>width</code> de <code>240px</code> (<code>80px</code> cada):</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  width: 200px;
+  display: flex;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>A largura dos elementos <code>div</code> excede a largura do seu contêiner, mas por padrão eles serão reduzidos para caber no espaço disponível. Se você quiser quebrá-los quando excederem a largura do seu contêiner, pode definir <code>flex-wrap: wrap</code> no contêiner flex:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  width: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<h3>Combinando direção e quebra com <code>flex-flow</code></h3>
+<p>Os elementos <code>div</code> serão reorganizados em linhas quando excederem a largura do seu contêiner. Você pode envolver os itens flexíveis em ordem reversa com <code>flex-wrap: wrap-reverse</code>. A propriedade <code>flex-flow</code> é uma propriedade abreviada para <code>flex-direction</code> e <code>flex-wrap</code>. Neste exemplo, definimos <code>flex-direction</code> como <code>column</code> e <code>flex-wrap</code> como <code>wrap-reverse</code>:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  width: 200px;
+  height: 120px;
+  display: flex;
+  flex-flow: column wrap-reverse;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<h3>Alinhando itens ao longo do eixo principal com <code>justify-content</code></h3>
+<p>Great. Agora vamos falar sobre <code>justify-content</code>. <code>justify-content</code> alinha os elementos filhos ao longo do eixo principal do contêiner flexível. Se você atribuir o valor <code>flex-start</code> a <code>justify-content</code>, os itens flex serão alinhados ao início do eixo principal. Isso pode ser horizontal ou vertical:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  justify-content: flex-start;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>Com <code>justify-content: flex-end</code>, os itens flex são alinhados ao final do eixo principal, horizontalmente ou verticalmente.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  justify-content: flex-end;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>Para centralizar os itens flexíveis ao longo do eixo principal, você pode usar <code>justify-content: center</code>.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  justify-content: center;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>Para distribuir os elementos ao longo do eixo principal sem espaço nas bordas, você pode usar <code>justify-content: space-between</code>. O primeiro item fica no início do eixo principal, o último item fica no final, e o espaço restante é distribuído entre os itens adjacentes.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  justify-content: space-between;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p><code>justify-content: space-around</code> distribui os itens flexíveis uniformemente ao longo do eixo principal, adicionando um espaço antes do primeiro item e depois do último. Esse espaço adicional é metade do espaço entre cada par de itens adjacentes. Se houver apenas um item para distribuir, ele será centralizado.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  justify-content: space-around;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>E por último, mas não menos importante, temos <code>justify-content: space-evenly</code>, que distribui os itens uniformemente ao longo do eixo principal. O espaço entre os itens e o espaço antes e depois do primeiro e do último elemento são exatamente iguais:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  justify-content: space-evenly;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<h3>Alinhando itens ao longo do eixo cruzado com <code>align-items</code></h3>
+<p>Great. Agora você sabe como distribuir os itens flex ao longo do eixo principal. Mas você também pode querer distribuí-los ao longo do eixo transversal. Lembre-se de que o eixo cruzado é perpendicular ao eixo principal. Você pode fazer isso com a propriedade <code>align-items</code>. Para centralizar os itens ao longo do eixo cruzado, você só precisa adicionar <code>align-items: center</code> ao contêiner flex:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: center;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>Neste exemplo, os itens flex estão centralizados ao longo do eixo cruzado, que é vertical por padrão. Se o eixo cruzado for horizontal, eles serão centralizados horizontalmente. Em contraste, <code>align-items: flex-start</code> alinha os itens ao início do eixo cruzado:</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: flex-start;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>O oposto é <code>align-items: flex-end</code>. Isso alinhará os itens flex ao final do eixo cruzado, verticalmente ou horizontalmente.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: flex-end;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+}</code></pre>
+<p>Para esticar os itens flexíveis ao longo do eixo cruzado, você pode usar <code>align-items: stretch</code>. Isso afeta apenas os itens cujo tamanho no eixo cruzado é <code>auto</code>; itens com tamanho explícito no eixo cruzado (por exemplo, uma <code>height</code> definida em um container em linha) não serão esticados. Os itens afetados preencherão o container na direção do eixo cruzado.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: stretch;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+  height: auto;
+}</code></pre>
+<h3>Sobrescrevendo o alinhamento de um único item com <code>align-self</code></h3>
+<p>E finalmente, você pode usar a propriedade <code>align-self</code> para atribuir um alinhamento diferente no eixo cruzado a um item flex individual. Por exemplo, você pode esticá-lo com <code>align-self: stretch</code>.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: flex-start;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+  align-self: stretch;
+  height: auto;
+}</code></pre>
+<p>Você pode centralizá-lo com <code>align-self: center</code>.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: flex-start;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+  align-self: center;
+}</code></pre>
+<p>Você pode alinhá-lo ao início do eixo cruzado com <code>align-self: flex-start</code>.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: flex-start;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+  align-self: flex-start;
+}</code></pre>
+<p>Ou você pode alinhá-lo ao final do eixo cruzado com <code>align-self: flex-end</code>.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;main&gt;
+  &lt;div id="first-div"&gt;&lt;/div&gt;
+  &lt;div id="second-div"&gt;&lt;/div&gt;
+  &lt;div id="third-div"&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+<pre><code>main {
+  display: flex;
+  height: 300px;
+  align-items: flex-start;
+  border: 2px solid #444;
+}
+
+div {
+  width: 80px;
+  height: 50px;
+}
+
+#first-div {
+  background-color: #4d70b2;
+}
+
+#second-div {
+  background-color: #5c4db2;
+}
+
+#third-div {
+  background-color: #4da3b2;
+  align-self: flex-end;
+}</code></pre>
+<p>Existem outras propriedades e valores flex que você pode escolher para criar o layout responsivo que imagina, mas essas são as mais usadas. Com essas propriedades CSS flex e seu novo conhecimento do modelo flex CSS, você pode começar a criar layouts responsivos para proporcionar uma experiência de usuário fluida e inclusiva em diferentes dispositivos.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="responsive-web-design-v9/106-lecture-working-with-css-flexbox/002-what-are-some-common-flex-properties.md">
+<fieldset class="q"><legend>1.</legend><p>Qual propriedade CSS é usada para alinhar elementos filhos horizontalmente (por padrão) dentro de um contêiner flex?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>flex-direction</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>justify-content</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>align-items</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>flex-wrap</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual propriedade CSS é usada para alinhar elementos filhos verticalmente (por padrão) dentro de um contêiner flex?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>flex-direction</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>justify-content</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>align-items</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>flex-wrap</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Quais das seguintes propriedades podem ser combinadas na propriedade <code>flex-flow</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>flex-direction</code> e <code>justify-content</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>flex-direction</code> e <code>align-items</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>flex-direction</code> e <code>align-content</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>flex-direction</code> e <code>flex-wrap</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/responsive-web-design-v9/lecture-working-with-css-flexbox/what-are-some-common-flex-properties" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../106-lecture-working-with-css-flexbox/001-what-is-css-flexbox.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="responsive-web-design-v9/106-lecture-working-with-css-flexbox/002-what-are-some-common-flex-properties.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="responsive-web-design-v9/106-lecture-working-with-css-flexbox/002-what-are-some-common-flex-properties.md" data-next="../107-workshop-flexbox-photo-gallery/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 2, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

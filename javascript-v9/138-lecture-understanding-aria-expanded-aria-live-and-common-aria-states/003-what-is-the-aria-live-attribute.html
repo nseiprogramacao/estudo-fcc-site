@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o atributo aria-live e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding aria expanded aria live and common aria states <span class="mut">(632 de 1406)</span></div><h1>O que é o atributo aria-live e como ele funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que é o atributo aria-live e como ele funciona?</h2>
+<p>O atributo <code>aria-live</code> cria uma região dinâmica na sua página que pode ser usada para notificar usuários de leitores de tela sobre mudanças de conteúdo dinâmico na região dinâmica conforme elas ocorrem.</p>
+<p>Usos comuns de live regions incluem mensagens que são exibidas após uma ação ter sido realizada (como uma mensagem de erro ou confirmação), conteúdo que é atualizado periodicamente (como um ticker, marquee ou countdown timer) ou mensagens gerais de status (como atualizações sobre um processo).</p>
+<p>Como o foco de leitura para leitores de tela pode estar em apenas um lugar por vez, os usuários de leitores de tela não perceberão uma mudança de conteúdo se o foco deles estiver em outra parte da página. As regiões ao vivo permitem que usuários de leitores de tela sejam notificados automaticamente sobre mudanças que acontecem na página em tempo real. Sem uma região ao vivo, usuários de leitores de tela podem perder atualizações importantes de conteúdo disponíveis para usuários com visão, já que um usuário com visão tem a capacidade de escanear a página inteira.</p>
+<p>Existem três valores possíveis para este atributo, baseados na prioridade da informação.</p>
+<h3>O valor <code>assertive</code></h3>
+<p>Se você definir <code>aria-live</code> com o valor <code>assertive</code> isso significa que a atualização é muito importante. Tem a maior prioridade, então o usuário deve ser notificado imediatamente.</p>
+<p>Isso significa que o leitor de tela interromperá qualquer anúncio que esteja fazendo no momento para anunciar a mudança de conteúdo na região ao vivo. Tais interrupções podem ser extremamente disruptivas, então o valor <code>assertive</code> deve ser usado apenas para notificações sensíveis ao tempo ou críticas.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;div class="session-warning" aria-live="assertive"&gt;
+  &lt;p&gt;Your session will expire in 30 seconds.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>.session-warning {
+  background-color: #ffcc00;
+  color: #000;
+  font-family: system-ui, sans-serif;
+  font-weight: 500;
+  padding: 1em 1.5em;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.session-warning.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.session-warning.fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+}</code></pre>
+<pre><code>document.addEventListener("DOMContentLoaded", () =&gt; {
+  const warning = document.querySelector(".session-warning");
+
+  setTimeout(() =&gt; {
+    warning.classList.add("visible");
+  }, 100);
+
+  setTimeout(() =&gt; {
+    warning.classList.add("fade-out");
+  }, 8000);
+
+  warning.addEventListener("transitionend", () =&gt; {
+    if (warning.classList.contains("fade-out")) {
+      warning.remove();
+    }
+  });
+});</code></pre>
+<h3>O valor <code>polite</code></h3>
+<p>O próximo valor em ordem de prioridade é <code>polite</code>.</p>
+<p>Esse valor significa que a atualização não é urgente, então o leitor de tela pode esperar até que qualquer anúncio atual seja finalizado ou até que o usuário pare de digitar antes de anunciar a atualização. A maioria das regiões dinâmicas usará o valor <code>polite</code>.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;div class="upload-success" aria-live="polite"&gt;
+  &lt;p&gt;File successfully uploaded&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>.upload-success {
+  background-color: #4caf50;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  font-weight: 500;
+  padding: 1em 1.5em;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.upload-success.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.upload-success.fade-out {
+  opacity: 0;
+  transform: translateY(-10px);
+}</code></pre>
+<pre><code>document.addEventListener("DOMContentLoaded", () =&gt; {
+  const success = document.querySelector(".upload-success");
+
+  setTimeout(() =&gt; {
+    success.classList.add("visible");
+  }, 100);
+
+  setTimeout(() =&gt; {
+    success.classList.add("fade-out");
+  }, 8000);
+
+  success.addEventListener("transitionend", () =&gt; {
+    if (success.classList.contains("fade-out")) {
+      success.remove();
+    }
+  });
+});</code></pre>
+<h3>O valor <code>off</code></h3>
+<p>O valor de prioridade mais baixo para <code>aria-live</code> é <code>off</code> que significa que a atualização não será anunciada a menos que o conteúdo esteja em um elemento que atualmente tenha o foco do teclado. Na prática, esse valor quase nunca é usado, pois o caso de uso é muito restrito e não é implementado de forma consistente (se é que é) em leitores de tela. Se você precisar de regiões ao vivo, planeje usar <code>polite</code> para tudo exceto mensagens críticas que precisam de <code>assertive</code>.</p>
+<h3>Regiões ativas padrão dos papéis ARIA</h3>
+<p>Também é importante notar que o atributo <code>aria-live</code> não é obrigatório se a informação atualizada estiver contida em um elemento com uma função ARIA de <code>alert</code>, <code>log</code>, <code>marquee</code>, <code>status</code> ou <code>timer</code>, pois essas funções já possuem valores padrão de <code>aria-live</code>. Mas o valor padrão pode ser alterado definindo explicitamente <code>aria-live</code> no elemento.</p>
+<h3>Escolhendo o valor certo</h3>
+<p>Escolher o valor correto de <code>aria-live</code> depende da prioridade da informação atualizada.</p>
+<p>Se as atualizações forem urgentes, você deve notificar o usuário imediatamente com <code>assertive</code>. Mas você deve usar isso somente se as atualizações forem realmente urgentes porque interrupções súbitas podem potencialmente desorientar os usuários e afetar a experiência do usuário.</p>
+<p>Se a atualização puder esperar até que a tarefa atual seja concluída, você deve usar <code>polite</code> em vez disso.</p>
+<p>O atributo <code>aria-live</code> informa às tecnologias assistivas quando o conteúdo está mudando dinamicamente em uma página web. Isso ajuda usuários com deficiências a se manterem atualizados sobre anúncios e atualizações importantes.</p>
+<p>Ao usar <code>aria-live</code> de forma apropriada, você pode garantir que os usuários estejam cientes dessas atualizações com base na prioridade delas.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/003-what-is-the-aria-live-attribute.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito principal do atributo <code>aria-live</code>?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para definir a aparência visual de um elemento.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para melhorar o desempenho do website.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para indicar que o conteúdo de um elemento está mudando dinamicamente.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para melhorar a compatibilidade do navegador.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Quais dos seguintes valores podem ser usados para o atributo <code>aria-live</code>?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>true</code>, <code>false</code>, <code>off</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>visible</code>, <code>hidden</code>, <code>off</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>assertive</code>, <code>polite</code>, <code>off</code>.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>open</code>, <code>closed</code>, <code>off</code>.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual é a diferença entre os valores <code>polite</code> e <code>assertive</code> para o atributo <code>aria-live</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>polite</code> anuncia atualizações imediatamente, enquanto <code>assertive</code> anuncia atualizações quando o foco está em outro elemento.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>polite</code> anuncia atualizações após a tarefa atual ser concluída, enquanto <code>assertive</code> anuncia atualizações imediatamente.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Não há diferença entre <code>polite</code> e <code>assertive</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>polite</code> é usado para atualizações importantes, enquanto <code>assertive</code> é usado para atualizações menos urgentes.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-aria-expanded-aria-live-and-common-aria-states/what-is-the-aria-live-attribute" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/002-what-is-the-aria-expanded-attribute.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/003-what-is-the-aria-live-attribute.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/003-what-is-the-aria-live-attribute.md" data-next="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/004-what-are-some-common-aria-states-used-on-custom-control-elem.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

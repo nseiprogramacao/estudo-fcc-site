@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o atributo aria-expanded e como ele funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: understanding aria expanded aria live and common aria states <span class="mut">(631 de 1406)</span></div><h1>O que é o atributo aria-expanded e como ele funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>O que é o atributo aria-expanded e como ele funciona?</h2>
+<h3>O que é o atributo <code>aria-expanded</code>?</h3>
+<p>O atributo <code>aria-expanded</code> é usado para fins de acessibilidade para indicar se um controle está expandido ou recolhido. É usado em conjunto com widgets recolhíveis como menus, acordeões e outros widgets de divulgação que controlam a visibilidade do conteúdo. O atributo <code>aria-expanded</code> é definido como <code>true</code> se o controle estiver expandido ou <code>false</code> se estiver recolhido.</p>
+<p>As informações fornecidas por <code>aria-expanded</code> permitem que pessoas que usam leitores de tela entendam o estado atual do controle (se está expandido ou recolhido).</p>
+<p>O atributo <code>aria-expanded</code> é aplicado ao elemento interativo que alterna a visibilidade de um widget colapsável. Por exemplo, se um botão alterna um menu expansível, o atributo <code>aria-expanded</code> é colocado no botão.</p>
+<h3>Definindo <code>aria-expanded</code> como <code>true</code> ou <code>false</code></h3>
+<p>Quando o menu está expandido, o atributo <code>aria-expanded</code> deve ser definido como <code>true</code> como neste exemplo:</p>
+<pre><code>&lt;button aria-expanded="true"&gt;Menu&lt;/button&gt;</code></pre>
+<p>Quando o menu estiver recolhido, ele deve ser definido como <code>false</code> em vez disso.</p>
+<pre><code>&lt;button aria-expanded="false"&gt;Menu&lt;/button&gt;</code></pre>
+<p>Você deve sempre ter o atributo <code>aria-expanded</code> definido como <code>true</code> ou <code>false</code> no elemento controlador. Por exemplo, se um botão alterna a visibilidade de um menu, o valor padrão para <code>aria-expanded</code> deve ser baseado na visibilidade padrão do menu.</p>
+<p>Se o menu estiver expandido por padrão, <code>aria-expanded</code> deve ser inicialmente definido como <code>true</code>. Se o menu estiver recolhido por padrão, <code>aria-expanded</code> deve ser inicialmente definido como <code>false</code>.</p>
+<p>O valor de <code>aria-expanded</code> deve ser atualizado dinamicamente usando JavaScript conforme o usuário interage com o elemento.</p>
+<h3>Conectando o controle ao seu conteúdo</h3>
+<p>Além disso, as propriedades <code>aria-controls</code> e <code>aria-owns</code> podem ser usadas em combinação com <code>aria-expanded</code> para estabelecer uma conexão programática entre o elemento controlador e o elemento que ele controla.</p>
+<h4>Usando <code>aria-controls</code></h4>
+<p>Vamos começar com <code>aria-controls</code>. Quando usado com <code>aria-expanded</code>, o atributo <code>aria-controls</code> é usado para especificar o elemento que está sendo controlado. Por exemplo, um botão pode expandir ou recolher uma lista atuando como um menu. O valor de <code>aria-controls</code> será o <code>id</code> do elemento controlado (a lista de menu neste exemplo).</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;button aria-expanded="false" aria-controls="menu1"&gt;Menu&lt;/button&gt;
+&lt;ul id="menu1" hidden&gt;
+  &lt;li&gt;...&lt;/li&gt;
+  &lt;li&gt;...&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>button {
+  background-color: #0078d4;
+  color: white;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #005ea2;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 150px;
+  background: #fff;
+}
+
+li {
+  padding: 8px;
+  cursor: pointer;
+}
+
+li:hover {
+  background-color: #f2f2f2;
+}</code></pre>
+<pre><code>const button = document.querySelector('button');
+const menu = document.getElementById(button.getAttribute('aria-controls'));
+
+button.addEventListener('click', () =&gt; {
+  const expanded = button.getAttribute('aria-expanded') === 'true';
+  button.setAttribute('aria-expanded', String(!expanded));
+  menu.hidden = expanded;
+});</code></pre>
+<p>Observe que a lista segue imediatamente o botão controlador. Para controles expansíveis como este, é melhor que o conteúdo expandido siga imediatamente o elemento que o controla no DOM. Isso evita que usuários de leitores de tela tenham que procurar pelo conteúdo expandido e facilita para usuários de teclado navegarem por quaisquer controles interativos no conteúdo expandido.</p>
+<h4>Usando <code>aria-owns</code></h4>
+<p>Se não for possível colocar o conteúdo expandido imediatamente após o elemento controlador, o atributo <code>aria-owns</code> permite movê-lo virtualmente após o controle na árvore de acessibilidade. Isso permite que tecnologias assistivas como leitores de tela finjam que o conteúdo expandido está colocado diretamente após o controle no DOM.</p>
+<pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;button aria-owns="menu1" aria-expanded="true"&gt;Menu&lt;/button&gt;
+&lt;main&gt;
+  &lt;!-- an entire page worth of content ---&gt;
+&lt;/main&gt;
+&lt;ul id="menu1"&gt;
+  &lt;li&gt;...&lt;/li&gt;
+  &lt;li&gt;...&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>button {
+  background-color: #0078d4;
+  color: white;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+button:hover {
+  background-color: #005ea2;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 150px;
+  background: #fff;
+  position: absolute;
+  z-index: 10;
+}
+
+li {
+  padding: 8px;
+  cursor: pointer;
+}
+
+li:hover {
+  background-color: #f2f2f2;
+}</code></pre>
+<pre><code>const button = document.querySelector('button');
+const menu = document.getElementById(button.getAttribute('aria-owns'));
+
+button.addEventListener('click', () =&gt; {
+  const expanded = button.getAttribute('aria-expanded') === 'true';
+  button.setAttribute('aria-expanded', String(!expanded));
+  menu.hidden = expanded;
+});
+
+// Close the menu if user clicks outside
+document.addEventListener('click', (e) =&gt; {
+  if (!button.contains(e.target) &amp;&amp; !menu.contains(e.target)) {
+    button.setAttribute('aria-expanded', 'false');
+    menu.hidden = true;
+  }
+});</code></pre>
+<p>Existem desvantagens em usar o atributo <code>aria-owns</code>. Isso cria uma verbosidade desnecessária para usuários de leitores de tela, já que a maioria dos leitores de tela lerá automaticamente todo o conteúdo do elemento expandido quando ele for expandido pela primeira vez. Também não altera a ordem de tabulação, potencialmente forçando usuários de teclado a navegar por todos os outros controles interativos na página antes de alcançar o conteúdo expandido, a menos que você gerencie a ordem de tabulação com JavaScript.</p>
+<p>Idealmente, o conteúdo expansível deve ser colocado após o elemento de controle e o atributo <code>aria-owns</code> deve ser usado apenas em um cenário de último caso quando isso não for possível. Se precisar ser usado, você precisará testar minuciosamente com uma ampla variedade de leitores de tela e navegadores para garantir que sua implementação seja acessível para todos.</p>
+<h4>Mantendo <code>aria-expanded</code> sincronizado</h4>
+<p>E só um lembrete, quando você usar <code>aria-controls</code> ou <code>aria-owns</code>, o valor de <code>aria-expanded</code> deve continuar sendo atualizado conforme o controle é expandido e recolhido.</p>
+<h3>Resumo</h3>
+<p>O atributo <code>aria-expanded</code> indica se um controle está expandido ou recolhido. Estas informações são essenciais para usuários de leitores de tela, ajudando-os a entender o estado atual de elementos recolhíveis como menus, acordeões e outros widgets de divulgação semelhantes.</p>
+<p>Ao usar <code>aria-expanded</code> corretamente, você pode criar uma experiência de usuário intuitiva para todos.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/002-what-is-the-aria-expanded-attribute.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o propósito principal do atributo <code>aria-expanded</code>?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para definir a aparência visual de um elemento.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para melhorar o desempenho do website.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para indicar se um elemento está expandido ou recolhido.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para melhorar a compatibilidade do navegador.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Quando o atributo <code>aria-expanded</code> deve ser usado?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para todos os elementos em uma página web.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para elementos que estão visualmente ocultos.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para elementos recolhíveis como menus e acordeões.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para elementos com conteúdo dinâmico.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Quais são os valores possíveis para o atributo <code>aria-expanded</code>?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>true</code>, <code>false</code>, <code>yes</code>, <code>no</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>open</code>, <code>closed</code>, <code>expanded</code>, <code>collapsed</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>show</code>, <code>hide</code>, <code>visible</code>, <code>invisible</code>.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>true</code>, <code>false</code>.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-understanding-aria-expanded-aria-live-and-common-aria-states/what-is-the-aria-expanded-attribute" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/001-how-do-you-make-dynamic-and-interactive-content-accessible.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/002-what-is-the-aria-expanded-attribute.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/002-what-is-the-aria-expanded-attribute.md" data-next="../138-lecture-understanding-aria-expanded-aria-live-and-common-aria-states/003-what-is-the-aria-live-attribute.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 2, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

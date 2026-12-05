@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de desenvolvimento back end e APIs</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: back end development and apis <span class="mut">(111 de 112)</span></div><h1>Revisão de desenvolvimento back end e APIs</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de desenvolvimento back end e APIs</h2>
+<h3>Trabalhando com Node.js e arquitetura orientada a eventos</h3>
+<ul>
+<li><strong>Node.js</strong>: Um ambiente de execução JavaScript open-source e multiplataforma que permite rodar código JavaScript fora do navegador. É amplamente usado para construir servidores web, APIs e sistemas back-end.</li>
+<li><strong>Limitações do lado do cliente</strong>: JavaScript no cliente tem acesso restrito ao sistema de arquivos, suporte limitado para lógica complexa de aplicação e riscos potenciais de segurança (por exemplo, você não deve expor credenciais do banco de dados no código do cliente).</li>
+<li><strong>Objeto global no navegador vs. Node.js</strong>: No navegador, o objeto global é <code>window</code>, que expõe manipulação do DOM, cookies e eventos do navegador. No Node, o objeto global é <code>global</code>, que expõe módulos embutidos para arquivos, rede e interação com o sistema operacional.</li>
+<li><strong>Acesso ao DOM</strong>: O navegador fornece acesso à API do DOM, mas o Node não. Por outro lado, o Node pode acessar quase todos os recursos do sistema, incluindo o sistema de arquivos, enquanto o navegador não pode.</li>
+<li><strong>Controle de versão</strong>: Você pode escolher qual versão do Node roda no seu servidor. Você não tem controle sobre qual versão do navegador seus usuários usam.</li>
+<li><strong>Arquitetura não bloqueante e orientada a eventos</strong>: O Node usa uma única thread e um loop de eventos que gerencia eficientemente muitas requisições simultâneas e operações de E/S sem bloquear, tornando-o ideal para aplicações em tempo real.</li>
+<li><strong>Callbacks</strong>: Funções que definem o que acontece quando uma operação assíncrona é concluída. A forte dependência delas é parte do motivo pelo qual o código assíncrono em Node pode ser mais difícil de ler e depurar.</li>
+<li><strong>Vantagens do Node no back-end</strong>: Uma única linguagem (JavaScript) no front-end e back-end, arquitetura não bloqueante adequada para alta concorrência, grande ecossistema npm, gratuito e open-source.</li>
+<li><strong>Desvantagens do Node no back-end</strong>: Single-threaded, então tarefas intensivas de CPU (processamento de imagens, criptografia, matemática complexa) podem bloquear o loop de eventos, forte dependência de código assíncrono/baseado em callbacks pode reduzir a legibilidade, pacotes npm variam em qualidade e manutenção.</li>
+<li><strong>NVM (Node Version Manager)</strong>: Uma ferramenta para gerenciar e alternar entre múltiplas versões do Node.js na mesma máquina. No macOS/Linux instale com:</li>
+</ul>
+<pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash</code></pre>
+<ul>
+<li><strong>Instalando a versão LTS do Node</strong>: <code>nvm install --lts</code></li>
+<li><strong>Alternando versões do Node</strong>: <code>nvm use 20</code></li>
+<li><strong>Listando todas as versões do Node instaladas</strong>: <code>nvm ls</code></li>
+<li><strong>Definindo uma versão padrão do Node (macOS/Linux)</strong>: <code>nvm alias default 22.20.0</code></li>
+<li><strong>nvm-windows</strong>: Um projeto separado para gerenciar versões do Node no Windows (não WSL). Baixe o instalador do repositório oficial e execute <code>nvm install lts</code> e depois <code>nvm use &lt;version&gt;</code>.</li>
+<li><strong>Executando um arquivo JavaScript com Node</strong>: <code>node app.js</code></li>
+</ul>
+<h3>Trabalhando com módulos core do Node</h3>
+<h4>O módulo <code>fs</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Fornece métodos para criar, ler, escrever, anexar e excluir arquivos e diretórios.</li>
+<li><strong>Três estilos de uso</strong>: Baseado em callback (assíncrono), baseado em promise (<code>fs/promises</code>) e síncrono (sufixo <code>Sync</code>). Métodos síncronos bloqueiam o loop de eventos e são indicados apenas para scripts.</li>
+<li><strong><code>writeFile()</code></strong>: Escreve conteúdo em um arquivo, criando-o se não existir:</li>
+</ul>
+<pre><code>const fs = require("fs/promises");
+
+async function writeToFile() {
+  try {
+    await fs.writeFile("article.md", "## Node `fs` Module", "utf8");
+    console.log("File written to!");
+  } catch (err) {
+    console.error("Error writing to file:", err);
+  }
+}</code></pre>
+<ul>
+<li><strong><code>appendFile()</code></strong>: Anexa conteúdo a um arquivo existente sem sobrescrevê-lo.</li>
+<li><strong><code>readFile()</code></strong>: Lê o conteúdo do arquivo. Passe <code>&quot;utf8&quot;</code> como codificação para obter uma string, ou omita para obter um <code>Buffer</code>.</li>
+<li><strong><code>unlink()</code></strong>: Exclui um arquivo. Lança <code>ENOENT</code> se o arquivo não existir.</li>
+</ul>
+<h4>O módulo <code>Buffer</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Manipula dados binários (arquivos, imagens, fluxos de rede) diretamente na memória.</li>
+<li><strong><code>Buffer.from()</code></strong>: Cria um buffer a partir de uma string:</li>
+</ul>
+<pre><code>const { Buffer } = require("buffer");
+
+const myStrBuffer = Buffer.from("freeCodeCamp");
+console.log(myStrBuffer); // &lt;Buffer 66 72 65 65 43 6f 64 65 43 61 6d 70&gt;
+console.log(myStrBuffer.toString()); // freeCodeCamp</code></pre>
+<ul>
+<li><strong><code>Buffer.alloc(n)</code></strong>: Cria um buffer preenchido com zeros de <code>n</code> bytes:</li>
+</ul>
+<pre><code>const someBuffer = Buffer.alloc(10);
+someBuffer.write("Hello fCC");
+console.log(someBuffer.toString()); // Hello fCC</code></pre>
+<ul>
+<li><strong>Truncamento</strong>: Escrever mais dados do que o buffer pode armazenar trunca silenciosamente o excesso.</li>
+<li><strong><code>Buffer.byteLength(str)</code></strong>: Retorna o número de bytes necessários para armazenar uma string.</li>
+</ul>
+<h4>O módulo <code>crypto</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Fornece ferramentas criptográficas como hashing, HMAC, criptografia/descriptografia, assinaturas digitais e geração segura de números aleatórios.</li>
+<li><strong><code>createHash(algorithm)</code></strong>: Cria um hash unidirecional (irreversível). Use <code>.update(data).digest(&quot;hex&quot;)</code> para fornecer os dados a serem hasheados e retornar o hash como string hexadecimal:</li>
+</ul>
+<pre><code>const crypto = require("crypto");
+
+const hashedPassword = crypto
+  .createHash("sha256")
+  .update("myStrongPassword")
+  .digest("hex");</code></pre>
+<ul>
+<li><strong><code>createHmac(algorithm, secret)</code></strong>: Semelhante ao <code>createHash</code> mas requer uma chave secreta, adequado para verificar integridade dos dados e autenticação.</li>
+<li><strong><code>createCipheriv()</code> / <code>createDecipheriv()</code></strong>: Criptografam e descriptografam dados. Ambos requerem um algoritmo, uma chave e um vetor de inicialização (IV):</li>
+</ul>
+<pre><code>const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
+let encrypted = cipher.update("Hello campers!", "utf8", "hex");
+encrypted += cipher.final("hex");</code></pre>
+<ul>
+<li><strong><code>randomBytes(size)</code></strong>: Gera bytes aleatórios criptograficamente seguros, mais seguro que <code>Math.random()</code> para tokens e chaves.</li>
+<li><strong><code>randomInt(min, max)</code></strong>: Gera um inteiro aleatório seguro no intervalo dado. Útil para OTPs.</li>
+<li><strong><code>sign()</code> / <code>verify()</code></strong>: Criam e verificam assinaturas digitais usando par de chaves privada/pública.</li>
+</ul>
+<h4>O módulo <code>os</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Expõe informações sobre o sistema operacional onde o Node está rodando.</li>
+<li><strong><code>os.platform()</code></strong>: Retorna o identificador do SO, ex: <code>&#x27;darwin&#x27;</code>, <code>&#x27;win32&#x27;</code>, <code>&#x27;linux&#x27;</code>.</li>
+<li><strong><code>os.arch()</code></strong>: Retorna a arquitetura da CPU, ex: <code>&#x27;x64&#x27;</code>, <code>&#x27;arm64&#x27;</code>.</li>
+<li><strong><code>os.type()</code></strong>: Retorna o nome oficial do SO, ex: <code>&#x27;Darwin&#x27;</code>.</li>
+<li><strong><code>os.release()</code></strong>: Retorna a versão do kernel do SO.</li>
+<li><strong><code>os.cpus()</code></strong>: Retorna um array de objetos descrevendo cada núcleo lógico da CPU (modelo, velocidade, tempos).</li>
+<li><strong><code>os.uptime()</code></strong>: Retorna o tempo de atividade do sistema em segundos.</li>
+<li><strong><code>os.totalmem()</code> / <code>os.freemem()</code></strong>: Retornam a memória total e disponível do sistema em bytes.</li>
+<li><strong><code>os.userInfo()</code></strong>: Retorna um objeto com <code>uid</code>, <code>gid</code>, <code>username</code>, <code>homedir</code> e <code>shell</code> do usuário atual.</li>
+<li><strong><code>os.networkInterfaces()</code></strong>: Retorna objetos das interfaces de rede com endereço, família, MAC e detalhes CIDR.</li>
+</ul>
+<h4>O módulo <code>path</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Fornece utilitários para trabalhar com caminhos de arquivos e diretórios de forma independente da plataforma.</li>
+<li><strong><code>__filename</code></strong>: Variável global, caminho absoluto do arquivo atual.</li>
+<li><strong><code>__dirname</code></strong>: Variável global, caminho absoluto do diretório que contém o arquivo atual.</li>
+<li><strong><code>path.basename(p)</code></strong>: Retorna o último componente de um caminho (nome do arquivo).</li>
+<li><strong><code>path.dirname(p)</code></strong>: Retorna a parte do diretório de um caminho.</li>
+<li><strong><code>path.extname(p)</code></strong>: Retorna a extensão do arquivo, ex: <code>&#x27;.js&#x27;</code>.</li>
+<li><strong><code>path.join(...segments)</code></strong>: Junta segmentos de caminho em um caminho normalizado e corrige barras erradas.</li>
+<li><strong><code>path.resolve(...segments)</code></strong>: Resolve segmentos em um caminho absoluto a partir do diretório de trabalho atual.</li>
+<li><strong><code>path.parse(p)</code></strong>: Retorna um objeto com propriedades <code>root</code>, <code>dir</code>, <code>base</code>, <code>ext</code> e <code>name</code>.</li>
+<li><strong><code>path.format(obj)</code></strong>: Constrói uma string de caminho a partir de um objeto com <code>dir</code>, <code>name</code> e <code>ext</code>.</li>
+</ul>
+<h4>O módulo <code>process</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Expõe informações e controle sobre o processo Node.js atual. É um objeto global, não requer importação.</li>
+<li><strong><code>process.env</code></strong>: Objeto contendo todas as variáveis de ambiente. Acesse valores específicos como <code>process.env.NODE_ENV</code>.</li>
+<li><strong><code>process.argv</code></strong>: Array de argumentos da linha de comando. Índice 0 é o executável Node, índice 1 é o caminho do script, índices 2+ são argumentos do usuário.</li>
+<li><strong><code>process.cwd()</code></strong>: Retorna o diretório de trabalho atual.</li>
+<li><strong>Eventos do processo</strong>:</li>
+</ul>
+<pre><code>process.on("exit", (code) =&gt; {
+  console.log(`Process exiting with code: ${code}`);
+});
+
+process.on("uncaughtException", (err) =&gt; {
+  console.error("Uncaught error:", err.message);
+});</code></pre>
+<ul>
+<li><strong><code>process.emitWarning(message, type)</code></strong>: Dispara um aviso customizado que pode ser capturado por um listener de <code>warning</code>.</li>
+</ul>
+<h4>O módulo <code>stream</code></h4>
+<ul>
+<li><strong>Propósito</strong>: Processa grandes quantidades de dados em pedaços ao invés de carregar tudo na memória de uma vez.</li>
+<li><strong>Quatro tipos de stream</strong>: Readable (lê dados em pedaços), Writable (escreve dados em pedaços), Duplex (ambos), Transform (um Duplex que modifica dados enquanto passam).</li>
+<li><strong>Encadeamento de streams</strong>:</li>
+</ul>
+<pre><code>const readInputFileStream = fs.createReadStream(inputFilePath);
+const writeOutputFileStream = fs.createWriteStream(outputFilePath);
+
+readInputFileStream.pipe(writeOutputFileStream);
+writeOutputFileStream.on("finish", () =&gt; {
+  console.log("All data has been written to the file");
+});</code></pre>
+<ul>
+<li><strong>Evento <code>finish</code></strong>: Disparado em uma stream gravável quando todos os dados foram enviados.</li>
+<li><strong>Evento <code>error</code></strong>: Disparado quando uma stream encontra um problema.</li>
+</ul>
+<h3>Introdução ao npm</h3>
+<ul>
+<li><strong>npm</strong>: Composto por três partes: o site <code>npmjs.com</code>, o registro público (um banco de dados de pacotes) e a ferramenta CLI instalada com o Node.js.</li>
+<li><strong>Propósito</strong>: Permite instalar, gerenciar e publicar pacotes JavaScript reutilizáveis. npm é o gerenciador de pacotes mais usado.</li>
+<li><strong>Alternativas</strong>: Yarn, PNPM, Bun.</li>
+</ul>
+<h4>O arquivo <code>package.json</code></h4>
+<ul>
+<li><strong>Propósito</strong>: O manifesto de configuração do npm. Rastreia nome do projeto, versão, descrição, ponto de entrada (<code>main</code>), autor, licença, scripts e dependências.</li>
+<li><strong>Criar <code>package.json</code> interativamente</strong>: <code>npm init</code></li>
+<li><strong>Criar com padrões</strong>: <code>npm init -y</code></li>
+<li><strong><code>dependencies</code></strong>: Pacotes necessários para rodar a aplicação em produção (ex: <code>express</code>, <code>react</code>).</li>
+<li><strong><code>devDependencies</code></strong>: Pacotes usados apenas no desenvolvimento e testes (ex: <code>jest</code>, <code>nodemon</code>, <code>eslint</code>).</li>
+<li><strong><code>license</code></strong>: Termos legais para uso. Valores comuns: <code>MIT</code>, <code>ISC</code>, <code>GPL</code>.</li>
+</ul>
+<h4>Versionamento semântico (SemVer)</h4>
+<ul>
+<li><strong>Formato</strong>: <code>MAJOR.MINOR.PATCH</code>, ex: <code>4.17.21</code>.</li>
+<li><strong>MAJOR</strong>: Incrementado para mudanças incompatíveis.</li>
+<li><strong>MINOR</strong>: Incrementado para novos recursos compatíveis com versões anteriores.</li>
+<li><strong>PATCH</strong>: Incrementado para correções de bugs compatíveis.</li>
+<li><strong>Caret <code>^</code></strong>: Permite atualizações para versões minor e patch, mas não major. Exemplo: <code>^4.17.21</code> aceita <code>4.18.0</code> mas não <code>5.0.0</code>.</li>
+<li><strong>Tilde <code>~</code></strong>: Permite atualizações apenas para patch. Exemplo: <code>~1.2.3</code> aceita <code>1.2.4</code> mas não <code>1.3.0</code>.</li>
+<li><strong>Asterisco <code>*</code></strong>: Aceita qualquer versão, adequado apenas para testes, nunca produção.</li>
+<li><strong>Versão exata</strong>: Sem prefixo, ex: <code>1.2.3</code> fixa exatamente essa versão.</li>
+</ul>
+<h4>Instalando e removendo dependências</h4>
+<ul>
+<li><strong>Instalar um pacote</strong>: <code>npm install express</code> (abreviação: <code>npm i express</code>)</li>
+<li><strong>Instalar como devDependency</strong>: <code>npm install nodemon -D</code></li>
+<li><strong>Desinstalar um pacote</strong>: <code>npm uninstall chalk</code></li>
+<li><strong><code>node_modules/</code></strong>: Pasta criada após instalação contendo o código real dos pacotes. Não deve ser commitada no controle de versão.</li>
+<li><strong><code>package-lock.json</code></strong>: Arquivo gerado automaticamente que bloqueia as versões exatas de todos os pacotes instalados (incluindo dependências filhas). Sempre commit este arquivo e não edite manualmente.</li>
+<li><strong>Instalar uma versão específica</strong>: <code>npm install express@4.21.2</code></li>
+<li><strong>Ver versões disponíveis</strong>: <code>npm view express versions</code></li>
+<li><strong>Verificar pacotes desatualizados</strong>: <code>npm outdated</code></li>
+<li><strong>Atualizar um pacote específico</strong> (dentro do intervalo permitido): <code>npm update express</code></li>
+<li><strong>Forçar instalação da última versão</strong>: <code>npm install express@latest</code></li>
+</ul>
+<h4>Publicando no registro npm</h4>
+<ul>
+<li><strong>Login</strong>: <code>npm login</code></li>
+<li><strong>Pacotes com escopo</strong>: Use <code>@username/package-name</code> para evitar colisão de nomes.</li>
+<li><strong><code>.npmignore</code></strong>: Lista arquivos a excluir do pacote publicado (semelhante ao <code>.gitignore</code>).</li>
+<li><strong>Publicar pacote sem escopo</strong>: <code>npm publish</code></li>
+<li><strong>Publicar pacote com escopo publicamente</strong>: <code>npm publish --access public</code></li>
+</ul>
+<h3>Trabalhando com scripts npm</h3>
+<ul>
+<li><strong>Scripts npm</strong>: Comandos personalizados definidos no objeto <code>&quot;scripts&quot;</code> do <code>package.json</code>. Automatizam tarefas repetitivas como iniciar servidor, rodar testes, linting e build.</li>
+<li><strong>Definindo um script</strong>:</li>
+</ul>
+<pre><code>"scripts": {
+  "start": "node app.js"
+}</code></pre>
+<ul>
+<li><strong>Executando um script</strong>: <code>npm run start</code></li>
+<li><strong>Abreviação para scripts embutidos</strong> (<code>start</code>, <code>test</code>, <code>stop</code>, <code>restart</code>): <code>npm start</code></li>
+<li><strong>Comandos sequenciais com <code>&amp;&amp;</code></strong> (próximo comando roda só se o anterior tiver sucesso):</li>
+</ul>
+<pre><code>"start": "npm run build &amp;&amp; node server.js"</code></pre>
+<ul>
+<li><strong>Comandos sequenciais com <code>;</code></strong> (próximo comando sempre roda):</li>
+</ul>
+<pre><code>"start": "npm run build; node server.js"</code></pre>
+<ul>
+<li><strong>Comandos concorrentes com <code>&amp;</code></strong>: <code>&quot;dev&quot;: &quot;npm run start:server &amp; npm run start:client&quot;</code></li>
+<li><strong>Passando argumentos para um script</strong> (use separador <code>--</code>): <code>npm start -- 8000</code>; argumentos acessíveis via <code>process.argv[2]</code>.</li>
+</ul>
+<h4>Módulos CommonJS</h4>
+<ul>
+<li><strong>CommonJS</strong>: O sistema original de módulos do Node.js. Carrega módulos de forma síncrona.</li>
+<li><strong>Importando</strong> com <code>require()</code>:</li>
+</ul>
+<pre><code>const { multiply } = require('./math');</code></pre>
+<ul>
+<li><strong>Exportando</strong> com <code>module.exports</code>:</li>
+</ul>
+<pre><code>function multiply(a, b) { return a * b; }
+module.exports = { multiply };</code></pre>
+<ul>
+<li>CommonJS é o padrão quando o <code>package.json</code> tem <code>&quot;type&quot;: &quot;commonjs&quot;</code> (ou não tem o campo <code>&quot;type&quot;</code>), ou o arquivo tem extensão <code>.cjs</code>.</li>
+</ul>
+<h4>módulos ES (ESM)</h4>
+<ul>
+<li><strong>ES Modules</strong>: O formato moderno e padronizado de módulos. Carregados de forma assíncrona.</li>
+<li><strong>Exportação nomeada</strong>: <code>export function multiply(a, b) { return a * b; }</code></li>
+<li><strong>Exportação padrão</strong>: <code>export default function multiply(a, b) { return a * b; }</code></li>
+<li><strong>Importação</strong>: <code>import { multiply } from &#x27;./math.mjs&#x27;;</code></li>
+<li>ESM é usado quando o arquivo tem extensão <code>.mjs</code> ou o <code>package.json</code> contém <code>&quot;type&quot;: &quot;module&quot;</code>.</li>
+</ul>
+<h3>Entendendo como HTTP, DNS e TCP/IP funcionam</h3>
+<h4>Servidores e o modelo cliente-servidor</h4>
+<ul>
+<li><strong>Modelo cliente-servidor</strong>: Arquitetura de sistema distribuído onde os componentes são clientes (processos que enviam requisições, ex: navegador) ou servidores.</li>
+<li><strong>Servidor</strong>: Computador ou programa que recebe requisições dos clientes e retorna dados ou serviços pela rede.</li>
+<li><strong>Tipos de servidores</strong>: Servidores web (HTML/CSS/assets), servidores de aplicação (lógica de negócio), servidores de banco de dados, servidores de email, servidores de arquivos, servidores proxy.</li>
+</ul>
+<h4>DNS</h4>
+<ul>
+<li><strong>DNS (Domain Name System)</strong>, frequentemente chamado de &quot;lista telefônica da internet&quot;: Traduz nomes de domínio legíveis por humanos (ex: <code>freecodecamp.org</code>) em endereços IP.</li>
+<li><strong>Hierarquia de nomes de domínio</strong> (da direita para a esquerda): Domínio de topo (TLD, ex: <code>.org</code>) → Domínio de segundo nível (ex: <code>freecodecamp</code>) → Subdomínio (ex: <code>www</code>).</li>
+<li><strong>Endereço IP</strong>: Identificador numérico único para um dispositivo na rede. Exemplo IPv4: <code>127.0.0.1</code>. Exemplo IPv6: <code>0:0:0:0:0:0:0:1</code>.</li>
+<li><strong>Processo de resolução DNS</strong>: Navegador → Resolvedor Recursivo → Servidores Raiz → Servidor TLD → Servidor Autoritativo → retorna endereço IP → Resolvedor Recursivo armazena em cache e entrega ao cliente.</li>
+</ul>
+<h4>TCP/IP e HTTP</h4>
+<ul>
+<li><strong>IP (Internet Protocol)</strong>: Roteia pacotes de dados da origem ao destino usando endereços IP. Sem conexão, cada pacote é enviado independentemente.</li>
+<li><strong>TCP (Transmission Control Protocol)</strong>: Divide dados em segmentos numerados, reagrupa no destino, verifica erros e solicita retransmissão se necessário. Garante entrega confiável e ordenada.</li>
+<li><strong>HTTP (HyperText Transfer Protocol)</strong>: Protocolo da camada de aplicação que define como clientes e servidores trocam conteúdo web.</li>
+<li><strong>HTTPS</strong>: Versão segura do HTTP onde os dados são criptografados usando SSL/TLS.</li>
+</ul>
+<h4>Estrutura da requisição HTTP</h4>
+<pre><code>GET / HTTP/1.1
+Host: example.com
+User-Agent: Mozilla/5.0
+Accept: text/html
+Connection: keep-alive</code></pre>
+<ul>
+<li><strong>Linha de requisição</strong>: Método HTTP + caminho/URI + versão HTTP.</li>
+<li><strong>Cabeçalhos</strong>: Pares chave-valor de metadados.</li>
+<li><strong>Corpo</strong> (opcional): Enviado com <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code> para transportar dados.</li>
+</ul>
+<h4>Estrutura da resposta HTTP</h4>
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 105
+
+&lt;!DOCTYPE html&gt;...</code></pre>
+<ul>
+<li><strong>Linha de status</strong>: Versão HTTP + código de status + frase de motivo.</li>
+<li><strong>Cabeçalhos</strong>: Metadados sobre a resposta (tipo de conteúdo, comprimento, diretivas de cache).</li>
+<li><strong>Corpo</strong> (opcional): Os dados solicitados.</li>
+</ul>
+<h4>Categorias de códigos de status HTTP</h4>
+<ul>
+<li><strong>1xx Informativo</strong>: Requisição recebida, processamento continua. Exemplo: <code>101 Switching Protocols</code>.</li>
+<li><strong>2xx Sucesso</strong>: <code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code>.</li>
+<li><strong>3xx Redirecionamento</strong>: <code>301 Moved Permanently</code>, <code>302 Found</code>, <code>304 Not Modified</code>.</li>
+<li><strong>4xx Erros do cliente</strong>: <code>400 Bad Request</code>, <code>401 Unauthorized</code>, <code>403 Forbidden</code>, <code>404 Not Found</code>.</li>
+<li><strong>5xx Erros do servidor</strong>: <code>500 Internal Server Error</code>, <code>502 Bad Gateway</code>, <code>503 Service Unavailable</code>.</li>
+</ul>
+<h3>Entendendo o modelo requisição-resposta HTTP</h3>
+<ul>
+<li><strong>Métodos HTTP</strong>: <code>GET</code> (recuperar), <code>POST</code> (criar), <code>PUT</code> (atualização completa), <code>PATCH</code> (atualização parcial), <code>DELETE</code> (remover).</li>
+<li><strong>Ciclo requisição-resposta</strong>: Cliente envia requisição → Servidor valida autenticação, verifica método e URL, consulta banco de dados → Servidor constrói resposta (código de status + corpo opcional) → Cliente processa resposta.</li>
+</ul>
+<h4>Assets retornados em respostas HTTP</h4>
+<p>Toda resposta inclui um cabeçalho <code>Content-Type</code> que informa ao navegador como tratar o asset:</p>
+<ul>
+<li><strong>HTML</strong>: <code>text/html</code></li>
+<li><strong>CSS</strong>: <code>text/css</code></li>
+<li><strong>JavaScript</strong>: <code>text/javascript</code></li>
+<li><strong>JSON</strong>: <code>application/json</code></li>
+<li><strong>PNG/JPEG/WebP</strong>: <code>image/png</code>, <code>image/jpeg</code>, <code>image/webp</code></li>
+<li><strong>MP4/MP3</strong>: <code>video/mp4</code>, <code>audio/mpeg</code></li>
+<li><strong>PDF</strong>: <code>application/pdf</code></li>
+<li><strong>WOFF2</strong>: <code>font/woff2</code></li>
+</ul>
+<h4>Envio de formulários HTML</h4>
+<ul>
+<li><strong>Atributo <code>action</code></strong>: Especifica a URL para onde os dados do formulário são enviados.</li>
+<li><strong>Atributo <code>method</code></strong>: Especifica o método HTTP (<code>GET</code> ou <code>POST</code>). HTML não suporta nativamente <code>PUT</code>, <code>PATCH</code> ou <code>DELETE</code>, use a Fetch API ou o pacote <code>method-override</code> no Express.</li>
+<li><strong>Validação no cliente</strong>: Use os atributos <code>required</code> e <code>pattern</code> para feedback imediato. Sempre valide também no servidor.</li>
+<li><strong>Formulário <code>GET</code></strong>: Dados anexados à URL como parâmetros de consulta (ex: formulários de busca).</li>
+<li><strong>Formulário <code>POST</code></strong>: Dados enviados no corpo da requisição (ex: formulários de login e cadastro).</li>
+</ul>
+<h3>Entendendo o modelo de padrões web</h3>
+<h4>Organizações de padrões</h4>
+<ul>
+<li><strong>WHATWG</strong>: Mantém HTML e DOM como um &quot;padrão vivo&quot; continuamente atualizado. Decisões são tomadas por grandes equipes de motores de navegador (Chromium, Gecko, WebKit).</li>
+<li><strong>W3C (World Wide Web Consortium)</strong>: Principal órgão de padrões. Supervisiona CSS, SVG, diretrizes de acessibilidade (WCAG) e várias APIs web.</li>
+<li><strong>ECMA International / TC39</strong>: Ecma publica a especificação oficial do ECMAScript. TC39 desenvolve a linguagem por meio de um processo de cinco estágios (Estágio 0 ideia inicial → Estágio 4 especificação completa).</li>
+<li><strong>Khronos Group</strong>: Focado em gráficos, computação e mídia. Produz WebGL e WebGL 2 para renderização 3D acelerada por GPU em navegadores.</li>
+</ul>
+<h4>Criando padrões web</h4>
+<ol>
+<li><strong>Identificação de necessidade</strong>: Um desenvolvedor ou organização encontra uma dificuldade e documenta.</li>
+<li><strong>Proposta e discussão inicial</strong>: Issue informal no GitHub ou explicação para medir interesse. No TC39 isso é Estágio 0/1.</li>
+<li><strong>Escrita da especificação</strong>: Documento formal preciso cobrindo todos os casos, erros e implicações de segurança.</li>
+<li><strong>Revisão, objeção e iteração</strong>: Rascunho revisado publicamente por fornecedores de navegador; recursos recusados por um navegador principal raramente viram padrão.</li>
+<li><strong>Implementação e testes</strong>: Fornecedores implementam atrás de flag de recurso; suíte de testes compartilhada garante comportamento idêntico.</li>
+<li><strong>Finalização</strong>: W3C chama de Recomendação, TC39 chama de Estágio 4.</li>
+</ol>
+<h4>Ciclo de vida de um recurso padrão web</h4>
+<ol>
+<li><strong>Proposta</strong>: Problema identificado e documentado.</li>
+<li><strong>Incubação</strong>: Discussão aberta, muitas propostas morrem aqui.</li>
+<li><strong>Especificação</strong>: Especificação formal escrita com regras exatas.</li>
+<li><strong>Testes de interoperabilidade</strong>: Suíte W3C Web Platform Tests verifica consistência entre navegadores.</li>
+<li><strong>Finalização</strong>: Recurso lançado sem flags como parte da plataforma web base.</li>
+<li><strong>Depreciação</strong>: Recursos substituídos ou inseguros marcados para remoção, mas navegadores mantêm para compatibilidade retroativa.</li>
+</ol>
+<h4>Princípios chave dos padrões web</h4>
+<ul>
+<li><strong>Abertura</strong>: Padrões são desenvolvidos abertamente e implementados sem royalties.</li>
+<li><strong>Acessibilidade</strong>: Incorporada em HTML, CSS e comportamento do navegador; WCAG fornece diretrizes formais.</li>
+<li><strong>Interoperabilidade</strong>: Uma página construída conforme padrão deve funcionar igual em todos os navegadores.</li>
+<li><strong>Compatibilidade retroativa</strong>: Páginas antigas devem continuar funcionando em navegadores modernos.</li>
+<li><strong>Privacidade e segurança</strong>: Novas APIs que podem expor dados do usuário passam por rigorosa análise.</li>
+<li><strong>Camadas</strong>: HTML para estrutura, CSS para apresentação, JavaScript para comportamento. Cada camada pode ser adotada independentemente.</li>
+<li><strong>Aprimoramento progressivo</strong>: Recursos devem funcionar para todos primeiro, depois melhorar para usuários com navegadores mais capazes.</li>
+</ul>
+<h3>Entendendo REST APIs e web services</h3>
+<h4>Web services</h4>
+<ul>
+<li><strong>API (Application Programming Interface)</strong>: Mecanismo geral para software se comunicar com outro software.</li>
+<li><strong>Web service</strong>: Tipo específico de API que usa protocolos web (HTTP/HTTPS) para trocar dados pela rede. Todo web service é uma API, mas nem toda API é um web service.</li>
+<li><strong>Características</strong>: Roda em servidor, permite comunicação máquina a máquina, independente de linguagem e plataforma, usa protocolos web padrão.</li>
+<li><strong>REST</strong>: Transferência de estado representacional, estilo de web service mais usado. Simples, flexível, funciona naturalmente com HTTP.</li>
+<li><strong>SOAP</strong>: Protocolo simples de acesso a objetos, usa apenas XML, comum em sistemas empresariais que precisam de padrões rígidos.</li>
+<li><strong>XML-RPC</strong>: Usa XML para codificar requisições e respostas leves.</li>
+</ul>
+<h4>Arquitetura REST</h4>
+<ul>
+<li><strong>Sem estado</strong>: Cada requisição é tratada independentemente. O servidor não armazena estado de sessão entre requisições. Cada requisição deve incluir todas as informações necessárias (ex: token de autenticação em toda chamada).</li>
+<li><strong>Recursos</strong>: Tudo é um recurso identificado por uma URL, ex: <code>/products</code> para coleção, <code>/products/1</code> para item específico.</li>
+<li><strong>Métodos HTTP no REST</strong>: <code>GET</code> (recuperar), <code>POST</code> (criar), <code>PUT</code>/<code>PATCH</code> (atualizar), <code>DELETE</code> (remover).</li>
+<li><strong>Formatos de resposta</strong>: JSON é o mais comum, mas XML e texto simples também são suportados. Clientes especificam formato via cabeçalho <code>Accept</code>:</li>
+</ul>
+<pre><code>Accept: application/json</code></pre>
+<h4>Microsserviços</h4>
+<ul>
+<li><strong>Monólito</strong>: Uma grande base de código onde UI, banco de dados e API residem juntos. Difícil de manter e escalar conforme cresce a complexidade.</li>
+<li><strong>Microsserviços</strong>: Abordagem arquitetural onde uma grande aplicação é dividida em pequenos serviços independentes, cada um responsável por uma única capacidade de negócio. Serviços se comunicam via APIs ou filas de mensagens.</li>
+<li><strong>Vantagens</strong>: Desenvolvimento e implantação independentes mais rápidos, melhor isolamento de falhas, diferentes serviços podem usar linguagens ou frameworks diferentes.</li>
+<li><strong>Desvantagens</strong>: Depuração mais complexa (problemas abrangem serviços), maior overhead de infraestrutura, aumento da comunicação em rede.</li>
+</ul>
+<h3>Trabalhando com Express</h3>
+<ul>
+<li><strong>Express.js</strong>: Um framework web minimalista e flexível construído sobre Node.js. Simplifica a criação de servidores web e APIs com muito menos boilerplate que o módulo nativo <code>http</code>.</li>
+<li><strong>Um servidor Express básico</strong>:</li>
+</ul>
+<pre><code>const express = require("express");
+const app = express();
+const port = 3000;
+
+app.get("/", (req, res) =&gt; {
+  res.send("Hello World!");
+});
+
+app.listen(port, () =&gt; {
+  console.log(`Example app listening on port ${port}`);
+});</code></pre>
+<ul>
+<li><strong><code>express()</code></strong>: Função fábrica que cria uma instância de aplicação Express (<code>app</code>).</li>
+<li><strong><code>app.listen(port, callback)</code></strong>: Inicia o servidor e começa a escutar requisições HTTP na porta especificada.</li>
+<li><strong><code>req</code></strong>: Objeto de requisição, contém URL, cabeçalhos, params, corpo e dados de consulta.</li>
+<li><strong><code>res</code></strong>: Objeto de resposta, usado para enviar dados de volta ao cliente.</li>
+<li><strong>Middleware</strong>: Código que roda entre receber uma requisição e enviar uma resposta.</li>
+</ul>
+<h3>Entendendo roteamento no Express.js</h3>
+<ul>
+<li><strong>Roteamento</strong>: Define como uma aplicação responde quando um cliente visita uma URL específica com um método HTTP específico.</li>
+<li><strong><code>app.get/post/put/delete(path, handler)</code></strong>: Registra manipuladores para os respectivos métodos HTTP.</li>
+<li><strong>Rota estática</strong>: Um padrão de URL fixo, ex: <code>app.get(&quot;/home&quot;, handler)</code>.</li>
+<li><strong>Rota dinâmica com parâmetros</strong>: Usa marcador <code>:paramName</code>. Capturado via <code>req.params</code>:</li>
+</ul>
+<pre><code>app.get("/post/:postId", (req, res) =&gt; {
+  const postId = req.params.postId;
+  res.send(`Viewing post with ID: ${postId}`);
+});</code></pre>
+<ul>
+<li><strong><code>req.params</code></strong>: Parâmetros de rota (<code>:id</code> segmentos).</li>
+<li><strong><code>req.query</code></strong>: Parâmetros da string de consulta (<code>?key=value</code>).</li>
+<li><strong><code>req.body</code></strong>: Corpo da requisição (requer middleware para análise do corpo).</li>
+<li><strong><code>res.send(data)</code></strong>: Envia uma resposta (texto, HTML, JSON ou binário).</li>
+<li><strong><code>res.json(obj)</code></strong>: Envia uma resposta JSON, define automaticamente <code>Content-Type: application/json</code>.</li>
+<li><strong><code>res.status(code).send(msg)</code></strong>: Define o código de status e envia uma resposta.</li>
+<li><strong><code>res.redirect(url)</code></strong>: Redireciona o cliente para outra URL.</li>
+<li><strong><code>res.render(view, data)</code></strong>: Renderiza uma view de template engine e envia HTML.</li>
+</ul>
+<h4>Manipuladores de rota encadeáveis com <code>app.route()</code></h4>
+<p>Agrupa múltiplos métodos HTTP para o mesmo caminho para reduzir repetição:</p>
+<pre><code>app
+  .route("/user")
+  .get((req, res) =&gt; { res.send("Fetching user data"); })
+  .post((req, res) =&gt; { res.send("Creating a user"); })
+  .put((req, res) =&gt; { res.send("Updating the user"); })
+  .delete((req, res) =&gt; { res.send("Deleting the user"); });</code></pre>
+<h4><code>express.Router()</code></h4>
+<p>Cria uma mini-aplicação modular para agrupar rotas relacionadas:</p>
+<pre><code>const express = require("express");
+const router = express.Router();
+
+router.get("/", (req, res) =&gt; { res.send("List of users"); });
+router.get("/:id", (req, res) =&gt; {
+  res.send(`User details for user with id: ${req.params.id}`);
+});
+
+module.exports = router;</code></pre>
+<pre><code>const userRoutes = require("./userRoutes");
+app.use("/users", userRoutes);</code></pre>
+<h4>Servindo arquivos estáticos</h4>
+<ul>
+<li><strong><code>express.static(directory)</code></strong>: Middleware embutido que serve arquivos de um diretório especificado:</li>
+</ul>
+<pre><code>app.use(express.static(path.join(__dirname, "public")));</code></pre>
+<ul>
+<li>Servir de múltiplos diretórios com caminho de montagem: <code>app.use(&quot;/images&quot;, express.static(path.join(__dirname, &quot;images&quot;)));</code></li>
+</ul>
+<h3>Entendendo tratamento de erros e health checks</h3>
+<h4>Tratamento de erros no Express</h4>
+<ul>
+<li><strong>Middleware de tratamento de erros</strong>: Identificado por quatro parâmetros <code>(err, req, res, next)</code>. Sempre colocado no final da pilha de middleware:</li>
+</ul>
+<pre><code>app.use((err, req, res, next) =&gt; {
+  console.error(err.message);
+  res.status(500).send("Internal Server Error");
+});</code></pre>
+<ul>
+<li><strong>Erros assíncronos no Express 4</strong>: Devem ser capturados manualmente com <code>try/catch</code> e encaminhados com <code>next(err)</code>:</li>
+</ul>
+<pre><code>app.get("/user", async (req, res, next) =&gt; {
+  try {
+    const user = await getUserFromDatabase();
+    res.send(user);
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+<ul>
+<li><strong>Erros assíncronos no Express 5</strong>: Encaminhados automaticamente para middleware de erro, não é necessário <code>next(err)</code> manual.</li>
+<li><strong>Manipulador 404</strong>: Coloque após todas as rotas mas antes do middleware de erro:</li>
+</ul>
+<pre><code>app.use((req, res, next) =&gt; {
+  res.status(404).send("Sorry, that route does not exist.");
+});</code></pre>
+<h4>Depuração e logging</h4>
+<ul>
+<li><strong>Depuração embutida</strong>: Habilite definindo a variável de ambiente <code>DEBUG</code>: <code>DEBUG=express:* node index.js</code></li>
+<li><strong><code>morgan</code></strong>: Middleware popular de logging de requisições HTTP. Registra método, URL, código de status e tempo de resposta:</li>
+</ul>
+<pre><code>const morgan = require('morgan');
+app.use(morgan('dev'));</code></pre>
+<h4>Health checks e desligamentos suaves</h4>
+<ul>
+<li><strong>Rota de verificação de integridade</strong>: Retorna <code>200 OK</code> para sinalizar que o app está funcionando. Usada por balanceadores de carga e orquestradores de container:</li>
+</ul>
+<pre><code>app.get('/health', (req, res) =&gt; {
+  res.status(200).send('OK');
+});</code></pre>
+<ul>
+<li><strong><code>SIGTERM</code></strong>: Sinal enviado quando um processo deve terminar. Trate-o para permitir que requisições em andamento sejam concluídas:</li>
+</ul>
+<pre><code>process.on('SIGTERM', () =&gt; {
+  server.close(() =&gt; {
+    console.log('Server closed. Cleaning up...');
+  });
+});</code></pre>
+<ul>
+<li><strong><code>SIGINT</code></strong>: Sinal enviado ao pressionar <code>Ctrl</code> + <code>C</code> durante o desenvolvimento local. Trate da mesma forma que o <code>SIGTERM</code>.</li>
+<li><strong>Marcar como não saudável antes do desligamento</strong>: Retorne um <code>503</code> no endpoint de verificação de saúde durante o desligamento para impedir que o balanceador de carga direcione novo tráfego:</li>
+</ul>
+<pre><code>let isShuttingDown = false;
+
+app.get('/health', (req, res) =&gt; {
+  if (isShuttingDown) {
+    res.status(503).send('Shutting down');
+  } else {
+    res.status(200).send('OK');
+  }
+});
+
+process.on('SIGTERM', () =&gt; {
+  isShuttingDown = true;
+  server.close(() =&gt; { console.log('Graceful shutdown complete'); });
+});</code></pre>
+<h3>Middleware do Express</h3>
+<ul>
+<li><strong>Middleware</strong>: Uma função que executa durante o ciclo de vida de uma requisição. Tem acesso a <code>req</code>, <code>res</code> e <code>next</code>. Chame <code>next()</code> para passar o controle para o próximo middleware, omita para encerrar o ciclo.</li>
+<li><strong>Middleware em nível de aplicação</strong>: Vinculado ao app inteiro via <code>app.use()</code>. Executa para toda requisição recebida.</li>
+<li><strong>Middleware em nível de roteador</strong>: Vinculado a uma instância específica de <code>express.Router()</code> via <code>router.use()</code>. Aplica-se apenas às rotas desse roteador.</li>
+<li><strong>Middleware de tratamento de erros</strong>: Identificado por quatro parâmetros <code>(err, req, res, next)</code>. Colocado no final da pilha.</li>
+<li><strong><code>express.json()</code></strong>: Analisa requisições com payload JSON. Disponibiliza os dados em <code>req.body</code>.</li>
+<li><strong><code>express.urlencoded({ extended: true })</code></strong>: Analisa dados de formulário codificados em URL.</li>
+<li><strong><code>express.static(&#x27;public&#x27;)</code></strong>: Serve arquivos estáticos de um diretório.</li>
+<li><strong><code>cors</code></strong>: Habilita Cross-Origin Resource Sharing. Instale com <code>npm install cors</code>, use com <code>app.use(cors())</code>.</li>
+<li><strong><code>morgan</code></strong>: Registra requisições HTTP. Use <code>app.use(morgan(&#x27;tiny&#x27;))</code>.</li>
+<li>Middleware é aplicado na ordem em que é registrado com <code>app.use()</code>.</li>
+</ul>
+<h3>Entendendo WebSockets</h3>
+<ul>
+<li><strong>WebSockets</strong>: Um protocolo que cria uma conexão persistente e full-duplex (bidirecional) entre cliente e servidor, permitindo comunicação em tempo real.</li>
+<li><strong>Problema do HTTP para tempo real</strong>: HTTP exige que o cliente faça polling repetido ao servidor para novos dados, tornando-o lento e ineficiente para apps de chat, placares ao vivo e jogos multiplayer.</li>
+<li><strong>Handshake do WebSocket</strong>: Toda conexão WebSocket começa com uma requisição HTTP. O cliente solicita um upgrade e o servidor responde com <code>101 Switching Protocols</code>. Depois disso, a conexão permanece aberta até que qualquer lado envie um sinal de fechamento.</li>
+<li><strong>Casos de uso</strong>: Aplicativos de chat, jogos multiplayer online, dashboards esportivos ao vivo, feeds do mercado financeiro, ferramentas colaborativas.</li>
+</ul>
+<h4>A biblioteca <code>ws</code></h4>
+<ul>
+<li>Node.js não possui servidor WebSocket embutido; a biblioteca <code>ws</code> é a forma comum de implementar um.</li>
+</ul>
+<pre><code>const WebSocket = require("ws");
+const server = new WebSocket.Server({ port: 3000 });
+
+server.on("connection", (socket) =&gt; {
+  console.log("Client connected");
+
+  socket.on("message", (message) =&gt; {
+    console.log(message.toString());
+  });
+
+  socket.on("close", () =&gt; { console.log("Disconnected"); });
+  socket.on("error", (error) =&gt; { console.error(error); });
+});</code></pre>
+<ul>
+<li><strong><code>socket.send(msg)</code></strong>: Envia uma mensagem para um cliente específico.</li>
+<li><strong>Broadcast para todos os clientes conectados</strong>:</li>
+</ul>
+<pre><code>server.on("connection", (socket) =&gt; {
+  socket.on("message", (message) =&gt; {
+    server.clients.forEach((client) =&gt; {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message.toString());
+      }
+    });
+  });
+});</code></pre>
+<ul>
+<li><strong><code>readyState</code></strong>: Propriedade em toda conexão. <code>WebSocket.OPEN</code> significa que a conexão está ativa.</li>
+</ul>
+<h4>Arquitetura Pub/Sub</h4>
+<ul>
+<li><strong>Pub/Sub (Publicar/Assinar)</strong>: Um padrão de mensagens onde <strong>publicadores</strong> enviam mensagens para <strong>tópicos</strong>, e <strong>assinantes</strong> recebem mensagens dos tópicos aos quais se inscreveram. Publicadores e assinantes não se comunicam diretamente.</li>
+<li><strong>Vantagens sobre comunicação direta</strong>: Desacopla componentes, um publicador não precisa saber quem são seus assinantes.</li>
+<li><strong>Pub/Sub vs. WebSockets</strong>: WebSockets são o canal de comunicação (a estrada). Pub/Sub é o padrão de mensagens que determina quem recebe quais mensagens (o sistema de tráfego).</li>
+</ul>
+<h3>Introdução à autenticação e autorização</h3>
+<h4>Autenticação vs. autorização</h4>
+<ul>
+<li><strong>Autenticação</strong>: Verifica identidade, responde à pergunta &quot;Quem é você?&quot;, deve ocorrer antes da autorização.</li>
+<li><strong>Autorização</strong>: Determina permissões, responde à pergunta &quot;O que você tem permissão para fazer?&quot;.</li>
+<li><strong>Três fatores de autenticação</strong>:</li>
+<li><strong>Algo que você sabe</strong>: Senha, PIN, resposta a pergunta de segurança.</li>
+<li><strong>Algo que você tem</strong>: Smartphone recebendo código SMS, token de app autenticador.</li>
+<li><strong>Algo que você é</strong>: Impressão digital, reconhecimento facial (biometria).</li>
+<li><strong>Papéis comuns na autorização</strong>: Usuário padrão (autoatendimento limitado), Editor (gerenciamento de conteúdo), Admin (acesso total ao sistema).</li>
+<li>No código backend, a autorização geralmente é aplicada via middleware que verifica papéis ou permissões antes de conceder acesso.</li>
+</ul>
+<h4>Falsificação de requisição entre sites (CSRF)</h4>
+<ul>
+<li><strong>CSRF</strong>: Um ataque onde um site malicioso engana o navegador de um usuário autenticado para fazer uma requisição indesejada a um servidor backend, explorando o envio automático de cookies pelo navegador.</li>
+<li><strong>Fluxo do ataque</strong>: Usuário faz login em <code>trusted-bank.com</code> → visita <code>evil-hacker-site.com</code> → site malicioso envia um formulário oculto para o banco → servidor do banco vê cookie de sessão válido e executa a requisição.</li>
+<li><strong><code>SameSite=Strict</code></strong>: Navegador nunca envia o cookie se a requisição vier de um site terceiro.</li>
+<li><strong><code>SameSite=Lax</code></strong>: Navegador permite cookies apenas quando o usuário navega com segurança para o site alvo (clicando em um link), mas bloqueia em envios de formulário cross-site.</li>
+<li><strong>Tokens CSRF</strong>: O servidor gera um token aleatório e imprevisível incorporado em formulários. O cliente deve incluir o token em toda requisição que altera estado. Um site malicioso não pode ler o token do frontend, então suas requisições forjadas falham na validação.</li>
+</ul>
+<h4>Tokens web JSON (JWT)</h4>
+<ul>
+<li><strong>JWT</strong>: Um token assinado digitalmente emitido pelo servidor após login bem-sucedido. O cliente o armazena e envia em todas as requisições subsequentes, permitindo autenticação sem estado (sem armazenamento de sessão no servidor).</li>
+<li><strong>Estrutura do JWT</strong>: Três partes codificadas em Base64URL separadas por pontos:</li>
+<li><strong>Cabeçalho</strong>: Tipo do token (<code>JWT</code>) e algoritmo de assinatura (ex.: <code>HS256</code>).</li>
+<li><strong>Payload</strong>: Declarações sobre o usuário (id, nome, papel). Não é criptografado, então nunca armazene senhas ou dados sensíveis aqui.</li>
+<li><strong>Assinatura</strong>: Hash do cabeçalho + payload + chave secreta do servidor. Evita adulteração.</li>
+</ul>
+<pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3OCIsIm5hbWUiOiJKYW5lIERvZSIsImFkbWluIjp0cnVlLCJpYXQiOjE1MTYyMzkwMjJ9.Lfu39gE9OI8rhPXbmJMorXTtVappkNMw9xq-M4HXttA</code></pre>
+<ul>
+<li>Se um usuário adulterar o payload, a assinatura não corresponderá e o servidor rejeitará a requisição com <code>401 Unauthorized</code>.</li>
+</ul>
+<h4>Passport.js</h4>
+<ul>
+<li><strong>Passport.js</strong>: Middleware de autenticação para Node.js. Padroniza o fluxo de autenticação e lida com detalhes de baixo nível para que desenvolvedores foquem na lógica de negócio.</li>
+<li><strong>Estratégias</strong>: Plugins modulares que implementam métodos específicos de autenticação. Mais de 500 estratégias disponíveis: <code>passport-local</code> (usuário/senha), <code>passport-jwt</code> (JWTs), <code>passport-google-oauth20</code> (login Google), <code>passport-facebook</code>, <code>passport-github2</code>.</li>
+<li><strong>Integração com Express</strong>:</li>
+</ul>
+<pre><code>const passport = require('passport');
+const LocalStrategy = require('passport-local').Strategy;
+
+app.use(passport.initialize());
+
+passport.use(new LocalStrategy((username, password, done) =&gt; {
+  // database lookup and verification logic
+}));</code></pre>
+<ul>
+<li><strong>Uso como middleware de rota</strong>:</li>
+</ul>
+<pre><code>app.post('/login', passport.authenticate('local'), (req, res) =&gt; {
+  res.send(`Welcome back, ${req.user.username}!`);
+});</code></pre>
+<ul>
+<li>Após autenticação bem-sucedida, Passport armazena um dado do usuário no cookie de sessão e anexa o objeto do usuário autenticado em <code>req.user</code>.</li>
+</ul>
+<h4>Helmet.js</h4>
+<ul>
+<li><strong>Helmet.js</strong>: Uma coleção de middleware de segurança que protege apps Express configurando, modificando ou removendo automaticamente cabeçalhos HTTP de resposta.</li>
+</ul>
+<pre><code>const helmet = require('helmet');
+app.use(helmet());</code></pre>
+<ul>
+<li><strong>Remove <code>X-Powered-By</code></strong>: Impede que atacantes saibam a tecnologia do servidor.</li>
+<li><strong>Define <code>Content-Security-Policy</code></strong>: Restringe de onde scripts, imagens e estilos podem ser carregados, mitigando ataques XSS.</li>
+<li><strong>Define <code>X-Frame-Options: SAMEORIGIN</code></strong>: Evita clickjacking bloqueando seu site de ser incorporado em iframes externos.</li>
+<li><strong>Define <code>Strict-Transport-Security</code></strong>: Obriga navegadores a usarem HTTPS, protegendo dados contra interceptação.</li>
+</ul>
+<h3>Entendendo segurança e privacidade em aplicações web</h3>
+<h4>Segurança vs. privacidade</h4>
+<ul>
+<li><strong>Segurança</strong>: Mecanismos técnicos de defesa que protegem sistemas e dados contra acesso não autorizado. Segurança é a trava na porta.</li>
+<li><strong>Privacidade</strong>: Governança sobre como dados pessoais são coletados, usados e compartilhados. Privacidade é a cortina na janela.</li>
+<li>Você pode ter segurança sem privacidade (um banco de dados trancado pode vender seus dados), mas não pode ter privacidade sem segurança (dados desprotegidos não permanecem privados).</li>
+</ul>
+<h4>Política de mesma origem e CORS</h4>
+<ul>
+<li><strong>Origem</strong>: Definida por três componentes: protocolo (ex.: <code>https</code>), domínio (ex.: <code>example.com</code>) e porta (ex.: <code>443</code>). Todos os três devem coincidir para que duas URLs compartilhem a mesma origem.</li>
+<li><strong>Política de mesma origem</strong>: Regra de segurança do navegador que bloqueia scripts de uma origem de ler dados de outra, prevenindo que sites maliciosos roubem dados de outras abas abertas.</li>
+<li><strong>CORS (Cross-Origin Resource Sharing)</strong>: Mecanismo que permite aos servidores relaxar a política de mesma origem para origens confiáveis definindo cabeçalhos HTTP.</li>
+<li><strong>No Express (desenvolvimento)</strong>: <code>app.use(cors())</code> permite todas as origens.</li>
+<li><strong>No Express (produção)</strong>: Passe um objeto <code>corsOptions</code> com uma lista de origens permitidas (<code>origin</code>):</li>
+</ul>
+<pre><code>const corsOptions = {
+  origin: ["https://mysite.com", "https://api.mysite.com"]
+};
+app.use(cors(corsOptions));</code></pre>
+<h4>HTTPS</h4>
+<ul>
+<li><strong>HTTPS</strong>: HTTP com criptografia fornecida por TLS (Transport Layer Security). TLS substituiu o protocolo SSL antigo.</li>
+<li><strong>Três garantias do HTTPS</strong>:</li>
+<li><strong>Criptografia</strong>: Dados enviados entre cliente e servidor ficam ilegíveis para terceiros.</li>
+<li><strong>Autenticação</strong>: Um certificado digital de uma Autoridade Certificadora confiável confirma que o servidor é quem diz ser.</li>
+<li><strong>Integridade dos dados</strong>: Mensagens não podem ser alteradas em trânsito sem detecção.</li>
+<li>HTTPS é obrigatório para APIs modernas do navegador como geolocalização, notificações push e acesso à câmera.</li>
+</ul>
+<h4>Por que ocorrem problemas de segurança</h4>
+<ul>
+<li><strong>Pressão por entrega rápida</strong>: Equipes que correm para cumprir prazos pulam revisões de segurança e lançam vulnerabilidades.</li>
+<li><strong>Integração complexa de sistemas</strong>: Risco na cadeia de suprimentos surge quando bibliotecas de terceiros ou serviços em nuvem introduzem vulnerabilidades que a equipe de desenvolvimento não escreveu.</li>
+<li><strong>Má gestão de configuração</strong>: Deixar configurações padrão ou de fábrica (senhas admin padrão, portas abertas) expõe sistemas desnecessariamente.</li>
+<li><strong>Erro humano</strong>: Ataques de phishing exploram funcionários que clicam em links ou anexos maliciosos e entregam credenciais.</li>
+<li><strong>Fusões organizacionais</strong>: Combinar diferentes bases de código e infraestrutura expõe políticas de segurança incompatíveis e vulnerabilidades legadas.</li>
+</ul>
+<h4>Cookies: armazenamento, flags de segurança e privacidade</h4>
+<ul>
+<li><strong>Como cookies são armazenados</strong>: O servidor envia um cabeçalho <code>Set-Cookie</code>. O navegador salva o arquivo no disco e o retorna automaticamente em toda requisição subsequente para aquela origem.</li>
+<li><strong>Flag <code>HttpOnly</code></strong>: Bloqueia o JavaScript de ler o valor do cookie, prevenindo roubo de sessão via XSS.</li>
+<li><strong>Flag <code>Secure</code></strong>: Restringe o cookie a conexões HTTPS, protegendo-o contra interceptação em redes públicas.</li>
+<li><strong><code>SameSite=Strict</code></strong>: Impede que o navegador envie o cookie em qualquer requisição cross-site, bloqueando totalmente ataques CSRF.</li>
+<li><strong><code>SameSite=Lax</code></strong>: Permite cookies em navegações de nível superior (ex.: clique em link) mas bloqueia em envios de formulário e chamadas API cross-site.</li>
+<li><strong>Cookies de primeira parte</strong>: Escopados ao site que você está visitando.</li>
+<li><strong>Cookies de terceiros</strong>: Definidos por redes de publicidade em milhares de sites para rastrear comportamento e criar perfis. Navegadores modernos os bloqueiam por padrão.</li>
+<li><strong>Conformidade com GDPR</strong>: Leis de privacidade exigem banners de consentimento de cookies que dão aos usuários o direito legal de rejeitar cookies de rastreamento não essenciais.</li>
+</ul>
+<h4>Ameaças comuns de segurança e mitigação</h4>
+<ul>
+<li><strong>Phishing</strong>: E-mails fraudulentos que se passam por empresas confiáveis para roubar credenciais. Mitigações incluem treinamento de conscientização em segurança e implantação de protocolos de autenticação de e-mail para bloquear mensagens maliciosas antes de chegarem às caixas de entrada.</li>
+<li><strong>Malware</strong> (vírus, spyware, ransomware): Ransomware criptografa arquivos e exige pagamento para desbloqueá-los. Mitigações incluem atualizações automáticas e software antimalware.</li>
+<li><strong>Credential stuffing</strong>: Atacantes testam milhões de combinações roubadas de usuário e senha em vários sites. A principal mitigação é autenticação multifator (MFA), que exige uma segunda etapa de verificação como OTP ou código de app autenticador.</li>
+<li><strong>DDoS (Distributed Denial of Service)</strong>: Atacantes inundam um servidor com tráfego falso para derrubá-lo e bloquear usuários legítimos. Mitigações incluem serviços de filtragem de tráfego baseados em nuvem como Cloudflare, Akamai e AWS Shield.</li>
+<li><strong>Ameaças internas</strong>: Funcionários maliciosos ou descuidados que roubam ou vazam dados. Mitigações incluem aplicar o <strong>princípio do menor privilégio</strong> (funcionários acessam apenas o que o trabalho exige) e monitorar logs do sistema para atividades incomuns.</li>
+</ul>
+<h4>Content Security Policy e Permissions-Policy</h4>
+<ul>
+<li><strong>CSP (Content Security Policy)</strong>: Um cabeçalho HTTP de resposta que lista domínios aprovados para scripts, estilos e imagens. Quando o navegador recebe um cabeçalho CSP, bloqueia qualquer recurso carregado de um domínio não listado. A diretiva <code>script-src</code> especifica quais domínios podem executar JavaScript, impedindo ataques de injeção XSS.</li>
+<li><strong>Permissions-Policy</strong>: Um cabeçalho HTTP que habilita ou desabilita recursos do navegador e hardware do dispositivo para uma página e quaisquer iframes incorporados. Substituiu o cabeçalho antigo <code>Feature-Policy</code>.</li>
+<li><code>camera=(self)</code> restringe o acesso à webcam apenas à origem da própria página.</li>
+<li><code>geolocation=()</code> desabilita geolocalização completamente para todos os usuários.</li>
+<li>Combinar ambos os cabeçalhos oferece proteção em camadas: CSP previne injeção de código e Permissions-Policy previne acesso não autorizado a hardware.</li>
+</ul>
+<h4>Conceitos fundamentais de privacidade do usuário</h4>
+<ul>
+<li><strong>PII (Informações Pessoais Identificáveis)</strong>: Qualquer dado que possa identificar uma pessoa direta ou indiretamente.</li>
+<li><strong>Identificadores diretos</strong>: Nome completo, endereço residencial, número de identificação nacional.</li>
+<li><strong>Identificadores indiretos</strong>: Endereço IP, número de série do dispositivo, histórico preciso de localização.</li>
+<li><strong>Confidencialidade</strong>: Manter PII segura contra acesso não autorizado por meio de criptografia e controles de acesso.</li>
+<li><strong>Minimização de dados</strong>: Coletar apenas o mínimo absoluto de PII necessário para completar uma tarefa específica.</li>
+<li><strong>Limitação de propósito</strong>: Dados coletados para um motivo não podem ser reutilizados (por exemplo, vendidos para redes de publicidade) sem novo consentimento do usuário.</li>
+<li><strong>Rastreamento</strong>: Monitoramento contínuo do comportamento do usuário online usando scripts, fingerprinting de dispositivo e logs de histórico do navegador.</li>
+<li><strong>Direito ao esquecimento (apagamento de dados)</strong>: Direito legal de solicitar a exclusão permanente de todos os registros pessoais dos bancos de dados de uma empresa após encerrar uma conta.</li>
+</ul>
+<h4>O arquivo <code>.env</code> e o <code>dotenv</code></h4>
+<ul>
+<li><strong>Arquivo <code>.env</code></strong>: Um arquivo de texto simples na raiz do projeto que armazena segredos de configuração como chaves de API, senhas de banco de dados e números de porta como pares chave-valor. Sempre adicione ao <code>.gitignore</code> para manter segredos fora do controle de versão.</li>
+<li><strong>Pacote <code>dotenv</code></strong>: Lê o arquivo <code>.env</code> na inicialização e injeta os valores em <code>process.env</code>:</li>
+</ul>
+<pre><code>require('dotenv').config();
+
+const port = process.env.PORT || 5000;
+const apiKey = process.env.API_KEY;</code></pre>
+<ul>
+<li><strong>Dois benefícios principais</strong>: Credenciais ficam fora do código fonte (segurança) e a mesma base de código pode se comportar de forma diferente em desenvolvimento, staging e produção trocando o arquivo <code>.env</code> em cada servidor (flexibilidade).</li>
+</ul>
+<h4>Leis regionais de privacidade e conformidade</h4>
+<ul>
+<li><strong>GDPR (Regulamento Geral sobre a Proteção de Dados)</strong>: Protege indivíduos na UE. Exige consentimento explícito antes do rastreamento, sem caixas pré-marcadas. Concede aos usuários o direito de visualizar e excluir permanentemente seus dados. Impõe pesadas multas por violações.</li>
+<li><strong>CCPA (Lei de Privacidade do Consumidor da Califórnia) / CPRA (Lei de Direitos de Privacidade da Califórnia)</strong>: Protege residentes da Califórnia. Foca em direitos de opt-out em vez de opt-in. Exige um link visível &quot;Não vender minhas informações pessoais&quot; na página inicial.</li>
+<li><strong>COPPA (Lei de Proteção à Privacidade Online das Crianças)</strong>: Lei federal dos EUA que protege crianças menores de 13 anos. Exige política de privacidade clara e consentimento parental verificável antes de coletar dados pessoais de uma criança.</li>
+<li><strong>DPA (Lei de Proteção de Dados)</strong>: Principal estrutura de privacidade de dados do Reino Unido. Funciona junto com o GDPR do Reino Unido e concede aos usuários o direito de acessar e excluir dados pessoais.</li>
+<li>Outros países têm suas próprias leis: Nigéria tem a NDPA (Lei de Proteção de Dados da Nigéria) e Índia tem a DPDP Act (Lei de Proteção de Dados Pessoais Digitais).</li>
+<li><strong>Passos para conformidade em equipes globais</strong>:</li>
+<li>Criar banners de consentimento sensíveis à localização que exibam o aviso de cookies apropriado baseado na localização geográfica do usuário.</li>
+<li>Implementar um sistema automatizado de DSAR (Solicitação de Acesso do Titular dos Dados) para encontrar, exportar ou apagar permanentemente dados de um usuário mediante solicitação legal.</li>
+<li>Praticar minimização de dados e usar verificações de idade para impedir rastreamento não autorizado de menores.</li>
+<li>Designar um Encarregado de Proteção de Dados (DPO) para supervisionar a arquitetura de privacidade e atuar como contato principal para autoridades regulatórias.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de desenvolvimento backend e APIs.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-back-end-development-and-apis/review-back-end-development-and-apis" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../53-lab-family-movie-watchlist-api/001-build-a-family-movie-watchlist-api.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/54-review-back-end-development-and-apis/001-review-back-end-development-and-apis.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/54-review-back-end-development-and-apis/001-review-back-end-development-and-apis.md" data-next="../55-exam-back-end-development-and-apis-certification/001-exam-back-end-development-and-apis-certification.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

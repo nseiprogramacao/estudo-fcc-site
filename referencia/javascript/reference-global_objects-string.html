@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String</h1><div class="lic"><h3>Sumário</h3>
+<p>O objeto global <strong><code>String</code></strong> é um construtor para <strong>strings,</strong> ou uma sequência de caracteres.</p>
+<h3>Sintaxe</h3>
+<p>As formas literais de declaração de _String_ são:</p>
+<pre><code>'string text'
+"string text"
+"中文 español English हिन्दी العربية português বাংলা русский 日本語 ਪੰਜਾਬੀ 한국어"</code></pre>
+<p>Além da forma regular, de caracteres de impressão, caracteres especiais podem ser codificados usando a _escape notation_ (notação com barra invertida):</p>
+<table><thead><tr><th>Codigo</th><th>Saida</th></tr></thead><tbody><tr><td>\0</td><td>o caractere NULL</td></tr><tr><td>\\&#x27;</td><td>aspas simples</td></tr><tr><td>\\&quot;</td><td>aspas duplas</td></tr><tr><td>\\\\</td><td>barra invertida</td></tr><tr><td>\n</td><td>nova linha</td></tr><tr><td>\r</td><td>carriage return</td></tr><tr><td>\v</td><td>tab vertical</td></tr><tr><td>\t</td><td>tab</td></tr><tr><td>\b</td><td>backspace</td></tr><tr><td>\f</td><td>form feed</td></tr><tr><td>\uXXXX</td><td>unicode codepoint</td></tr><tr><td>\xXX</td><td>the Latin-1 character</td></tr></tbody></table>
+<p>Ou, usando o objeto global <code>String</code> diretamente:</p>
+<pre><code>String(thing)
+new String(thing)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>thing</code> — Qualquer coisa a ser convertida para uma string.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Strings são úteis para guardar dados que podem ser representados em forma de texto. Uma das operações mais usadas nas <strong>strings</strong> é checar seu <code>tamanho</code>, para construir e concatená-las usando <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Operators/String_Operators" target="_blank" rel="noopener">os operadores + e +=</a>, checando pela existência ou posição de _substrings_ com o método <code>indexOf</code> , ou extrair _substrings_ com o método <code>substring</code>.</p>
+<h4>Acesso à caractere</h4>
+<p>Há duas maneiras de acessar um caractere individual em uma string. A primeira é o método <code>charAt</code>:</p>
+<pre><code>return "cat".charAt(1); // returns "a"</code></pre>
+<p>A outra maneira (introduzido no ECMAScript 5) consiste em tratar a string como um objeto Array-like, onde os caráteres individuais correspondem a um índice numérico:</p>
+<pre><code>return "cat"[1]; // returns "a"</code></pre>
+<p>Para acesso de caracteres usando uma notação de colchetes, tentando deletar ou designar um valor a estas propriedades não haverá sucesso. As propriedades envolvidas não são nem escritas ou configuráveis. (Veja <code>Object.defineProperty</code> para mais informações.)</p>
+<h4>Comparando strings</h4>
+<p>Desenvolvedores de C têm a função strcmp() para comparar strings. No JavaScript, basta usar o operador <a href="../javascript/reference-operators.html">maior que e menor que</a>:</p>
+<pre><code>var a = "a";
+var b = "b";
+if (a &lt; b)
+  // verdadeiro
+  print(a + " é menor que " + b);
+else if (a &gt; b) print(a + " é maior que " + b);
+else print(a + " e " + b + " são iguais.");</code></pre>
+<p>Um resultado similar pode ser alcançado usando o método <code>localeCompare</code> herdado pelas instâncias de <code>String</code>.</p>
+<h4>Distinção entre String primitiva e objetos String</h4>
+<p>Note que o JavaScript distingue entre objetos String e valores de string primitivas. (O mesmo é válido para <code>Boolean</code> e <code>Numbers</code>.)</p>
+<p>Strings literais (definidas por aspas duplas ou aspas simples) e strings retornadas da chamada da função String fora do contexto de uma função construtora (sem o uso da palavra chave <a href="../javascript/reference-operators-new.html">new</a>) são strings primitivas. O JavaScript converte automaticamente strings primitivas para objetos do tipo String, por isso é possível utilizar os métodos do objeto String através de strings primitivas. Em contextos onde um método é invocado de uma string primitiva ou uma propriedade é procurada, o JavaScript irá criar um objeto com a string primitiva e executar o método ou acessar a propriedade procurada.</p>
+<pre><code>var s_prim = "foo";
+var s_obj = new String(s_prim);
+
+console.log(typeof s_prim); // Loga "string"
+console.log(typeof s_obj); // Loga "object"</code></pre>
+<p>String primitivas e objetos <code>String</code> também dão resultados diferentes quando usado <code>eval</code>. Primitivas passadas para <code>eval</code> são tratadas como código fonte; Objetos <code>String</code> são tratados como todos os outros objetos são, retornando o objeto. Por exemplo:</p>
+<pre><code>s1 = "2 + 2"; // cria uma string primitiva
+s2 = new String("2 + 2"); // cria um objeto de String
+console.log(eval(s1)); // retorna o número 4
+console.log(eval(s2)); // retorna a string "2 + 2"</code></pre>
+<p>Por estas razões, o código pode quebrar quando encontra objetos <code>String</code> quando espera na verdade uma string primitiva, apesar de que geralmente autores não precisam se preocupar com a distinção.</p>
+<p>Um objeto <code>String</code> pode ser convertido sempre para sua contraparte primitiva com o método <code>valueOf</code>.</p>
+<pre><code>console.log(eval(s2.valueOf())); // retorna o número 4</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Para uma outra possível abordagem para strings em JavaScript, favor ler o artigo sobre <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Typed_arrays/StringView" target="_blank" rel="noopener"><code>StringView</code> – a C-like representation of strings based on typed arrays</a>.</blockquote>
+<h3>Propriedades</h3>
+<ul>
+<li><code>String</code> — Permite a adição de propriedades a um objeto String.</li>
+</ul>
+<h3>Métodos</h3>
+<ul>
+<li><code>String.fromCharCode()</code> — Retorna uma string criada usando a sequência especificada de valores Unicode.</li>
+<li><code>String.fromCodePoint()</code>  — Retorna uma string criada usando a sequência especificada de posições de código.</li>
+</ul>
+<h3><code>Métodos genéricos de Strings</code></h3>
+<p>Métodos de instância <code>String</code> também estão disponíveis no Firefox a partir de JavaScript 1.6 (embora não faça parte dos padrões ECMAScript) no objeto String para aplicar métodos String a qualquer objeto:</p>
+<pre><code>var num = 15;
+alert(String.replace(num, /5/, "2"));</code></pre>
+<p><a href="../javascript/reference-global_objects-array.html">Genéricos</a> também estão disponíveis em métodos <code>Array</code>.</p>
+<p>O seguinte é uma implementação para fornecer suporte a navegadores sem suporte:</p>
+<pre><code>/*globals define*/
+// Assume que todos os métodos de instância String fornecidos
+// já presentes (podem ser usadas implementações para este se não disponível)
+(function () {
+  "use strict";
+
+  var i,
+    // Nós também poderíamos construir o array de métodos com os seguintes,
+    // mas o método getOwnPropertyNames() não é implementável:
+    // Object.getOwnPropertyNames(String).filter(function (methodName)
+    //  {return typeof String[methodName] === 'function'});
+    methods = [
+      "quote",
+      "substring",
+      "toLowerCase",
+      "toUpperCase",
+      "charAt",
+      "charCodeAt",
+      "indexOf",
+      "lastIndexOf",
+      "startsWith",
+      "endsWith",
+      "trim",
+      "trimLeft",
+      "trimRight",
+      "toLocaleLowerCase",
+      "toLocaleUpperCase",
+      "localeCompare",
+      "match",
+      "search",
+      "replace",
+      "split",
+      "substr",
+      "concat",
+      "slice",
+    ],
+    methodCount = methods.length,
+    assignStringGeneric = function (methodName) {
+      var method = String.prototype[methodName];
+      String[methodName] = function (arg1) {
+        return method.apply(arg1, Array.prototype.slice.call(arguments, 1));
+      };
+    };
+
+  for (i = 0; i &lt; methodCount; i++) {
+    assignStringGeneric(methods[i]);
+  }
+})();</code></pre>
+<h3>Instâncias de <code>String</code></h3>
+<h4>Propriedades</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/String/prototype&#x27;, &#x27;Propriedades&#x27;) --&gt;</p>
+<h4>Métodos</h4>
+<h5>Métodos não relacionados ao HTML</h5>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/String/prototype&#x27;, &#x27;Métodos_não_relacionados_ao_HTML&#x27;) --&gt;</p>
+<h5>Métodos de envoltório HTML</h5>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/String/prototype&#x27;, &#x27;Métodos_de_envoltório_HTML&#x27;) --&gt;</p>
+<h3>Exemplos</h3>
+<h4>Conversão de String</h4>
+<p>É possível usar <code>String</code> como uma alternativa &quot;mais segura&quot; <code>toString</code>, como embora normalmente ainda chama o <code>toString</code> subjacente, também funciona para <code>null</code> e <code>undefined</code>. Por exemplo:</p>
+<pre><code>var outputStrings = [];
+for (let i = 0, n = inputValues.length; i &lt; n; ++i) {
+  outputStrings.push(String(inputValues[i]));
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/conflicting/Web/JavaScript/Reference/Global_Objects/String" target="_blank" rel="noopener">DOMString</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Typed_arrays/StringView" target="_blank" rel="noopener"><code>StringView</code> – a C-like representation of strings based on typed arrays</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/DOMString/Binary" target="_blank" rel="noopener">Binary strings</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

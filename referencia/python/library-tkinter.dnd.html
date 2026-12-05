@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tkinter.dnd — Suporte para arrastar e soltar</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-tkinter.dnd">
+<span id="tkinter-dnd-drag-and-drop-support"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tkinter.dnd</span></code> — Suporte para arrastar e soltar</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/tkinter/dnd.py" rel="noopener" target="_blank">Lib/tkinter/dnd.py</a></p>
+<hr class="docutils"/>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">Isto é experimental e deverá ser descontinuado quando for substituído pelo Tk DND.</p>
+</div>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">tkinter.dnd</span></code> module provides drag-and-drop support for objects within
+a single application, within the same window or between windows. To enable an
+object to be dragged, you must create an event binding for it that starts the
+drag-and-drop process. Typically, you bind a ButtonPress event to a callback
+function that you write (see <a class="reference internal" href="library-tkinter.html#bindings-and-events"><span class="std std-ref">Bindings and events</span></a>). The function should
+call <a class="reference internal" href="#tkinter.dnd.dnd_start" title="tkinter.dnd.dnd_start"><code class="xref py py-func docutils literal notranslate"><span class="pre">dnd_start()</span></code></a>, where <em>source</em> is the object to be dragged, and <em>event</em>
+is the event that invoked the call (the argument to your callback function).</p>
+<p class="translated">A seleção de um objeto de destino ocorre da seguinte forma:</p>
+<ol class="arabic simple">
+<li><p class="untranslated">Top-down search of the area under the mouse for a target widget:</p>
+<ul class="simple">
+<li><p class="untranslated">the target widget should have a callable <em>dnd_accept</em> attribute;</p></li>
+<li><p class="untranslated">if <em>dnd_accept</em> is not present or returns <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+the search moves to the parent widget;</p></li>
+<li><p class="untranslated">if no target widget is found, the target object is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</li>
+<li><p class="untranslated">Call to <code class="docutils literal notranslate"><span class="pre">&lt;old_target&gt;.dnd_leave(source,</span> <span class="pre">event)</span></code>.</p></li>
+<li><p class="untranslated">Call to <code class="docutils literal notranslate"><span class="pre">&lt;new_target&gt;.dnd_enter(source,</span> <span class="pre">event)</span></code>.</p></li>
+<li><p class="untranslated">Call to <code class="docutils literal notranslate"><span class="pre">&lt;target&gt;.dnd_commit(source,</span> <span class="pre">event)</span></code> to notify of the drop.</p></li>
+<li><p class="untranslated">Call to <code class="docutils literal notranslate"><span class="pre">&lt;source&gt;.dnd_end(target,</span> <span class="pre">event)</span></code> to signal the end of drag-and-drop.</p></li>
+</ol>
+<dl class="py class">
+<dt class="sig sig-object py" id="tkinter.dnd.DndHandler">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tkinter.dnd.</span></span><span class="sig-name descname"><span class="pre">DndHandler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">A classe <em>DndHandler</em> trata de eventos de arrastar e soltar que rastreiam eventos Motion e ButtonRelease na raiz do widget de evento.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="tkinter.dnd.DndHandler.cancel">
+<span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cancela o processo de arrastar e soltar.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="tkinter.dnd.DndHandler.finish">
+<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">commit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Executa o fim das funções de arrastar e soltar.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="tkinter.dnd.DndHandler.on_motion">
+<span class="sig-name descname"><span class="pre">on_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Inspect area below mouse for target objects while a drag
+is performed.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="tkinter.dnd.DndHandler.on_release">
+<span class="sig-name descname"><span class="pre">on_release</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Sinaliza o fim do arrasto quando o padrão de liberação for acionado.</p>
+</dd></dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="tkinter.dnd.dnd_start">
+<span class="sig-prename descclassname"><span class="pre">tkinter.dnd.</span></span><span class="sig-name descname"><span class="pre">dnd_start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Factory function for the drag-and-drop process.
+Return the <a class="reference internal" href="#tkinter.dnd.DndHandler" title="tkinter.dnd.DndHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DndHandler</span></code></a> instance managing the drag, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if a
+drag could not be started.</p>
+</dd></dl>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated"><a class="reference internal" href="library-tkinter.html#bindings-and-events"><span class="std std-ref">Bindings and events</span></a></p>
+</div>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

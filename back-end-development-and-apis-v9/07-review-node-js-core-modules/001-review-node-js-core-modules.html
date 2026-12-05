@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão dos Módulos Core do Node.js</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: node js core modules <span class="mut">(15 de 112)</span></div><h1>Revisão dos Módulos Core do Node.js</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão dos Módulos Core do Node.js</h2>
+<h3>Introdução aos Módulos Core do Node.js</h3>
+<ul>
+<li><strong>Módulos Core do Node.js</strong>: Módulos embutidos que vêm pré-instalados com o Node.js, fornecendo funcionalidades essenciais para operações de arquivos, criptografia, interações com o sistema operacional e mais.</li>
+<li><strong>Módulos Padrão</strong>: Não é necessário instalação separada; disponível enquanto o Node.js estiver instalado.</li>
+<li><strong>Sintaxe de Importação</strong>: Use <code>require()</code> para importar módulos principais para sua aplicação.</li>
+</ul>
+<pre><code>const fs = require("fs");
+const crypto = require("crypto");
+const os = require("os");</code></pre>
+<h3>Módulo File System (fs)</h3>
+<ul>
+<li><strong>Propósito</strong>: Fornece métodos para trabalhar com arquivos e pastas, incluindo operações de abrir, fechar, ler, escrever e excluir.</li>
+<li><strong>Importar</strong>: <code>const fs = require(&quot;fs&quot;);</code></li>
+<li><strong>Flexibilidade</strong>: Métodos disponíveis em três formas: callbacks, promises e síncrono.</li>
+</ul>
+<h4>Padrões de Uso de Método</h4>
+<ul>
+<li><strong>Assíncrono com Callbacks</strong>: comportamento padrão, não bloqueante.</li>
+</ul>
+<pre><code>fs.writeFile("filePath", "content", "utf8", (err) =&gt; {
+  if (err) throw err;
+  console.log("File written to!");
+});</code></pre>
+<ul>
+<li><strong>Baseado em Promises</strong>: Preferido para aplicações modernas, usa <code>async/await</code>.</li>
+</ul>
+<pre><code>const fs = require("fs/promises");
+
+async function writeToFile() {
+  try {
+    await fs.writeFile("article.md", "## Node fs Module");
+    console.log("File written to!");
+  } catch (err) {
+    console.error(err);
+  }
+}</code></pre>
+<ul>
+<li><strong>Síncrono</strong>: Operação bloqueante, adequada para scripts simples.</li>
+</ul>
+<pre><code>try {
+  fs.writeFileSync("article.md", "## Node fs Module", "utf8");
+  console.log("File written to!");
+} catch (err) {
+  console.error(err);
+}</code></pre>
+<h4>Operações Básicas de Arquivo</h4>
+<ul>
+<li><strong>Método <code>writeFile()</code></strong>: Cria ou sobrescreve um arquivo com o conteúdo especificado.</li>
+</ul>
+<pre><code>await fs.writeFile("article.md", "## Node fs Module: The Complete Guide");</code></pre>
+<ul>
+<li><strong>Método <code>appendFile()</code></strong>: Adiciona conteúdo ao final de um arquivo existente.</li>
+</ul>
+<pre><code>await fs.appendFile("article.md", "\n\nIn this article, you will learn...");</code></pre>
+<ul>
+<li><strong>Método <code>readFile()</code></strong>: Lê o conteúdo de um arquivo.</li>
+</ul>
+<pre><code>const content = await fs.readFile("article.md", "utf8");
+console.log("File content:", content);</code></pre>
+<ul>
+<li><strong>Método <code>unlink()</code></strong>: Exclui um arquivo do sistema de arquivos.</li>
+</ul>
+<pre><code>await fs.unlink("article.md");
+console.log("File deleted successfully");</code></pre>
+<h4>Codificação de Caracteres</h4>
+<ul>
+<li><strong>Codificação UTF-8</strong>: Especifique <code>&quot;utf8&quot;</code> para ler arquivos como strings de texto.</li>
+<li><strong>Formato do Buffer</strong>: Sem especificação de codificação, os arquivos são lidos como objetos de buffer binário.</li>
+</ul>
+<pre><code>// Returns string
+const textContent = await fs.readFile("file.txt", "utf8");
+
+// Returns Buffer
+const bufferContent = await fs.readFile("file.txt");</code></pre>
+<h3>Módulo Buffer</h3>
+<ul>
+<li><strong>Propósito</strong>: Manipula dados binários diretamente na memória para arquivos, imagens e fluxos de rede.</li>
+<li><strong>Importação</strong>: <code>const { Buffer } = require(&quot;buffer&quot;);</code></li>
+<li><strong>Casos de Uso</strong>: Entrada e saída de arquivos, streams TCP, processamento de imagens e manipulação de dados binários.</li>
+</ul>
+<h4>Criação de Buffer</h4>
+<ul>
+<li><strong>Método <code>Buffer.from()</code></strong>: Cria buffer a partir de strings, arrays ou outros dados.</li>
+</ul>
+<pre><code>// From string
+const myStrBuffer = Buffer.from("freeCodeCamp");
+console.log(myStrBuffer); // &lt;Buffer 66 72 65 65 43 6f 64 65 43 61 6d 70&gt;
+
+// From array of numbers
+const myNumBuffer = Buffer.from([70, 82, 69, 69, 67, 79, 68, 69, 67, 65, 77, 80]);</code></pre>
+<ul>
+<li><strong>Método <code>Buffer.alloc()</code></strong>: Cria um buffer de tamanho especificado preenchido com zeros.</li>
+</ul>
+<pre><code>const someBuffer = Buffer.alloc(10);
+console.log(someBuffer); // &lt;Buffer 00 00 00 00 00 00 00 00 00 00&gt;</code></pre>
+<h4>Operações de Buffer</h4>
+<ul>
+<li><strong>Acesso semelhante a array</strong>: Acesse elementos individuais do buffer usando notação de índice.</li>
+</ul>
+<pre><code>console.log(myStrBuffer[0]); // 102 (byte value for 'f')</code></pre>
+<ul>
+<li><strong>Método <code>toString()</code></strong>: Converte buffer em string legível.</li>
+</ul>
+<pre><code>console.log(myStrBuffer.toString()); // "freeCodeCamp"</code></pre>
+<ul>
+<li><strong>Método <code>Buffer.write()</code></strong>: Escreve dados em um buffer alocado.</li>
+</ul>
+<pre><code>someBuffer.write("Hello fCC");
+console.log(someBuffer.toString()); // "Hello fCC"</code></pre>
+<ul>
+<li><strong>Método <code>Buffer.byteLength()</code></strong>: Retorna o número de bytes necessários para armazenar uma string.</li>
+</ul>
+<pre><code>console.log(Buffer.byteLength("Hello freeCodeCamp")); // 18</code></pre>
+<h4>Métodos Adicionais de Buffer</h4>
+<ul>
+<li><strong><code>Buffer.isBuffer()</code></strong>: Verifica se um objeto é um buffer.</li>
+<li><strong><code>Buffer.compare()</code></strong>: Compara dois buffers e retorna a ordem de classificação.</li>
+<li><strong><code>Buffer.concat()</code></strong>: Junta múltiplos buffers em um só.</li>
+</ul>
+<h3>Módulo Cripto</h3>
+<ul>
+<li><strong>Propósito</strong>: Fornece funcionalidade criptográfica, incluindo hashing, criptografia, descriptografia e assinaturas digitais.</li>
+<li><strong>Importação</strong>: <code>const crypto = require(&quot;crypto&quot;);</code></li>
+<li><strong>Nota de Segurança</strong>: Use bibliotecas bem testadas como <code>bcrypt</code> ou <code>jsonwebtoken</code> para autenticação em produção.</li>
+</ul>
+<h4>Métodos de Hashing</h4>
+<ul>
+<li><strong>Método <code>createHash()</code></strong>: Cria um hash unidirecional usando algoritmos como SHA256, SHA512 ou MD5.</li>
+</ul>
+<pre><code>const hashedPassword = crypto
+  .createHash("sha256")
+  .update("myPassword123")
+  .digest("hex");
+
+console.log("createHash result:", hashedPassword);</code></pre>
+<ul>
+<li><strong>Método <code>createHmac()</code></strong>: Cria um hash com uma chave secreta para autenticação e integridade dos dados.</li>
+</ul>
+<pre><code>const hashedMessage = crypto
+  .createHmac("sha256", "secret-key")
+  .update("Hello World")
+  .digest("hex");</code></pre>
+<h4>Criptografia e Descriptografia</h4>
+<ul>
+<li><strong>Métodos <code>createCipheriv()</code> e <code>createDecipheriv()</code></strong>: Criptografe e descriptografe dados usando algoritmos, chaves e vetores de inicialização.</li>
+</ul>
+<pre><code>const key = Buffer.from("12345678901234567890123456789012"); // 32 bytes for AES-256
+const iv = Buffer.from("1234567890123456"); // 16 bytes for AES
+
+// Encryption
+const cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
+let encrypted = cipher.update("Hello campers!", "utf8", "hex");
+encrypted += cipher.final("hex");
+
+// Decryption
+const decipher = crypto.createDecipheriv("aes-256-cbc", key, iv);
+let decrypted = decipher.update(encrypted, "hex", "utf8");
+decrypted += decipher.final("utf8");</code></pre>
+<h4>Geração de Valor Aleatório</h4>
+<ul>
+<li><strong>Método <code>randomBytes()</code></strong>: Gera bytes aleatórios criptograficamente seguros.</li>
+</ul>
+<pre><code>console.log("Random Bytes:", crypto.randomBytes(16).toString("hex"));
+// Output: a6154ef5a296fa176ad0f332bd94d712</code></pre>
+<ul>
+<li><strong>Método <code>randomInt()</code></strong>: Gera inteiros aleatórios seguros dentro do intervalo especificado.</li>
+</ul>
+<pre><code>console.log("Random Int:", crypto.randomInt(0, 100)); // Random number 0-99</code></pre>
+<h4>Gerenciamento de Chaves</h4>
+<ul>
+<li><strong>Método <code>createSecretKey()</code></strong>: Cria objetos de chave criptográfica a partir de bytes brutos.</li>
+</ul>
+<pre><code>const secret = crypto.createSecretKey(crypto.randomBytes(32));
+console.log(secret.export().toString('hex'));</code></pre>
+<h4>Assinaturas Digitais</h4>
+<ul>
+<li><strong>Métodos <code>sign()</code> e <code>verify()</code></strong>: Crie e valide assinaturas digitais usando pares de chaves privadas/públicas.</li>
+<li><strong>Caso de Uso</strong>: Comprova a autenticidade e integridade dos dados.</li>
+</ul>
+<h4>Métodos Cripto Adicionais</h4>
+<ul>
+<li><strong><code>createPublicKey()</code> e <code>createPrivateKey()</code></strong>: Trabalhe com chaves geradas externamente.</li>
+<li><strong><code>createDiffieHellman()</code></strong>: Permite a geração segura de segredo compartilhado.</li>
+<li><strong><code>Certificate()</code></strong>: Gerencia operações de certificado HTTPS.</li>
+</ul>
+<h3>Módulo OS</h3>
+<ul>
+<li><strong>Propósito</strong>: Fornece utilitários relacionados ao sistema operacional para informações do sistema e compatibilidade multiplataforma.</li>
+<li><strong>Importação</strong>: <code>const os = require(&quot;os&quot;);</code></li>
+<li><strong>Casos de Uso</strong>: monitoramento do sistema, scripts multiplataforma e informações de hardware.</li>
+</ul>
+<h4>Métodos de Informação do Sistema</h4>
+<ul>
+<li><strong>Método <code>platform()</code></strong>: Retorna a plataforma do sistema operacional.</li>
+</ul>
+<pre><code>console.log(os.platform()); // 'darwin', 'win32', 'linux', etc.
+
+// Cross-platform usage
+if (os.platform() === 'win32') {
+  // Windows-specific code
+} else {
+  // Unix-like systems
+}</code></pre>
+<ul>
+<li><strong>Método <code>arch()</code></strong>: Retorna a arquitetura da CPU.</li>
+</ul>
+<pre><code>console.log(os.arch()); // 'arm64', 'x64', 'arm', 'ia32', etc.</code></pre>
+<ul>
+<li><strong>Método <code>type()</code></strong>: Retorna o nome oficial do sistema operacional.</li>
+</ul>
+<pre><code>console.log(os.type()); // 'Darwin', 'Linux', 'Windows_NT'</code></pre>
+<h4>Informações da Versão</h4>
+<ul>
+<li><strong>Método <code>release()</code></strong>: Exibe a versão do kernel do SO.</li>
+</ul>
+<pre><code>console.log(os.release()); // '25.0.0'</code></pre>
+<ul>
+<li><strong>Método <code>version()</code></strong>: Retorna informações detalhadas da versão do SO.</li>
+</ul>
+<pre><code>console.log(os.version());
+// Darwin Kernel Version 25.0.0: Wed Sep 17 21:41:39 PDT 2025</code></pre>
+<h4>Informações de Hardware</h4>
+<ul>
+<li><strong>Método <code>cpus()</code></strong>: Retorna um array com informações dos núcleos da CPU.</li>
+</ul>
+<pre><code>console.log(os.cpus()); // Array of CPU core objects with model, speed, times</code></pre>
+<ul>
+<li><strong>Método <code>uptime()</code></strong>: Retorna o tempo de atividade do sistema em segundos.</li>
+</ul>
+<pre><code>console.log(os.uptime()); // 23047 (seconds since system boot)</code></pre>
+<h4>Informações de Memória</h4>
+<ul>
+<li><strong>Método <code>totalmem()</code></strong>: Retorna a memória total do sistema em bytes.</li>
+<li><strong>Método <code>freemem()</code></strong>: Retorna a memória disponível do sistema em bytes.</li>
+</ul>
+<h3>Melhores Práticas</h3>
+<h4>Considerações de Desempenho</h4>
+<ul>
+<li><strong>Evite Métodos Síncronos</strong>: Use métodos assíncronos em aplicações de produção para evitar bloqueios.</li>
+<li><strong>Prefira Promises</strong>: Use <code>async/await</code> com API baseada em promises para um código mais limpo e fácil de manter.</li>
+<li><strong>Tratamento de Erros</strong>: Sempre implemente um tratamento adequado de erros com blocos try-catch ou callbacks de erro.</li>
+</ul>
+<h4>Diretrizes de Segurança</h4>
+<ul>
+<li><strong>Módulo Crypto</strong>: Use bibliotecas estabelecidas para autenticação em vez de criar soluções criptográficas personalizadas.</li>
+<li><strong>Validação de Entrada</strong>: Valide caminhos de arquivos e entrada do usuário para prevenir vulnerabilidades de segurança.</li>
+<li><strong>Gerenciamento de Chaves</strong>: Armazene as chaves criptográficas com segurança, nunca as codifique diretamente no código-fonte.</li>
+</ul>
+<h4>Desenvolvimento Multiplataforma</h4>
+<ul>
+<li><strong>Uso do Módulo OS</strong>: Use os métodos do módulo OS para compatibilidade entre plataformas.</li>
+<li><strong>Manipulação de Caminhos</strong>: Use o módulo <code>path</code> para operações de caminho de arquivo multiplataforma.</li>
+<li><strong>Variáveis de Ambiente</strong>: Verifique as variáveis de ambiente e configurações específicas da plataforma.</li>
+</ul>
+<h3>Casos de Uso Comuns</h3>
+<h4>Operações de Arquivo</h4>
+<ul>
+<li>Gerenciamento de arquivos de configuração</li>
+<li>Criação e manutenção de arquivos de log</li>
+<li>Funcionalidade de exportação/importação de dados</li>
+<li>Processamento de template</li>
+</ul>
+<h4>Segurança de Dados</h4>
+<ul>
+<li>Hashing de senha para autenticação de usuário</li>
+<li>Criptografia de dados para informações sensíveis</li>
+<li>Geração aleatória de token para sessões</li>
+<li>Verificação de assinatura digital</li>
+</ul>
+<h4>Integração de Sistema</h4>
+<ul>
+<li>Implantação de aplicação multiplataforma</li>
+<li>Monitoramento de recursos do sistema</li>
+<li>Verificações de compatibilidade de hardware</li>
+<li>Otimização de desempenho baseada nas capacidades do sistema</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos dos Módulos Core do Node.js.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-node-js-core-modules/review-node-js-core-modules" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../06-workshop-build-a-file-processor/001-build-a-file-processor.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/07-review-node-js-core-modules/001-review-node-js-core-modules.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/07-review-node-js-core-modules/001-review-node-js-core-modules.md" data-next="../08-quiz-node-js-core-modules/001-quiz-node-js-core-modules.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

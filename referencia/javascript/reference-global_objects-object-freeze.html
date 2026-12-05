@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object.freeze()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Object.freeze()</h1><div class="lic"><p>O método <strong><code>Object.freeze()</code></strong> congela um objeto: isto é, impede que novas propriedades sejam adicionadas a ele; impede que as propriedades existentes sejam removidas; e impede que propriedades existentes, ou sua inumerabilidade, configurabilidade, ou capacidade de escrita sejam alteradas. Em essência o objeto é efetivamente imutável. O método retorna o objeto congelado.</p>
+<h3>Sintaxe</h3>
+<pre><code>Object.freeze(obj)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>obj</code> — O objeto a ser congelado.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>O objeto congelado.</p>
+<h3>Descrição</h3>
+<p>Nada pode ser adicionado ou removido do conjunto de propriedades de um objeto congelado. Qualquer tentativa de fazê-lo irá falhar, ou silenciosamente ou através de um <code>TypeError</code> exception (mais frequentemente, mas não exclusivamente, quando em <code>strict mode</code>).</p>
+<p>Valores não podem ser alterados para propriedades de dados. As propriedades do Accessor (getters e setters) funcionam da mesma forma (e ainda dão a ilusão de que você está alterando o valor). Observe que valores que são objetos ainda podem ser modificados, a menos que eles também sejam congelados.</p>
+<h3>Exemplos</h3>
+<pre><code>var obj = {
+  prop: function () {},
+  foo: "bar",
+};
+
+// Novas propriedades podem ser adicionadas, propriedades existentes podem ser alteradas ou removidas
+obj.foo = "baz";
+obj.lumpy = "woof";
+delete obj.prop;
+
+// Tanto o objeto que está sendo passado, bem como o objeto retornado será congelado.
+// É desnecessário salvar o objeto retornado para congelar o objeto original.
+var o = Object.freeze(obj);
+
+o === obj; // true
+Object.isFrozen(obj); // === true
+
+// De agora em diante qualquer alteração irá falhar
+obj.foo = "quux"; // silenciosamente não faz nada.
+obj.quaxxor = "the friendly duck"; // silenciosamente não adiciona a propriedade
+
+// ...e em modo strict tais tentativas irão lançar TypeErrors
+function fail() {
+  "use strict";
+  obj.foo = "sparky"; // throws um TypeError
+  delete obj.quaxxor; // throws um TypeError
+  obj.sparky = "arf"; // throws um TypeError
+}
+
+fail();
+
+// As tentativas de alteração através de Object.defineProperty também irão lançar
+Object.defineProperty(obj, "ohai", { value: 17 }); // throws um TypeError
+Object.defineProperty(obj, "foo", { value: "eit" }); // throws um TypeError</code></pre>
+<p>O exemplo a seguir mostra que valores do tipo objeto, em um objeto congelado, podem ser alterados (freeze é raso).</p>
+<pre><code>obj1 = {
+  internal: {},
+};
+
+Object.freeze(obj1);
+obj1.internal.a = "aValue";
+
+obj1.internal.a; // 'aValue'
+
+// Para fazer um obj completamente imutável, congele cada objeto em obj.
+// Para fazer isso, nós usamos essa função.
+function deepFreeze(obj) {
+  // Recuperar os nomes de propriedade definidos em obj
+  var propNames = Object.getOwnPropertyNames(obj);
+
+  // Congelar as propriedades antes de congelar-se
+  propNames.forEach(function (name) {
+    var prop = obj[name];
+
+    // Congele prop se for um objeto
+    if (typeof prop == "object" &amp;&amp; prop !== null) deepFreeze(prop);
+  });
+
+  // Congele-se (não faz nada se já estiver congelado)
+  return Object.freeze(obj);
+}
+
+obj2 = {
+  internal: {},
+};
+
+deepFreeze(obj2);
+obj2.internal.a = "anotherValue";
+obj2.internal.a; // undefined</code></pre>
+<h3>Notas</h3>
+<p>Em ES5, se um argumento para este método não for um objeto (um primitivo), então isso irá causar um <code>TypeError</code>. Em ES6, um argumento não-objeto vai ser tratado como se fosse um objeto comum congelado e simplesmente retornado.</p>
+<pre><code>&gt; Object.freeze(1)
+TypeError: 1 is not an object // ES5 code
+
+&gt; Object.freeze(1)
+1                             // ES6 code</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Ver também</h3>
+<ul>
+<li><code>Object.isFrozen()</code></li>
+<li><code>Object.preventExtensions()</code></li>
+<li><code>Object.isExtensible()</code></li>
+<li><code>Object.seal()</code></li>
+<li><code>Object.isSealed()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

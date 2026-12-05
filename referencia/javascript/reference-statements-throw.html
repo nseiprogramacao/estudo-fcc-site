@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>throw</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>throw</h1><div class="lic"><p>A <strong>declaração</strong> <strong><code>throw</code></strong> lança uma exceção definida pelo usuário. A execução da função atual vai parar (as instruções após o <code>throw</code> não serão executadas), e o controle será passado para o primeiro bloco <a href="../javascript/reference-statements-try...catch.html"><code>catch</code></a> na pilha de chamadas. Se nenhum bloco <code>catch</code> existe entre as funções &quot;chamadoras&quot;, o programa vai terminar.</p>
+<h3>Sintaxe</h3>
+<pre><code>throw expressão;</code></pre>
+<ul>
+<li><code>expressão</code> — A expressão a ser lançada.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Use a instrução <code>throw</code> para lançar uma exceção. Quando você lança uma exceção, <code>expressão</code> especifica o valor da exceção. Cada uma das intruções a seguir lança uma exceção:</p>
+<pre><code>throw "Erro2"; // gera uma exceção com um valor string
+throw 42; // gera uma exceção com o valor 42
+throw true; // gera uma exceção com o valor true</code></pre>
+<p>Note também que a instrução <code>throw</code> é afetada pela <a href="../javascript/reference-lexical_grammar.html">inserção automática de ponto-e-vírgula (ASI)</a> como nenhum terminador de linha entre a palavra <code>throw</code> e a expressão é permitido.</p>
+<h3>Exemplos</h3>
+<h4>Lançando um objeto</h4>
+<p>Você pode especificar um objeto quando você lança uma exceção. Você pode então referenciar as propriedades do objeto no bloco <code>catch</code>. O exemplo a seguir cria um objeto do tipo <code>UserException</code> e o usa na intrução <code>throw</code>.</p>
+<pre><code>function UserException(message) {
+  this.message = message;
+  this.name = "UserException";
+}
+function getMonthName(mo) {
+  mo = mo - 1; // Ajusta o número do mês para index de array (1=Jan, 12=Dec)
+  var months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  if (months[mo] !== undefined) {
+    return months[mo];
+  } else {
+    throw new UserException("InvalidMonthNo");
+  }
+}
+
+try {
+  // statements to try
+  var myMonth = 15; // 15 is out of bound to raise the exception
+  monthName = getMonthName(myMonth);
+} catch (e) {
+  monthName = "unknown";
+  logMyErrors(e.message, e.name); // pass exception object to err handler
+}</code></pre>
+<h4>Outro exemplo lançando um objeto</h4>
+<p>O exemplo a seguir testa uma string de entrada para um cep dos Estados Unidos. Se o CEP utiliza um formato inválido, a intrução throw lança uma exceção através da criação de um objeto do tipo <code>ZipCodeFormatException</code>.</p>
+<pre><code>/*
+ * Cria um objeto ZipCode.
+ *
+ * Formatos aceitos para o CEP são:
+ *    12345
+ *    12345-6789
+ *    123456789
+ *    12345 6789
+ *
+ * Se o argumento passado para o construtor do ZipCode não atende
+ * a um desses padrões uma exceção é lançada.
+ */
+
+function ZipCode(zip) {
+  zip = new String(zip);
+  pattern = /[0-9]{5}([- ]?[0-9]{4})?/;
+  if (pattern.test(zip)) {
+    // o valor do CEP será a primeira combinação na string
+    this.value = zip.match(pattern)[0];
+    this.valueOf = function () {
+      return this.value;
+    };
+    this.toString = function () {
+      return String(this.value);
+    };
+  } else {
+    throw new ZipCodeFormatException(zip);
+  }
+}
+
+function ZipCodeFormatException(value) {
+  this.value = value;
+  this.message = "does not conform to the expected format for a zip code";
+  this.toString = function () {
+    return this.value + this.message;
+  };
+}
+
+/*
+ * Isso poderia estar em um script que valida dados de endereços
+ * para os endereços dos Estados Unidos.
+ */
+
+const ZIPCODE_INVALID = -1;
+const ZIPCODE_UNKNOWN_ERROR = -2;
+
+function verifyZipCode(z) {
+  try {
+    z = new ZipCode(z);
+  } catch (e) {
+    if (e instanceof ZipCodeFormatException) {
+      return ZIPCODE_INVALID;
+    } else {
+      return ZIPCODE_UNKNOWN_ERROR;
+    }
+  }
+  return z;
+}
+
+a = verifyZipCode(95060); // retorna 95060
+b = verifyZipCode(9560); // retorna -1
+c = verifyZipCode("a"); // retorna -1
+d = verifyZipCode("95060"); // retorna 95060
+e = verifyZipCode("95060 1234"); // retorna 95060 1234</code></pre>
+<h4>Relançando uma exceção</h4>
+<p>Você pode usar <code>throw</code> para relançar uma exceção após você pegá-la. O exemplo a seguir pega uma exceção com um valor numérico e a relança se o valor for maior que 50. A exceção relançada propaga para a função encapsuladora ou para o nível superior para que o usuário a veja.</p>
+<pre><code>try {
+  throw n; // lança uma exceção com um valor numérico
+} catch (e) {
+  if (e &lt;= 50) {
+    // instruções para tratar exceções 1-50
+  } else {
+    // não pode tratar esta exceção então relança
+    throw e;
+  }
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-statements-try...catch.html"><code>try...catch</code></a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

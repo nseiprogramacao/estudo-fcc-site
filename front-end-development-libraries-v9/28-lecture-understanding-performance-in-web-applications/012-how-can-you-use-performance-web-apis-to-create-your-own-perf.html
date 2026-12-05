@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Você Pode Usar as Performance Web APIs para Criar Suas Próprias Ferramentas de Medição de Performance?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: understanding performance in web applications <span class="mut">(168 de 529)</span></div><h1>Como Você Pode Usar as Performance Web APIs para Criar Suas Próprias Ferramentas de Medição de Performance?</h1><div class="lic"><p>Embora ferramentas como Lighthouse e Chrome DevTools sejam ótimas, às vezes você precisa de insights personalizados adaptados ao seu site.</p>
+<p>É aí que entram as Performance Web APIs!</p>
+<p>Nesta lição, vamos explicar como usar três APIs Web principais para medir e analisar a velocidade do seu site.</p>
+<h3>APIs de desempenho web</h3>
+<p>Mas primeiro, o que são Performance Web APIs?</p>
+<p>As Performance Web APIs permitem que os desenvolvedores acompanhem com que eficiência uma página da web carrega e responde, diretamente do código. Essas APIs permitem que você meça os tempos de carregamento da página, acompanhe os atrasos de renderização e interação e analise o tempo de execução do JavaScript.</p>
+<p>Com essas APIs, você pode criar suas próprias ferramentas de monitoramento de desempenho sem depender de software de terceiros!</p>
+<p>Vamos explorar três poderosas Web APIs que você pode usar hoje.</p>
+<h3>Medindo o tempo de execução com <code>performance.now()</code></h3>
+<p>Primeiro, <code>performance.now()</code>.</p>
+<p>Esta API fornece timestamps de alta precisão (em milissegundos) para medir quanto tempo diferentes partes do seu site levam para carregar.</p>
+<p>Vamos supor que você queira medir quão rápido uma função é executada:</p>
+<pre><code>const start = performance.now();  
+// Run some code here  
+const end = performance.now();  
+
+console.log(`Execution time: ${end - start}ms`);</code></pre>
+<p>Isto é mais preciso do que usar <code>Date.now()</code> porque mede o tempo em milissegundos com precisão de microssegundos, evitando problemas de deriva do relógio. Você pode usá-lo para rastrear o tempo de execução do script, atrasos na resposta de eventos e desempenho de animações.</p>
+<h3>Medindo o carregamento da página com a API Performance Timing</h3>
+<p>Em seguida, a Performance Timing API.</p>
+<p>Esta API fornece uma análise detalhada de cada etapa do carregamento da página, desde a consulta DNS até <code>DOMContentLoaded</code>.</p>
+<p>Quer medir quanto tempo sua página leva para carregar completamente?</p>
+<pre><code>let [navigationTiming] = performance.getEntriesByType("navigation");
+
+if (navigationTiming instanceof PerformanceNavigationTiming) {
+  // Calculate time from navigation start to DOM content loaded
+  const pageLoadTime =
+    navigationTiming.domContentLoadedEventEnd - navigationTiming.startTime;
+
+  console.log("DOM Content Loaded Time:", pageLoadTime, "ms");
+}</code></pre>
+<p>Métricas principais que você pode acompanhar com esta API são o tempo de pesquisa DNS - ou em outras palavras a velocidade de conexão, o Time to First Byte (TTFB) - ou velocidade de resposta do servidor e o <code>DOMContentLoaded</code> - ou em outras palavras, quando a página está pronta para interação.</p>
+<p>Se o tempo de carregamento da sua página estiver lento, esta API identifica exatamente onde o atraso acontece!</p>
+<h3>Monitorando desempenho com <code>PerformanceObserver</code></h3>
+<p>E finalmente, vamos falar sobre <code>PerformanceObserver</code>.</p>
+<p>Esta API escuta eventos de desempenho como layout shifts, long tasks e user interactions.</p>
+<p>Quer monitorar tarefas JavaScript de longa duração?</p>
+<pre><code>const observer = new PerformanceObserver((list) =&gt; {  
+  list.getEntries().forEach((entry) =&gt; {  
+    console.log(`Long task detected: ${entry.duration}ms`);  
+  });  
+});  
+
+observer.observe({ type: "longtask", buffered: true });</code></pre>
+<p>E o que essa API pode rastrear? Bem, ele pode rastrear tarefas longas - ou em outras palavras, JavaScript que bloqueia a renderização, mudanças de layout para detectar travamentos na interface e First Input Delay (FID) - ou quão rápido uma página responde à entrada do usuário.</p>
+<p>Se você quer monitoramento de desempenho em tempo real, esta API é revolucionária.</p>
+<h3>Escolhendo a API de desempenho certa</h3>
+<p>Então, qual API você deve usar? Aqui está uma comparação rápida:</p>
+<table><thead><tr><th>API de desempenho</th><th>Melhor para</th></tr></thead><tbody><tr><td><code>performance.now()</code></td><td>Medição precisa de funções e scripts</td></tr><tr><td>API Performance Timing</td><td>Medição do desempenho completo do carregamento da página</td></tr><tr><td>Performance Observer</td><td>Monitoramento em tempo real de interações e renderização</td></tr></tbody></table>
+<p>Ao combinar essas APIs, você pode criar suas próprias ferramentas de medição de desempenho e acompanhar exatamente o que mais importa para o seu site.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/28-lecture-understanding-performance-in-web-applications/012-how-can-you-use-performance-web-apis-to-create-your-own-perf.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é a principal vantagem de usar <code>performance.now()</code> em vez de <code>Date.now()</code>?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>É mais preciso e mede o tempo em milissegundos com precisão de microssegundos.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Funciona apenas em dispositivos móveis e não é suportado em desktops.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Ele mede o uso de memória do sistema, incluindo a pegada de memória do navegador.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Ele ajuda com animações CSS.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual API pode rastrear tarefas longas em JavaScript que deixam seu site mais lento?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>API de Medição de Desempenho</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>Performance.now()</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Observador de Performance</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>PageSpeed Insights</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Para que serve a API Performance Timing?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Tempo de execução individual da função JavaScript.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Desempenho completo do carregamento da página, incluindo a busca de DNS e TTFB.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Interações do usuário como cliques em botões.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>O número de imagens em uma página da web.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-understanding-performance-in-web-applications/how-can-you-use-performance-web-apis-to-create-your-own-performance-measurement-tools" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../28-lecture-understanding-performance-in-web-applications/011-what-are-some-common-performance-measurement-tools.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/28-lecture-understanding-performance-in-web-applications/012-how-can-you-use-performance-web-apis-to-create-your-own-perf.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/28-lecture-understanding-performance-in-web-applications/012-how-can-you-use-performance-web-apis-to-create-your-own-perf.md" data-next="../28-lecture-understanding-performance-in-web-applications/013-what-are-some-techniques-for-improving-css-performance.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 2, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

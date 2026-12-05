@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array.prototype.reduce()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Array.prototype.reduce()</h1><div class="lic"><p>O método <strong><code>reduce()</code></strong> executa uma função <strong>reducer</strong> (fornecida por você) para cada elemento do array, resultando num único valor de retorno.</p>
+<pre><code>const array1 = [1, 2, 3, 4];
+
+// 0 + 1 + 2 + 3 + 4
+const initialValue = 0;
+const sumWithInitial = array1.reduce(
+  (accumulator, currentValue) =&gt; accumulator + currentValue,
+  initialValue,
+);
+
+console.log(sumWithInitial);
+// Expected output: 10</code></pre>
+<p>A função <strong>reducer</strong> recebe quatro parâmetros:</p>
+<ol>
+<li>Acumulador (<code>acc</code>)</li>
+<li>Valor Atual (<code>cur</code>)</li>
+<li>Index Atual (<code>idx</code>)</li>
+<li>Array original (<code>src</code>)</li>
+</ol>
+<p>O valor de retorno da sua função <strong>reducer</strong> é atribuída ao acumulador. O acumulador, com seu valor atualizado, é repassado para cada iteração subsequente pelo array, que por fim, se tornará o valor resultante, único, final.</p>
+<h3>Sintaxe</h3>
+<pre><code>array.reduce(callback( acumulador, valorAtual[, index[, array]] )[, valorInicial])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>callback</code> — Função que é executada em cada valor no array (exceto no primeiro, se nenhum <code>valorInicial</code> for passado); recebe quatro argumentos:</li>
+<li><code>acumulador</code> — É o valor inicial (ou o valor do callback anterior). Este valor inicia com o <code>valorInicial</code> e será retornado na última iteração.</li>
+<li><code>valorAtual</code> — Opcional. O índice do elemento atual que está sendo processado no array. Começa a partir do index <code>0</code> se um <code>valorInicial</code> for fornecido. Do contrário, começa do index <code>1</code>.</li>
+<li><code>valorInicial</code> — Opcional. Valor a ser usado como o primeiro argumento da primeira chamada da função <code>callback</code>. Se nenhum <code>valorInicial</code> é fornecido, o primeiro elemento do array será usado como o valor inicial do <code>acumulador</code> e o <code>valorAtual</code> não será lido. Chamar <code>reduce()</code> em uma array vazia sem valor inicial retornará um erro.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>O valor que resulta da execução da função de callback do &quot;reducer&quot; até a conclusão de todo o array.</p>
+<h3>Descrição</h3>
+<p>O método <code>reduce()</code> executa a função de <code>callback</code> uma vez para cada elemento presente no array, excluindo furos (valores indefinidos), recebendo quatro argumentos:</p>
+<ol>
+<li>_acumulador_ - valor inicial (ou o valor do callback anterior),</li>
+<li>_valorAtual_ - o valor do elemento atual</li>
+<li>_index_ - o índice atual e</li>
+<li><code>array</code> - o array onde a iteração está ocorrendo.</li>
+</ol>
+<p>A primeira vez que o callback é chamado, o <code>acumulador</code> e o <code>valorAtual</code> podem ter um de dois valores possíveis. Se o <code>valorInicial</code> tiver sido fornecido na chamada à função <code>reduce()</code>, então o <code>acumulador</code> será igual ao <code>valorInicial</code> e o <code>valorAtual</code> será igual ao primeiro valor no array. Caso nenhum <code>valorInicial</code> seja fornecido, <code>acumulador</code> será igual ao primeiro valor no array, e <code>valorAtual</code> será igual ao segundo.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Se o <code>valorInicial</code> não tiver sido passado como argumento, então reduce() executará o callback da função começando a partir do índice 1 (index 1), pulando o primeiro índice (<code>index 0</code>). Se o <code>valorInicial</code> for passado como argumento, a função irá começar no index 0.</blockquote>
+<p>Se a array estiver vazia e o <code>valorInicial</code> não tiver sido informado, uma exceção do tipo <code>TypeError</code> será lançada.</p>
+<p>Se a array possuir somente um elemento (independente da posição) e o <code>valorInicial</code> não tiver sido fornecido, ou se <code>valorInicial</code> for fornecido, mas a array estiver vazia, o valor será retornado sem que a função de <code>callback</code> seja chamada.</p>
+<p>É mais seguro prover um <code>valorInicial</code>, porque existem até _quatro_ possíveis saídas sem o <code>valorInicial</code>, como mostrado no exemplo:</p>
+<pre><code>var maxCallback = (acc, cur) =&gt; Math.max(acc.x, cur.x);
+var maxCallback2 = (max, cur) =&gt; Math.max(max, cur);
+
+// reduce() sem valores iniciais
+[{ x: 22 }, { x: 42 }].reduce(maxCallback); // 42
+[{ x: 22 }].reduce(maxCallback); // { x: 22 }
+[].reduce(maxCallback); // TypeError
+
+// map/reduce; melhor solução, funciona para vetores vazios e tambem para vetores grandes
+[{ x: 22 }, { x: 42 }].map((el) =&gt; el.x).reduce(maxCallback2, -Infinity);</code></pre>
+<h4>Como funciona o reduce()</h4>
+<p>Suponha que o seguinte uso de reduce() tenha ocorrido:</p>
+<pre><code>[0, 1, 2, 3, 4].reduce(function (acumulador, valorAtual, index, array) {
+  return acumulador + valorAtual;
+});
+// 10</code></pre>
+<p>O callback será invocado quatro vezes, com os argumentos e valores em cada chamada sendo:</p>
+<table><thead><tr><th></th><th><code>acumulador</code></th><th>valorAtual</th><th>index</th><th><code>array</code></th><th><strong>valor de retorno</strong></th></tr></thead><tbody><tr><td>primeira chamada</td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>1</code></td></tr><tr><td>segunda chamada</td><td><code>1</code></td><td><code>2</code></td><td><code>2</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>3</code></td></tr><tr><td>terceira chamada</td><td><code>3</code></td><td><code>3</code></td><td><code>3</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>6</code></td></tr><tr><td>quarta chamada</td><td><code>6</code></td><td><code>4</code></td><td><code>4</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>10</code></td></tr></tbody></table>
+<p>O valor retornado pelo <code>reduce</code> será o da última chamada à callback <code>(10)</code>.</p>
+<p>Você também pode usar uma <code>Arrow Function</code> em vez de uma função completa. O código abaixo produz a mesma saída que o código do bloco acima:</p>
+<pre><code>[0, 1, 2, 3, 4].reduce((accum, curr) =&gt; accum + curr);</code></pre>
+<p>Se você informar um <code>valorInicial</code> como o segundo argumento de reduce, o resultado será:</p>
+<pre><code>[0, 1, 2, 3, 4].reduce(function (acumulador, valorAtual, indice, array) {
+  return acumulador + valorAtual;
+}, 10);
+
+// 20</code></pre>
+<table><thead><tr><th><code>callback</code></th><th><code>acumulador</code></th><th><code>valorAtual</code></th><th><code>index</code></th><th><code>array</code></th><th><code>valor de retorno</code></th></tr></thead><tbody><tr><td>primeira chamada</td><td><code>10</code></td><td><code>0</code></td><td><code>0</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>10</code></td></tr><tr><td>segunda chamada</td><td><code>10</code></td><td><code>1</code></td><td><code>1</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>11</code></td></tr><tr><td>terceira chamada</td><td><code>11</code></td><td><code>2</code></td><td><code>2</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>13</code></td></tr><tr><td>quarta chamada</td><td><code>13</code></td><td><code>3</code></td><td><code>3</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>16</code></td></tr><tr><td>quinta chamada</td><td><code>16</code></td><td><code>4</code></td><td><code>4</code></td><td><code>[0, 1, 2, 3, 4]</code></td><td><code>20</code></td></tr></tbody></table>
+<p>O retorno da última chamada <code>20</code>,é retornado como resultado da função <code>reduce()</code>.</p>
+<h3>Exemplos</h3>
+<h4>Soma todos os valores de uma array</h4>
+<pre><code>let total = [0, 1, 2, 3].reduce(function (acumulador, valorAtual) {
+  return acumulador + valorAtual;
+}, 0);
+// retorna 6</code></pre>
+<p>outra alternativa é usar uma arrow function:</p>
+<pre><code>var total = [0, 1, 2, 3].reduce(
+  (acumulador, valorAtual) =&gt; acumulador + valorAtual,
+  0,
+);</code></pre>
+<h4>Soma de valores de um objeto de um array</h4>
+<p>Para resumir os valores contidos em um array, você <strong>deve</strong> fornecer um <code>valorInicial</code>, para que cada item passe por sua função.</p>
+<pre><code>var valorInicial = 0;
+var soma = [{ x: 1 }, { x: 2 }, { x: 3 }].reduce(function (
+  acumulador,
+  valorAtual,
+) {
+  return acumulador + valorAtual.x;
+}, valorInicial);
+
+console.log(soma); // retorna 6</code></pre>
+<p>Utilizando uma arrow function:</p>
+<pre><code>var valorInicial = 0;
+var soma = [{ x: 1 }, { x: 2 }, { x: 3 }].reduce(
+  (acumulador, valorAtual) =&gt; acumulador + valorAtual.x,
+  valorInicial,
+);
+
+console.log(soma); // retorna 6</code></pre>
+<h4>Redução de um array de arrays</h4>
+<pre><code>let reduzido = [
+  [0, 1],
+  [2, 3],
+  [4, 5],
+].reduce(function (acumulador, valorAtual) {
+  return acumulador.concat(valorAtual);
+}, []);
+// reduzido é [0, 1, 2, 3, 4, 5]</code></pre>
+<p>Utilizando uma arrow function:</p>
+<pre><code>let reduzido = [
+  [0, 1],
+  [2, 3],
+  [4, 5],
+].reduce((acumulador, valorAtual) =&gt; acumulador.concat(valorAtual), []);</code></pre>
+<h4>Contando valores iguais em um objeto</h4>
+<pre><code>let nomes = ["Alice", "Bob", "Tiff", "Bruce", "Alice"];
+
+let quantidadeNomes = nomes.reduce(function (todosNomes, nome) {
+  if (nome in todosNomes) {
+    todosNomes[nome]++;
+  } else {
+    todosNomes[nome] = 1;
+  }
+  return todosNomes;
+}, {});
+// quantidade de nomes:
+// { 'Alice': 2, 'Bob': 1, 'Tiff': 1, 'Bruce': 1 }</code></pre>
+<h4>Agrupando objetos por uma propriedade</h4>
+<pre><code>let pessoas = [
+  { nome: "Alice", idade: 21 },
+  { nome: "Max", idade: 20 },
+  { nome: "Jane", idade: 20 },
+];
+
+function agruparPor(objetoArray, propriedade) {
+  return objetoArray.reduce(function (acc, obj) {
+    let key = obj[propriedade];
+    if (!acc[key]) {
+      acc[key] = [];
+    }
+    acc[key].push(obj);
+    return acc;
+  }, {});
+}
+
+let grupodePessoas = agruparPor(pessoas, "idade");
+// grupodePessoas é:
+// {
+//   20: [
+//     { nome: 'Max', idade: 20 },
+//     { nome: 'Jane', idade: 20 }
+//   ],
+//   21: [{ nome: 'Alice', idade: 21 }]
+// }</code></pre>
+<h4>Juntando arrays contidos num array de objetos usando o operador spread e o <code>valorInicial</code></h4>
+<pre><code>// friends - um array de objetos
+// onde o campo "books" é a lista de livros favoritos
+var friends = [
+  {
+    name: "Anna",
+    books: ["Bible", "Harry Potter"],
+    age: 21,
+  },
+  {
+    name: "Bob",
+    books: ["War and peace", "Romeo and Juliet"],
+    age: 26,
+  },
+  {
+    name: "Alice",
+    books: ["The Lord of the Rings", "The Shining"],
+    age: 18,
+  },
+];
+
+// allbooks - lista que contém todos os livros de friends +
+// lista adicional contida em valorInicial
+var allbooks = friends.reduce(
+  function (prev, curr) {
+    return [...prev, ...curr.books];
+  },
+  ["Alphabet"],
+);
+
+// allbooks = [
+//   'Alphabet', 'Bible', 'Harry Potter', 'War and peace',
+//   'Romeo and Juliet', 'The Lord of the Rings',
+//   'The Shining'
+// ]</code></pre>
+<h4>Removendo itens duplicados num array</h4>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Se você estiver usando um ambiente compatível com <code>Set</code> and <code>Array.from()</code>, você pode usar <code>let orderedArray = Array.from(new Set(myArray))</code> para obter um array em que os itens duplicados tenham sido removidos.</blockquote>
+<pre><code>let arr = [1, 2, 1, 2, 3, 5, 4, 5, 3, 4, 4, 4, 4];
+let result = arr.sort().reduce((init, current) =&gt; {
+  if (init.length === 0 || init[init.length - 1] !== current) {
+    init.push(current);
+  }
+  return init;
+}, []);
+console.log(result); //[1,2,3,4,5]</code></pre>
+<h4>Substituindo .filter().map() por .reduce()</h4>
+<p>Usar <code>Array.filter()</code> seguido por <code>Array.map()</code> faz com que o array seja percorrido duas vezes. Você pode obter o mesmo resultado percorrendo o array apenas uma vez com <code>Array.reduce()</code>, o que é, portanto, mais eficiente. (Se você gosta de for loops, você pode usar filter e map percorrendo o array apenas uma vez com <code>Array.forEach()</code>).</p>
+<pre><code>const numbers = [-5, 6, 2, 0];
+
+const doubledPositiveNumbers = numbers.reduce((accumulator, currentValue) =&gt; {
+  if (currentValue &gt; 0) {
+    const doubled = currentValue * 2;
+    accumulator.push(doubled);
+  }
+  return accumulator;
+}, []);
+
+console.log(doubledPositiveNumbers); // [12, 4]</code></pre>
+<h4>Rodando promises em sequência</h4>
+<pre><code>/**
+ * Roda promises de um promise array de uma maneira encadeada
+ *
+ * @param {array} arr - promise arr
+ * @return {Object} promise object
+ */
+function runPromiseInSequense(arr) {
+  return arr.reduce((promiseChain, currentPromise) =&gt; {
+    return promiseChain.then((chainedResult) =&gt; {
+      return currentPromise(chainedResult).then((res) =&gt; res);
+    });
+  }, Promise.resolve());
+}
+
+// promise function 1
+function p1() {
+  return new Promise((resolve, reject) =&gt; {
+    resolve(5);
+  });
+}
+
+// promise function 2
+function p2(a) {
+  return new Promise((resolve, reject) =&gt; {
+    resolve(a * 2);
+  });
+}
+
+// promise function 3
+function p3(a) {
+  return new Promise((resolve, reject) =&gt; {
+    resolve(a * 3);
+  });
+}
+
+const promiseArr = [p1, p2, p3];
+runPromiseInSequense(promiseArr).then((res) =&gt; {
+  console.log(res); // 30
+});</code></pre>
+<h4>Escrever map usando reduce</h4>
+<pre><code>if (!Array.prototype.mapUsingReduce) {
+  Array.prototype.mapUsingReduce = function (callback, thisArg) {
+    return this.reduce(function (mappedArray, currentValue, index, array) {
+      mappedArray[index] = callback.call(thisArg, currentValue, index, array);
+      return mappedArray;
+    }, []);
+  };
+}
+
+[1, 2, , 3].mapUsingReduce(
+  (currentValue, index, array) =&gt; currentValue + index + array.length,
+); // [5, 7, , 10]</code></pre>
+<h3>Polyfill</h3>
+<p><code>Array.prototype.reduce</code> foi adicionado ao padrão ECMA-262 na quinta edição; e portanto, pode não estar presente em todas as implementações do padrão. Você pode contornar isso inserindo o código a seguir no início de seus scripts, permitindo o uso do <code>reduce()</code> em implementações que não possuem suporte nativo a ele.</p>
+<pre><code>// Etapas de produção para o ECMA-262, Edition 5, 15.4.4.21
+// Referencia: http://es5.github.io/#x15.4.4.21
+if (!Array.prototype.reduce) {
+  Array.prototype.reduce = function (callback /*, valorInicial*/) {
+    "use strict";
+    if (this == null) {
+      throw new TypeError(
+        "Array.prototype.reduce chamado é nulo (null) ou indefinido (undefined)",
+      );
+    }
+    if (typeof callback !== "function") {
+      throw new TypeError(callback + " não é uma função");
+    }
+    var t = Object(this),
+      len = t.length &gt;&gt;&gt; 0,
+      k = 0,
+      value;
+    if (arguments.length == 2) {
+      value = arguments[1];
+    } else {
+      while (k &lt; len &amp;&amp; !(k in t)) {
+        k++;
+      }
+      if (k &gt;= len) {
+        throw new TypeError(
+          "Reduce possui um array vazio sem um valor inicial",
+        );
+      }
+      value = t[k++];
+    }
+    for (; k &lt; len; k++) {
+      if (k in t) {
+        value = callback(value, t[k], k, t);
+      }
+    }
+    return value;
+  };
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Leia também</h3>
+<ul>
+<li><code>Array.prototype.reduceRight()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

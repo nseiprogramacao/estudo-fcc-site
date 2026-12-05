@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de Classes e Objetos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Revisão: classes and objects <span class="mut">(315 de 591)</span></div><h1>Revisão de Classes e Objetos</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de Classes e Objetos</h2>
+<h3>Classes e objetos em Python</h3>
+<ul>
+<li><strong>Definição de classe</strong>: Uma classe é um modelo para criar objetos. Ela define o comportamento que um objeto terá por meio de seus atributos e métodos. Aqui está um exemplo básico de definição de classe em Python:</li>
+</ul>
+<pre><code>class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def bark(self):
+        print(f'{self.name.upper()} says woof woof!')</code></pre>
+<ul>
+<li><strong>Nomes de classe</strong>: Por convenção, os nomes de classe usam PascalCase: cada palavra começa com letra maiúscula e não há underscores, como em <code>Dog</code> ou <code>ShoppingCart</code>.</li>
+<li><strong>O método <code>__init__()</code></strong>: Python chama <code>__init__()</code> automaticamente toda vez que você cria um novo objeto. Ele é usado para configurar os atributos iniciais do objeto.</li>
+<li><strong>O parâmetro <code>self</code></strong>: <code>self</code> se refere ao objeto específico em que o método está trabalhando. Python o passa automaticamente quando você chama um método em um objeto, então você não o escreve na chamada. <code>self</code> é o nome convencional, mas é sempre o primeiro parâmetro de um método de instância.</li>
+<li><strong>Criando objetos</strong>: Objetos são instâncias de uma classe. Eles são criados ao chamar a classe com os argumentos necessários.</li>
+</ul>
+<pre><code>dog1 = Dog('Jack', 3)
+dog2 = Dog('Thatcher', 5)
+
+dog1.bark()  # JACK says woof woof!
+dog2.bark()  # THATCHER says woof woof!</code></pre>
+<ul>
+<li><strong>Chamando métodos em objetos</strong>: Você pode chamar métodos em objetos para executar ações ou obter informações.</li>
+</ul>
+<pre><code>object_name1.method_name()
+object_name2.method_name()</code></pre>
+<ul>
+<li><strong>Diferença entre classe e objeto</strong>: Uma classe é um modelo reutilizável, enquanto um objeto é uma instância específica dessa classe com dados reais.</li>
+</ul>
+<h3>Atributos</h3>
+<ul>
+<li><strong>Atributos de instância</strong>: Geralmente definidos em <code>__init__()</code> usando <code>self</code>, e únicos para cada objeto.</li>
+<li><strong>Atributos de classe</strong>: Definidos diretamente dentro da classe e compartilhados por todas as instâncias.</li>
+</ul>
+<pre><code>class Dog:
+    species = 'French Bulldog'  # Class attribute
+
+    def __init__(self, name):
+        self.name = name  # Instance attribute
+
+print(Dog.species) # French Bulldog
+
+jack = Dog('Jack')
+print(jack.name)     # Jack
+print(jack.species)  # French Bulldog</code></pre>
+<ul>
+<li><strong>Manipulando atributos dinamicamente</strong>: Às vezes o nome do atributo só é conhecido em tempo de execução, por exemplo quando vem da entrada do usuário ou de um loop. Nesse caso você não pode escrever <code>object.name</code>, então usa funções que recebem o nome como string:</li>
+</ul>
+<ul>
+<li><code>getattr(obj, name)</code> retorna o valor do atributo. Lança um <code>AttributeError</code> se o atributo não existir, a menos que você passe um valor padrão como terceiro argumento.</li>
+<li><code>setattr(obj, name, value)</code> cria ou atualiza um atributo.</li>
+<li><code>hasattr(obj, name)</code> retorna <code>True</code> se o atributo existir, caso contrário <code>False</code>.</li>
+<li><code>delattr(obj, name)</code> exclui um atributo.</li>
+</ul>
+<pre><code>class Dog:
+    def __init__(self, name):
+        self.name = name
+
+dog = Dog('Jack')
+
+print(getattr(dog, 'name'))            # Jack
+print(getattr(dog, 'age', 'unknown'))  # unknown
+getattr(dog, 'age')                    # AttributeError
+
+setattr(dog, 'age', 3)
+print(hasattr(dog, 'age'))  # True
+
+delattr(dog, 'age')
+print(hasattr(dog, 'age'))  # False</code></pre>
+<ul>
+<li><strong>Inspecionando atributos com <code>dir()</code></strong>: A função <code>dir()</code> retorna uma lista com os nomes dos atributos e métodos de um objeto. Combine com <code>callable()</code> para separar métodos de atributos de dados.</li>
+</ul>
+<pre><code>class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def bark(self):
+        print('woof')
+
+dog = Dog('Jack')
+names = [n for n in dir(dog) if not n.startswith('__')]
+
+print([n for n in names if callable(getattr(dog, n))])      # ['bark']
+print([n for n in names if not callable(getattr(dog, n))])  # ['name']</code></pre>
+<h3>Métodos</h3>
+<ul>
+<li><strong>Métodos</strong>: Funções definidas dentro de uma classe que operam nos atributos do objeto.</li>
+</ul>
+<pre><code>class Car:
+    def __init__(self, color, model):
+        self.color = color
+        self.model = model
+
+    def describe(self):
+        return f'This car is a {self.color} {self.model}'
+
+my_car_1 = Car('red', 'Tesla Model S')
+print(my_car_1.describe())  # This car is a red Tesla Model S</code></pre>
+<ul>
+<li><strong>Acessando métodos</strong>: Faça chamadas de métodos em objetos usando a notação de ponto. Aqui está um exemplo de chamada do método <code>describe</code> em dois objetos carro diferentes:</li>
+</ul>
+<pre><code>class Car:
+    def __init__(self, color, model):
+        self.color = color  
+        self.model = model  
+
+    def describe(self):
+        return f'This car is a {self.color} {self.model}'
+
+my_car_1 = Car('red', 'Tesla Model S')
+my_car_2 = Car('green', 'Lamborghini Revuelto')
+
+print(my_car_1.describe()) # Calling method using the dot notation
+
+print(my_car_2.describe()) # Calling method using the dot notation</code></pre>
+<h3>Métodos dunder (mágicos)</h3>
+<ul>
+<li><strong>Definição</strong>: Métodos especiais que começam e terminam com dois underscores (por exemplo, <code>__init__</code>, <code>__len__</code>, <code>__str__</code>, <code>__eq__</code>). O Python os usa internamente para operações embutidas.</li>
+<li><strong>Comportamento sem métodos especiais personalizados</strong>: Python não infere como operações embutidas devem usar os atributos de um objeto personalizado. Ele usa o comportamento padrão herdado quando disponível e lança um <code>TypeError</code> para operações não suportadas.</li>
+</ul>
+<pre><code>class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+
+book1 = Book('Built Wealth Like a Boss', 420)
+book2 = Book('Another Book', 420)
+
+print(book1)           # &lt;__main__.Book object at 0x...&gt;
+print(book1 == book2)  # False
+len(book1)             # TypeError: object of type 'Book' has no len()</code></pre>
+<pre><code>class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+
+    def __len__(self):
+        return self.pages
+
+    def __str__(self):
+        return f"'{self.title}' has {self.pages} pages"
+
+    def __eq__(self, other):
+        return self.pages == other.pages
+
+book1 = Book('Built Wealth Like a Boss', 420)
+print(len(book1))        # 420
+print(str(book1))        # 'Built Wealth Like a Boss' has 420 pages</code></pre>
+<ul>
+<li><strong>O que os métodos personalizados mudam</strong>: <code>__len__()</code> faz <code>len()</code> retornar a contagem de páginas em vez de lançar um erro. <code>__str__()</code> substitui a representação padrão por um resumo legível. <code>__eq__()</code> faz <code>==</code> comparar a contagem de páginas em vez de verificar se ambos os nomes referem-se ao mesmo objeto.</li>
+</ul>
+<pre><code>book2 = Book('Another Book', 420)
+
+print(book1 == book2)  # True</code></pre>
+<ul>
+<li><strong>Chamando métodos dunder indiretamente</strong>: Você não precisa chamar métodos dunder diretamente. Em vez disso, o Python os chama automaticamente quando certas ações acontecem. Essas operações incluem:</li>
+</ul>
+<ul>
+<li><strong>operações aritméticas como adição, subtração, multiplicação, divisão e outras</strong>. <code>__add__()</code> é chamado para adição, <code>__sub__()</code> para subtração, <code>__mul__()</code> para multiplicação e <code>__truediv__()</code> para divisão.</li>
+<li><strong>operações com strings como concatenação, repetição, formatação e conversão para texto</strong>. <code>__add__()</code> é chamado para concatenação, <code>__mul__()</code> para repetição, <code>__format__()</code> para formatação, <code>__str__()</code> e <code>__repr__()</code> para conversão em texto, e assim por diante.</li>
+<li><strong>operações de comparação como igualdade, menor que, maior que e outras</strong>. <code>__eq__()</code> é chamado para checagens de igualdade, <code>__lt__()</code> para menor que, <code>__gt__()</code> para maior que, e assim por diante.</li>
+<li><strong>operações de iteração como tornar um objeto iterável e avançar pelos itens</strong>. <code>__iter__()</code> é chamado para retornar um iterador e <code>__next__()</code> para obter o próximo item.</li>
+</ul>
+<h3>Exemplo do mundo real: carrinho de compras</h3>
+<ul>
+<li><strong>Classe Cart com métodos dunder</strong>: permite adicionar, remover, iterar e verificar conteúdos com comportamento embutido.</li>
+</ul>
+<pre><code>class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+    def remove(self, item):
+        if item in self.items:
+            self.items.remove(item)
+        else:
+            print(f'{item} is not in cart')
+
+    def list_items(self):
+        return self.items
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, index):
+        return self.items[index]
+
+    def __contains__(self, item):
+        return item in self.items
+
+    def __iter__(self):
+        return iter(self.items)
+
+cart = Cart()
+cart.add('Laptop')
+print(len(cart))        # 1
+print('Laptop' in cart) # True</code></pre>
+<h3>Objetos trabalhando juntos</h3>
+<ul>
+<li><strong>Passando objetos como argumentos</strong>: Objetos podem ser passados para construtores de outras classes, assim como números ou strings.</li>
+<li><strong>Armazenando objetos em atributos</strong>: Um objeto pode ser armazenado no atributo de outro objeto. Você pode então chamar métodos através desse atributo encadeando a notação de ponto, como em <code>receiver.inbox.receive_email(email)</code>.</li>
+</ul>
+<pre><code>class Email:
+    def __init__(self, sender, receiver, body):
+        self.sender = sender      # A User object
+        self.receiver = receiver  # A User object
+        self.body = body
+
+class Inbox:
+    def __init__(self):
+        self.emails = []
+
+    def receive_email(self, email):
+        self.emails.append(email)
+
+class User:
+    def __init__(self, name):
+        self.name = name
+        self.inbox = Inbox()  # Each User gets its own Inbox object
+
+sender = User('Ada')
+receiver = User('Grace')
+
+email = Email(sender, receiver, 'Hello!')
+receiver.inbox.receive_email(email)
+
+print(receiver.inbox.emails[0].body)         # Hello!
+print(receiver.inbox.emails[0].sender.name)  # Ada</code></pre>
+<h3>Trabalhando com datas e horários</h3>
+<ul>
+<li><strong>Obtendo a data e hora atuais</strong>: Chamar <code>datetime.datetime.now()</code> retorna a data e hora atuais como um objeto <code>datetime</code>.</li>
+<li><strong>Armazenando um timestamp em uma instância</strong>: Chame <code>datetime.datetime.now()</code> dentro de <code>__init__()</code> e atribua o resultado a um atributo para registrar quando o objeto foi criado.</li>
+</ul>
+<pre><code>import datetime
+
+class Email:
+    def __init__(self, body):
+        self.body = body
+        self.timestamp = datetime.datetime.now()</code></pre>
+<ul>
+<li><strong>Formatando com <code>strftime()</code></strong>: O método <code>strftime()</code> transforma um objeto <code>datetime</code> em uma string, usando códigos de formato: <code>%Y</code> para o ano com quatro dígitos, <code>%m</code> para o mês, <code>%d</code> para o dia, <code>%H</code> para a hora (relógio 24h), <code>%M</code> para os minutos e <code>%S</code> para os segundos. Qualquer outro caractere, como <code>-</code>, <code>/</code>, <code>:</code> ou espaços, é mantido como separador literal.</li>
+</ul>
+<pre><code>email = Email('Hello!')
+
+print(email.timestamp.strftime('%Y-%m-%d %H:%M:%S'))  # 2026-11-02 14:30:05
+print(email.timestamp.strftime('%d/%m/%Y'))           # 02/11/2026</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de Classes e Objetos.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/review-classes-and-objects/review-classes-and-objects" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../41-workshop-email-simulator/053-step-53.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/42-review-classes-and-objects/001-review-classes-and-objects.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/42-review-classes-and-objects/001-review-classes-and-objects.md" data-next="../43-quiz-classes-and-objects/001-quiz-classes-and-objects.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

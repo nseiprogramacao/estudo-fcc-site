@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de React Forms, Data Fetching e Routing</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Revisão: react forms data fetching and routing <span class="mut">(153 de 529)</span></div><h1>Revisão de React Forms, Data Fetching e Routing</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de React Forms, Data Fetching e Routing</h2>
+<h3>Trabalhando com Formulários em React</h3>
+<ul>
+<li><strong>Controlled Inputs</strong>: Isso acontece quando você armazena o valor do campo de entrada no estado e o atualiza através de eventos <code>onChange</code>. Isso lhe dá controle completo sobre os dados do formulário e permite validação instantânea e renderização condicional.</li>
+</ul>
+<pre><code>import { useState } from "react";
+
+function App() {
+  const [name, setName] = useState("");
+
+  const handleChange = (e) =&gt; {
+    setName(e.target.value);
+  };
+
+  const handleSubmit = (e) =&gt; {
+    e.preventDefault();
+    console.log(name);
+  };
+
+  return (
+    &lt;&gt;
+      &lt;form onSubmit={handleSubmit}&gt;
+        &lt;label htmlFor="name"&gt;Your name&lt;/label&gt; &lt;br /&gt;
+        &lt;input value={name} id="name" onChange={handleChange} type="text" /&gt;
+        &lt;button type="submit"&gt;Submit&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/&gt;
+  );
+}
+
+export default App;</code></pre>
+<ul>
+<li><strong>Entradas Não Controladas</strong>: Em vez de manipular as entradas através do hook <code>useState</code>, entradas não controladas em HTML mantêm seu próprio estado interno com a ajuda do DOM. Como o DOM controla os valores das entradas, você precisa obter os valores dos campos de entrada com um <code>ref</code>.</li>
+</ul>
+<pre><code>import { useRef } from "react";
+
+function App() {
+ const nameRef = useRef();
+
+ const handleSubmit = (e) =&gt; {
+   e.preventDefault();
+   console.log(nameRef.current.value);
+ };
+
+ return (
+   &lt;form onSubmit={handleSubmit}&gt;
+     &lt;label htmlFor="name"&gt;Your&lt;/label&gt;{" "}
+     &lt;input type="text" ref={nameRef} id="name" /&gt;
+     &lt;button type="submit"&gt;Submit&lt;/button&gt;
+   &lt;/form&gt;
+ );
+}
+
+export default App;</code></pre>
+<h3>Trabalhando com o Hook <code>useActionState</code></h3>
+<ul>
+<li><strong>Server Actions</strong>: Estas são funções que são executadas no servidor para permitir o manuseio de formulários diretamente no servidor sem a necessidade de endpoints de API. Aqui está um exemplo de uma aplicação Next.js:</li>
+</ul>
+<pre><code>"use server";
+
+async function submitForm(formData) {
+ const name = formData.get("name");
+ return { message: `Hello, ${name}!` };
+}</code></pre>
+<p>A diretiva <code>&quot;user server&quot;</code> marca a função como uma ação do servidor.</p>
+<ul>
+<li><strong>Hook <code>useActionState</code></strong>: Este hook atualiza o estado com base no resultado de uma submissão de formulário. Aqui está a sintaxe básica do hook <code>useActionState</code>:</li>
+</ul>
+<pre><code>const [state, action, isPending] = useActionState(actionFunction, initialState, permalink);</code></pre>
+<ul>
+<li><code>state</code> é o estado atual que a ação retorna.</li>
+<li><code>action</code> é a função que dispara a ação do servidor.</li>
+<li><code>isPending</code> é um booleano que indica se a ação está sendo executada no momento ou não.</li>
+<li>O parâmetro <code>actionFunction</code> é a própria ação do servidor.</li>
+<li><code>initialState</code> é o parâmetro que representa o ponto de partida para o estado antes da execução da ação.</li>
+<li><code>permalink</code> é uma string opcional que contém a URL única da página que o formulário modifica.</li>
+</ul>
+<h3>Busca de Dados em React</h3>
+<ul>
+<li><strong>Opções Para Buscar Dados</strong>: Existem muitas maneiras diferentes de buscar dados no React. Você pode usar a Fetch API nativa ou ferramentas de terceiros como Axios ou SWR.</li>
+<li><strong>Variáveis de Estado Comumente Usadas ao Buscar Dados</strong>: Independentemente da forma que você escolher para buscar seus dados em React, existem alguns pedaços de estado que você precisará acompanhar. O primeiro é o próprio dado. O segundo acompanhará se os dados ainda estão sendo buscados. O terceiro é uma variável de estado que capturará quaisquer erros que possam ocorrer durante o processo de busca dos dados.</li>
+</ul>
+<pre><code>const [data, setData] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);</code></pre>
+<p>Como a obtenção de dados é um efeito colateral, é melhor usar a <code>Fetch API</code> dentro de um hook <code>useEffect</code>.</p>
+<pre><code>useEffect(() =&gt; {
+  const fetchData = async () =&gt; {
+    try {
+      const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+      
+      if (!res.ok) {
+        throw new Error("Network response was not ok");
+      }
+
+      const data = await res.json();
+      setData(data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, []);</code></pre>
+<p>Então você pode exibir uma mensagem de carregamento se a busca dos dados não estiver completa, uma mensagem de erro se houve um erro ao buscar os dados, ou os resultados.</p>
+<pre><code>if (loading) {
+  return &lt;p&gt;Loading...&lt;/p&gt;;
+}
+
+if (error) {
+  return &lt;p&gt;{error.message}&lt;/p&gt;;
+}
+
+return (
+  &lt;ul&gt;
+    {data.map((post) =&gt; (
+      &lt;li key={post.id}&gt;{post.title}&lt;/li&gt;
+    ))}
+  &lt;/ul&gt;
+);</code></pre>
+<p>Se você quiser usar Axios, você precisa instalá-lo e importá-lo:</p>
+<pre><code>npm i axios</code></pre>
+<pre><code>import axios from "axios";</code></pre>
+<p>Então você pode buscar os dados usando <code>axios.get</code>:</p>
+<pre><code>const [data, setData] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() =&gt; {
+  const fetchData = async () =&gt; {
+    try {
+      const res = await axios.get(
+        "https://jsonplaceholder.typicode.com/users"
+      );
+      setData(res.data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchData();
+}, []);</code></pre>
+<p>Para buscar dados usando o hook <code>useSWR</code>, você precisa primeiro instalá-lo e importá-lo.</p>
+<pre><code>npm i swr</code></pre>
+<pre><code>import useSWR from "swr";</code></pre>
+<p>Aqui está como você pode usar o hook para buscar dados:</p>
+<pre><code>import useSWR from "swr";
+
+const fetcher = (url) =&gt; fetch(url).then((res) =&gt; res.json());
+
+const FetchTodos = () =&gt; {
+ const { data, error } = useSWR(
+   "https://jsonplaceholder.typicode.com/todos",
+   fetcher
+ );
+
+ if (!data) {
+   return &lt;h2&gt;Loading...&lt;/h2&gt;;
+ }
+ if (error) {
+   return &lt;h2&gt;Error: {error.message}&lt;/h2&gt;;
+ }
+
+ return (
+   &lt;&gt;
+     &lt;h2&gt;Todos&lt;/h2&gt;
+     &lt;div&gt;
+       {data.map((todo) =&gt; (
+         &lt;h3 key={todo.id}&gt;{todo.title}&lt;/h3&gt;
+       ))}
+     &lt;/div&gt;
+   &lt;/&gt;
+ );
+};
+
+export default FetchTodos;</code></pre>
+<h3>Trabalhando com o Hook <code>useOptimistic</code></h3>
+<ul>
+<li><strong>Hook <code>useOptimistic</code></strong>: Este hook é usado para manter as UIs responsivas enquanto aguarda a conclusão de uma ação assíncrona em segundo plano. Ele ajuda a gerenciar &quot;atualizações otimistas&quot; na UI, uma estratégia na qual você fornece atualizações imediatas para a UI com base no resultado esperado de uma ação, como aguardar uma resposta do servidor.</li>
+</ul>
+<p>Aqui está a sintaxe básica:</p>
+<pre><code>const [optimisticState, addOptimistic] = useOptimistic(actualState, updateFunction);</code></pre>
+<ul>
+<li><code>optimisticState</code> é o estado temporário que é atualizado imediatamente para uma melhor experiência do usuário.</li>
+<li><code>addOptimistic</code> é a função que aplica a atualização otimista antes das mudanças reais no estado.</li>
+<li><code>actualState</code> é o valor real do estado que vem do resultado de uma ação, como buscar dados de um servidor.</li>
+<li><code>updateFunction</code> é a função que determina como o estado otimista deve ser atualizado quando chamada.</li>
+</ul>
+<p>Aqui está um exemplo de uso do hook <code>useOptimistic</code> em um componente <code>TaskList</code>:</p>
+<pre><code>"use client";
+
+import { useOptimistic } from "react";
+
+export default function TaskList({ tasks, addTask }) {
+  const [optimisticTasks, addOptimisticTask] = useOptimistic(
+    tasks,
+    (state, newTask) =&gt; [...state, { text: newTask, pending: true }]
+  );
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+
+    addOptimisticTask(formData.get("task"));
+
+    addTask(formData);
+    e.target.reset();
+  }
+
+  return &lt;&gt;{/* UI */}&lt;/&gt;;
+}</code></pre>
+<ul>
+<li><strong><code>startTransition</code></strong>: Isso é usado para renderizar parte da UI e marcar uma atualização de estado como uma transição não urgente. Isso permite que a UI seja responsiva durante atualizações custosas. Aqui está a sintaxe básica:</li>
+</ul>
+<pre><code>startTransition(action);</code></pre>
+<p>A <code>action</code> executa uma atualização de estado ou dispara alguma lógica relacionada à transição. Isso garante que atualizações urgentes da UI (como digitar ou clicar) não sejam bloqueadas.</p>
+<h3>Trabalhando com o Hook <code>useMemo</code></h3>
+<ul>
+<li><strong>Memoization</strong>: Esta é uma técnica de otimização na qual o resultado de chamadas de função custosas é armazenado em cache (lembrado) com base em argumentos específicos. Quando os mesmos argumentos são fornecidos novamente, o resultado em cache é retornado em vez de recalcular a função.</li>
+<li><strong>Hook <code>useMemo</code></strong>: Este hook é usado para memorizar valores computados. Aqui está um exemplo de como memorizar o resultado da ordenação de um array grande. A <code>expensiveSortFunction</code> será executada apenas quando <code>largeArray</code> mudar:</li>
+</ul>
+<pre><code>const memoizedSortedArray = useMemo(
+  () =&gt; expensiveSortFunction(largeArray),
+  [largeArray]
+);</code></pre>
+<h3>Trabalhando com o Hook <code>useCallback</code></h3>
+<ul>
+<li><strong>Hook <code>useCallback</code></strong>: Isso é usado para memorizar referências de função.</li>
+</ul>
+<pre><code>const handleClick = useCallback(() =&gt; {
+  // code goes here
+}, [dependency]);</code></pre>
+<ul>
+<li><strong><code>React.memo</code></strong>: Isso é usado para memorizar um componente para evitar re-renderizações desnecessárias quando sua prop não mudou.</li>
+</ul>
+<pre><code>const MemoizedComponent = React.memo(({ prop }) =&gt; {
+ return (
+   &lt;&gt;
+     {/* Presentation */}
+   &lt;/&gt;
+ )
+});</code></pre>
+<h3>Ferramentas de Gerenciamento de Dependências</h3>
+<ul>
+<li><strong>Definição de Dependência</strong>: Em software, uma dependência é quando um componente ou módulo em uma aplicação depende de outro para funcionar corretamente. Dependências são comuns em aplicações de software porque permitem que desenvolvedores usem funções ou ferramentas pré-construídas criadas por outros. As duas dependências principais necessárias para um projeto React serão os pacotes <code>react</code> e <code>react-dom</code>:</li>
+</ul>
+<pre><code>"dependencies": {
+  "react": "^18.3.1",
+  "react-dom": "^18.3.1"
+}</code></pre>
+<ul>
+<li><strong>Definição de Gerenciador de Pacotes</strong>: Para gerenciar dependências de software em um projeto, você precisará usar um gerenciador de pacotes. Um gerenciador de pacotes é uma ferramenta usada para instalação, atualizações e remoção de dependências. Muitas linguagens de programação populares como JavaScript, Python, Ruby e Java usam gerenciadores de pacotes. Gerenciadores de pacotes populares para JavaScript incluem npm, Yarn e pnpm.</li>
+<li><strong>Arquivo <code>package.json</code></strong>: Este é um arquivo de configuração chave em projetos que contém metadados sobre seu projeto, incluindo seu nome, versão e dependências. Ele também define scripts, informações de licenciamento e outras configurações que ajudam a gerenciar o projeto e suas dependências.</li>
+<li><strong>Arquivo <code>package-lock.json</code></strong>: Este arquivo irá travar as versões exatas de todos os pacotes que seu projeto está usando. Quando você atualizar um pacote, as novas versões também serão atualizadas no arquivo de bloqueio.</li>
+<li><strong>Pasta <code>node_modules</code></strong>: Esta pasta contém o código real das dependências listadas no seu arquivo <code>package.json</code>, incluindo tanto as dependências diretas do seu projeto quanto quaisquer dependências dessas dependências.</li>
+<li><strong>Dependências de Desenvolvimento</strong>: Estes são pacotes que são usados apenas para desenvolvimento e não em produção. Um exemplo disso seria uma biblioteca de testes como o Jest. Você instalaria o Jest como uma dependência de desenvolvimento porque ele é necessário para testar sua aplicação localmente mas não é necessário para que a aplicação funcione em produção.</li>
+</ul>
+<pre><code>"devDependencies": {
+  "@eslint/js": "^9.17.0",
+  "@types/react": "^18.3.18",
+  "@types/react-dom": "^18.3.5",
+  "@vitejs/plugin-react": "^4.3.4",
+  "eslint": "^9.17.0",
+  "eslint-plugin-react": "^7.37.2",
+  "eslint-plugin-react-hooks": "^5.0.0",
+  "eslint-plugin-react-refresh": "^0.4.16",
+  "globals": "^15.14.0",
+  "vite": "^6.0.5"
+}</code></pre>
+<h3>React Router</h3>
+<ul>
+<li><strong>Introdução</strong>: React Router é uma biblioteca de terceiros que permite adicionar roteamento às suas aplicações React. Para começar, você precisará instalar o React Router em um projeto React existente assim:</li>
+</ul>
+<pre><code>npm i react-router</code></pre>
+<p>Então, dentro do arquivo <code>main.jsx</code> ou <code>index.jsx</code>, você precisará configurar a estrutura de rotas assim:</p>
+<pre><code>import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Routes, Route } from "react-router";
+import App from "./App.jsx";
+
+import "./index.css";
+
+createRoot(document.getElementById("root")).render(
+  &lt;StrictMode&gt;
+    &lt;BrowserRouter&gt;
+      &lt;Routes&gt;
+        &lt;Route path="/" element={&lt;App /&gt;} /&gt;
+      &lt;/Routes&gt;
+    &lt;/BrowserRouter&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+<p>O <code>path</code> e o <code>element</code> são usados para acoplar a URL e os componentes da interface do usuário juntos. Neste caso, estamos configurando uma rota para a página inicial que aponta para o componente <code>App</code>.</p>
+<ul>
+<li><strong>Múltiplas Views e Configuração de Rotas</strong>: É comum em aplicações maiores ter múltiplas views e configurações de rotas assim:</li>
+</ul>
+<pre><code>&lt;Routes&gt;
+  &lt;Route index element={&lt;Home /&gt;} /&gt;
+  &lt;Route path="about" element={&lt;About /&gt;} /&gt;
+
+  &lt;Route path="products"&gt;
+    &lt;Route index element={&lt;ProductsHome /&gt;} /&gt;
+    &lt;Route path=":category" element={&lt;Category /&gt;} /&gt;
+    &lt;Route path=":category/:productId" element={&lt;ProductDetail /&gt;} /&gt;
+    &lt;Route path="trending" element={&lt;Trending /&gt;} /&gt;
+  &lt;/Route&gt;
+&lt;/Routes&gt;</code></pre>
+<p>A prop <code>index</code> nesses exemplos tem o propósito de representar a rota padrão para um determinado segmento de caminho. Então o componente <code>Home</code> será exibido na rota raiz <code>/</code> enquanto o componente <code>ProductsHome</code> será exibido na rota <code>/products</code>.</p>
+<ul>
+<li><strong>Rotas Aninhadas</strong>: Você pode aninhar rotas dentro de outras rotas o que resulta no caminho da rota filha sendo anexado ao caminho da rota pai.</li>
+</ul>
+<pre><code>&lt;Route path="products"&gt;
+  &lt;Route path="trending" element={&lt;Trending /&gt;} /&gt;
+&lt;/Route&gt;</code></pre>
+<p>No exemplo acima, o caminho para os produtos em alta será products/trending.</p>
+<ul>
+<li><strong>Segmentos Dinâmicos</strong>: Um segmento dinâmico é onde qualquer parte do caminho da URL é dinâmica.</li>
+</ul>
+<pre><code>&lt;Route path=":category" element={&lt;Category /&gt;} /&gt;</code></pre>
+<p>Neste exemplo temos um segmento dinâmico chamado <code>category</code>. Quando um usuário navega para uma URL como products/brass-instruments, a visualização mudará para o componente <code>Category</code> e você pode buscar dinamicamente os dados apropriados com base no segmento.</p>
+<ul>
+<li><strong>Hook <code>useParams</code></strong>: Este hook é usado para acessar os parâmetros dinâmicos de um caminho de URL.</li>
+</ul>
+<pre><code>import { useParams } from "react-router";
+
+export default function Category() {
+  let params = useParams();
+  {/* Accessing the category param: params.category */}
+  {/* rest of code goes here */}
+}</code></pre>
+<h3>Frameworks React</h3>
+<ul>
+<li><strong>Introdução</strong>: Frameworks React fornecem recursos como roteamento, otimizações de imagem, busca de dados, autenticação e mais. Isso significa que você pode não precisar configurar aplicações front-end e back-end separadas para certos casos de uso. Exemplos de Frameworks React incluem Next.js e Remix.</li>
+<li><strong>Next.js Routing</strong>: Este sistema de roteamento inclui suporte para rotas dinâmicas, rotas paralelas, manipuladores de rotas, redirecionamentos, internalização e mais.</li>
+</ul>
+<p>Aqui está um exemplo de como criar um manipulador de requisição personalizado:</p>
+<pre><code>export async function GET() {
+  const res = await fetch("https://example-api.com");
+  const data = await res.json();
+
+  return Response.json({ data });
+}</code></pre>
+<ul>
+<li><strong>Otimização de Imagens no Next.js</strong>: O componente <code>Image</code> estende o elemento nativo HTML <code>img</code> e permite carregamentos de página mais rápidos e otimizações de tamanho. Isso significa que as imagens serão carregadas apenas quando entrarem na área visível e o componente <code>Image</code> servirá automaticamente imagens com o tamanho correto para cada dispositivo.</li>
+</ul>
+<pre><code>import Image from "next/image";
+
+export default function Page() {
+  return (
+    &lt;Image src="link-to-image-goes-here" alt="descriptive-title-goes-here" /&gt;
+  );
+}</code></pre>
+<h3>Prop drilling</h3>
+<ul>
+<li><strong>Definição</strong>: Prop drilling é o processo de passar props de um componente pai para componentes filhos profundamente aninhados, mesmo quando alguns dos componentes filhos não precisam dos props.</li>
+</ul>
+<h3>Gerenciamento de Estado</h3>
+<ul>
+<li><strong>Context API</strong>: Contexto refere-se a quando um componente pai disponibiliza informações para componentes filhos sem a necessidade de passá-las explicitamente através de props. <code>createContext</code> é usado para criar um objeto de contexto que representa o contexto que outros componentes irão ler. O <code>Provider</code> é usado para fornecer valores de contexto aos componentes filhos.</li>
+</ul>
+<pre><code>import { useState, createContext } from "react";
+
+const CounterContext = createContext();
+
+const CounterProvider = ({ children }) =&gt; {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;CounterContext.Provider value={{ count, setCount }}&gt;
+      {children}
+    &lt;/CounterContext.Provider&gt;
+  );
+};
+
+export { CounterContext, CounterProvider };</code></pre>
+<ul>
+<li><strong>Redux</strong>: O Redux gerencia o estado fornecendo uma store central e controle rigoroso sobre as atualizações de estado. Ele usa um padrão previsível com actions, reducers e middleware. Actions são payloads de informação que enviam dados da sua aplicação para a store do Redux, frequentemente acionadas por interações do usuário. Reducers são funções que especificam como o estado deve mudar em resposta a essas actions, garantindo que o estado seja atualizado de forma imutável. Middleware, por sua vez, atua como uma ponte entre o disparo da action e o reducer, permitindo estender a funcionalidade do Redux (por exemplo, logging, tratamento de operações assíncronas) sem modificar o fluxo principal.</li>
+<li><strong>Zustand</strong>: Esta solução de gerenciamento de estado é ideal para aplicações de pequeno a médio porte. Ela funciona usando um hook <code>useStore</code> para acessar o estado diretamente em componentes e páginas. Isso permite modificar e acessar dados sem a necessidade de actions, reducers ou um provider.</li>
+</ul>
+<h3>Depuração de Componentes React Usando o React DevTools</h3>
+<ul>
+<li><strong>React Developer Tools</strong>: Esta é uma extensão de navegador que você pode usar no Chrome, Firefox e Edge para inspecionar componentes React e identificar problemas de desempenho. Para Safari, você precisará instalar o pacote npm <code>react-devtools</code>. Após instalar o React DevTools e abrir um app React no navegador, abra as ferramentas de desenvolvedor do navegador para acessar as duas abas extras fornecidas para depuração do React – Components e Profiler.</li>
+<li><strong>Aba Components</strong>: Esta aba exibe cada componente para você em um formato de visualização em árvore. Aqui estão algumas coisas que você pode fazer nesta aba:</li>
+<li>visualize a hierarquia de componentes do app</li>
+<li>verifique e modifique props, states e valores de context em tempo real</li>
+<li>verifique o código-fonte de cada componente selecionado</li>
+<li>registre os dados do componente no console</li>
+<li>inspecione os elementos DOM para o componente</li>
+<li><strong>Aba Profiler</strong>: Esta aba ajuda você a analisar o desempenho dos componentes. Você pode registrar o desempenho dos componentes para identificar re-renderizações desnecessárias, visualizar durações de commits e, subsequentemente, otimizar componentes lentos.</li>
+</ul>
+<h3>Componentes de Servidor React</h3>
+<ul>
+<li><strong>Definição</strong>: React Server Components são componentes React que renderizam exclusivamente no servidor, enviando apenas o HTML final para o cliente. Isso significa que esses componentes podem acessar diretamente recursos do lado do servidor e reduzir drasticamente a quantidade de JavaScript enviada para o navegador.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise o roteamento do React, gerenciamento de estado, formulários e busca de dados.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/review-react-forms-data-fetching-and-routing/review-react-forms-data-fetching-and-routing" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../23-lecture-react-strategies-and-debugging/004-what-are-react-server-components-and-how-do-they-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/24-review-react-forms-data-fetching-and-routing/001-review-react-forms-data-fetching-and-routing.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/24-review-react-forms-data-fetching-and-routing/001-review-react-forms-data-fetching-and-routing.md" data-next="../25-quiz-react-forms-data-fetching-and-routing/001-quiz-react-forms-data-fetching-and-routing.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

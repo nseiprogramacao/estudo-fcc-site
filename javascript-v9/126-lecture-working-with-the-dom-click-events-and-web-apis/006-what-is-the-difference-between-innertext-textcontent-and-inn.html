@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qual é a diferença entre innerText, textContent e innerHTML?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with the dom click events and web apis <span class="mut">(548 de 1406)</span></div><h1>Qual é a diferença entre innerText, textContent e innerHTML?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Qual é a diferença entre innerText, textContent e innerHTML?</h2>
+<h3>Visão geral</h3>
+<p>Vamos aprender sobre <code>innerText</code>, <code>textContent</code> e <code>innerHTML</code>.</p>
+<p>Estas são propriedades que você pode acessar em JavaScript para obter ou alterar o conteúdo de um elemento HTML. Mesmo que possam parecer muito semelhantes à primeira vista, eles têm diferenças-chave. Escolher o correto depende do seu caso de uso específico, então vamos mergulhar nisso.</p>
+<p>Vamos começar com <code>innerText</code>.</p>
+<h3>Entendendo <code>innerText</code></h3>
+<p><code>innerText</code> representa o conteúdo de texto visível do elemento HTML e seus descendentes. Esta propriedade não inclui texto oculto ou tags HTML, apenas texto renderizado.</p>
+<p>Por exemplo, aqui você pode ver um elemento <code>div</code> que contém dois parágrafos:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+<p>Se obtivermos uma referência a este elemento HTML no nosso código JavaScript usando <code>getElementById()</code>, podemos acessar a propriedade <code>innerText</code> deste elemento:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const container = document.getElementById("container");
+console.log(container.innerText);</code></pre>
+<p>Este é o texto interno deste elemento:</p>
+<pre><code>Hello, World!
+I'm learning JavaScript</code></pre>
+<p>A propriedade retorna uma string com o texto contido dentro do elemento, incluindo o texto de seus descendentes.</p>
+<p>Você deve saber que <code>innerText</code> retorna apenas o texto que está visível no momento exato em que a string é solicitada. Se um elemento filho estiver oculto, seu texto não ficará visível.</p>
+<p>Este é um exemplo onde o segundo parágrafo está oculto:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p hidden&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+<p>Se tentarmos registrar o <code>innerText</code> novamente, agora a saída não terá o texto do segundo parágrafo:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p hidden&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const container = document.getElementById("container");
+console.log(container.innerText);</code></pre>
+<p>Você pode definir o <code>innerText</code> de um elemento HTML assim, mas isso substituirá o texto existente e adicionará um elemento de quebra de linha (<code>br</code>) para cada quebra de linha:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const container = document.getElementById("container");
+container.innerText = "JavaScript is awesome!";</code></pre>
+<p>Como <code>innerText</code> leva em conta a visibilidade, obter seu valor aciona um processo chamado &quot;reflow&quot;, que recalcula a posição de certos elementos no site. Este processo pode ser computacionalmente intensivo, então você deve evitar acioná-lo se possível.</p>
+<p>Ótimo. Agora vamos falar sobre <code>textContent</code>.</p>
+<h3>Entendendo <code>textContent</code></h3>
+<p><code>textContent</code> retorna o conteúdo de texto simples de um elemento, incluindo todo o texto dentro de seus descendentes.</p>
+<p>A diferença mais importante entre <code>innerText</code> e <code>textContent</code> é que <code>textContent</code> sempre retorna o conteúdo de texto completo de um elemento HTML e seus descendentes, independentemente de estar visível ou oculto.</p>
+<p>Aqui temos o mesmo exemplo em HTML:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+<p>Se você tentar acessar essa propriedade, verá o texto do elemento e seus descendentes como saída, mantendo a indentação e o espaçamento:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const container = document.getElementById("container");
+console.log(container.textContent);</code></pre>
+<p>Se um elemento HTML não estiver visível, como você pode ver aqui, onde ocultamos o segundo parágrafo, seu texto ainda será incluído nesta propriedade:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p hidden&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const container = document.getElementById("container");
+console.log(container.textContent);</code></pre>
+<p><code>textContent</code> também incluirá o conteúdo de elementos como <code>script</code> e <code>style</code>.</p>
+<p>Se você tentar substituir o valor de <code>textContent</code> em um nó, ele removerá todos os seus nós filhos e os substituirá por um único nó de texto contendo a nova string:</p>
+<pre><code>&lt;div id="container"&gt;
+  &lt;p&gt;Hello, World!&lt;/p&gt;
+  &lt;p hidden&gt;I'm learning JavaScript&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="index.js"&gt;&lt;/script&gt;</code></pre>
+<pre><code>const container = document.getElementById("container");
+container.textContent = "New content";</code></pre>
+<h3>Comparando com <code>innerHTML</code></h3>
+<p>E finalmente, vamos falar sobre como <code>textContent</code> e <code>innerText</code> diferem de <code>innerHTML</code>.</p>
+<p>Lembre-se que com <code>innerHTML</code> você pode definir o conteúdo HTML interno de um elemento. Isso é útil para injetar novo HTML no DOM dinamicamente.</p>
+<p>No entanto, lembre-se de que isso representa um risco de segurança se você não tiver controle sobre a string, como strings contendo dados inseridos pelo usuário. Se esses dados forem maliciosos, eles podem levar a sérios problemas de segurança.</p>
+<p>Para evitar isso, é recomendado usar a propriedade <code>textContent</code> para inserir texto simples em vez disso.</p>
+<h3>Recapitulação das principais diferenças</h3>
+<p>As propriedades <code>innerText</code>, <code>textContent</code> e <code>innerHTML</code> em JavaScript fornecem diferentes maneiras de acessar e manipular o conteúdo dos elementos HTML. Você deve entender as diferenças entre essas propriedades se seu objetivo for trabalhar com conteúdo HTML em JavaScript de forma eficaz.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="javascript-v9/126-lecture-working-with-the-dom-click-events-and-web-apis/006-what-is-the-difference-between-innertext-textcontent-and-inn.md">
+<fieldset class="q"><legend>1.</legend><p>Qual das seguintes propriedades retorna o conteúdo de texto visível de um elemento HTML, excluindo qualquer texto oculto ou texto dentro de elementos ocultos?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>innerHTML</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>textContent</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>innerText</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Todas as anteriores.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Quais das seguintes propriedades podem ser usadas para injetar dinamicamente novo conteúdo HTML em um elemento?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>innerHTML</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>textContent</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>innerText</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Nenhuma das anteriores.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual das seguintes propriedades retorna o conteúdo de texto simples de um elemento, incluindo todo o texto dentro dos elementos filhos, independentemente de estar visível ou oculto?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>innerHTML</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>textContent</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>innerText</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Todas as anteriores.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-the-dom-click-events-and-web-apis/what-is-the-difference-between-innertext-textcontent-and-innerhtml" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../126-lecture-working-with-the-dom-click-events-and-web-apis/005-how-do-you-create-new-nodes-using-innerhtml-and-createelemen.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/126-lecture-working-with-the-dom-click-events-and-web-apis/006-what-is-the-difference-between-innertext-textcontent-and-inn.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/126-lecture-working-with-the-dom-click-events-and-web-apis/006-what-is-the-difference-between-innertext-textcontent-and-inn.md" data-next="../126-lecture-working-with-the-dom-click-events-and-web-apis/007-how-do-you-add-and-remove-nodes-from-the-dom-with-appendchil.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 0, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Array</h1><div class="lic"><h3>Sumário</h3>
+<p>O objeto <code>Array</code> do JavaScript é um objeto global usado na construção de &#x27;arrays&#x27;: objetos de alto nível semelhantes a listas.</p>
+<h3>Sintaxe</h3>
+<pre><code>[element0, element1, ..., elementN]
+new Array(element0, element1, ..., elementN)
+new Array(arrayLength)</code></pre>
+<ul>
+<li><code>element0, element1, ..., elementN</code> — Um array JavaScript é inicializado com os elementos contém, exceto no caso onde um único argumento é passado para o construtor do <code>Array</code> e esse argumento é um número (veja o parâmetro arrayLength abaixo). Esse caso especial só se aplica para os arrays JavaScript criados com o construtor <code>Array</code> , e não para literais de array criados com a sintaxe de colchetes \[].</li>
+<li><code>arrayLength</code> — Se o único argumento passado para o construtor do <code>Array</code> for um número inteiro entre 0 e 232-1 (inclusive), um novo array com o tamanho desse número é retornado. Se o argumento for qualquer outro número, uma exceção <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/RangeError" target="_blank" rel="noopener"><code>RangeError</code></a> é lançada.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Arrays são objetos semelhantes a listas que vêm com uma série de métodos embutidos para realizar operações de travessia e mutação. Nem o tamanho de um array JavaScript nem os tipos de elementos são fixos. Já que o tamanho de um array pode ser alterado a qualquer momento e os dados podem ser armazenados em posições não contíguas, arrays JavaScript não tem a garantia de serem densos; isso depende de como o programador escolhe usá-los. De uma maneira geral, essas são características convenientes, mas, se esses recursos não são desejáveis para o seu caso em particular, você pode considerar usar arrays tipados.</p>
+<p>Arrays não podem usar strings como índices (como em um <a href="https://pt.wikipedia.org/wiki/Vetor_associativo" target="_blank" rel="noopener">array associativo</a>), devem ser usados números inteiros. Definir ou acessar não-inteiros usando <a href="../javascript/reference-operators-property_accessors.html">notação de colchetes (ou notação de ponto)</a> não vai definir ou recuperar um elemento do array em si, mas sim definir ou acessar uma variável associada com a <a href="../javascript/guide-data_structures.html">coleção de propriedades de objeto</a> daquele array. As propriedades de objeto do array e a lista de elementos do array são separados, e as operações de travessia e mutação não podem ser aplicadas a essas propriedades nomeadas.</p>
+<h4>Accessando elementos de um array</h4>
+<p>Arrays JavaScript começam com índice zero: o primeiro elemento de um array está na posição <code>0</code> e o último elemento está na posição equivalente ao valor da propriedade <a href="../javascript/reference-global_objects-array-length.html"><code>length</code></a> (tamanho) menos 1.</p>
+<pre><code>var arr = ["este é o primeiro elemento", "este é o segundo elemento"];
+console.log(arr[0]); // exibe 'este é o primeiro elemento'
+console.log(arr[1]); // exibe 'este é o segundo elemento'
+console.log(arr[arr.length - 1]); // exibe 'este é o segundo elemento'</code></pre>
+<p>Elementos de um array são somente propriedades de objetos, da forma que <a href="../javascript/reference-global_objects-date-tostring.html"><code>toString</code></a> é uma propriedade. Contudo, note que tentando acessar o primeiro elemento de um array da seguinte forma causará um erro de sintaxe, pois o nome da propriedade é inválido:</p>
+<pre><code>console.log(arr.0); // um erro de sintaxe</code></pre>
+<p>Não há nada de especial a respeito de arrays JavaScript e suas propriedades que causam isso. As propriedades JavaScript que começam com um dígito não podem ser referenciadas com notação de ponto. Elas necesitam usar notação de colchetes para poderem ser acessadas. Por exemplo, se você tivesse um objeto com a propriedade &quot;3d&quot;, também teria que ser referenciá-la usando notação de colchetes. Por exemplo:</p>
+<pre><code>var anos = [1950, 1960, 1970, 1980, 1990, 2000, 2010];
+console.log(anos.0); // um erro de sintaxe
+console.log(anos[0]); // funciona corretamente</code></pre>
+<pre><code>renderer.3d.setTexture(model, 'personagem.png'); // um erro de sintaxe
+renderer['3d'].setTexture(model, 'personagem.png'); //funciona corretamente</code></pre>
+<p>Note que no exemplo <code>3d</code>, <code>&#x27;3d&#x27;</code> teve de ser colocado entre aspas. É possivel também colocar entre aspas os índices de arrays JavaScript (ou seja, <code>years[&#x27;2&#x27;]</code> ao invés de <code>years[2]</code>), contudo isto não é necessário. O valor 2 em <code>years[2]</code> eventualmente será convertido a uma string pela engine do JavaScript através de uma conversão explicita com o método <code>toString</code>. E é por esta razão que <code>&#x27;2&#x27;</code> e <code>&#x27;02&#x27;</code> irão referenciar dois slots diferentes no objeto <code>anos</code> e o seguinte exemplo pode ser _<code>true</code>_:</p>
+<pre><code>console.log(anos["2"] != anos["02"]);</code></pre>
+<p>De forma similar, propriedades de objeto que sejam palavras reservadas(!) só podem ser acessadas como strings em notação de colchetes:</p>
+<pre><code>var promessa = {
+  var: "texto",
+  array: [1, 2, 3, 4],
+};
+
+console.log(promessa["var"]);</code></pre>
+<h4>Relação entre _<code>length</code>_ e propriedades numéricas</h4>
+<p>As propriedades <a href="../javascript/reference-global_objects-array-length.html"><code>length</code></a> e numéricas de um array Javascript são conectadas. Varios dos métodos javascript pré-definidos (por exemplo, <a href="../javascript/reference-global_objects-array-join.html"><code>join</code></a>, <a href="../javascript/reference-global_objects-array-slice.html"><code>slice</code></a>, <a href="../javascript/reference-global_objects-array-indexof.html"><code>indexOf</code></a> etc.) levam em conta o valor da propriedade <code>length</code> de um array quando eles são chamados. Outros métodos (por exemplo, <a href="../javascript/reference-global_objects-array-push.html"><code>push</code></a>, <a href="../javascript/reference-global_objects-array-splice.html"><code>splice</code></a> etc.) também resultam em uma atualização na propriedade <code>length</code> do array.</p>
+<pre><code>var frutas = [];
+frutas.push("banana", "maça", "pêssego");
+
+console.log(frutas.length); // 3</code></pre>
+<p>Quando configurar uma propriedade num array Javascript em que a propriedade é um índice valido do array e este índice está fora do atual limite do array, o array irá crescer para um tamanho grande o suficiente para acomodar o elemento neste índice, e a engine irá atualizar a propriedade _length_ do array de acordo com isto:</p>
+<pre><code>frutas[5] = "manga";
+console.log(frutas[5]); // 'manga'
+console.log(Object.keys(frutas)); // ['0', '1', '2', '5']
+console.log(frutas.length); // 6</code></pre>
+<p>Configurar a propriedade <code>length</code> diretamente, também resulta em um comportamento especial:</p>
+<pre><code>frutas.length = 10;
+console.log(Object.keys(frutas)); // ['0', '1', '2', '5']
+console.log(frutas.length); // 10</code></pre>
+<p>Diminuir o valor de <code>length</code>, entretanto, apaga elementos:</p>
+<pre><code>frutas.length = 2;
+console.log(Object.keys(frutas)); // ['0', '1']
+console.log(frutas.length); // 2</code></pre>
+<h4>Criando um array usando o resultado de uma comparação</h4>
+<p>O resultado de uma comparação entre uma _expressão regular_ e uma string pode criar um array Javascript. Este array tem propriedades e elementos que disponibilizam informações sobre a comparação. Esse array é o valor de retorno dos métodos <code>RegExp.exec</code>, <code>String.match</code>, e <code>String.replace</code>. Para explicar melhor sobre estas propriedades e elementos, veja o seguinte exemplo e então consulte a tabela abaixo:</p>
+<pre><code>// Encontra um d seguido por um ou mais b's seguido por um d
+// Salva os b's encontrados e o d seguinte
+// Ignora caixa (maiúscula/minúscula)
+
+var minhaRegex = /d(b+)(d)/i;
+var meuArray = minhaRegex.exec("cdbBdbsbz");</code></pre>
+<p>As propriedades e elementos retornados desta comparação são os seguintes:</p>
+<table><thead><tr><th>Propriedade/Elemento</th><th>Descrição</th><th>Exemplo</th></tr></thead><tbody><tr><td><code>input</code></td><td>Uma propriedade somente-leitura que reflete a string original a qual a expressão regular foi comparada.</td><td>cdbBdbsbz</td></tr><tr><td><code>index</code></td><td>Uma propriedade somente-leitura que é o índice baseado em zero da comparação na string.</td><td>1</td></tr><tr><td><code>[0]</code></td><td>Um elemento somente-leitura que especifica os ultimos caracteres que foram encontrados.</td><td>dbBd</td></tr><tr><td><code>[1], ...[n]</code></td><td>Elementos somente-leitura que especificam as _substrings_ de comparações entre parênteses encontradas, se incluidas na expressão regular. O número de possíveis _substrings_ entre parenteses é ilimitado.</td><td>\[1]: bB \[2]: d</td></tr></tbody></table>
+<h3>Propriedades</h3>
+<ul>
+<li><code>Array.length</code> — Propriedade comprimento do construtor <code>Array</code>, cujo valor é 1.</li>
+<li><code>get Array[@@species]</code> — A função de construtor que é utilizada para criar objetos derivados.</li>
+<li><code>Array</code> — Permite a adição de propriedades para todos os objetos array.</li>
+</ul>
+<h3>Métodos</h3>
+<ul>
+<li><code>Array.from()</code> — Cria uma nova instância de <code>Array</code> a partir de um objeto semelhante ou iterável.</li>
+<li><code>Array.isArray()</code> — Retorna <code>true</code> se a variável é um array e <code>false</code> caso contrário.</li>
+<li><code>Array.of()</code> — Cria uma nova instância de <code>Array</code> com um número variável de argumentos, independentemente do número ou tipo dos argumentos.</li>
+</ul>
+<h3>Instâncias de <code>Array</code></h3>
+<p>Todas as instâncias de <code>Array</code> herdam de <a href="https://developer.mozilla.org/pt-BR/docs/JavaScript/Reference/Global_Objects/Array/prototype" target="_blank" rel="noopener"><code>Array.prototype</code></a>. O protótipo do construtor <code>Array</code> pode ser modificado de forma a afetar todas as instâncias de <code>Array</code>.</p>
+<h4>Propriedades</h4>
+<p>&lt;!-- TODO: page macro not supported:  page(&#x27;/pt-BR/docs/JavaScript/Reference/Global_Objects/Array/prototype&#x27;, &#x27;Properties&#x27;)  --&gt;</p>
+<h4>Métodos</h4>
+<h5>Métodos modificadores</h5>
+<p>&lt;!-- TODO: page macro not supported:  page(&#x27;/pt-BR/docs/JavaScript/Reference/Global_Objects/Array/prototype&#x27;, &#x27;Mutator_methods&#x27;)  --&gt;</p>
+<h5>Métodos de acesso</h5>
+<p>&lt;!-- TODO: page macro not supported:  page(&#x27;/pt-BR/docs/JavaScript/Reference/Global_Objects/Array/prototype&#x27;, &#x27;Accessor_methods&#x27;)  --&gt;</p>
+<h5>Métodos de iteração</h5>
+<p>&lt;!-- TODO: page macro not supported:  page(&#x27;/pt-BR/docs/JavaScript/Reference/Global_Objects/Array/prototype&#x27;, &#x27;Iteration_methods&#x27;)  --&gt;</p>
+<h3>Métodos genéricos de <code>Array</code></h3>
+<blockquote>[!WARNING]</blockquote>
+<blockquote><strong>Métodos genéricos de arrays não seguem o padrão, são obsoletos e serão removidos em breve.</strong></blockquote>
+<p>Algumas vezes você poderá querer aplicar métodos de arrays para strings ou outros objetos parecidos com arrays (como em <a href="../javascript/reference-functions-arguments.html"><code>argumentos</code></a> de funções). Ao fazer isto, você trata uma string como um array de caracteres (ou em outros casos onde trata-se não-arrays como um array). Por exemplo, para checar se cada caractere em uma varivável _str_ é uma letra, você poderia escrever:</p>
+<pre><code>function isLetter(character) {
+  return character &gt;= "a" &amp;&amp; character &lt;= "z";
+}
+
+if (Array.prototype.every.call(str, isLetter))
+  alert("A string '" + str + "' contém somente letras!");</code></pre>
+<p>Esta notação é um pouco despendiosa e o JavaScript 1.6 introduziu a seguinte abreviação genérica:</p>
+<pre><code>if (Array.every(isLetter, str))
+  alert("A string '" + str + "' contém somente letras!");</code></pre>
+<p><a href="../javascript/reference-global_objects-string.html">Generics</a> também estão disponíveis em <a href="../javascript/reference-global_objects-string.html"><code>String</code></a>.</p>
+<p>Estes não são atualmente parte dos padrões ECMAScript (através do ES2015 <a href="https://github.com/monolithed/ECMAScript-6" target="_blank" rel="noopener"><code>Array.from()</code></a> pode se conseguir isto). A seguir segue uma adaptação para permitir o uso em todos os navegadores:</p>
+<pre><code>/*globals define*/
+// Assumes Array extras already present (one may use shims for these as well)
+(function () {
+  "use strict";
+
+  var i,
+    // We could also build the array of methods with the following, but the
+    //   getOwnPropertyNames() method is non-shimable:
+    // Object.getOwnPropertyNames(Array).filter(function (methodName) {return typeof Array[methodName] === 'function'});
+    methods = [
+      "join",
+      "reverse",
+      "sort",
+      "push",
+      "pop",
+      "shift",
+      "unshift",
+      "splice",
+      "concat",
+      "slice",
+      "indexOf",
+      "lastIndexOf",
+      "forEach",
+      "map",
+      "reduce",
+      "reduceRight",
+      "filter",
+      "some",
+      "every",
+      "isArray",
+    ],
+    methodCount = methods.length,
+    assignArrayGeneric = function (methodName) {
+      var method = Array.prototype[methodName];
+      Array[methodName] = function (arg1) {
+        return method.apply(arg1, Array.prototype.slice.call(arguments, 1));
+      };
+    };
+
+  for (i = 0; i &lt; methodCount; i++) {
+    assignArrayGeneric(methods[i]);
+  }
+})();</code></pre>
+<h3>Exemplos</h3>
+<h4>Exemplo: Criando um array</h4>
+<p>O exemplo a seguir cria um array, <code>msgArray</code>, com _length_ 0, então atribui valores para <code>msgArray[0]</code> e <code>msgArray[99]</code>, trocando o _length_ do array para 100.</p>
+<pre><code>var msgArray = new Array();
+msgArray[0] = "Hello";
+msgArray[99] = "world";
+
+if (msgArray.length == 100) console.log("O length é 100.");</code></pre>
+<h4>Criando um Array</h4>
+<pre><code>var frutas = ["Maçã", "Banana"];
+
+console.log(frutas.length);
+// 2</code></pre>
+<h4>Acessar um item (_index_) do Array</h4>
+<pre><code>var primeiro = frutas[0];
+// Maçã
+
+var ultimo = frutas[frutas.length - 1];
+// Banana</code></pre>
+<h4>Iterar um Array</h4>
+<pre><code>frutas.forEach(function (item, indice, array) {
+  console.log(item, indice);
+});
+// Maçã 0
+// Banana 1</code></pre>
+<h4>Adicionar um item ao final do Array</h4>
+<pre><code>var adicionar = frutas.push("Laranja");
+// ['Maçã', 'Banana', 'Laranja']</code></pre>
+<h4>Remover um item do final do Array</h4>
+<pre><code>var ultimo = frutas.pop(); // remove Laranja (do final)
+// ['Maçã', 'Banana'];</code></pre>
+<h4>Remover do início do Array</h4>
+<pre><code>var primeiro = frutas.shift(); // remove Maçã do início
+// ['Banana'];</code></pre>
+<h4>Adicionar ao início do Array</h4>
+<pre><code>var adicionar = frutas.unshift("Morango"); // adiciona ao início
+// ['Morango', 'Banana'];</code></pre>
+<h4>Procurar o índice de um item na Array</h4>
+<pre><code>frutas.push("Manga");
+// ['Morango', 'Banana', 'Manga']
+
+var pos = frutas.indexOf("Banana");
+// 1</code></pre>
+<h4>Remover um item pela posição do índice</h4>
+<pre><code>var removedItem = frutas.splice(pos, 1); // é assim que se remove um item
+// ['Morango', 'Manga']</code></pre>
+<h4>Remover itens de uma posição de índice</h4>
+<pre><code>var vegetais = ["Repolho", "Nabo", "Rabanete", "Cenoura"];
+console.log(vegetais);
+// ['Repolho', 'Nabo', 'Rabanete', 'Cenoura']
+
+var pos = 1,
+  n = 2;
+
+var itensRemovidos = vegetais.splice(pos, n);
+// Isso é como se faz para remover itens, n define o número de itens a se remover,
+// a partir da posição (pos) em direção ao fim da array.
+
+console.log(vegetais);
+// ['Repolho', 'Cenoura'] (o array original é alterado)
+
+console.log(itensRemovidos);
+// ['Nabo', 'Rabanete']</code></pre>
+<h4>Copiar um Array</h4>
+<pre><code>var copiar = frutas.slice(); // é assim que se copia
+// ['Morango', 'Manga']</code></pre>
+<h4>Exemplo: Criando um array bi-dimensional</h4>
+<p>O exemplo a seguir cria um tabuleiro de xadrez usando dois arrays bi-dimensionais de string. A primeira jogada é feita copiando o &#x27;p&#x27; em 6,4 para 4,4. A posição antiga de 6,4 é colocada em branco.</p>
+<pre><code>var board = [
+  ["R", "N", "B", "Q", "K", "B", "N", "R"],
+  ["P", "P", "P", "P", "P", "P", "P", "P"],
+  [" ", " ", " ", " ", " ", " ", " ", " "],
+  [" ", " ", " ", " ", " ", " ", " ", " "],
+  [" ", " ", " ", " ", " ", " ", " ", " "],
+  [" ", " ", " ", " ", " ", " ", " ", " "],
+  ["p", "p", "p", "p", "p", "p", "p", "p"],
+  ["r", "n", "b", "q", "k", "b", "n", "r"],
+];
+console.log(board.join("\n") + "\n\n");
+
+// Fazendo o King's Pawn avançar 2
+board[4][4] = board[6][4];
+board[6][4] = " ";
+console.log(board.join("\n"));</code></pre>
+<p>Saída:</p>
+<pre><code>R,N,B,Q,K,B,N,R
+P,P,P,P,P,P,P,P
+ , , , , , , ,
+ , , , , , , ,
+ , , , , , , ,
+ , , , , , , ,
+p,p,p,p,p,p,p,p
+r,n,b,q,k,b,n,r
+
+R,N,B,Q,K,B,N,R
+P,P,P,P,P,P,P,P
+ , , , , , , ,
+ , , , , , , ,
+ , , , ,p, , ,
+ , , , , , , ,
+p,p,p,p, ,p,p,p
+r,n,b,q,k,b,n,r</code></pre>
+<h4>Utilizando um array para tabular um conjunto de valores</h4>
+<pre><code>values = [];
+for (var x = 0; x &lt; 10; x++) {
+  values.push([2 ** x, 2 * x ** 2]);
+}
+console.table(values);</code></pre>
+<p>Saída:</p>
+<pre><code>0  1  0
+1  2  2
+2  4  8
+3  8  18
+4  16  32
+5  32  50
+6  64  72
+7  128  98
+8  256  128
+9  512  162</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com os navegadores</h3>
+<h3>Ver também</h3>
+<ul>
+<li><a href="../javascript/guide-working_with_objects.html">&quot;Indexing object properties&quot; in JavaScript Guide: &quot;Working with objects&quot;</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/JavaScript/New_in_JavaScript/1.7#Array_comprehensions" target="_blank" rel="noopener">New in JavaScript 1.7: Array comprehensions</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/JavaScript/New_in_JavaScript/1.6#Array_extras" target="_blank" rel="noopener">New in JavaScript 1.6: Array extras</a></li>
+<li><a href="../javascript/guide-typed_arrays.html">Draft: Typed Arrays</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

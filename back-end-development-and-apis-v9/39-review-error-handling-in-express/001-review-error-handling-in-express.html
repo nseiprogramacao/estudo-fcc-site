@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão sobre tratamento de erros no express</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: error handling in express <span class="mut">(81 de 112)</span></div><h1>Revisão sobre tratamento de erros no express</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão sobre tratamento de erros no express</h2>
+<h3>Códigos de status de resposta HTTP</h3>
+<ul>
+<li><strong>Códigos de status</strong> são mensagens numéricas curtas que informam ao cliente o que aconteceu após uma requisição (por exemplo, 200, 404 ou 500).</li>
+</ul>
+<h4>1xx — Informativo</h4>
+<ul>
+<li><strong>100 Continue</strong> — o servidor indica ao cliente para enviar o restante da requisição.</li>
+<li><strong>101 Switching Protocols</strong> — o servidor está trocando de protocolo (comum em WebSockets).</li>
+</ul>
+<h4>2xx — Sucesso</h4>
+<ul>
+<li><strong>200 OK</strong> — a requisição foi bem-sucedida.</li>
+<li><strong>201 Created</strong> — um novo recurso foi criado com sucesso.</li>
+<li><strong>204 No Content</strong> — a requisição foi bem-sucedida, mas não há corpo na resposta (frequentemente usado para <code>DELETE</code>).</li>
+</ul>
+<h4>3xx — Redirecionamento</h4>
+<ul>
+<li><strong>301 Moved Permanently</strong> — o recurso tem uma nova URL permanente.</li>
+<li><strong>302 Found</strong> — o recurso está temporariamente em uma URL diferente.</li>
+<li><strong>304 Not Modified</strong> — o cliente pode usar sua versão em cache; nada mudou.</li>
+</ul>
+<h4>4xx — Erros do cliente</h4>
+<ul>
+<li><strong>400 Bad Request</strong> — a requisição está malformada ou inválida.</li>
+<li><strong>401 Unauthorized</strong> — é necessária autenticação.</li>
+<li><strong>403 Forbidden</strong> — autenticado, mas sem permissão.</li>
+<li><strong>404 Not Found</strong> — o recurso solicitado não existe.</li>
+</ul>
+<h4>5xx — Erros do servidor</h4>
+<ul>
+<li><strong>500 Internal Server Error</strong> — falha genérica no servidor.</li>
+<li><strong>502 Bad Gateway</strong> — um proxy recebeu uma resposta inválida de outro servidor.</li>
+<li><strong>503 Service Unavailable</strong> — o servidor está temporariamente sobrecarregado ou indisponível.</li>
+</ul>
+<h4>Usando códigos de status no Express</h4>
+<ul>
+<li><code>res.status(400).send(&quot;Bad Request&quot;)</code> — envia um 400 com uma mensagem em texto simples.</li>
+<li><code>res.status(200).json({ message: &quot;Success&quot; })</code> — envia um 200 com um corpo JSON.</li>
+<li><code>res.status(500).send(&quot;Internal Server Error&quot;)</code> — envia um 500 com uma mensagem.</li>
+</ul>
+<h3>Tratamento de erros no Express</h3>
+<ul>
+<li><strong>Middleware de tratamento de erros</strong> tem quatro parâmetros: <code>(err, req, res, next)</code>. Essa assinatura com quatro parâmetros é o que indica ao Express que se trata de um manipulador de erros.</li>
+<li>Coloque o middleware de tratamento de erros <strong>no final</strong> da pilha de middleware, depois de todas as rotas.</li>
+</ul>
+<pre><code>app.use((err, req, res, next) =&gt; {
+  console.error(err.message);
+  res.status(500).send("Internal Server Error");
+});</code></pre>
+<h4>Tratamento de erros assíncronos no Express 4</h4>
+<ul>
+<li>Erros assíncronos <strong>não são capturados automaticamente</strong> no Express 4.</li>
+<li>Envolva a lógica assíncrona em <code>try/catch</code> e chame <code>next(err)</code> para encaminhar o erro ao manipulador de erros.</li>
+</ul>
+<pre><code>app.get("/user", async (req, res, next) =&gt; {
+  try {
+    const user = await getUserFromDatabase();
+    res.send(user);
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+<ul>
+<li>Um wrapper <code>asyncHandler</code> evita repetir <code>try/catch</code> em cada rota:</li>
+</ul>
+<pre><code>function asyncHandler(fn) {
+  return function (req, res, next) {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}</code></pre>
+<h4>Tratamento de erros assíncronos no Express 5</h4>
+<ul>
+<li>No Express 5, erros assíncronos e promises rejeitadas são <strong>encaminhados automaticamente</strong> para o manipulador de erros — não é necessário chamar <code>next(err)</code> manualmente.</li>
+</ul>
+<h4>Tratando erros 404</h4>
+<ul>
+<li>Adicione um middleware catch-all <strong>depois das rotas, mas antes do manipulador de erros</strong> para lidar com rotas não correspondentes:</li>
+</ul>
+<pre><code>app.use((req, res, next) =&gt; {
+  res.status(404).send("Sorry, that route does not exist.");
+});</code></pre>
+<h4>Melhores práticas para tratamento de erros</h4>
+<ul>
+<li>Sempre coloque o middleware de tratamento de erros por último.</li>
+<li>Trate os erros 404 separadamente dos outros erros.</li>
+<li>Em produção, registre os detalhes dos erros internamente — nunca envie rastros de pilha para os usuários.</li>
+</ul>
+<h3>Depuração e registro no Express</h3>
+<ul>
+<li><strong>Depuração embutida</strong>: defina a variável de ambiente <code>DEBUG</code> para habilitar a saída de depuração embutida do Express.</li>
+<li><code>DEBUG=express:* node index.js</code> — habilita todas as mensagens de depuração do Express.</li>
+<li><code>DEBUG=express:router node index.js</code> — mostra apenas a saída de depuração relacionada ao roteador.</li>
+<li>PowerShell: <code>$env:DEBUG = &quot;express:*&quot;; node index.js</code></li>
+<li>CMD: <code>set DEBUG=express:* &amp;&amp; node index.js</code></li>
+<li><strong><code>morgan</code></strong>: um middleware popular para registrar requisições HTTP (método, URL, código de status, tempo de resposta).</li>
+</ul>
+<pre><code>const morgan = require('morgan');
+app.use(morgan('dev'));</code></pre>
+<ul>
+<li><strong>Depuração</strong> rastreia como o Express lida com requisições e middleware sem poluir os logs de produção.</li>
+<li><strong>Registro</strong> grava o que está acontecendo nas requisições — útil para identificar bugs e entender o tráfego.</li>
+</ul>
+<h3>Verificações de saúde e desligamentos suaves</h3>
+<h4>Verificações de saúde</h4>
+<ul>
+<li>Uma <strong>rota de verificação de saúde</strong> informa se o app está funcionando corretamente.</li>
+<li>Balanceadores de carga e orquestradores (por exemplo, Kubernetes, AWS Elastic Beanstalk) fazem ping nessa rota para decidir se o serviço está saudável.</li>
+<li>Uma resposta <strong>200</strong> significa saudável; a ausência de resposta aciona uma reinicialização automática.</li>
+</ul>
+<pre><code>app.get('/health', (req, res) =&gt; {
+  res.status(200).send('OK');
+});</code></pre>
+<h4>Desligamento suave</h4>
+<ul>
+<li>Um <strong>desligamento suave</strong> permite que o app finalize as requisições existentes antes de parar, em vez de cortar conexões imediatamente.</li>
+<li>Escute o sinal <code>SIGTERM</code> (enviado quando o processo deve terminar) e chame <code>server.close()</code>:</li>
+</ul>
+<pre><code>process.on('SIGTERM', () =&gt; {
+  server.close(() =&gt; {
+    console.log('Server closed. Cleaning up...');
+  });
+});</code></pre>
+<ul>
+<li>Escute o sinal <code>SIGINT</code> (enviado quando o desenvolvedor pressiona <code>Ctrl</code> + <code>C</code> durante o desenvolvimento local) e chame a mesma lógica de desligamento do <code>SIGTERM</code>.</li>
+</ul>
+<h4>Marcando o app como não saudável antes do desligamento</h4>
+<ul>
+<li>Retorne um <strong>503</strong> na verificação de saúde durante o desligamento para que o balanceador de carga pare de direcionar tráfego novo para o app.</li>
+</ul>
+<pre><code>let isShuttingDown = false;
+
+app.get('/health', (req, res) =&gt; {
+  if (isShuttingDown) {
+    res.status(503).send('Shutting down');
+  } else {
+    res.status(200).send('OK');
+  }
+});
+
+process.on('SIGTERM', () =&gt; {
+  isShuttingDown = true;
+  server.close(() =&gt; {
+    console.log('Graceful shutdown complete');
+  });
+});</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos sobre tratamento de erros no Express.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-error-handling-in-express/review-error-handling-in-express" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../38-workshop-build-a-bank-api/001-build-a-bank-api.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/39-review-error-handling-in-express/001-review-error-handling-in-express.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/39-review-error-handling-in-express/001-review-error-handling-in-express.md" data-next="../40-quiz-error-handling-in-express/001-quiz-error-handling-in-express.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays tipados no JavaScript</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Arrays tipados no JavaScript</h1><div class="lic"><p>Os arrays tipados do Javascript são objetos parecidos com arrays convencionais, e fornecem um mecanismo para lidar com dados binários em sua forma &quot;bruta&quot;. Como você já deve saber, objetos do tipo <code>Array</code> aumentam e encolhem dinamicamente, e podem conter qualquer tipo de valor possível no Javascript. Os interpretadores Javascript realizam otimizações para que estes arrays sejam rápidos de se manipular. Todavia, à medida em que as aplicações web tornam-se mais e mais poderosas, adicionando recursos como manipulação de áudio e vídeo, acesso a dados brutos utilizando WebSockets, e assim por diante, tornou-se claro que há momentos em que seria útil ao código Javascript ser capaz de manipular dados binários &quot;brutos&quot; em arrays tipados, de forma rápida e fácil.Entretanto, os arrays tipados não devem ser confundidos com arrays convencionais, já que invocar o método <code>Array.isArray()</code> em um array tipado retornará <code>false</code>. Além disso, nem todos os métodos disponíveis para arrays normais são suportados pelos arrays tipados (ex. push e pop).</p>
+<h3>Buffers e views: a arquitetura dos arrays tipados</h3>
+<p>Para alcançar a máxima flexibilidade e eficiência, os arrays tipados do Javascript dividem sua implementação entre <strong>buffers</strong> e <strong>views</strong>. Um buffer (implementado pelo objeto <code>ArrayBuffer</code>) é um objeto que representa um fragmento (chunk) de dados; Não possui formato para ser discutido, e não oferece mecanismos para acessar seu conteúdo. Para acessar os dados contidos em um buffer, você precisa utilizar uma view. Uma view fornece um contexto — isto é, um tipo de dado, o deslocamento inicial, e o número de elementos — que transforma estes dados em um array tipado.</p>
+<h4>ArrayBuffer</h4>
+<p>O <code>ArrayBuffer</code> é um tipo de dado que é utilizado para representar um buffer genérico de dados binários, com comprimento fixo. Você não pode manipular diretamente o conteúdo de um <code>ArrayBuffer</code>; ao invés, você cria uma view de array tipado ou um objeto do tipo <code>DataView</code>, que representa o buffer em um formato específico, e os utiliza para ler e escrever no conteúdo do buffer.</p>
+<h4>Views de arrays tipados</h4>
+<p>As views de arrays tipados possuem nomes auto descritivos e fornecem exibições para todos os tipos numéricos habituais, como <code>Int8</code>, <code>Uint32</code>, <code>Float64</code> e assim por diante. Há uma view de array tipado especial, a view <code>Uint8ClampedArray</code>. Ela comporta os valores entre <code>0</code> e <code>255</code>. Isto é útil no <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/ImageData" target="_blank" rel="noopener">processamento de dados do Canvas</a>, por exemplo.</p>
+<p>&lt;!-- TODO: page macro not supported: page(&quot;/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/TypedArray&quot;, &quot;TypedArray_objects&quot;) --&gt;</p>
+<h4>DataView</h4>
+<p>O objeto do tipo <code>DataView</code> é uma interface de baixo nível que fornece uma API no estilo _getter_/_setter_ para ler e escrever dados arbitrários ao buffer. Isto é útil quando se está lidando com diferentes tipos de dados, por exemplo. As views de arrays tipados estão em ordem de bytes nativa (veja Endianness) da sua plataforma. Com uma <code>DataView</code> você é capaz de controlar a ordem dos bytes. Esta ordem é _big-endian_ por padrão e pode ser alterada para _little-endian_ através dos métodos _getters_ e _setters_ citados anteriormente.</p>
+<h3>Web APIs que utilizam arrays tipados</h3>
+<ul>
+<li>[<code>FileReader.prototype.readAsArrayBuffer()</code>](&lt;/pt-BR/docs/Web/API/FileReader#readAsArrayBuffer()&gt;) — O método <code>FileReader.prototype.readAsArrayBuffer()</code> inicia a leitura do conteúdo de um objeto do tipo <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Blob" target="_blank" rel="noopener">Blob</a> ou <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/File" target="_blank" rel="noopener">FIle</a> especificado.</li>
+<li>[<code>XMLHttpRequest.prototype.send()</code>](&lt;/pt-BR/docs/Web/API/XMLHttpRequest#send()&gt;) — O método <code>send()</code> das instâncias de <code>XMLHttpRequest</code> agora suportam arrays tipados e objetos do tipo <code>ArrayBuffer</code> como argumento.</li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Web/API/ImageData" target="_blank" rel="noopener"><code>ImageData.data</code></a> — É objeto do tipo <code>Uint8ClampedArray</code> que representa uma matriz unidimensional que contém dados na ordem RGBA, com valores numéricos entre <code>0</code> e <code>255</code> inclusive.</li>
+</ul>
+<h3>Exemplos</h3>
+<h4>Utilizando views com buffers</h4>
+<p>Primeiramente, nós precisamos criar um buffer, com um tamanho fixo de 16 bytes neste caso:</p>
+<pre><code>var buffer = new ArrayBuffer(16);</code></pre>
+<p>Neste ponto, nós temos um fragmento de memória cujos bytes estão todos pré-inicializados em <code>0</code>. Não há muito que possamos fazer com isto, no entanto. Nós podemos confirmar que possuem de fato 16 bytes de comprimento, e isso é tudo sobre ele:</p>
+<pre><code>if (buffer.byteLength === 16) {
+  console.log("Sim, são 16 bytes.");
+} else {
+  console.log("Ah não, o tamanho não está certo!");
+}</code></pre>
+<p>Antes de realmente começarmos a trabalhar com este buffer, precisamos criar uma view. Vamos criar uma view que trata os dados neste buffer como um array de inteiros assinados de 32 bits:</p>
+<pre><code>var int32View = new Int32Array(buffer);</code></pre>
+<p>Agora nós podemos acessar os campos neste array assim como em um array convencional:</p>
+<pre><code>for (var i = 0; i &lt; int32View.length; i++) {
+  int32View[i] = i * 2;
+}</code></pre>
+<p>Isto preenche as 4 posições do array (4 posições com 4 bytes cada uma, produzindo um total de 16 bytes) com os valores <code>0</code>, <code>2</code>, <code>4</code> e <code>6</code>.</p>
+<h4>Multiplas views dos mesmos dados</h4>
+<p>As coisas começar a ficar realmente interessantes quando você considera que é possível criar múltiplas views para os mesmos dados. Por exemplo, dado o código acima, nós podemos continuar desta forma:</p>
+<pre><code>var int16View = new Int16Array(buffer);
+
+for (var i = 0; i &lt; int16View.length; i++) {
+  console.log("Posição " + i + ": " + int16View[i]);
+}</code></pre>
+<p>Aqui nós criamos uma view de inteiros de 16 bits que compartilha o mesmo buffer que a view de 32 bits existente, e emitimos todos os valores no buffer como inteiros de 16 bits. Agora nós obtemos a saída <code>0</code>, <code>0</code>, <code>2</code>, <code>0</code>, <code>4</code>, <code>0</code>, <code>6</code>, <code>0</code>.</p>
+<p>Você pode ir um pouco mais longe, no entanto. Considere isto:</p>
+<pre><code>int16View[0] = 32;
+console.log("Entra 0 na matriz de 32 bits agora é " + int32View[0]);</code></pre>
+<p>A saída disso é &quot;Entrada 0 na matriz de 32 bits agora é 32&quot;. Em outras palavras, as duas matrizes são, na verdade, apenas vistas no mesmo buffer de dados, tratando-as como formatos diferentes. Você pode fazer isso com qualquer <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/TypedArray#TypedArray_objects" target="_blank" rel="noopener">tipo de visualização</a>.</p>
+<h4>Trabalhando com Estruturas de Dados Complexas</h4>
+<p>Ao combinar um único buffer com várias exibições de diferentes tipos, iniciando em diferentes deslocamentos no buffer, você pode interagir com objetos de dados contendo vários tipos de dados. Isso permite, por exemplo, interagir com estruturas de dados complexas de WebGL, arquivos de dados ou estruturas C que você precisa usar ao usar <a href="https://developer.mozilla.org/pt-BR/docs/Mozilla/js-ctypes" target="_blank" rel="noopener">js-ctypes</a>.</p>
+<p>Considere esta estrutura em C:</p>
+<pre><code>struct someStruct {
+  unsigned long id;
+  char username[16];
+  float amountDue;
+};</code></pre>
+<p>Você pode acessar um buffer contendo dados neste formato assim:</p>
+<pre><code>var buffer = new ArrayBuffer(24);
+
+// ... leia os dados no buffer ...
+
+var idView = new Uint32Array(buffer, 0, 1);
+var usernameView = new Uint8Array(buffer, 4, 16);
+var amountDueView = new Float32Array(buffer, 20, 1);</code></pre>
+<p>Então você pode acessar, por exemplo, o devido valor com <code>amountDueView[0]</code>.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>O <a href="http://en.wikipedia.org/wiki/Data_structure_alignment" target="_blank" rel="noopener">alinhamento da estrutura de dados</a> em uma estrutura em C depende da plataforma. Tome precauções e considerações para essas diferenças de preenchumento.</blockquote>
+<h4>Conversão para arrays normais</h4>
+<p>Depois de processar uma array tipada, às vezes é útil convertê-la de volta em uma array normal para se beneficiar do <code>Array</code> prototype. Isso pode ser feito usando <code>Array.from</code>, ou usando o seguinte código onde <code>Array.from</code> não é suportado.</p>
+<pre><code>var typedArray = new Uint8Array([1, 2, 3, 4]),
+  normalArray = Array.prototype.slice.call(typedArray);
+normalArray.length === 4;
+normalArray.constructor === Array;</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Glossary/Base64#appendix.3a_decode_a_base64_string_to_uint8array_or_arraybuffer" target="_blank" rel="noopener">Getting <code>ArrayBuffer</code>s or typed arrays from _Base64_-encoded strings</a></li>
+<li><a href="https://developer.mozilla.org/pt-BR/docs/Code_snippets/StringView" target="_blank" rel="noopener"><code>StringView</code> – a C-like representation of strings based on typed arrays</a></li>
+<li><a href="https://hacks.mozilla.org/2011/12/faster-canvas-pixel-manipulation-with-typed-arrays" target="_blank" rel="noopener">Faster Canvas Pixel Manipulation with Typed Arrays</a></li>
+<li><a href="https://www.html5rocks.com/en/tutorials/webgl/typed_arrays" target="_blank" rel="noopener">Typed Arrays: Binary Data in the Browser</a></li>
+<li>Endianness</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de Concorrência e Event Loop</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Modelo de Concorrência e Event Loop</h1><div class="lic"><p>O JavaScript possui um modelo de concorrência baseado em um <strong>event loop</strong> (<a href="https://pt.wikipedia.org/wiki/La%C3%A7o_de_eventos" target="_blank" rel="noopener">laço de eventos</a>), em português), responsável pela execução do código, coleta e processamento de eventos e execução de subtarefas enfileiradas. Este modelo é bem diferente de outras linguagens, como C ou Java, por exemplo.</p>
+<h3>Conceitos de runtime (tempo de execução)</h3>
+<p>Os próximos tópicos irão explicar teoricamente o modelo. Interpretadores modernos de JavaScript implementam e otimizam fortemente as semânticas descritas.</p>
+<h4>Representação visual</h4>
+<h4>Pilha (Stack)</h4>
+<p>As chamadas de funções criam uma pilha de _frames_ (quadros).</p>
+<pre><code>function foo(b) {
+  let a = 10;
+  return a + b + 11;
+}
+
+function bar(x) {
+  let y = 3;
+  return foo(x * y);
+}
+
+const baz = bar(7); // atribui 42 a baz</code></pre>
+<p>Ordem das operações:</p>
+<ol>
+<li>Quando chamamos a função <code>bar</code>, o primeiro _frame_ é criado contendo argumentos e variáveis locais de <code>bar</code>.</li>
+<li>Quando a função <code>bar</code> chama <code>foo</code>, o segundo _frame_ é criado e é colocado no topo da pilha, contendo os argumentos e as variáveis locais de <code>foo</code>.</li>
+<li>Quando <code>foo</code> retorna, o _frame_ do topo é removido da pilha (deixando apenas o _frame_ da chamada de <code>bar</code>).</li>
+<li>Quando <code>bar</code> retorna, a pilha fica vazia.</li>
+</ol>
+<p>Note que os argumentos e variáveis locais podem continuar existindo, pois são armazenados fora da pilha — de forma que podem ser acessados por quaisquer <a href="../javascript/guide-functions.html">funções aninhadas</a> muito depois de sua função externa ter retornado.</p>
+<h4>Acervo (Heap)</h4>
+<p>Os objetos são alocados em um _heap_ (acervo), que é apenas um nome para denotar uma grande região não estruturada da memória.</p>
+<h4>Fila (Queue)</h4>
+<p>O _runtime_ do JavaScript contém uma fila de mensagens, que é uma lista de mensagens a serem processadas. Cada mensagem é associada a uma função, que é chamada para lidar com a mensagem.</p>
+<p>Em algum ponto durante o _event loop_ (laço de eventos), o _runtime_ começa a manipular as mensagens na fila, começando pela mais antiga. Para fazer isso, a mensagem é removida da fila e sua função correspondente é chamada com a mensagem como um parâmetro de _input_ (entrada). Como de costume, chamar uma função cria um novo _frame_ (quadro) na pilha para uso dessa função.</p>
+<p>O processamento de funções continua até que a pilha fique novamente vazia, então o _event loop_ processará a próxima mensagem na fila (se houver uma).</p>
+<h3>Laço de Eventos (Event loop)</h3>
+<p>O <strong>_Event loop_</strong> tem esse nome por causa da forma que normalmente é implementado, que se assemelha a:</p>
+<pre><code>while (queue.waitForMessage()) {
+  queue.processNextMessage();
+}</code></pre>
+<p><code>queue.waitForMessage</code> aguarda, de maneira síncrona, receber uma mensagem (se não houver nenhuma já disponível esperando para ser tratada).</p>
+<h4>Processamento Completo (&quot;Run-to-completion&quot;)</h4>
+<p>Cada mensagem é processada completamente antes de outra mensagem ser processada. Isso oferece um bom fundamento ao pensar sobre o seu _software_, incluindo o fato de que, independente de quando uma função é executada, ela não pode ser interrompida e, portanto, será executada por completo antes que outro código rode (e modifique dados manipuláveis pela função). Isso é diferente do C, por exemplo, no qual uma função que está sendo executada em uma _thread_ (um fluxo de execução), pode ser interrompida a qualquer momento para executar um outro código em outra _thread_.</p>
+<p>Um aspecto negativo deste modelo é que se uma mensagem levar muito tempo para ser finalizada, a aplicação web ficará indisponível para processar as interações do usuário, como cliques ou rolagens. O navegador mitiga este problema através do aviso: &quot;_Um script desta página pode estar ocupado, ou parou de responder_&quot;. Uma boa prática a seguir é fazer o processamento de mensagens curtas, e, se possível, dividir uma longa mensagem em múltiplas mensagens menores.</p>
+<h4>Adicionando mensagens</h4>
+<p>Nos navegadores, as mensagens são adicionadas a qualquer momento que um evento é acionado se este possuir um _listener_ (ouvinte). Caso não haja, o evento será ignorado. Assim, um clique em um elemento com um manipulador de eventos de clique adicionará uma mensagem, como qualquer outro evento.</p>
+<p>A função <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/setTimeout" target="_blank" rel="noopener"><code>setTimeout</code></a> é chamada com 2 argumentos: uma mensagem para adicionar à fila (queue) e um valor em tempo (opcional, o padrão é <code>0</code>). O valor de tempo (_time value_) representa o intervalo (mínimo) com que a mensagem será realmente enviada à fila. Se não houver outra mensagem na fila, a mensagem será processada logo após o intervalo. No entanto, caso haja mensagens, a mensagem <code>setTimeout</code> terá que esperar até que outras mensagens sejam processadas. Por esse motivo, o segundo argumento indica um tempo _mínimo_ e não um tempo _garantido_.</p>
+<p>Aqui está um exemplo que demonstra esse conceito (<code>setTimeout</code> não é executado imediatamente após o temporizador expirar):</p>
+<pre><code>const s = new Date().getSeconds();
+
+setTimeout(function () {
+  // imprime "2", o que significa que o callback não é chamado imediatamente após 500 milissegundos.
+  console.log("Ran after " + (new Date().getSeconds() - s) + " seconds");
+}, 500);
+
+while (true) {
+  if (new Date().getSeconds() - s &gt;= 2) {
+    console.log("Good, looped for 2 seconds");
+    break;
+  }
+}</code></pre>
+<h4>Intervalos de zero segundos</h4>
+<p>O intervalo zero não significa, necessariamente, que o _callback_ será disparado após zero milissegundos. Chamar <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/setTimeout" target="_blank" rel="noopener"><code>setTimeout</code></a> com um intervalo de <code>0</code> (zero) milissegundos não executa a função do _callback_ após intervalo dado.</p>
+<p>A execução depende do número de mensagens em espera na fila. No exemplo abaixo, a mensagem <code>&#x27;&#x27;this is just a message&#x27;&#x27;</code> será escrita no console antes que a mensagem do _callback_ seja processada, porque, como informado previamente, o intervalo definido na função indica o tempo _mínimo_ necessário para que a aplicação processe a requisição e não o tempo _exato_ de processamento.</p>
+<p>Basicamente, <code>setTimeout</code> precisa esperar que todo o código das mensagens enfileiradas seja concluído, mesmo que você tenha especificado um tempo limite específico para o seu <code>setTimeout</code>.</p>
+<pre><code>(function () {
+  console.log("this is the start");
+
+  setTimeout(function cb() {
+    console.log("Callback 1: this is a msg from call back");
+  }); // tem um valor de tempo padrão de 0
+
+  console.log("this is just a message");
+
+  setTimeout(function cb1() {
+    console.log("Callback 2: this is a msg from call back");
+  }, 0);
+
+  console.log("this is the end");
+})();
+
+// "this is the start"
+// "this is just a message"
+// "this is the end"
+// "Callback 1: this is a msg from call back"
+// "Callback 2: this is a msg from call back"</code></pre>
+<h4>Múltiplos _runtimes_ comunicando-se em conjunto</h4>
+<p>Um _web worker_ ou um <code>iframe</code> com uma diferente origem <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">(cross-origin)</a> tem seu próprio _stack_, _heap_ e _queue_ de messagens. Dois _runtimes_ distintos só podem se comunicar por meio do envio de mensagens via método <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/Window/postMessage" target="_blank" rel="noopener"><code>postMessage</code></a>. Este método adiciona uma mensagem ao outro _runtime_, se este escutar os eventos de <code>message</code>.</p>
+<h3>Sem bloqueio</h3>
+<p>Uma propriedade muito interessante do modelo _event loop_ é que o JavaScript, ao contrário de muitas outras linguagens, nunca bloqueia. A manipulação de E/S (_I/O_) é tipicamente realizada através de eventos e _callbacks_. Portanto, quando uma aplicação está esperando pelo retorno de uma consulta do <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/IndexedDB_API" target="_blank" rel="noopener">IndexedDB</a> ou de uma requisição <a href="https://developer.mozilla.org/pt-BR/docs/Web/API/XMLHttpRequest" target="_blank" rel="noopener">XHR</a>, ela ainda pode processar outras coisas, como as ações do usuário.</p>
+<p>Exceções de legado existem, como por exemplo, <code>alert</code> ou XHR síncrono, mas é considerado uma boa prática evitá-los. Tome cuidado, <a href="https://stackoverflow.com/questions/2734025/is-javascript-guaranteed-to-be-single-threaded/2734311#2734311" target="_blank" rel="noopener">exceções a exceção existem</a> (mas geralmente são, mais do que qualquer coisa, _bugs_ de implementação).</p>
+<h3>Veja também</h3>
+<ul>
+<li><a href="https://html.spec.whatwg.org/multipage/webappapis.html#event-loops" target="_blank" rel="noopener">Event loops no HTML standard</a></li>
+<li><a href="https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/#what-is-the-event-loop" target="_blank" rel="noopener">Node.js Event Loop</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

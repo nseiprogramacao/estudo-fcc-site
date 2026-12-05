@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de JavaScript e acessibilidade</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Revisão: js a11y <span class="mut">(670 de 1406)</span></div><h1>Revisão de JavaScript e acessibilidade</h1><div class="lic"><p>Contorno</p>
+<p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Revisão de JavaScript e acessibilidade</h2>
+<h3>Atributos comuns de acessibilidade ARIA</h3>
+<ul>
+<li><strong>Atributo <code>aria-expanded</code></strong>: Usado para transmitir o estado de um recurso de alternância (ou divulgação) para usuários de leitores de tela.</li>
+</ul>
+<pre><code>&lt;button id="menuBtn" aria-expanded="false"&gt;Menu&lt;/button&gt;
+
+&lt;script&gt;
+  const btn = document.getElementById("menuBtn");
+
+  btn.addEventListener("click", () =&gt; {
+    const expanded = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!expanded));
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>aria-haspopup</code></strong>: Este estado é usado para indicar que um elemento interativo acionará um elemento pop-up quando ativado. Você só pode usar o atributo <code>aria-haspopup</code> quando o pop-up tiver um dos seguintes papéis: <code>menu</code>, <code>listbox</code>, <code>tree</code>, <code>grid</code> ou <code>dialog</code>. O valor de <code>aria-haspopup</code> deve ser um desses papéis ou <code>true</code>, que é o mesmo que <code>menu</code>.</li>
+</ul>
+<pre><code>&lt;button
+  id="menubutton"
+  aria-haspopup="menu"
+  aria-controls="filemenu"
+  aria-expanded="false"
+&gt;
+  File
+&lt;/button&gt;
+
+&lt;ul
+  id="filemenu"
+  role="menu"
+  aria-labelledby="menubutton"
+  hidden
+&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;Open&lt;/li&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;New&lt;/li&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;Save&lt;/li&gt;
+  &lt;li role="menuitem" tabindex="-1"&gt;Delete&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;script&gt;
+  const button = document.getElementById("menubutton");
+  const menu = document.getElementById("filemenu");
+
+  button.addEventListener("click", () =&gt; {
+    const expanded = button.getAttribute("aria-expanded") === "true";
+
+    button.setAttribute("aria-expanded", String(!expanded));
+    menu.hidden = expanded;
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>aria-checked</code></strong>: Este atributo é usado para indicar se um elemento está no estado marcado. Ele é mais comumente usado ao criar caixas de seleção personalizadas, botões de rádio, interruptores e caixas de lista.</li>
+</ul>
+<pre><code>&lt;div
+  id="checkbox"
+  role="checkbox"
+  aria-checked="true"
+  tabindex="0"
+  style="
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  "
+&gt;
+  &lt;span
+    id="box"
+    aria-hidden="true"
+    style="
+      width: 16px;
+      height: 16px;
+      border: 2px solid blue;
+      background: blue;
+      display: inline-block;
+    "
+  &gt;&lt;/span&gt;
+  Checkbox
+&lt;/div&gt;
+
+&lt;script&gt;
+  const checkbox = document.getElementById("checkbox");
+  const box = document.getElementById("box");
+
+  const toggle = () =&gt; {
+    const checked = checkbox.getAttribute("aria-checked") === "true";
+    checkbox.setAttribute("aria-checked", String(!checked));
+    box.style.background = checked ? "white" : "black";
+  };
+
+  checkbox.addEventListener("click", toggle);
+
+  checkbox.addEventListener("keydown", (e) =&gt; {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      toggle();
+    }
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>aria-disabled</code></strong>: Este estado é usado para indicar que um elemento está desabilitado apenas para pessoas que utilizam tecnologias assistivas, como leitores de tela.</li>
+</ul>
+<pre><code>&lt;div
+  id="editBtn"
+  role="button"
+  tabindex="-1"
+  aria-disabled="true"
+  style="opacity: 0.5; cursor: not-allowed;"
+&gt;
+  Edit
+&lt;/div&gt;
+
+&lt;button id="toggle"&gt;Toggle Disabled&lt;/button&gt;
+
+&lt;script&gt;
+  const editBtn = document.getElementById("editBtn");
+  const toggleBtn = document.getElementById("toggle");
+
+  toggleBtn.addEventListener("click", () =&gt; {
+    const disabled = editBtn.getAttribute("aria-disabled") === "true";
+
+    editBtn.setAttribute("aria-disabled", String(!disabled));
+    editBtn.tabIndex = disabled ? 0 : -1;
+    editBtn.style.opacity = disabled ? "1" : "0.5";
+    editBtn.style.cursor = disabled ? "pointer" : "not-allowed";
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>aria-selected</code></strong>: Este estado é usado para indicar que um elemento está selecionado. Você pode usar este estado em controles personalizados como uma interface com abas, uma listbox ou uma grade.</li>
+</ul>
+<pre><code>&lt;div role="tablist"&gt;
+  &lt;button role="tab" aria-selected="true"&gt;Tab 1&lt;/button&gt;
+  &lt;button role="tab" aria-selected="false"&gt;Tab 2&lt;/button&gt;
+  &lt;button role="tab" aria-selected="false"&gt;Tab 3&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  const tabs = document.querySelectorAll('[role="tab"]');
+
+  tabs.forEach((tab) =&gt; {
+    tab.addEventListener("click", () =&gt; {
+      tabs.forEach(t =&gt; t.setAttribute("aria-selected", "false"));
+      tab.setAttribute("aria-selected", "true");
+    });
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>aria-controls</code></strong>: Usado para associar um elemento a outro elemento que ele controla. Isso ajuda pessoas que usam tecnologias assistivas a entender a relação entre os elementos.</li>
+</ul>
+<pre><code>&lt;div role="tablist"&gt;
+  &lt;button 
+    role="tab"
+    id="tab1"
+    aria-controls="section1"
+    aria-selected="true"
+  &gt;
+    Tab 1
+  &lt;/button&gt;
+  &lt;button
+    role="tab"
+    id="tab2"
+    aria-controls="section2"
+    aria-selected="false"
+  &gt;
+    Tab 2
+  &lt;/button&gt;
+  &lt;button
+    role="tab"
+    id="tab3"
+    aria-controls="section3"
+    aria-selected="false"
+  &gt;
+    Tab 3
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>hidden</code></strong>: Oculta painéis inativos tanto para usuários visuais quanto para usuários de tecnologias assistivas.</li>
+</ul>
+<h3>Trabalhando com live regions e conteúdo dinâmico</h3>
+<ul>
+<li><strong>Atributo <code>aria-live</code></strong>: Torna parte de uma página da web uma região dinâmica, o que significa que quaisquer atualizações dentro dessa área serão anunciadas por um leitor de tela para que os usuários não percam mudanças importantes.</li>
+<li><strong>Valor <code>polite</code></strong>: A maioria das regiões dinâmicas usa este valor. Este valor significa que a atualização não é urgente, então o leitor de tela pode esperar até terminar qualquer anúncio atual ou o usuário completar sua ação atual antes de anunciar a atualização.</li>
+</ul>
+<p>Aqui está um exemplo de uma região ao vivo que é atualizada dinamicamente por JavaScript:</p>
+<pre><code>&lt;div aria-live="polite" id="status"&gt;&lt;/div&gt;
+
+&lt;button id="updateStatus"&gt;Update Status&lt;/button&gt;
+
+&lt;script&gt;
+  const statusEl = document.getElementById("status");
+  const btn = document.getElementById("updateStatus");
+
+  btn.addEventListener("click", () =&gt; {
+    statusEl.textContent = "Your file has been successfully uploaded.";
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Atributo <code>contenteditable</code></strong>: Transforma o elemento em um editor ao vivo, permitindo que os usuários atualizem seu conteúdo como se fosse um campo de texto. Quando não houver um rótulo ou título visível para uma região contenteditable, adicione um nome acessível usando o atributo <code>aria-label</code> para ajudar os usuários de leitores de tela a entender o propósito da área editável.</li>
+</ul>
+<pre><code>&lt;div
+  contenteditable="true"
+  aria-label="Note editor"
+  id="editor"
+  style="border: 1px solid #ccc; padding: 8px;"
+&gt;
+  Editable content goes here
+&lt;/div&gt;
+
+&lt;p id="status" aria-live="polite"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const editor = document.getElementById("editor");
+  const status = document.getElementById("status");
+
+  editor.addEventListener("input", () =&gt; {
+    status.textContent = "Content updated";
+  });
+&lt;/script&gt;</code></pre>
+<h3>Eventos <code>focus</code> e <code>blur</code></h3>
+<ul>
+<li><strong>Evento <code>blur</code></strong>: Disparado quando um elemento perde o foco.</li>
+</ul>
+<pre><code>&lt;input
+  id="nameInput"
+  type="text"
+  placeholder="Type here and click outside"
+  aria-label="Name input"
+/&gt;
+
+&lt;p id="status" aria-live="polite"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const input = document.getElementById("nameInput");
+  const status = document.getElementById("status");
+
+  input.addEventListener("blur", () =&gt; {
+    status.textContent = "Input lost focus";
+  });
+&lt;/script&gt;</code></pre>
+<ul>
+<li><strong>Evento <code>focus</code></strong>: Disparado quando um elemento recebe foco.</li>
+</ul>
+<pre><code>&lt;input
+  id="emailInput"
+  type="email"
+  placeholder="Click or tab into this field"
+  aria-label="Email input"
+/&gt;
+
+&lt;p id="status" aria-live="polite"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const input = document.getElementById("emailInput");
+  const status = document.getElementById("status");
+
+  input.addEventListener("focus", () =&gt; {
+    status.textContent = "Input received focus";
+  });
+&lt;/script&gt;</code></pre>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos de JavaScript e acessibilidade.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/review-js-a11y/review-js-a11y" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../141-lab-theme-switcher/001-lab-theme-switcher.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/142-review-js-a11y/001-review-js-a11y.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/142-review-js-a11y/001-review-js-a11y.md" data-next="../143-quiz-js-a11y/001-quiz-js-a11y.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

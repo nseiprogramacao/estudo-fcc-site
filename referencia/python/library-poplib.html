@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poplib — Cliente de protocolo POP3</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-poplib">
+<span id="poplib-pop3-protocol-client"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">poplib</span></code> — Cliente de protocolo POP3</h1>
+<p class="untranslated"><strong>Source code:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/poplib.py" rel="noopener" target="_blank">Lib/poplib.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">Este módulo define uma classe, <a class="reference internal" href="#poplib.POP3" title="poplib.POP3"><code class="xref py py-class docutils literal notranslate"><span class="pre">POP3</span></code></a>, que encapsula uma conexão com um servidor POP3 e implementa o protocolo conforme definido em <span class="target" id="index-10"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1939.html" rel="noopener" target="_blank"><strong>RFC 1939</strong></a>. A classe <code class="xref py py-class docutils literal notranslate"><span class="pre">POP3</span></code> oferece suporte aos conjuntos de comandos mínimos e opcionais de <span class="target" id="index-11"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1939.html" rel="noopener" target="_blank"><strong>RFC 1939</strong></a>. A classe <code class="xref py py-class docutils literal notranslate"><span class="pre">POP3</span></code> também oferece suporte ao comando <code class="docutils literal notranslate"><span class="pre">STLS</span></code> introduzido em <span class="target" id="index-12"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2595.html" rel="noopener" target="_blank"><strong>RFC 2595</strong></a> para permitir a comunicação criptografada em uma conexão já estabelecida.</p>
+<p class="translated">Além disso, este módulo fornece uma classe <a class="reference internal" href="#poplib.POP3_SSL" title="poplib.POP3_SSL"><code class="xref py py-class docutils literal notranslate"><span class="pre">POP3_SSL</span></code></a>, que fornece suporte para conexão a servidores POP3 que usam SSL como uma camada de protocolo subjacente.</p>
+<p class="translated">Observe que o POP3, embora amplamente suportado, está obsoleto. A qualidade de implementação dos servidores POP3 varia muito, e muitos são bastante ruins. Se o seu servidor de e-mail oferece suporte a IMAP, seria melhor usar a classe <a class="reference internal" href="library-imaplib.html#imaplib.IMAP4" title="imaplib.IMAP4"><code class="xref py py-class docutils literal notranslate"><span class="pre">imaplib.IMAP4</span></code></a>, pois os servidores IMAP tendem a ter uma implementação melhor.</p>
+<div class="availability docutils container">
+<p class="untranslated"><a class="reference internal" href="library-intro.html#availability"><span class="std std-ref">Disponibilidade</span></a>: not WASI.</p>
+<p class="translated">Este módulo não funciona ou não está disponível em WebAssembly. Veja <a class="reference internal" href="library-intro.html#wasm-availability"><span class="std std-ref">Plataformas WebAssembly</span></a> para mais informações.</p>
+</div>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">poplib</span></code> module provides two classes:</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="poplib.POP3">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">poplib.</span></span><span class="sig-name descname"><span class="pre">POP3</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">POP3_PORT</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span></em><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Esta classe implementa o protocolo POP3 real. A conexão é criada quando a instância é inicializada. Se <em>port</em> for omitido, a porta POP3 padrão (110) será usada. O parâmetro opcional <em>timeout</em> especifica um tempo limite em segundos para a tentativa de conexão (se não for especificado, a configuração de tempo limite padrão global será usada).</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">ftplib.connect</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">self</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code>.</p>
+<p class="audit-hook translated">Todos os comandos levantarão um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">poplib.putline</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">self</span></code> e <code class="docutils literal notranslate"><span class="pre">line</span></code>, onde <code class="docutils literal notranslate"><span class="pre">line</span></code> são os bytes prestes a serem enviados ao host remoto.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Se o parâmetro <em>timeout</em> for definido como zero, será levantada <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> para impedir a criação de um soquete não bloqueante.</p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="poplib.POP3_SSL">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">poplib.</span></span><span class="sig-name descname"><span class="pre">POP3_SSL</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">POP3_SSL_PORT</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Separador de parâmetros somente-nomeados (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Esta é uma subclasse de <a class="reference internal" href="#poplib.POP3" title="poplib.POP3"><code class="xref py py-class docutils literal notranslate"><span class="pre">POP3</span></code></a> que se conecta ao servidor por meio de um soquete criptografado SSL. Se <em>port</em> não for especificado, 995, a porta padrão POP3 sobre SSL será usada. <em>timeout</em> funciona como no construtor <code class="xref py py-class docutils literal notranslate"><span class="pre">POP3</span></code>. <em>context</em> é um objeto opcional <a class="reference internal" href="library-ssl.html#ssl.SSLContext" title="ssl.SSLContext"><code class="xref py py-class docutils literal notranslate"><span class="pre">ssl.SSLContext</span></code></a> que permite agrupar opções de configuração SSL, certificados e chaves privadas em uma única estrutura (potencialmente duradoura). Consulte <a class="reference internal" href="library-ssl.html#ssl-security"><span class="std std-ref">Considerações de segurança</span></a> para obter as melhores práticas.</p>
+<p class="audit-hook translated">Levanta um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">ftplib.connect</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">self</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code>.</p>
+<p class="audit-hook translated">Todos os comandos levantarão um <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#auditing"><span class="std std-ref">evento de auditoria</span></a> <code class="docutils literal notranslate"><span class="pre">poplib.putline</span></code> com os argumentos <code class="docutils literal notranslate"><span class="pre">self</span></code> e <code class="docutils literal notranslate"><span class="pre">line</span></code>, onde <code class="docutils literal notranslate"><span class="pre">line</span></code> são os bytes prestes a serem enviados ao host remoto.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Parâmetro <em>context</em> adicionado.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.4: </span>A classe agora oferece suporte a verificação de nome de host com <a class="reference internal" href="library-ssl.html#ssl.SSLContext.check_hostname" title="ssl.SSLContext.check_hostname"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ssl.SSLContext.check_hostname</span></code></a> e <em>Indicação de nome de servidor</em> (veja <a class="reference internal" href="library-ssl.html#ssl.HAS_SNI" title="ssl.HAS_SNI"><code class="xref py py-const docutils literal notranslate"><span class="pre">ssl.HAS_SNI</span></code></a>).</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.9: </span>Se o parâmetro <em>timeout</em> for definido como zero, será levantada <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> para impedir a criação de um soquete não bloqueante.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span>Os parâmetros depreciados <em>keyfile</em> e <em>certfile</em>  foram removidos.</p>
+</div>
+</dd></dl>
+<p class="untranslated">One exception is defined as an attribute of the <code class="xref py py-mod docutils literal notranslate"><span class="pre">poplib</span></code> module:</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="poplib.error_proto">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">poplib.</span></span><span class="sig-name descname"><span class="pre">error_proto</span></span></dt>
+<dd><p class="translated">Exceção levantada em caso de erros deste módulo (erros do módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/socket.html#module-socket" title="socket: Low-level networking interface."><code class="xref py py-mod docutils literal notranslate"><span class="pre">socket</span></code></a> não são detectados). O motivo da exceção é passado ao construtor como uma string.</p>
+</dd></dl>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="library-imaplib.html#module-imaplib" title="imaplib: IMAP4 protocol client (requires sockets)."><code class="xref py py-mod docutils literal notranslate"><span class="pre">imaplib</span></code></a></dt><dd><p class="untranslated">The standard Python IMAP module.</p>
+</dd>
+<dt class="untranslated"><a class="reference external" href="http://www.catb.org/~esr/fetchmail/fetchmail-FAQ.html" rel="noopener" target="_blank">Frequently Asked Questions About Fetchmail</a></dt><dd><p class="untranslated">The FAQ for the <strong class="program">fetchmail</strong> POP/IMAP client collects information on
+POP3 server variations and RFC noncompliance that may be useful if you need to
+write an application based on the POP protocol.</p>
+</dd>
+</dl>
+</div>
+<section id="pop3-objects">
+<span id="id1"></span><h2 class="translated">Objetos POP3</h2>
+<p class="untranslated">All POP3 commands are represented by methods of the same name, in lowercase;
+most return the response text sent by the server.</p>
+<p class="untranslated">A <a class="reference internal" href="#poplib.POP3" title="poplib.POP3"><code class="xref py py-class docutils literal notranslate"><span class="pre">POP3</span></code></a> instance has the following methods:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.set_debuglevel">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">set_debuglevel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Set the instance’s debugging level.  This controls the amount of debugging
+output printed.  The default, <code class="docutils literal notranslate"><span class="pre">0</span></code>, produces no debugging output.  A value of
+<code class="docutils literal notranslate"><span class="pre">1</span></code> produces a moderate amount of debugging output, generally a single line
+per request.  A value of <code class="docutils literal notranslate"><span class="pre">2</span></code> or higher produces the maximum amount of
+debugging output, logging each line sent and received on the control connection.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.getwelcome">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">getwelcome</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Returns the greeting string sent by the POP3 server.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.capa">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">capa</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Query the server’s capabilities as specified in <span class="target" id="index-4"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2449.html" rel="noopener" target="_blank"><strong>RFC 2449</strong></a>.
+Returns a dictionary in the form <code class="docutils literal notranslate"><span class="pre">{'name':</span> <span class="pre">['param'...]}</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.user">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">username</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Send user command, response should indicate that a password is required.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.pass_">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">pass_</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">password</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Send password, response includes message count and mailbox size. Note: the
+mailbox on the server is locked until <a class="reference internal" href="#poplib.POP3.quit" title="poplib.POP3.quit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">quit()</span></code></a> is called.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.apop">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">apop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">secret</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Use the more secure APOP authentication to log into the POP3 server.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.rpop">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">rpop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Use RPOP authentication (similar to UNIX r-commands) to log into POP3 server.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.stat">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">stat</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Get mailbox status.  The result is a tuple of 2 integers: <code class="docutils literal notranslate"><span class="pre">(message</span> <span class="pre">count,</span>
+<span class="pre">mailbox</span> <span class="pre">size)</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.list">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">list</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">which</span></span></em><span class="optional">]</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Request message list, result is in the form <code class="docutils literal notranslate"><span class="pre">(response,</span> <span class="pre">['mesg_num</span> <span class="pre">octets',</span>
+<span class="pre">...],</span> <span class="pre">octets)</span></code>. If <em>which</em> is set, it is the message to list.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.retr">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">retr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">which</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Retrieve whole message number <em>which</em>, and set its seen flag. Result is in form
+<code class="docutils literal notranslate"><span class="pre">(response,</span> <span class="pre">['line',</span> <span class="pre">...],</span> <span class="pre">octets)</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.dele">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">dele</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">which</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Flag message number <em>which</em> for deletion.  On most servers deletions are not
+actually performed until QUIT (the major exception is Eudora QPOP, which
+deliberately violates the RFCs by doing pending deletes on any disconnect).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.rset">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">rset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Remove any deletion marks for the mailbox.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.noop">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">noop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Do nothing.  Might be used as a keep-alive.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.quit">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">quit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Signoff:  commit changes, unlock mailbox, drop connection.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.top">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">top</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">which</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">howmuch</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Retrieves the message header plus <em>howmuch</em> lines of the message after the
+header of message number <em>which</em>. Result is in form <code class="docutils literal notranslate"><span class="pre">(response,</span> <span class="pre">['line',</span> <span class="pre">...],</span>
+<span class="pre">octets)</span></code>.</p>
+<p class="untranslated">The POP3 TOP command this method uses, unlike the RETR command, doesn’t set the
+message’s seen flag; unfortunately, TOP is poorly specified in the RFCs and is
+frequently broken in off-brand servers. Test this method by hand against the
+POP3 servers you will use before trusting it.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.uidl">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">uidl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">which</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Return message digest (unique id) list. If <em>which</em> is specified, result contains
+the unique id for that message in the form <code class="docutils literal notranslate"><span class="pre">'response</span> <span class="pre">mesgnum</span> <span class="pre">uid</span></code>, otherwise
+result is list <code class="docutils literal notranslate"><span class="pre">(response,</span> <span class="pre">['mesgnum</span> <span class="pre">uid',</span> <span class="pre">...],</span> <span class="pre">octets)</span></code>.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.utf8">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">utf8</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Try to switch to UTF-8 mode. Returns the server response if successful,
+raises <a class="reference internal" href="#poplib.error_proto" title="poplib.error_proto"><code class="xref py py-class docutils literal notranslate"><span class="pre">error_proto</span></code></a> if not. Specified in <span class="target" id="index-5"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc6856.html" rel="noopener" target="_blank"><strong>RFC 6856</strong></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="poplib.POP3.stls">
+<span class="sig-prename descclassname"><span class="pre">POP3.</span></span><span class="sig-name descname"><span class="pre">stls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Start a TLS session on the active connection as specified in <span class="target" id="index-6"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2595.html" rel="noopener" target="_blank"><strong>RFC 2595</strong></a>.
+This is only allowed before user authentication</p>
+<p class="untranslated"><em>context</em> parameter is a <a class="reference internal" href="library-ssl.html#ssl.SSLContext" title="ssl.SSLContext"><code class="xref py py-class docutils literal notranslate"><span class="pre">ssl.SSLContext</span></code></a> object which allows
+bundling SSL configuration options, certificates and private keys into
+a single (potentially long-lived) structure.  Please read <a class="reference internal" href="library-ssl.html#ssl-security"><span class="std std-ref">Considerações de segurança</span></a>
+for best practices.</p>
+<p class="untranslated">This method supports hostname checking via
+<a class="reference internal" href="library-ssl.html#ssl.SSLContext.check_hostname" title="ssl.SSLContext.check_hostname"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ssl.SSLContext.check_hostname</span></code></a> and <em>Server Name Indication</em> (see
+<a class="reference internal" href="library-ssl.html#ssl.HAS_SNI" title="ssl.HAS_SNI"><code class="xref py py-const docutils literal notranslate"><span class="pre">ssl.HAS_SNI</span></code></a>).</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.4.</span></p>
+</div>
+</dd></dl>
+<p class="untranslated">Instances of <a class="reference internal" href="#poplib.POP3_SSL" title="poplib.POP3_SSL"><code class="xref py py-class docutils literal notranslate"><span class="pre">POP3_SSL</span></code></a> have no additional methods. The interface of this
+subclass is identical to its parent.</p>
+</section>
+<section id="pop3-example">
+<span id="id2"></span><h2 class="translated">Exemplo POP3</h2>
+<p class="untranslated">Here is a minimal example (without error checking) that opens a mailbox and
+retrieves and prints all messages:</p>
+<div class="untranslated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">getpass</span><span class="o">,</span><span class="w"> </span><span class="nn">poplib</span>
+
+<span class="n">M</span> <span class="o">=</span> <span class="n">poplib</span><span class="o">.</span><span class="n">POP3</span><span class="p">(</span><span class="s1">'localhost'</span><span class="p">)</span>
+<span class="n">M</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="n">getpass</span><span class="o">.</span><span class="n">getuser</span><span class="p">())</span>
+<span class="n">M</span><span class="o">.</span><span class="n">pass_</span><span class="p">(</span><span class="n">getpass</span><span class="o">.</span><span class="n">getpass</span><span class="p">())</span>
+<span class="n">numMessages</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">list</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">numMessages</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">M</span><span class="o">.</span><span class="n">retr</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">j</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="untranslated">At the end of the module, there is a test section that contains a more extensive
+example of usage.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

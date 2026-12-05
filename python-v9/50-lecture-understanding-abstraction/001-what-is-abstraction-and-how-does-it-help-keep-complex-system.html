@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Abstração e Como Ela Ajuda a Manter Sistemas Complexos Organizados?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Python</a> &rsaquo; Aula: understanding abstraction <span class="mut">(407 de 591)</span></div><h1>O que é Abstração e Como Ela Ajuda a Manter Sistemas Complexos Organizados?</h1><div class="lic"><p>Agora que analisamos encapsulamento, herança e polimorfismo, vamos discutir o próximo conceito chave da programação orientada a objetos – abstração.</p>
+<h3>O que é abstração?</h3>
+<p>Abstração é o processo de ocultar detalhes complexos de implementação e mostrar apenas as características essenciais de um objeto ou sistema. Pense nisso como focar no que algo faz em vez de como faz.</p>
+<p>Abstração não se limita ao Python. É um conceito de programação que pode ser implementado em muitas linguagens que suportam programação orientada a objetos.</p>
+<h3>Um exemplo real de abstração</h3>
+<p>Para ilustrar a abstração, imagine que você está dirigindo um carro. Quando está no banco do motorista, você interage com partes essenciais como o volante, a alavanca de câmbio e os pedais do acelerador e do freio. Você não precisa conhecer os detalhes intrincados de como o motor funciona, como a transmissão troca as marchas ou a física por trás do sistema de freios, pois tudo isso são detalhes complexos de implementação.</p>
+<p>Isso é uma abstração em ação! Ela fornece uma interface simplificada para você interagir com um sistema complexo.</p>
+<p>No caso de um carro novamente, a interface simplificada é o volante, os freios e o acelerador, enquanto o sistema complexo é o próprio carro.</p>
+<h3>Abstração em Python com o módulo <code>abc</code></h3>
+<p>Enquanto funções e classes comuns já oferecem formas de abstração em Python, o módulo <code>abc</code> fornece uma maneira dedicada de definir e impor interfaces de classes abstratas.</p>
+<p>Este módulo fornece a classe <code>ABC</code> (que significa &quot;abstract base class&quot;) e o decorador <code>@abstractmethod</code>.</p>
+<p><code>ABC</code> é uma classe auxiliar destinada a ser herdada para definir classes base abstratas. Embora <code>ABC</code> em si e subclasses sem membros abstratos possam ser instanciadas diretamente, uma classe abstrata não pode ser instanciada se tiver métodos ou propriedades abstratas não implementadas.</p>
+<p>Por outro lado, um método abstrato é um método declarado em uma classe base abstrata (ABC) usando o decorador <code>@abstractmethod</code>. Ele pode não ter implementação ou ter uma implementação padrão básica. No entanto, para ser considerada concreta e instanciável, uma classe deve fornecer ou herdar uma implementação concreta para cada método abstrato, mesmo que uma implementação padrão seja fornecida.</p>
+<h3>Sintaxe de classe abstrata</h3>
+<p>Aqui está a sintaxe básica de uma classe abstrata em Python:</p>
+<pre><code>from abc import ABC, abstractmethod
+
+# Define an abstract base class
+class AbstractClass(ABC):
+    @abstractmethod
+    def abstract_method(self):
+        pass
+
+# Concrete subclass that implements the abstract method
+class ConcreteClassOne(AbstractClass):
+    def abstract_method(self):
+        print('Implementation in ConcreteClassOne')
+
+# Another concrete subclass
+class ConcreteClassTwo(AbstractClass):
+    def abstract_method(self):
+        print('Implementation in ConcreteClassTwo')</code></pre>
+<h3>Usando uma classe base abstrata</h3>
+<p>Aqui está um exemplo básico:</p>
+<pre><code>from abc import ABC, abstractmethod
+
+class Animal(ABC): # Inherits from abstract base class
+   @abstractmethod # Abstract method decorator
+   def make_sound(self):  # The method subclasses must override
+       pass
+
+# Concrete class that will override the abstract method
+class Dog(Animal):
+   def make_sound(self):
+       print('Woof!')
+
+# Another concrete class that will override the abstract method
+class Cat(Animal):
+   def make_sound(self):
+       print('Meow!')
+
+# Another concrete class that will override the abstract method
+class Monkey(Animal):
+   def make_sound(self):
+       print('Ooh ooh aah aah!')
+
+# Create instances of each concrete class
+animals = [Dog(), Cat(), Monkey()]
+
+# Loop through the instances to call the make_sound method
+for animal in animals:
+   animal.make_sound()
+
+# Output:
+# Woof!
+# Meow!
+# Ooh ooh aah aah!</code></pre>
+<p>Neste exemplo:</p>
+<ul>
+<li>Estamos importando a classe <code>ABC</code> e o <code>abstractmethod</code> do módulo <code>abc</code>.</li>
+<li>Em seguida, criamos uma classe <code>Animal</code> que herda de <code>ABC</code> e criamos um método abstrato <code>make_sound</code> nela que as subclasses devem implementar para serem instanciadas.</li>
+<li>Criamos as classes concretas <code>Dog</code>, <code>Cat</code> e <code>Monkey</code>, que devem sobrescrever o método abstrato <code>make_sound</code>.</li>
+<li>Instanciamos as classes concretas e chamamos seu método <code>make_sound</code> para mostrar como cada uma implementa o método abstrato <code>make_sound</code> à sua maneira.</li>
+</ul>
+<h3>Classes abstratas não podem ser instanciadas</h3>
+<p>Lembre-se de que você não pode criar uma instância da classe <code>Animal</code>. Veja o que acontece se tentar fazer isso:</p>
+<pre><code>dog = Animal() 
+# TypeError: Can't instantiate abstract class Animal 
+# without an implementation for abstract method 'make_sound'</code></pre>
+<p>A mesma regra se aplica às subclasses que não fornecem uma implementação para o método abstrato. Mesmo que você defina uma subclasse de <code>Animal</code>, não pode instanciá-la até que ela forneça ou herde uma implementação concreta de <code>make_sound</code>. Aqui está um exemplo que mostra isso:</p>
+<pre><code>class Bird(Animal):
+    pass
+
+bird = Bird()
+# TypeError: Can't instantiate abstract class Bird 
+# without an implementation for abstract method 'make_sound'</code></pre>
+<h3>Classes abstratas com atributos de instância</h3>
+<p>Aqui está outro exemplo, desta vez com um atributo de instância inicializado a partir de um argumento passado ao criar instâncias das classes concretas:</p>
+<pre><code>from abc import ABC, abstractmethod
+
+# The blueprint for any toy that can speak
+class TalkingToy(ABC):
+   def __init__(self, name):
+       self.name = name
+   @abstractmethod
+   def speak(self):
+       pass
+
+class RobotToy(TalkingToy):
+   def speak(self):
+       print(f'{self.name} says beep boop! I am a robot!')
+
+class TeddyBearToy(TalkingToy):
+   def speak(self):
+       print(f"{self.name} says hug me! I'm cuddly!")
+
+class DinosaurToy(TalkingToy):
+   def speak(self):
+       print(f'{self.name} says ROOOOAR!')
+
+# Create toys
+rusty = RobotToy('Rusty')
+fluffy = TeddyBearToy('Fluffy')
+rex = DinosaurToy('Rex')
+
+toys = [rusty, fluffy, rex]
+for toy in toys:
+   toy.speak()
+
+# Output:
+# Rusty says beep boop! I am a robot!
+# Fluffy says hug me! I'm cuddly!
+# Rex says ROOOOAR!</code></pre>
+<p>Neste exemplo:</p>
+<ul>
+<li>Temos uma classe base abstrata <code>TalkingToy</code> que define um modelo para qualquer brinquedo que possa falar.</li>
+<li>As subclasses <code>RobotToy</code>, <code>TeddyBearToy</code> e <code>DinosaurToy</code> implementam o método <code>speak</code> de sua própria maneira.</li>
+<li>Quando criamos instâncias dessas subclasses e chamamos o método <code>speak</code>, cada brinquedo fala de uma maneira única.</li>
+</ul>
+<h3>Como a abstração mantém sistemas complexos organizados</h3>
+<p>Em conclusão, a abstração em Python simplifica sistemas complexos aumentando a reutilização.</p>
+<p>Você viu como pode reutilizar um único método de uma classe abstrata em várias subclasses enquanto força cada subclasse a fornecer seu comportamento específico.</p>
+<p>Esta abordagem mantém seu código organizado, flexível e mais fácil de manter, especialmente à medida que sua aplicação cresce.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="python-v9/50-lecture-understanding-abstraction/001-what-is-abstraction-and-how-does-it-help-keep-complex-system.md">
+<fieldset class="q"><legend>1.</legend><p>Qual é o objetivo principal da abstração na programação orientada a objetos?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Para expor todos os detalhes internos de implementação aos usuários.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Para mesclar múltiplas classes em uma só.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Para evitar que métodos sejam sobrescritos em classes filhas.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Para ocultar lógica complexa e mostrar apenas recursos essenciais</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Como o Python implementa a abstração por meio do módulo <code>abc</code>?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Permitindo a instanciação direta de classes abstratas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Usando decorators e herança para definir métodos abstratos que subclasses devem implementar.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Ocultando automaticamente todos os métodos com dois sublinhados.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Convertendo classes em funções.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Na analogia do carro para abstração, o que representa a interface simplificada e o sistema complexo?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>A interface é os pistões do motor e o sistema complexo é o volante.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>A interface é o volante, os freios e o acelerador e o sistema complexo é o motor, a transmissão e a física de frenagem.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>A interface é o manual do carro e o sistema complexo são os controles do painel.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>A interface é o tipo de combustível, e o sistema complexo são os pneus.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/python-v9/lecture-understanding-abstraction/what-is-abstraction-and-how-does-it-help-keep-complex-systems-organized" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../49-workshop-media-catalogue/042-step-42.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="python-v9/50-lecture-understanding-abstraction/001-what-is-abstraction-and-how-does-it-help-keep-complex-system.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="python-v9/50-lecture-understanding-abstraction/001-what-is-abstraction-and-how-does-it-help-keep-complex-system.md" data-next="../51-workshop-discount-calculator/001-step-1.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [3, 1, 1], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

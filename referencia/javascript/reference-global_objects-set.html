@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Set</h1><div class="lic"><h3>Sumário</h3>
+<p>O objeto <strong><code>Set</code></strong> permite que você armazene valores _únicos_ de qualquer tipo, desde valores primitivos a referências a objetos.</p>
+<h3>Sintaxe</h3>
+<pre><code> new Set([iterable]);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li>iterable — Se um <a href="../javascript/reference-statements-for...of.html">objeto iterável</a> é passado, todos os seus elementos serão adicionados ao novo Set. Se tal parâmetro não for específicado, ou se seu valor for <code>null</code>, o novo <code>Set</code> estará vazio.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Objetos <code>Set</code> são coleções de valores nas quais é possível iterar os elementos em ordem de inserção. Um valor no <code>Set</code> <strong>pode ocorrer apenas uma vez</strong>; ele é único na coleção do <code>Set</code>.</p>
+<h4>Igualdade de valores</h4>
+<p>Como cada valor no Set deve ser único, a igualdade será checada e não é baseada no mesmo algoritmo que aquele usado no operador ===. Especificamente, para <code>Set</code>s, <code>+0</code> (que é exatamente igual a - 0) e <code>- 0</code> são valores diferentes. No entanto, isto foi modificado na última especificação ECMAScript 2015. Iniciado com o Gecko 29.0 (<a href="https://bugzil.la/952870" target="_blank" rel="noopener">Erro do Firefox 952870</a>) e pelo <a href="https://code.google.com/p/v8/issues/detail?id=3069" target="_blank" rel="noopener">recent nightly Chrome</a>, +0 e -0 são tratados com sendo o mesmo valor em objetos conjunto (Set). Também, <code>NaN</code> e <code>undefined</code> podem ser armazenados em um conjunto Set.</p>
+<h3>Propriedades</h3>
+<ul>
+<li><code>Set.length</code> — O valor da propriedade comprimento é 0.</li>
+</ul>
+<p>Para contar o número de elementos de um <code>Set</code>, use <code>Set.prototype.size</code>.</p>
+<ul>
+<li><code>get Set[@@species]</code> — A função construtora usada para criar objetos derivados.</li>
+<li><code>Set</code> — Representa o prototype do constructor do <code>Set</code>. Permite a adição de propriedades para todos os objetos do tipo <code>Set</code>.</li>
+</ul>
+<h3>Instâncias <code>Set</code></h3>
+<p>Todas as instâncias de <code>Set</code> herdam de <code>Set</code>.</p>
+<h4>Propriedades</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;pt-BR/Web/JavaScript/Reference/Global_Objects/Set/prototype&#x27;,&#x27;Properties&#x27;) --&gt;</p>
+<h4>Métodos</h4>
+<p>&lt;!-- TODO: page macro not supported: page(&#x27;pt-BR/Web/JavaScript/Reference/Global_Objects/Set/prototype&#x27;,&#x27;Methods&#x27;) --&gt;</p>
+<h3>Exemplos</h3>
+<h4>Utilizando o objeto <code>Set</code></h4>
+<pre><code>var meuSet = new Set();
+
+meuSet.add(1); // meuSet [1]
+meuSet.add(5); // meuSet [1, 5]
+meuSet.add(5); // 5 já foi adicionando, portanto, meuSet [1, 5]
+meuSet.add("texto");
+var o = { a: 1, b: 2 };
+meuSet.add(o);
+
+meuSet.add({ a: 1, b: 2 }); //  o está referenciando outro objeto
+
+meuSet.has(1); // true
+meuSet.has(3); // false, 3 não foi adicionado ao set (Conjunto)
+meuSet.has(5); // true
+meuSet.has(Math.sqrt(25)); // true
+meuSet.has("Texto".toLowerCase()); // true
+meuSet.has(o); // true
+
+meuSet.size; // 5
+
+meuSet.delete(5); // remove 5 do set
+meuSet.has(5); // false, 5 já foi removido
+
+meuSet.size; // 4, nós simplesmente removemos um valor
+
+console.log(meuSet); // Set { 1, 'texto', { a: 1, b: 2 }, { a: 1, b: 2 } }</code></pre>
+<h4>Iterando objetos <code>Set</code></h4>
+<pre><code>// iterar sobre os itens em set
+// loga os itens na ordem: 1, "texto"
+for (let item of meuSet) console.log(item);
+
+// loga os itens na ordem: 1, "texto"
+for (let item of meuSet.keys()) console.log(item);
+
+// loga os itens na ordem: 1, "texto"
+for (let item of meuSet.values()) console.log(item);
+
+// loga os itens na ordem: 1, "texto"
+//(key e value são os mesmos aqui)
+for (let [key, value] of meuSet.entries()) console.log(key);
+
+// converte Set para um Array
+var meuArr = [v for (v of mySet)]; // [1, "some text"]
+
+// o seguinte também funcionará se for executado em um documento HTML
+mySet.add(document.body);
+mySet.has(document.querySelector("body")); // true
+
+// a conversão entre Set e Array
+mySet2 = Set([1,2,3,4]);
+mySet2.size; // 4
+[...mySet2]; // [1,2,3,4]
+
+// intersecção pode ser simulado via
+var intersection = new Set([...set1].filter(x =&gt; set2.has(x)));
+
+// Iterar entradas set com forEach
+meuSet.forEach(function(value) {
+  console.log(value);
+});
+
+// 1
+// 2
+// 3
+// 4</code></pre>
+<h4>Implementando operações básicas entre conjuntos</h4>
+<pre><code>function isSuperset(set, subset) {
+  for (var elem of subset) {
+    if (!set.has(elem)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function uniao(setA, setB) {
+  var _uniao = new Set(setA);
+  for (var elem of setB) {
+    _uniao.add(elem);
+  }
+  return _uniao;
+}
+
+function interseccao(setA, setB) {
+  var _interseccao = new Set();
+  for (var elem of setB) {
+    if (setA.has(elem)) {
+      _interseccao.add(elem);
+    }
+  }
+  return _interseccao;
+}
+
+function diferencaSimetrica(setA, setB) {
+  var _diferenca = new Set(setA);
+  for (var elem of setB) {
+    if (_diferenca.has(elem)) {
+      _diferenca.delete(elem);
+    } else {
+      _diferenca.add(elem);
+    }
+  }
+  return _diferenca;
+}
+
+function diferenca(setA, setB) {
+  var _diferenca = new Set(setA);
+  for (var elem of setB) {
+    _diferenca.delete(elem);
+  }
+  return _diferenca;
+}
+
+//Exemplos
+var setA = new Set([1, 2, 3, 4]),
+  setB = new Set([2, 3]),
+  setC = new Set([3, 4, 5, 6]);
+
+isSuperset(setA, setB); // =&gt; true
+uniao(setA, setC); // =&gt; Set [1, 2, 3, 4, 5, 6]
+interseccao(setA, setC); // =&gt; Set [3, 4]
+diferencaSimetrica(setA, setC); // =&gt; Set [1, 2, 5, 6]
+diferenca(setA, setC); // =&gt; Set [1, 2]</code></pre>
+<h4>Relação com objetos <code>Array</code></h4>
+<pre><code>var myArray = ["value1", "value2", "value3"];
+
+// Use o construtor regular de Set para transformar um array dentro de um Set
+var mySet = new Set(myArray);
+
+mySet.has("value1"); // retorna true
+
+// Use o operador de propagação para transformar um Set em um Array.
+alert(uneval([...mySet])); // Irá mostrar-lhe exatamente o mesmo Array como myArray</code></pre>
+<h4>Removendo elementos duplicados de um <code>Array</code></h4>
+<pre><code>// Use para remover elementos duplicados de um Array
+
+const numeros = [2, 3, 4, 4, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 5, 32, 3, 4, 5];
+
+console.log([...new Set(numeros)]);
+
+// [2, 3, 4, 5, 6, 7, 32]</code></pre>
+<h4>Relação com objetos <code>String</code></h4>
+<pre><code>var texto = "India";
+
+var meuSet = new Set(texto); // Set ['I', 'n', 'd', 'i', 'a']
+meuSet.size; // 5</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Map</code></li>
+<li><code>WeakMap</code></li>
+<li><code>WeakSet</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

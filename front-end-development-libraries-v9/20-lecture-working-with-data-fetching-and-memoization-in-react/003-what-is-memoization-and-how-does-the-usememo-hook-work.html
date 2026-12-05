@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é memoization e como o hook useMemo funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Bibliotecas de desenvolvimento front-end</a> &rsaquo; Aula: working with data fetching and memoization in react <span class="mut">(114 de 529)</span></div><h1>O que é memoization e como o hook useMemo funciona?</h1><div class="lic"><p>À medida que sua aplicação React cresce, re-renderizações desnecessárias e cálculos caros podem diminuir o desempenho, levando a atualizações lentas da UI e aumento no uso de recursos.</p>
+<p>Isso pode ser especialmente problemático em aplicativos com gerenciamento de estado complexo, listas grandes, funções que exigem cálculos pesados e muitos componentes com um único pai.</p>
+<p>Isso gera a necessidade de otimizar seu app React para melhor desempenho, minimizando cálculos redundantes e garantindo interações mais suaves.</p>
+<p>React resolve esse problema com um processo chamado memoization, uma técnica que armazena em cache valores e funções para evitar recálculos desnecessários, para que seu app possa ser mais rápido e responsivo.</p>
+<h3>O que é memoização?</h3>
+<p>Por definição, memoization é uma técnica de otimização na qual o resultado de chamadas de função caras é armazenado em cache (lembrado) com base em argumentos específicos. Quando os mesmos argumentos são fornecidos novamente, o resultado em cache é retornado em vez de recalcular a função.</p>
+<p>O processo de memoização acontece desta forma:</p>
+<ul>
+<li>Armazene os resultados das chamadas de função junto com seus argumentos de entrada.</li>
+<li>Antes de executar a função, verifique se o resultado para os argumentos atuais já existe no cache.</li>
+<li>Se existir, retorne o resultado em cache em vez de executar o cálculo novamente.</li>
+<li>Se não existir, calcule o resultado, armazene-o no cache e então retorne-o.</li>
+</ul>
+<h3>Ferramentas de memoização no React</h3>
+<p>Para melhorar a experiência do desenvolvedor com memoização, o React fornece três ferramentas – <code>React.memo</code> (ou <code>memo</code>), <code>useMemo</code> e <code>useCallback</code>.</p>
+<p>Como você pode imaginar, tanto <code>useMemo</code> e <code>useCallback</code> são hooks, mas <code>React.memo</code> é um wrapper de componente, um componente de ordem superior (HOC).</p>
+<p>Na próxima lição, vamos ver como o hook <code>useCallback</code> e <code>React.memo</code> funcionam.</p>
+<p><code>useMemo</code> permite que você memorize valores computados enquanto <code>useCallback</code> faz o mesmo para referências de função.</p>
+<p>Se você está se perguntando o que são valores computados e referências de função, valores computados referem-se ao resultado da execução de uma função, enquanto referências de função são os ponteiros para funções – o objeto da função na memória.</p>
+<h3>A sintaxe do hook <code>useMemo</code></h3>
+<p>Vamos ver como usar o hook <code>useMemo</code> primeiro. Aqui está a sintaxe básica do hook <code>useMemo</code>:</p>
+<pre><code>const memoizedValue = useMemo(
+  function () {
+    return computeExpensiveValue(a, b);
+  },
+  [a, b]
+);</code></pre>
+<p>Você pode ver que tudo o que é necessário é envolver o hook <code>useMemo</code> em torno da função.</p>
+<h3>Exemplo: o componente <code>ExpensiveSquare</code></h3>
+<p>Este componente <code>ExpensiveSquare</code> receberá uma prop <code>num</code> que ele usará para calcular o quadrado:</p>
+<pre><code>function ExpensiveSquare({ num }) {
+  function calculateSquare(n) {
+    console.log("Calculating square...");
+    return n * n;
+  }
+
+  const squared = calculateSquare(num);
+  return (
+    &lt;p&gt;
+      Square of {num}: {squared}
+    &lt;/p&gt;
+  );
+}
+export default ExpensiveSquare;</code></pre>
+<p>Aqui está o componente <code>App</code> onde o <code>ExpensiveSquare</code> está sendo usado:</p>
+<pre><code>import { useState, useEffect } from "react";
+import ExpensiveSquare from "./components/ExpensiveSquare";
+
+function App() {
+ const [timer, setTimer] = useState(0);
+ const [num, setNum] = useState(0);
+
+ useEffect(() =&gt; {
+   const interval = setInterval(() =&gt; setTimer((c) =&gt; c + 1), 1000);
+   return () =&gt; clearInterval(interval);
+ }, []);
+
+ return (
+   &lt;div&gt;
+     &lt;h1&gt;Timer: {timer} seconds gone&lt;/h1&gt;
+     &lt;ExpensiveSquare num={num} /&gt;
+     &lt;button onClick={() =&gt; setNum((n) =&gt; n + 1)}&gt;Increase Number&lt;/button&gt;
+   &lt;/div&gt;
+ );
+}
+
+export default App;</code></pre>
+<p>O <code>timer</code> no <code>useEffect</code>, executando a cada segundo, fará com que a função <code>calculateSquare</code> seja executada toda vez que ele rodar, mesmo quando você não aumentar a variável de estado <code>num</code>.</p>
+<h3>Usando <code>useMemo</code> para evitar recálculos</h3>
+<p>Para resolver esse problema, podemos usar o hook <code>useMemo</code> envolvendo a chamada da função nele e especificando a variável <code>num</code> como dependência:</p>
+<pre><code>// import the useMemo hook
+import { useMemo } from "react";
+
+function ExpensiveSquare({ num }) {
+  function calculateSquare(n) {
+    console.log("Calculating square...");
+    return n * n;
+  }
+
+  // const squared = calculateSquare(num);
+  // Wrap the function call in useMemo instead
+  const squared = useMemo(() =&gt; calculateSquare(num), [num]);
+
+  return (
+    &lt;p&gt;
+      Square of {num}: {squared}
+    &lt;/p&gt;
+  );
+}
+
+export default ExpensiveSquare;</code></pre>
+<p>Isso garantirá que a função seja memorizada armazenando em cache o resultado. Mesmo que o componente <code>ExpensiveSquare</code> ainda seja re-renderizado toda vez que o estado <code>timer</code> do componente pai for atualizado, o cálculo da função <code>calculateSquare</code> só será executado novamente na renderização inicial e quando <code>num</code> mudar.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/003-what-is-memoization-and-how-does-the-usememo-hook-work.md">
+<fieldset class="q"><legend>1.</legend><p>O que é memoization em React?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Uma técnica que armazena em cache valores e funções para evitar recálculos desnecessários.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Uma técnica que permite gerenciar atualizações de estado do componente para evitar recálculos desnecessários.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Um processo de conciliação do Virtual DOM com o DOM real.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Uma forma de lidar com efeitos colaterais em componentes funcionais.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual é a diferença entre valores computados e referências de função?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Valores computados são objetos de função, enquanto referências de função são resultados de execução.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Valores computados são o resultado da execução de uma função, enquanto referências de função são os objetos de função na memória.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Valores computados e referências de função são a mesma coisa.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Referências de função armazenam valores computados.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Qual destes NÃO é uma das ferramentas que o React fornece para memoização?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p><code>React.memo</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p><code>useMemo</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p><code>useCallback</code></p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p><code>useEffect</code></p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/front-end-development-libraries-v9/lecture-working-with-data-fetching-and-memoization-in-react/what-is-memoization-and-how-does-the-usememo-hook-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../20-lecture-working-with-data-fetching-and-memoization-in-react/002-what-is-the-useoptimistic-hook-and-how-does-it-work.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/003-what-is-memoization-and-how-does-the-usememo-hook-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="front-end-development-libraries-v9/20-lecture-working-with-data-fetching-and-memoization-in-react/003-what-is-memoization-and-how-does-the-usememo-hook-work.md" data-next="../20-lecture-working-with-data-fetching-and-memoization-in-react/004-how-do-the-usecallback-hook-and-react-memo-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [0, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

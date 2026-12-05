@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>atexit — Manipuladores de saída</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-atexit">
+<span id="atexit-exit-handlers"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">atexit</span></code> — Manipuladores de saída</h1>
+<hr class="docutils"/>
+<p class="untranslated">The <code class="xref py py-mod docutils literal notranslate"><span class="pre">atexit</span></code> module defines functions to register and unregister
+<em class="dfn">exit handlers</em>: functions that are automatically executed
+“at exit”, that is, upon normal program termination (for instance,
+if <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a> is called or the main module’s execution completes)
+or, more generally, upon <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-interpreter-shutdown"><span class="xref std std-term">interpreter shutdown</span></a>.</p>
+<p class="untranslated">At exit, all registered exit handlers are called
+in the <em>reverse</em> order in which they were registered.
+If you register <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code>, and <code class="docutils literal notranslate"><span class="pre">C</span></code>, at interpreter shutdown time they
+will be run in the order <code class="docutils literal notranslate"><span class="pre">C</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>.
+The assumption is that lower level modules will normally be imported before
+higher level modules and thus must be cleaned up later.</p>
+<p class="untranslated">If an exception is raised during execution of an exit handler, a traceback is
+printed (unless <a class="reference internal" href="builtins-exceptions.html#SystemExit" title="SystemExit"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SystemExit</span></code></a> is raised) and the exception information is
+saved.  After all exit handlers have had a chance to run, the last exception to
+be raised is re-raised.</p>
+<p class="untranslated">In programs that use multiple interpreters, each interpreter has its own stack
+of exit handlers, which are executed when the interpreter shuts down
+(for example, with <a class="reference internal" href="https://docs.python.org/pt-br/3/library/concurrent.interpreters.html#concurrent.interpreters.Interpreter.close" title="concurrent.interpreters.Interpreter.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">concurrent.interpreters.Interpreter.close()</span></code></a> or the
+C API <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/subinterpreters.html#c.Py_EndInterpreter" title="Py_EndInterpreter"><code class="xref c c-func docutils literal notranslate"><span class="pre">Py_EndInterpreter()</span></code></a>).
+Registration functions in this module only affect the interpreter they are
+called from.</p>
+<p class="untranslated"><strong>Note:</strong> Exit handlers are not called when the
+program is killed by a signal not handled by Python, when a Python fatal
+internal error is detected, or when <a class="reference internal" href="library-os.html#os._exit" title="os._exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">os._exit()</span></code></a> is called.</p>
+<p class="translated"><strong>Nota:</strong> O efeito de registrar ou cancelar o registro de funções dentro de uma função de limpeza é indefinido.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aviso</p>
+<p class="untranslated">When writing exit handlers, especially in C API extensions, keep in mind
+that other exit handlers may still run arbitrary Python code after you
+clean up.
+Such code should succeed or fail with an exception, rather than crash.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.12: </span>Attempts to start a new thread or <a class="reference internal" href="library-os.html#os.fork" title="os.fork"><code class="xref py py-func docutils literal notranslate"><span class="pre">os.fork()</span></code></a> a new process
+in an exit handler now leads to <a class="reference internal" href="builtins-exceptions.html#RuntimeError" title="RuntimeError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.
+Previously, this could cause race conditions between the main Python
+runtime thread freeing thread states while internal <a class="reference internal" href="library-threading.html#module-threading" title="threading: Thread-based parallelism."><code class="xref py py-mod docutils literal notranslate"><span class="pre">threading</span></code></a>
+routines or the new process try to use that state, which could lead to
+crashes rather than clean shutdown.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>When used with subinterpreters, registered functions
+are local to the interpreter they were registered in.</p>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="atexit.register">
+<span class="sig-prename descclassname"><span class="pre">atexit.</span></span><span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Register <em>func</em> as an exit handler.
+Any optional arguments that are to be passed to <em>func</em> must be passed as
+arguments to <code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code>.
+It is possible to register the same function and arguments more than once.</p>
+<p class="translated">Esta função retorna <em>func</em>, o que torna possível usá-la como um decorador.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="atexit.unregister">
+<span class="sig-prename descclassname"><span class="pre">atexit.</span></span><span class="sig-name descname"><span class="pre">unregister</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="untranslated">Remove <em>func</em> from the list of exit handlers.
+<code class="xref py py-func docutils literal notranslate"><span class="pre">unregister()</span></code> silently does nothing if <em>func</em> was not previously
+registered.  If <em>func</em> has been registered more than once, every occurrence
+of that function in the <code class="xref py py-mod docutils literal notranslate"><span class="pre">atexit</span></code> call stack will be removed.  Equality
+comparisons (<code class="docutils literal notranslate"><span class="pre">==</span></code>) are used internally during unregistration, so function
+references do not need to have matching identities.</p>
+</dd></dl>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<dl class="simple">
+<dt class="translated">Módulo <a class="reference internal" href="library-readline.html#module-readline" title="readline: GNU readline support for Python."><code class="xref py py-mod docutils literal notranslate"><span class="pre">readline</span></code></a></dt><dd><p class="untranslated">Useful example of <code class="xref py py-mod docutils literal notranslate"><span class="pre">atexit</span></code> to read and write <a class="reference internal" href="library-readline.html#module-readline" title="readline: GNU readline support for Python."><code class="xref py py-mod docutils literal notranslate"><span class="pre">readline</span></code></a> history
+files.</p>
+</dd>
+</dl>
+</div>
+<section id="atexit-example">
+<span id="id1"></span><h2 class="untranslated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">atexit</span></code> Example</h2>
+<p class="translated">O exemplo simples a seguir demonstra como um módulo pode inicializar um contador de um arquivo quando ele é importado e salvar automaticamente o valor atualizado do contador quando o programa termina, sem depender que a aplicação faça uma chamada explícita nesse módulo na finalização.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'counterfile'</span><span class="p">)</span> <span class="k">as</span> <span class="n">infile</span><span class="p">:</span>
+        <span class="n">_count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">infile</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+    <span class="n">_count</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">incrcounter</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">_count</span>
+    <span class="n">_count</span> <span class="o">=</span> <span class="n">_count</span> <span class="o">+</span> <span class="n">n</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">savecounter</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'counterfile'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">outfile</span><span class="p">:</span>
+        <span class="n">outfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">'</span> <span class="o">%</span> <span class="n">_count</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
+
+<span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">savecounter</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Os argumentos posicional e de palavra reservada também podem ser passados para <a class="reference internal" href="#atexit.register" title="atexit.register"><code class="xref py py-func docutils literal notranslate"><span class="pre">register()</span></code></a> para ser passada para a função registrada quando é chamada</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">goodbye</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">adjective</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Goodbye </span><span class="si">%s</span><span class="s1">, it was </span><span class="si">%s</span><span class="s1"> to meet you.'</span> <span class="o">%</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">adjective</span><span class="p">))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
+
+<span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">goodbye</span><span class="p">,</span> <span class="s1">'Donny'</span><span class="p">,</span> <span class="s1">'nice'</span><span class="p">)</span>
+<span class="c1"># ou:</span>
+<span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">goodbye</span><span class="p">,</span> <span class="n">adjective</span><span class="o">=</span><span class="s1">'nice'</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'Donny'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Utilizado como um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-decorator"><span class="xref std std-term">decorador</span></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
+
+<span class="nd">@atexit</span><span class="o">.</span><span class="n">register</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">goodbye</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'You are now leaving the Python sector.'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Isso só funciona com funções que podem ser invocadas sem argumentos.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>isNaN()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>isNaN()</h1><div class="lic"><p>A função <strong><code>isNaN()</code></strong> determina se o valor é <code>NaN</code> ou não. Tenha cuidado, o <code>cast</code> em <code>isNaN</code> tem regras para serem observadas. Você pode ficar interessado no <code>Number.isNaN()</code> que foi definido no ECMAScript 6 ou você pode usar <code>typeof</code> para determinar se o valor é Not-A-Number, <code>NaN</code>.</p>
+<pre><code>function milliseconds(x) {
+  if (isNaN(x)) {
+    return "Not a Number!";
+  }
+  return x * 1000;
+}
+
+console.log(milliseconds("100F"));
+// Expected output: "Not a Number!"
+
+console.log(milliseconds("0.0314E+2"));
+// Expected output: 3140</code></pre>
+<h3>Syntaxe</h3>
+<pre><code>isNaN(value)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>value</code> — O valor a ser testado.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p><strong><code>true</code></strong> se o valor for <code>NaN</code>; otherwise, <strong><code>false</code></strong>.</p>
+<h3>Descrição</h3>
+<h4>A necessidade da função <code>isNaN</code></h4>
+<p>Ao contrário de todas as outras possibilidades de valores no JavaScript, não é possivel confiar nos operadores de igualdade <code>(== e ===)</code> para determina se o valor é <code>NaN</code> ou não, porque ambos, <code>NaN == NaN</code> e <code>NaN === NaN</code>, terá como valor de retorno: <code>false</code>. Daí a necessidade da funçao <code>isNAN</code>.</p>
+<h4>Origem dos valores <code>NaN</code></h4>
+<p>Os valores <code>NaN</code> são gerados quando operações aritiméticas tem como valores: _undefined_ ou _unrepresentable_. Como valores, não fazem necessariamente condições de estouro. <code>NaN</code> também resulta da tentativa de coerção para valores numéricos, de valores não numéricos, para que o valor numérico primitivo seja disponível.</p>
+<p>Por exemplo, divida zero por zero e o resultado será <code>NaN</code> , mas se dividir outros números por zero ele não será.</p>
+<h4>Comportamento confuso do caso especial</h4>
+<p>Desde as primeiras versões da especificação da função isNaN , o seu comportamento para argumentos não numéricos tem sido confuso. Quando o argumento para a função <code>isNaN</code> não é do tipo* <strong>Numbe</strong>r*, o valor é primeiro convertido para um número. O valor resultante é em seguida testado para determinar se se trata de <code>Number.isNaN()</code>. Assim, para os não-números que quando forçados ao tipo numérico resultado em um valor numérico não-<code>NaN</code> válido (particularmente strings vazias e primitivas booleanas, que quando submetidas ao <code>cast</code> dão valores numéricos zero ou um), o &quot;falso&quot; valor retornado pode ser inesperado; a cadeia vazia , por exemplo, é certamente &quot;not-a-number&quot; A confusão decorre do fato de que o termo, &quot; não é um número &quot; , tem um significado específico para os números representados como valores de ponto flutuante IEEE- 794 . A função deve ser interpretada como respondendo à pergunta: &quot;este valor, quando convertido para um valor numérico, um valor IEEE -794 &#x27; not-a-number&quot;?</p>
+<p>A ultima versão do ECMAScript (ES6) contém A função <code>Number.isNaN()</code>. <code>Number.isNaN(x)</code> será a real forma para testar se x é NaN ou não. Mesmo com <code>Number.isNaN</code>, porém, o significado de NaN continua ser a precisão numérica, e não simplesmente, &quot;não é um número = <code>NaN</code>, _not a number_&quot;. Paralelamente , na expressão <code>Number.isNaN</code>, a expressão <code>(x != x)</code> é a forma mais confiável para testar se a variável <code>x</code> é <code>NaN</code> ou não, assim o resultado não é sujeito ao falso positivo que faz <code>isNaN</code> não ser confiável.</p>
+<p>A polyfill for <code>isNaN</code> would be (the polyfill leverages the unique never-equal-to-itself characteristic of <code>NaN</code>):</p>
+<pre><code>var isNaN = function (value) {
+  var n = Number(value);
+  return n !== n;
+};</code></pre>
+<h3>Exemplos</h3>
+<pre><code>isNaN(NaN); // true
+isNaN(undefined); // true
+isNaN({}); // true
+
+isNaN(true); // false
+isNaN(null); // false
+isNaN(37); // false
+
+// strings
+isNaN("37"); // false: "37" is converted to the number 37 which is not NaN
+isNaN("37.37"); // false: "37.37" is converted to the number 37.37 which is not NaN
+isNaN(""); // false: the empty string is converted to 0 which is not NaN
+isNaN(" "); // false: a string with spaces is converted to 0 which is not NaN
+
+// dates
+isNaN(new Date()); // false
+isNaN(new Date().toString()); // true
+
+// Esse é um falso positivo e é a razão para isNaN não seja totalmente confiável.
+isNaN("blabla"); // true: "blabla" é convertido para número.
+// A análise desse número falha e retorna NaN como resultado.</code></pre>
+<h4>Useful special-case behavior</h4>
+<p>There is a more usage oriented way to think of <code>isNaN()</code>: If <code>isNaN(x)</code> returns <code>false</code>, you can use <code>x</code> in an arithmetic expression not making the expression return <code>NaN</code>. If it returns <code>true</code>, <code>x</code> will make every arithmetic expression return <code>NaN</code>. This means that in JavaScript, <code>isNaN(x) == true</code> is equivalent to <code>x - 0</code> returning <code>NaN</code> (though in JavaScript <code>x - 0 == NaN</code> always returns false, so you can&#x27;t test for it). Actually, <code>isNaN(x)</code>, <code>isNaN(x - 0)</code>, <code>isNaN(Number(x))</code>, <code>Number.isNaN(x - 0)</code>, and <code>Number.isNaN(Number(x))</code> always return the same and in JavaScript <code>isNaN(x)</code> is just the shortest possible form to express each of these terms.</p>
+<p>You can use this, for example, to test whether an argument to a function is arithmetically processable (usable &quot;like&quot; a number), or if it&#x27;s not and you have to provide a default value or something else. This way you can have a function that makes use of the full versatility JavaScript provides by implicitly converting values depending on context.</p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>NaN</code></li>
+<li><code>Number.isNaN()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

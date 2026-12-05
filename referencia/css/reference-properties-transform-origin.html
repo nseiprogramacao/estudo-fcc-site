@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transform-origin</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; CSS</div><h1>transform-origin</h1><div class="lic"><p>A propriedade <strong><code>transform-origin</code></strong> define a origem das transformações de um elemento no <a href="../css/index.html">CSS</a>.</p>
+<pre><code>transform-origin: center;</code></pre>
+<pre><code>transform-origin: top left;</code></pre>
+<pre><code>transform-origin: 50px 50px;</code></pre>
+<pre><code>/* 3D rotation with z-axis origin */
+transform-origin: bottom right 60px;</code></pre>
+<pre><code>&lt;section id="default-example"&gt;
+  &lt;div id="example-container"&gt;
+    &lt;div id="example-element"&gt;Rotate me!&lt;/div&gt;
+    &lt;img
+      alt=""
+      id="crosshair"
+      src="/shared-assets/images/examples/crosshair.svg"
+      width="24px" /&gt;
+    &lt;div id="static-element"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+<pre><code>@keyframes rotate {
+  from {
+    transform: rotate(0);
+  }
+
+  to {
+    transform: rotate(30deg);
+  }
+}
+
+@keyframes rotate3d {
+  from {
+    transform: rotate3d(0);
+  }
+
+  to {
+    transform: rotate3d(1, 2, 0, 60deg);
+  }
+}
+
+#example-container {
+  width: 160px;
+  height: 160px;
+  position: relative;
+}
+
+#example-element {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  position: absolute;
+  align-items: center;
+  justify-content: center;
+  background: #f7ebee;
+  color: #000000;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+#example-element.rotate {
+  animation: rotate 1s forwards;
+}
+
+#example-element.rotate3d {
+  animation: rotate3d 1s forwards;
+}
+
+#crosshair {
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  position: absolute;
+}
+
+#static-element {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  border: dotted 3px #ff1100;
+}</code></pre>
+<pre><code>"use strict";
+
+window.addEventListener("load", () =&gt; {
+  function update() {
+    const selected = document.querySelector(".selected");
+
+    /* Restart the animation
+           https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Animations/Tips */
+    el.className = "";
+    window.requestAnimationFrame(() =&gt; {
+      window.requestAnimationFrame(() =&gt; {
+        el.className =
+          el.style.transformOrigin.split(" ")[2] === "60px"
+            ? "rotate3d"
+            : "rotate";
+      });
+    });
+
+    const transformOrigin = getComputedStyle(el).transformOrigin;
+    const pos = transformOrigin.split(/\s+/);
+    crosshair.style.left = `calc(${pos[0]} - 12px)`;
+    crosshair.style.top = `calc(${pos[1]} - 12px)`;
+  }
+
+  const crosshair = document.getElementById("crosshair");
+  const el = document.getElementById("example-element");
+
+  const observer = new MutationObserver(() =&gt; {
+    update();
+  });
+
+  observer.observe(el, {
+    attributes: true,
+    attributeFilter: ["style"],
+  });
+
+  update();
+  crosshair.style.opacity = "1";
+});</code></pre>
+<p>A origem da transformação é o ponto em torno do qual uma transformação é aplicada. Por exemplo, a origem da transformação da função <a href="../css/reference-values-transform-function-rotate.html"><code>rotate()</code></a> é o centro de rotação.</p>
+<p>Na prática, essa propriedade envolve um par de translações em torno das outras transformações do elemento. A primeira translação move a origem da transformação para a origem real em &lt;math&gt;&lt;mrow&gt;&lt;mo stretchy=&quot;false&quot;&gt;(&lt;/mo&gt;&lt;mn&gt;0&lt;/mn&gt;&lt;mo&gt;,&lt;/mo&gt;&lt;mn&gt;0&lt;/mn&gt;&lt;mo stretchy=&quot;false&quot;&gt;)&lt;/mo&gt;&lt;/mrow&gt;&lt;/math&gt;. Em seguida, as outras transformações são aplicadas e, porque a origem da transformação está em &lt;math&gt;&lt;mrow&gt;&lt;mo stretchy=&quot;false&quot;&gt;(&lt;/mo&gt;&lt;mn&gt;0&lt;/mn&gt;&lt;mo&gt;,&lt;/mo&gt;&lt;mn&gt;0&lt;/mn&gt;&lt;mo stretchy=&quot;false&quot;&gt;)&lt;/mo&gt;&lt;/mrow&gt;&lt;/math&gt;, essas transformações atuam em relação à origem da transformação. Por fim, a translação oposta é aplicada, movendo a origem da transformação de volta à sua localização original. Consequentemente, essa definição</p>
+<pre><code>transform-origin: -100% 50%;
+transform: rotate(45deg);</code></pre>
+<p>resulta na mesma transformação que</p>
+<pre><code>transform-origin: 0 0;
+transform: translate(-100%, 50%) rotate(45deg) translate(100%, -50%);</code></pre>
+<p>Lendo da direita para a esquerda, <code>translate(100%, -50%)</code> é a tradução para trazer a origem da transformação para a origem real, <code>rotate(45deg)</code> é a transformação original e <code>translate(-100%, 50%)</code> é a tradução para restaurar a origem da transformação à sua localização original.</p>
+<p>Por padrão, a origem de uma transformação é <code>center</code> (centro).</p>
+<h3>Sintaxe</h3>
+<pre><code>/* One-value syntax */
+transform-origin: 2px;
+transform-origin: bottom;
+
+/* x-offset | y-offset */
+transform-origin: 3cm 2px;
+
+/* x-offset-keyword | y-offset */
+transform-origin: left 2px;
+
+/* x-offset-keyword | y-offset-keyword */
+transform-origin: right top;
+
+/* y-offset-keyword | x-offset-keyword */
+transform-origin: top right;
+
+/* x-offset | y-offset | z-offset */
+transform-origin: 2px 30% 10px;
+
+/* x-offset-keyword | y-offset | z-offset */
+transform-origin: left 5px -3px;
+
+/* x-offset-keyword | y-offset-keyword | z-offset */
+transform-origin: right bottom 2cm;
+
+/* y-offset-keyword | x-offset-keyword | z-offset */
+transform-origin: bottom right 2cm;
+
+/* Global values */
+transform-origin: inherit;
+transform-origin: initial;
+transform-origin: revert;
+transform-origin: revert-layer;
+transform-origin: unset;</code></pre>
+<p>A propriedade <code>transform-origin</code> pode ser especificada usando um, dois ou três valores, onde cada valor representa um deslocamento. Deslocamentos que não são definidos explicitamente são redefinidos para seus respectivos <a href="https://developer.mozilla.org/pt-BR/docs/conflicting/Web/CSS/Guides/Cascade/Property_value_processing_bcdd1173c035d5a1f45a73ceb7da30cc58d8ff6e84066662a7d88acaf52fcc37" target="_blank" rel="noopener">valores iniciais</a>.</p>
+<p>Se um único valor <code>&amp;lt;length&amp;gt;</code> ou <code>&amp;lt;percentage&amp;gt;</code> for definido, ele representa o deslocamento horizontal.</p>
+<p>Se dois ou mais valores forem definidos e nenhum deles for uma palavra-chave, ou a única palavra-chave utilizada for <code>center</code>, então o primeiro valor representa o deslocamento horizontal e o segundo representa o deslocamento vertical.</p>
+<ul>
+<li>Sintaxe de um valor:</li>
+<li>O valor deve ser um <code>&amp;lt;length&amp;gt;</code>, um <code>&amp;lt;percentage&amp;gt;</code>, ou uma das palavras-chave <code>left</code>, <code>center</code>, <code>right</code>, <code>top</code> e <code>bottom</code>.</li>
+</ul>
+<ul>
+<li>Sintaxe de dois valores:</li>
+<li>Um valor deve ser um <code>&amp;lt;length&amp;gt;</code>, um <code>&amp;lt;percentage&amp;gt;</code>, ou uma das palavras-chave <code>left</code>, <code>center</code> e <code>right</code>.</li>
+<li>O outro valor deve ser um <code>&amp;lt;length&amp;gt;</code>, um <code>&amp;lt;percentage&amp;gt;</code>, ou uma das palavras-chave <code>top</code>, <code>center</code> e <code>bottom</code>.</li>
+</ul>
+<ul>
+<li>Sintaxe de três valores:</li>
+<li>Os dois primeiros valores são os mesmos da sintaxe de dois valores.</li>
+<li>O terceiro valor deve ser um <code>&amp;lt;length&amp;gt;</code>. Ele representa sempre o deslocamento Z.</li>
+</ul>
+<h4>Valores</h4>
+<ul>
+<li>_x-offset_ — É um <code>&amp;lt;length&amp;gt;</code> ou um <code>&amp;lt;percentage&amp;gt;</code> que descreve a distância a partir da borda esquerda da caixa onde a origem da transformação é definida.</li>
+<li>_offset-keyword_ — É uma das palavras-chave <code>left</code>, <code>right</code>, <code>top</code>, <code>bottom</code> ou <code>center</code> que descreve o deslocamento correspondente.</li>
+<li>_y-offset_ — É um <code>&amp;lt;length&amp;gt;</code> ou um <code>&amp;lt;percentage&amp;gt;</code> que descreve a distância a partir da borda superior da caixa onde a origem da transformação é definida.</li>
+<li>_x-offset-keyword_ — É uma das palavras-chave <code>left</code>, <code>right</code> ou <code>center</code> que descreve a distância a partir da borda esquerda da caixa onde a origem da transformação é definida.</li>
+<li>_y-offset-keyword_ — É uma das palavras-chave <code>top</code>, <code>bottom</code> ou <code>center</code> que descreve a distância a partir da borda superior da caixa onde a origem da transformação é definida.</li>
+<li>_z-offset_ — É um <code>&amp;lt;length&amp;gt;</code> (e nunca um <code>&amp;lt;percentage&amp;gt;</code> que tornaria a afirmação inválida) que descreve a distância do olho do usuário onde a origem z=0 é definida.</li>
+</ul>
+<p>As palavras-chave são atalhos convenientes e correspondem aos seguintes valores de <code>&amp;lt;percentage&amp;gt;</code>:</p>
+<table><thead><tr><th>Keyword</th><th>Value</th></tr></thead><tbody><tr><td><code>left</code></td><td><code>0%</code></td></tr><tr><td><code>center</code></td><td><code>50%</code></td></tr><tr><td><code>right</code></td><td><code>100%</code></td></tr><tr><td><code>top</code></td><td><code>0%</code></td></tr><tr><td><code>bottom</code></td><td><code>100%</code></td></tr></tbody></table>
+<h3>Definição formal</h3>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>O valor inicial de <code>transform-origin</code> é <code>0 0</code> para todos os elementos SVG, exceto para elementos <code>&lt;svg&gt;</code> raiz e elementos <code>&lt;svg&gt;</code> que são filhos diretos de um elemento <a href="https://developer.mozilla.org/pt-BR/docs/Web/SVG/Element/foreignObject" target="_blank" rel="noopener">foreignObject</a>, cujo <code>transform-origin</code> é <code>50% 50%</code>, assim como outros elementos CSS. Consulte o atributo <a href="https://developer.mozilla.org/pt-BR/docs/Web/SVG/Attribute/transform-origin" target="_blank" rel="noopener">transform-origin</a> do SVG para obter mais informações.</blockquote>
+<h3>Sintaxe formal</h3>
+<h3>Exemplos</h3>
+<h4>Uma demonstração de vários valores de transformação</h4>
+<p>Este exemplo mostra o efeito de escolher diferentes valores de <code>transform-origin</code> para uma variedade de funções de transformação.</p>
+<pre><code>&lt;div class="container"&gt;
+  &lt;div class="example"&gt;
+    &lt;div class="box box1"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: none;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box2"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: rotate(30deg);
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box3"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: rotate(30deg);
+transform-origin: 0 0;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box4"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: rotate(30deg);
+transform-origin: 100% 100%;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box5"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: rotate(30deg);
+transform-origin: -1em -3em;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box6"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: scale(1.7);
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box7"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: scale(1.7);
+transform-origin: 0 0;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box8"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: scale(1.7);
+transform-origin: 100% -30%;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box9"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: skewX(50deg);
+transform-origin: 100% -30%;
+  &lt;/pre&gt;
+
+  &lt;div class="example"&gt;
+    &lt;div class="box box10"&gt;&amp;nbsp;&lt;/div&gt;
+    &lt;div class="box original"&gt;&amp;nbsp;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;pre&gt;
+transform: skewY(50deg);
+transform-origin: 100% -30%;
+  &lt;/pre&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.container {
+  display: grid;
+  grid-template-columns: 200px 100px;
+  gap: 20px;
+}
+
+.example {
+  position: relative;
+  margin: 0 2em 4em 5em;
+}
+
+.box {
+  display: inline-block;
+  width: 3em;
+  height: 3em;
+  border: solid 1px;
+  background-color: palegreen;
+}
+
+.original {
+  position: absolute;
+  left: 0;
+  opacity: 20%;
+}
+
+.box1 {
+  transform: none;
+}
+
+.box2 {
+  transform: rotate(30deg);
+}
+
+.box3 {
+  transform: rotate(30deg);
+  transform-origin: 0 0;
+}
+
+.box4 {
+  transform: rotate(30deg);
+  transform-origin: 100% 100%;
+}
+
+.box5 {
+  transform: rotate(30deg);
+  transform-origin: -1em -3em;
+}
+
+.box6 {
+  transform: scale(1.7);
+}
+
+.box7 {
+  transform: scale(1.7);
+  transform-origin: 0 0;
+}
+
+.box8 {
+  transform: scale(1.7);
+  transform-origin: 100% -30%;
+}
+
+.box9 {
+  transform: skewX(50deg);
+  transform-origin: 100% -30%;
+}
+
+.box10 {
+  transform: skewY(50deg);
+  transform-origin: 100% -30%;
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadorres</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../css/guides-transforms-using.html">Usando transformações CSS</a></li>
+<li>&lt;https://css-tricks.com/almanac/properties/t/transform-origin/&gt;</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

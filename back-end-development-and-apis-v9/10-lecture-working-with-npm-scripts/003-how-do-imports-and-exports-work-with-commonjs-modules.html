@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como Funcionam as Importações e Exportações com Módulos CommonJS?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: working with npm scripts <span class="mut">(26 de 112)</span></div><h1>Como Funcionam as Importações e Exportações com Módulos CommonJS?</h1><div class="lic"><h3>O que é um módulo?</h3>
+<p>No desenvolvimento web moderno, você pode dividir seu código em vários arquivos chamados &quot;modules.&quot;</p>
+<p>Você pode pensar em um módulo como um bloco de código autocontido e reutilizável.</p>
+<p>Ao importar módulos em outros módulos, você pode reutilizar sua funcionalidade mantendo o código em arquivos separados, o que é mais fácil de manter, especialmente para aplicações web grandes e complexas.</p>
+<h3>Módulos no Node.js</h3>
+<p>No Node.js, cada arquivo é considerado um módulo.</p>
+<p>Node possui dois sistemas diferentes para trabalhar com módulos: CommonJS e ES.</p>
+<p>CommonJS é a forma original e padrão de trabalhar com pacotes no Node.js. Ele carrega módulos de forma síncrona, o que significa que ele precisa esperar que um módulo seja totalmente carregado antes de começar a carregar o próximo ou continuar executando o código.</p>
+<p>Ainda é amplamente usado, mas está sendo gradualmente substituído pela sintaxe mais recente do ES.</p>
+<p>CommonJS usa a função <code>require()</code> para importar um módulo, recebendo seu caminho relativo como argumento.</p>
+<p>Por exemplo, digamos que temos um módulo chamado <code>math.js</code>, onde definimos operações matemáticas básicas.</p>
+<p>Aqui usaremos apenas uma função de multiplicação para manter este exemplo simples e focado:</p>
+<pre><code>function multiply(a, b) {
+  return a * b;
+}</code></pre>
+<h3>Exportando funções e variáveis</h3>
+<p>Como podemos reutilizar essa função fora do nosso módulo atual? Por padrão, funções e variáveis definidas em um módulo Node.js são <strong>privadas</strong> — outros módulos não podem acessá-las a menos que as exportemos explicitamente. Existem várias maneiras de fazer isso.</p>
+<p>Uma maneira comum é atribuir um valor a <code>module.exports</code>. Este objeto representa o que o módulo retornará quando for importado em outro lugar, dando a outros módulos acesso às funções, variáveis ou objetos que você escolheu expor.</p>
+<p>Neste exemplo, atribuímos um objeto com uma propriedade <code>multiply</code> a <code>module.exports</code>. O valor dessa propriedade é uma referência à função <code>multiply</code> que definimos anteriormente. Isso exportará a função, para que possamos chamá-la de outros módulos se precisarmos.</p>
+<pre><code>function multiply(a, b) {
+  return a * b;
+}
+
+module.exports = {
+  multiply: multiply
+};</code></pre>
+<h3>Importando um módulo</h3>
+<p>Vamos supor que tentemos importar o módulo <code>math.js</code> para outro módulo. Chamamos a função <code>require()</code> e passamos o caminho relativo como argumento. Em seguida, atribuímos o objeto retornado por <code>require()</code> à variável <code>math</code>.</p>
+<pre><code>const math = require('./math');</code></pre>
+<p>Vamos verificar o valor de <code>math</code> no console imprimindo-o com <code>console.log()</code>:</p>
+<pre><code>console.log(math);</code></pre>
+<p>Esta é a saída. É um objeto com uma propriedade <code>multiply</code> e uma função como valor:</p>
+<pre><code>{ multiply: [Function: multiply] }</code></pre>
+<p>Se chamarmos essa função com <code>math.multiply()</code>, passando os números <code>6</code> e <code>7</code> como argumentos, a saída é <code>42</code>. A função é executada com sucesso e ainda assim, está em outro arquivo! Então nossa declaração de importação funcionou corretamente.</p>
+<pre><code>const math = require('./math');
+
+console.log(math.multiply(6, 7)); // 42</code></pre>
+<h3>Exportando um único valor</h3>
+<p>Mas existem outras formas de exportar uma função, variável ou objeto.</p>
+<p>Por exemplo, se você precisar exportar apenas uma função, variável ou objeto, você pode atribuí-la diretamente como o valor de <code>module.exports</code>:</p>
+<pre><code>function multiply(a, b) {
+  return a * b;
+}
+
+module.exports = multiply;</code></pre>
+<h3>Exportando múltiplas funções</h3>
+<p>Se você precisar exportar múltiplas funções, basta adicioná-las ao objeto <code>module.exports</code>, separadas por vírgula.</p>
+<p>Aqui, você pode ver que o objeto exportado tem duas propriedades: <code>subtract</code> e <code>multiply</code>. Seus valores são referências para suas funções correspondentes, então você terá acesso a ambas em qualquer módulo que importe <code>math.js</code>:</p>
+<pre><code>function subtract(a, b) {
+  return a - b;
+}
+
+function multiply(a, b) {
+  return a * b;
+}
+
+module.exports = {
+  subtract: subtract,
+  multiply: multiply
+};</code></pre>
+<h3>Importações completas vs. parciais</h3>
+<p>Quando o objeto <code>module.exports</code> tem múltiplas propriedades, você terá a opção de escolher se deseja importar tudo ou importar as propriedades individualmente.</p>
+<p>Neste exemplo, estamos importando o objeto inteiro que foi exportado por <code>math.js</code>, então teremos acesso tanto a <code>subtract</code> e <code>multiply</code>:</p>
+<pre><code>const math = require('./math');
+
+console.log(math.subtract(6, 7));  // -1
+console.log(math.multiply(6, 7));  // 42</code></pre>
+<p>Se quisermos importar apenas <code>multiply</code>, basta escrever seu nome entre chaves, após a palavra-chave <code>const</code>. Basicamente, você está usando a sintaxe de atribuição por desestruturação para obter seu valor do objeto exportado. Então, podemos nos referir a ele diretamente pelo nome no nosso código:</p>
+<pre><code>const { multiply } = require('./math');
+
+console.log(multiply(6, 7));</code></pre>
+<p>Isso funciona para múltiplos elementos também. Você só precisa separá-los com uma vírgula dentro das chaves. Aqui, estamos importando as funções <code>subtract</code> e <code>multiply</code>:</p>
+<pre><code>const { subtract, multiply } = require('./math');</code></pre>
+<h3>Entendendo as extensões de arquivo CommonJS</h3>
+<p>Por padrão, o Node.js tratará o seguinte como módulos CommonJS:</p>
+<ul>
+<li>Arquivos com extensão <code>.cjs</code>.</li>
+<li>Arquivos com extensão <code>.js</code> quando o arquivo <code>package.json</code> pai mais próximo contém um campo de nível superior <code>&quot;type&quot;</code> com valor <code>&quot;commonjs&quot;</code>.</li>
+<li>Arquivos com extensão <code>.js</code> ou sem extensão, quando o arquivo <code>package.json</code> pai mais próximo não contém um campo de nível superior <code>&quot;type&quot;</code>, ou não há <code>package.json</code> em nenhuma pasta pai.</li>
+<li>Arquivos com uma extensão que não seja <code>.mjs</code>, <code>.cjs</code>, <code>.json</code>, <code>.node</code> ou <code>.js</code>.</li>
+</ul>
+<p>Embora os ES Modules estejam gradualmente substituindo os módulos CommonJS, entendê-los ainda é essencial para desenvolvedores que trabalham com bases de código Node.js existentes e muitos pacotes npm.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/10-lecture-working-with-npm-scripts/003-how-do-imports-and-exports-work-with-commonjs-modules.md">
+<fieldset class="q"><legend>1.</legend><p>Qual função é usada para importar módulos em CommonJS?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p><code>import()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p><code>require()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p><code>export()</code></p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p><code>include()</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Qual das seguintes é a principal forma de exportar um módulo em CommonJS?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p><code>export default</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p><code>module.exports</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p><code>export const</code></p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p><code>import from</code></p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>Que tipo de carregamento o CommonJS usa?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Carregamento assíncrono</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Carregamento preguiçoso</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Carregamento síncrono</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Carregamento condicional</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-working-with-npm-scripts/how-do-imports-and-exports-work-with-commonjs-modules" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../10-lecture-working-with-npm-scripts/002-how-can-you-publish-a-package-to-the-npm-registry.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/10-lecture-working-with-npm-scripts/003-how-do-imports-and-exports-work-with-commonjs-modules.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/10-lecture-working-with-npm-scripts/003-how-do-imports-and-exports-work-with-commonjs-modules.md" data-next="../10-lecture-working-with-npm-scripts/004-how-do-imports-and-exports-work-with-es-modules.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [1, 1, 2], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pickletools — Ferramentas para desenvolvedores pickle</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-pickletools">
+<span id="pickletools-tools-for-pickle-developers"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pickletools</span></code> — Ferramentas para desenvolvedores pickle</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/pickletools.py" rel="noopener" target="_blank">Lib/pickletools.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Este módulo contém várias constantes relacionadas aos detalhes íntimos do módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/pickle.html#module-pickle" title="pickle: Convert Python objects to streams of bytes and back."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code></a>, alguns comentários extensos sobre a implementação e algumas funções úteis para analisar dados em conserva. O conteúdo deste módulo é útil para desenvolvedores do núcleo Python que estão trabalhando no <code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code>; usuários comuns do módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code> provavelmente não acharão o módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">pickletools</span></code> relevante.</p>
+<section id="command-line-usage">
+<span id="pickletools-cli"></span><h2 class="translated">Uso na linha de comando</h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.2.</span></p>
+</div>
+<p class="translated">Quando chamado a partir da linha de comando, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pickletools</span></code> irá desmontar o conteúdo de um ou mais arquivos pickle. Note que se você quiser ver o objeto Python armazenado serializado em pickle ao invés dos detalhes do formato pickle, você pode usar <code class="docutils literal notranslate"><span class="pre">-m</span> <span class="pre">pickle</span></code>. No entanto, quando o arquivo serializado em pickle que você deseja examinar vem de uma fonte não confiável, <code class="docutils literal notranslate"><span class="pre">-m</span> <span class="pre">pickletools</span></code> é uma opção mais segura porque não executa bytecode pickle.</p>
+<p class="translated">Por exemplo, com uma tupla <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">2)</span></code> tratada com pickling no arquivo <code class="docutils literal notranslate"><span class="pre">x.pickle</span></code>:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pickle<span class="w"> </span>x.pickle
+<span class="gp gp-VirtualEnv">(1, 2)</span>
+
+<span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pickletools<span class="w"> </span>x.pickle
+<span class="go">    0: \x80 PROTO      3</span>
+<span class="go">    2: K    BININT1    1</span>
+<span class="go">    4: K    BININT1    2</span>
+<span class="go">    6: \x86 TUPLE2</span>
+<span class="go">    7: q    BINPUT     0</span>
+<span class="go">    9: .    STOP</span>
+<span class="go">highest protocol among opcodes = 2</span>
+</pre></div>
+</div>
+<section id="command-line-options">
+<h3 class="translated">Opções de linha de comando</h3>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pickletools-a">
+<span id="cmdoption-pickletools-annotate"></span><span class="sig-name descname"><span class="pre">-a</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--annotate</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Anota cada linha com uma descrição curta do código de operação.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pickletools-o">
+<span id="cmdoption-pickletools-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"><span class="pre">=&lt;file&gt;</span></span></dt>
+<dd><p class="translated">Nome de um arquivo no qual a saída deve ser escrita.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pickletools-l">
+<span id="cmdoption-pickletools-indentlevel"></span><span class="sig-name descname"><span class="pre">-l</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--indentlevel</span></span><span class="sig-prename descclassname"><span class="pre">=&lt;num&gt;</span></span></dt>
+<dd><p class="translated">O número de espaços em branco para indentar um novo nível MARK.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pickletools-m">
+<span id="cmdoption-pickletools-memo"></span><span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--memo</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Quando vários objetos são desmontados, preserva memo entre as desmontagens.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pickletools-p">
+<span id="cmdoption-pickletools-preamble"></span><span class="sig-name descname"><span class="pre">-p</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--preamble</span></span><span class="sig-prename descclassname"><span class="pre">=&lt;preamble&gt;</span></span></dt>
+<dd><p class="translated">Quando mais de um arquivo serializado com pickle for especificado, exibe o preâmbulo fornecido antes de cada desmontagem.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-pickletools-arg-pickle_file">
+<span class="sig-name descname"><span class="pre">pickle_file</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Um arquivo serializado com pickle para ler, ou <code class="docutils literal notranslate"><span class="pre">-</span></code> para indicar leitura da entrada padrão.</p>
+</dd></dl>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.15: </span>A saída é colorida por padrão e ela pode ser <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#using-on-controlling-color"><span class="std std-ref">controlada usando variáveis de ambiente</span></a>.</p>
+</div>
+</section>
+</section>
+<section id="programmatic-interface">
+<h2 class="translated">Interface programática</h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pickletools.dis">
+<span class="sig-prename descclassname"><span class="pre">pickletools.</span></span><span class="sig-name descname"><span class="pre">dis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pickle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">indentlevel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annotate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Produz uma desmontagem simbólica do pickle para o objeto arquivo ou similar <em>out</em>, tendo como padrão <code class="docutils literal notranslate"><span class="pre">sys.stdout</span></code>. <em>pickle</em> pode ser uma string ou um objeto arquivo ou similar. <em>memo</em> pode ser um dicionário Python que será usado como memo do pickle; ele pode ser usado para realizar desmontagens em várias serializações com pickle criadas pelo mesmo pickler. Níveis sucessivos, indicados por códigos de operação <code class="docutils literal notranslate"><span class="pre">MARK</span></code> no fluxo, são indentados por espaços <em>indentlevel</em>. Se um valor diferente de zero for fornecido para <em>annotate</em>, cada código de operação na saída será anotado com uma breve descrição. O valor de <em>annotate</em> é usado como uma dica para a coluna onde a anotação deve começar.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.2: </span>Adicionado o parâmetro <em>annotate</em>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pickletools.genops">
+<span class="sig-prename descclassname"><span class="pre">pickletools.</span></span><span class="sig-name descname"><span class="pre">genops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pickle</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Fornece um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterator"><span class="xref std std-term">iterador</span></a> sobre todos os códigos de operação em uma serialização com pickle, retornando uma sequência de triplos <code class="docutils literal notranslate"><span class="pre">(opcode,</span> <span class="pre">arg,</span> <span class="pre">pos)</span></code>. <em>opcode</em> é uma instância de uma classe <code class="xref py py-class docutils literal notranslate"><span class="pre">OpcodeInfo</span></code>; <em>arg</em> é o valor decodificado, como um objeto Python, do argumento do opcode; <em>pos</em> é a posição em que este código de operação está localizado. <em>pickle</em> pode ser uma string ou um objeto arquivo ou similar.</p>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="pickletools.optimize">
+<span class="sig-prename descclassname"><span class="pre">pickletools.</span></span><span class="sig-name descname"><span class="pre">optimize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">picklestring</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna uma nova string pickle equivalente após eliminar códigos de operação <code class="docutils literal notranslate"><span class="pre">PUT</span></code> não utilizados. O pickle otimizado é mais curto, leva menos tempo de transmissão, requer menos espaço de armazenamento e efetua unpickling com mais eficiência.</p>
+</dd></dl>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

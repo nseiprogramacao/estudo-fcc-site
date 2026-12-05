@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zipapp — Gerencia arquivos zip executáveis do Python</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-zipapp">
+<span id="zipapp-manage-executable-python-zip-archives"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">zipapp</span></code> — Gerencia arquivos zip executáveis do Python</h1>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/zipapp.py" rel="noopener" target="_blank">Lib/zipapp.py</a></p>
+<hr class="docutils" id="index-0"/>
+<p class="translated">Este módulo fornece ferramentas para gerenciar a criação de arquivos zip contendo código Python, que pode ser <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#using-on-interface-options"><span class="std std-ref">executado diretamente pelo interpretador Python</span></a>. O módulo fornece uma <a class="reference internal" href="#zipapp-command-line-interface"><span class="std std-ref">Interface de linha de comando</span></a> e uma <a class="reference internal" href="#zipapp-python-api"><span class="std std-ref">API do Python</span></a>.</p>
+<section id="basic-example">
+<h2 class="translated">Exemplo básico</h2>
+<p class="translated">O exemplo a seguir mostra como a <a class="reference internal" href="#zipapp-command-line-interface"><span class="std std-ref">Interface de linha de comando</span></a> pode ser usada para criar um arquivo executável a partir de um diretório contendo código Python. Quando executado, o arquivo executará a função <code class="docutils literal notranslate"><span class="pre">main</span></code> do módulo <code class="docutils literal notranslate"><span class="pre">myapp</span></code> no arquivo.</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>zipapp<span class="w"> </span>myapp<span class="w"> </span>-m<span class="w"> </span><span class="s2">"myapp:main"</span>
+<span class="gp">$ </span>python<span class="w"> </span>myapp.pyz
+<span class="go">&lt;output from myapp&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="command-line-interface">
+<span id="zipapp-command-line-interface"></span><h2 class="translated">Interface de linha de comando</h2>
+<p class="translated">Quando chamado como um programa a partir da linha de comando, as seguintes opções estão disponíveis:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>zipapp<span class="w"> </span><span class="nb">source</span><span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+</pre></div>
+</div>
+<p class="translated">Se <em>source</em> for um diretório, isso criará um arquivo a partir do conteúdo de <em>source</em>. Se <em>source</em> for um arquivo, ele deve ser um arquivo, e será copiado para o arquivo de destino (ou o conteúdo de sua linha shebang será exibido se a opção –info for especificada).</p>
+<p class="translated">As seguintes opções são compreendidas:</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-zipapp-o">
+<span id="cmdoption-zipapp-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"><span class="pre">=&lt;output&gt;</span></span></dt>
+<dd><p class="translated">Escreve a saída em um arquivo chamado <em>output</em>. Se essa opção não for especificada, o nome do arquivo de saída será o mesmo que o <em>source</em> de entrada, com a extensão <code class="docutils literal notranslate"><span class="pre">.pyz</span></code> adicionada. Se um nome de arquivo explícito for fornecido, ele será usado como está (então uma extensão <code class="docutils literal notranslate"><span class="pre">.pyz</span></code> deve ser incluída se necessário).</p>
+<p class="translated">Um nome de arquivo de saída deve ser especificado se <em>source</em> for um arquivo (e nesse caso, <em>output</em> não deve ser o mesmo que <em>source</em>).</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-zipapp-p">
+<span id="cmdoption-zipapp-python"></span><span class="sig-name descname"><span class="pre">-p</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;interpreter&gt;</span></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--python</span></span><span class="sig-prename descclassname"><span class="pre">=&lt;interpreter&gt;</span></span></dt>
+<dd><p class="translated">Adiciona uma linha <code class="docutils literal notranslate"><span class="pre">#!</span></code> ao arquivo especificando <em>interpreter</em> como o comando a ser executado. Além disso, no POSIX, torne o arquivo executável. O padrão é não escrever nenhuma linha <code class="docutils literal notranslate"><span class="pre">#!</span></code> e não tornar o arquivo executável.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-zipapp-m">
+<span id="cmdoption-zipapp-main"></span><span class="sig-name descname"><span class="pre">-m</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;mainfn&gt;</span></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--main</span></span><span class="sig-prename descclassname"><span class="pre">=&lt;mainfn&gt;</span></span></dt>
+<dd><p class="translated">Escreve um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> no arquivo que executa <em>mainfn</em>. O argumento <em>mainfn</em> deve ter o formato “pkg.mod:fn”, onde “pkg.mod” é um pacote/módulo no arquivo, e “fn” é um chamável no módulo fornecido. O arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> executará esse chamável.</p>
+<p class="translated"><a class="reference internal" href="#cmdoption-zipapp-m"><code class="xref std std-option docutils literal notranslate"><span class="pre">--main</span></code></a> não pode ser especificado ao copiar um arquivo.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-zipapp-c">
+<span id="cmdoption-zipapp-compress"></span><span class="sig-name descname"><span class="pre">-c</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--compress</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Compacta arquivos com o método deflate, reduzindo o tamanho do arquivo de saída. Por padrão, os arquivos são armazenados descompactados no arquivo.</p>
+<p class="translated"><a class="reference internal" href="#cmdoption-zipapp-c"><code class="xref std std-option docutils literal notranslate"><span class="pre">--compress</span></code></a> não tem efeito ao copiar um arquivo.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.7.</span></p>
+</div>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-zipapp-info">
+<span class="sig-name descname"><span class="pre">--info</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Exibe o interpretador incorporado no arquivo, para fins de diagnóstico. Neste caso, quaisquer outras opções são ignoradas e SOURCE deve ser um arquivo, não um diretório.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-zipapp-h">
+<span id="cmdoption-zipapp-help"></span><span class="sig-name descname"><span class="pre">-h</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--help</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Exibe uma mensagem curta de uso e sai</p>
+</dd></dl>
+</section>
+<section id="python-api">
+<span id="zipapp-python-api"></span><h2 class="translated">API do Python</h2>
+<p class="translated">O módulo define duas funções de conveniência:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="zipapp.create_archive">
+<span class="sig-prename descclassname"><span class="pre">zipapp.</span></span><span class="sig-name descname"><span class="pre">create_archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interpreter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">main</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compressed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Cria um arquivo de aplicação a partir de <em>source</em>. A fonte pode ser qualquer um dos seguintes:</p>
+<ul class="simple">
+<li><p class="translated">O nome de um diretório, ou um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a> referente a um diretório, caso em que um novo arquivo de aplicação será criado a partir do conteúdo desse diretório.</p></li>
+<li><p class="translated">O nome de um arquivo de aplicação existente, ou um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a> referindo-se a tal arquivo, em cujo caso o arquivo é copiado para o alvo (modificando-o para refletir o valor dado para o argumento <em>interpreter</em>). O nome do arquivo deve incluir a extensão <code class="docutils literal notranslate"><span class="pre">.pyz</span></code>, se necessário.</p></li>
+<li><p class="translated">Um objeto arquivo aberto para leitura no modo bytes. O conteúdo do arquivo deve ser um arquivo de aplicação, e o objeto arquivo é presumido como estando posicionado no início do arquivo.</p></li>
+</ul>
+<p class="translated">O argumento <em>target</em> determina onde o arquivo resultante será escrito:</p>
+<ul class="simple">
+<li><p class="translated">Se for o nome de um arquivo ou um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-path-like-object"><span class="xref std std-term">objeto caminho ou similar</span></a>, o arquivo será escrito nesse arquivo.</p></li>
+<li><p class="translated">Se for um objeto arquivo aberto, o arquivo será escrito naquele objeto arquivo, que deve estar aberto para escrita no modo bytes.</p></li>
+<li><p class="translated">Se o destino for omitido (ou <code class="docutils literal notranslate"><span class="pre">Nenhum</span></code>), a fonte deverá ser um diretório e o destino será um arquivo com o mesmo nome da fonte, com uma extensão <code class="docutils literal notranslate"><span class="pre">.pyz</span></code> adicionada.</p></li>
+</ul>
+<p class="translated">O argumento <em>interpreter</em> especifica o nome do interpretador Python com o qual o arquivo será executado. Ele é escrito como uma linha “shebang” no início do arquivo. No POSIX, isso será interpretado pelo sistema operacional, e no Windows será manipulado pelo inicializador Python. Omitir o <em>interpreter</em> resulta em nenhuma linha shebang sendo escrita. Se um interpretador for especificado, e o alvo for um nome de arquivo, o bit executável do arquivo alvo será definido.</p>
+<p class="translated">O argumento <em>main</em> especifica o nome de um chamável que será usado como o programa principal para o arquivo. Ele só pode ser especificado se a fonte for um diretório, e a fonte ainda não contiver um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code>. O argumento <em>main</em> deve ter o formato “pkg.módulo:chamável” e o arquivo será executado importando “pkg.módulo” e executando o chamável fornecido sem argumentos. É um erro omitir <em>main</em> se a fonte for um diretório e não contiver um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code>, pois, caso contrário, o arquivo resultante não seria executável.</p>
+<p class="translated">O argumento opcional <em>filter</em> especifica uma função de retorno de chamada que recebe um objeto Path representando o caminho para o arquivo que está sendo adicionado (relativo ao diretório da fonte). Ele deve retornar <code class="docutils literal notranslate"><span class="pre">True</span></code> se o arquivo for adicionado.</p>
+<p class="translated">O argumento opcional <em>compressed</em> determina se os arquivos são compactados. Se definido como <code class="docutils literal notranslate"><span class="pre">True</span></code>, os arquivos no arquivo são compactados com o método deflate; caso contrário, os arquivos são armazenados descompactados. Este argumento não tem efeito ao copiar um arquivo existente.</p>
+<p class="translated">Se um objeto arquivo for especificado para <em>source</em> ou <em>target</em>, é responsabilidade do chamador fechá-lo após chamar create_archive.</p>
+<p class="translated">Ao copiar um arquivo existente, os objetos arquivo fornecidos precisam apenas dos métodos <code class="docutils literal notranslate"><span class="pre">read</span></code> e <code class="docutils literal notranslate"><span class="pre">readline</span></code> ou <code class="docutils literal notranslate"><span class="pre">write</span></code>. Ao criar um arquivo de um diretório, se o alvo for um objeto arquivo, ele será passado para a classe <code class="docutils literal notranslate"><span class="pre">zipfile.ZipFile</span></code> e deve fornecer os métodos necessários para essa classe.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.7: </span>Adicionados os parâmetros <em>filter</em> e <em>compressed</em>.</p>
+</div>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="zipapp.get_interpreter">
+<span class="sig-prename descclassname"><span class="pre">zipapp.</span></span><span class="sig-name descname"><span class="pre">get_interpreter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">archive</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o interpretador especificado na linha <code class="docutils literal notranslate"><span class="pre">#!</span></code> no início do arquivo. Se não houver nenhuma linha <code class="docutils literal notranslate"><span class="pre">#!</span></code>, retorna <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a>. O argumento <em>archive</em> pode ser um nome de arquivo ou um objeto arquivo ou similar aberto para leitura no modo bytes. É presumido esteja no início do arquivo.</p>
+</dd></dl>
+</section>
+<section id="examples">
+<span id="zipapp-examples"></span><h2 class="translated">Exemplos</h2>
+<p class="translated">Compacte um diretório em um arquivo e execute-o.</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>zipapp<span class="w"> </span>myapp
+<span class="gp">$ </span>python<span class="w"> </span>myapp.pyz
+<span class="go">&lt;output from myapp&gt;</span>
+</pre></div>
+</div>
+<p class="translated">O mesmo pode ser feito usando a função <a class="reference internal" href="#zipapp.create_archive" title="zipapp.create_archive"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_archive()</span></code></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">zipapp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">zipapp</span><span class="o">.</span><span class="n">create_archive</span><span class="p">(</span><span class="s1">'myapp'</span><span class="p">,</span> <span class="s1">'myapp.pyz'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Para tornar o aplicativo diretamente executável no POSIX, especifique um interpretador a ser usado.</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>zipapp<span class="w"> </span>myapp<span class="w"> </span>-p<span class="w"> </span><span class="s2">"/usr/bin/env python"</span>
+<span class="gp">$ </span>./myapp.pyz
+<span class="go">&lt;saída de myapp&gt;</span>
+</pre></div>
+</div>
+<p class="translated">Para substituir a linha shebang em um arquivo existente, crie um arquivo modificado usando a função <a class="reference internal" href="#zipapp.create_archive" title="zipapp.create_archive"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_archive()</span></code></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">zipapp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">zipapp</span><span class="o">.</span><span class="n">create_archive</span><span class="p">(</span><span class="s1">'old_archive.pyz'</span><span class="p">,</span> <span class="s1">'new_archive.pyz'</span><span class="p">,</span> <span class="s1">'/usr/bin/python3'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Para atualizar o arquivo no local, faça a substituição na memória usando um objeto <a class="reference internal" href="library-io.html#io.BytesIO" title="io.BytesIO"><code class="xref py py-class docutils literal notranslate"><span class="pre">BytesIO</span></code></a> e, em seguida, sobrescreva a fonte depois. Observe que há um risco ao sobrescrever um arquivo no local de que um erro resultará na perda do arquivo original. Este código não protege contra tais erros, mas o código de produção deve fazê-lo. Além disso, este método só funcionará se o arquivo couber na memória:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">zipapp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">temp</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">zipapp</span><span class="o">.</span><span class="n">create_archive</span><span class="p">(</span><span class="s1">'myapp.pyz'</span><span class="p">,</span> <span class="n">temp</span><span class="p">,</span> <span class="s1">'/usr/bin/python2'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'myapp.pyz'</span><span class="p">,</span> <span class="s1">'wb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">temp</span><span class="o">.</span><span class="n">getvalue</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="specifying-the-interpreter">
+<span id="zipapp-specifying-the-interpreter"></span><h2 class="translated">Especificando o interpretador</h2>
+<p class="translated">Observe que se você especificar um interpretador e então distribuir seu arquivo de aplicação, você precisa garantir que o interpretador usado seja portátil. O inicializador Python para Windows oferece suporte às formas mais comuns da linha POSIX <code class="docutils literal notranslate"><span class="pre">#!</span></code>, mas há outras questões a serem consideradas:</p>
+<ul class="simple">
+<li><p class="translated">Se você usar “/usr/bin/env python” (ou outras formas do comando “python”, como “/usr/bin/python”), você precisa considerar que seus usuários podem ter Python 2 ou Python 3 como padrão, e escrever seu código para funcionar em ambas as versões.</p></li>
+<li><p class="translated">Se você usar uma versão explícita, por exemplo “/usr/bin/env python3”, sua aplicação não funcionará para usuários que não tenham essa versão. (Isso pode ser o que você quer se não tiver tornado seu código compatível com Python 2).</p></li>
+<li><p class="translated">Não há como dizer “python X.Y ou posterior”, então tome cuidado ao usar uma versão exata como “/usr/bin/env python3.4”, pois você precisará alterar sua linha shebang para usuários do Python 3.5, por exemplo.</p></li>
+</ul>
+<p class="translated">Normalmente, você deve usar “/usr/bin/env python2” ou “/usr/bin/env python3”, dependendo se seu código foi escrito para Python 2 ou 3.</p>
+</section>
+<section id="creating-standalone-applications-with-zipapp">
+<h2 class="translated">Criando aplicações autônomas com zipapp</h2>
+<p class="translated">Usando o módulo <code class="xref py py-mod docutils literal notranslate"><span class="pre">zipapp</span></code>, é possível criar programas Python autocontidos, que podem ser distribuídos para usuários finais que precisam apenas ter uma versão adequada do Python instalada em seu sistema. A chave para fazer isso é agrupar todas as dependências da aplicação no arquivo, junto com o código da aplicação.</p>
+<p class="translated">As etapas para criar um arquivo autônomo são as seguintes:</p>
+<ol class="arabic">
+<li><p class="translated">Crie sua aplicação em um diretório normalmente, para que você tenha um diretório <code class="docutils literal notranslate"><span class="pre">myapp</span></code> contendo um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> e qualquer código de aplicação de suporte.</p></li>
+<li><p class="translated">Instale todas as dependências da sua aplicação no diretório <code class="docutils literal notranslate"><span class="pre">myapp</span></code>, usando pip:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt<span class="w"> </span>--target<span class="w"> </span>myapp
+</pre></div>
+</div>
+<p class="translated">(isso presume que você tenha os requisitos do seu projeto em um arquivo <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> - caso contrário, você pode simplesmente listar as dependências manualmente na linha de comando do pip).</p>
+</li>
+<li><p class="translated">Empacote a aplicação usando:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>zipapp<span class="w"> </span>-p<span class="w"> </span><span class="s2">"interpreter"</span><span class="w"> </span>myapp
+</pre></div>
+</div>
+</li>
+</ol>
+<p class="translated">Isso produzirá um executável autônomo, que pode ser executado em qualquer máquina com o interpretador apropriado disponível. Veja <a class="reference internal" href="#zipapp-specifying-the-interpreter"><span class="std std-ref">Especificando o interpretador</span></a> para detalhes. Ele pode ser enviado aos usuários como um único arquivo.</p>
+<p class="translated">No Unix, o arquivo <code class="docutils literal notranslate"><span class="pre">myapp.pyz</span></code> é executável como está. Você pode renomear o arquivo para remover a extensão <code class="docutils literal notranslate"><span class="pre">.pyz</span></code> se preferir um nome de comando “simples”. No Windows, o arquivo <code class="docutils literal notranslate"><span class="pre">myapp.pyz[w]</span></code> é executável em virtude do fato de que o interpretador Python registra as extensões de arquivo <code class="docutils literal notranslate"><span class="pre">.pyz</span></code> e <code class="docutils literal notranslate"><span class="pre">.pyzw</span></code> quando instalado.</p>
+<section id="caveats">
+<h3 class="translated">Advertência</h3>
+<p class="translated">Se sua aplicação depende de um pacote que inclui uma extensão C, esse pacote não pode ser executado a partir de um arquivo zip (essa é uma limitação do sistema operacional, pois o código executável deve estar presente no sistema de arquivos para que o carregador do sistema operacional o carregue). Nesse caso, você pode excluir essa dependência do arquivo zip e exigir que seus usuários o tenham instalado ou enviá-lo junto com seu arquivo zip e adicionar código ao seu <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> para incluir o diretório que contém o módulo descompactado em <code class="docutils literal notranslate"><span class="pre">sys.path</span></code>. Nesse caso, você precisará certificar-se de enviar binários apropriados para sua(s) arquitetura(s) de destino (e potencialmente escolher a versão correta para adicionar ao <code class="docutils literal notranslate"><span class="pre">sys.path</span></code> no tempo de execução, com base na máquina do usuário).</p>
+</section>
+</section>
+<section id="the-python-zip-application-archive-format">
+<h2 class="translated">O formato de arquivo da aplicação zip Python</h2>
+<p class="translated">O Python tem sido capaz de executar arquivos zip que contêm um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> desde a versão 2.6. Para ser executado pelo Python, um arquivo de aplicação simplesmente tem que ser um arquivo zip padrão contendo um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> que será executado como o ponto de entrada para o aplicativo. Como de costume para qualquer script Python, o pai do script (neste caso, o arquivo zip) será colocado em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.path" title="sys.path"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.path</span></code></a> e, portanto, outros módulos podem ser importados do arquivo zip.</p>
+<p class="translated">O formato de arquivo zip permite que dados arbitrários sejam prefixados a um arquivo zip. O formato de aplicação zip usa essa habilidade para prefixar uma linha “shebang” padrão POSIX ao arquivo (<code class="docutils literal notranslate"><span class="pre">#!/caminho/para/interpretador</span></code>).</p>
+<p class="translated">Formalmente, o formato de aplicação zip Python é:</p>
+<ol class="arabic simple">
+<li><p class="translated">Uma linha shebang opcional, contendo os caracteres <code class="docutils literal notranslate"><span class="pre">b'#!'</span></code> seguidos por um nome de interpretador e, em seguida, um caractere de nova linha (<code class="docutils literal notranslate"><span class="pre">b'\n'</span></code>). O nome do interpretador pode ser qualquer coisa aceitável para o processamento “shebang” do sistema operacional ou o inicializador Python no Windows. O interpretador deve ser codificado em UTF-8 no Windows e em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.getfilesystemencoding" title="sys.getfilesystemencoding"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.getfilesystemencoding()</span></code></a> no POSIX.</p></li>
+<li><p class="translated">Dados padrão do zipfile, conforme gerados pelo módulo <a class="reference internal" href="library-zipfile.html#module-zipfile" title="zipfile: Read and write ZIP-format archive files."><code class="xref py py-mod docutils literal notranslate"><span class="pre">zipfile</span></code></a>. O conteúdo do zipfile <em>deve</em> incluir um arquivo chamado <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> (que deve estar na “raiz” do zipfile - ou seja, não pode estar em um subdiretório). Os dados do zipfile podem ser compactados ou descompactados.</p></li>
+</ol>
+<p class="translated">Se um arquivo de aplicação tiver uma linha shebang, ele poderá ter o bit executável definido em sistemas POSIX, para permitir que seja executado diretamente.</p>
+<p class="translated">Não há exigência de que as ferramentas neste módulo sejam usadas para criar arquivos de aplicações - o módulo é uma conveniência, mas arquivos no formato acima criados por qualquer meio são aceitáveis para Python.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

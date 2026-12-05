@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sintaxe de Espalhamento</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Sintaxe de Espalhamento</h1><div class="lic"><p><strong>Sintaxe de Espalhamento (Spread syntax)</strong> permite que um objeto iterável, como uma expressão de array ou uma string seja expandido para ser usado onde zero ou mais argumentos (para chamadas de funções) ou elementos (para arrays _literais_) são esperados, ou que um objeto seja expandido onde zero ou mais pares _propriedade:valor_ (para objetos _literais_) são esperados.</p>
+<pre><code>function sum(x, y, z) {
+  return x + y + z;
+}
+
+const numbers = [1, 2, 3];
+
+console.log(sum(...numbers));
+// Expected output: 6
+
+console.log(sum.apply(null, numbers));
+// Expected output: 6</code></pre>
+<h3>Sintaxe</h3>
+<p>Para chamada de funções:</p>
+<pre><code>myFunction(...iterableObj);</code></pre>
+<p>Para arrays literais ou strings:</p>
+<pre><code>[...iterableObj, '4', 'five', 6];</code></pre>
+<p>Para objetos literais (novo em ECMAScript 2018; stage 3 draft):</p>
+<pre><code>let objClone = { ...obj };</code></pre>
+<h3>Exemplos</h3>
+<h4>Espalhamento e chamadas de funções</h4>
+<h5>Substituindo apply</h5>
+<p>É comum usar <code>Function.prototype.apply</code> em casos onde você quer usar os elementos de um array como argumentos para uma função.</p>
+<pre><code>function myFunction(x, y, z) {}
+var args = [0, 1, 2];
+myFunction.apply(null, args);</code></pre>
+<p>Com a sintaxe de espalhamento, o código acima pode ser escrito assim:</p>
+<pre><code>function myFunction(x, y, z) {}
+var args = [0, 1, 2];
+myFunction(...args);</code></pre>
+<p>Qualquer argumento numa lista de argumentos pode usar a sintaxe de espalhamento e pode ser usado mais de uma vez.</p>
+<pre><code>function myFunction(v, w, x, y, z) {}
+var args = [0, 1];
+myFunction(-1, ...args, 2, ...[3]);</code></pre>
+<h5>Apply para new</h5>
+<p>Quando um construtor é chamado com <code>new</code>, não é possivel usar diretamente um array e <code>apply</code> (<code>apply</code> executa o <code>[[Call]]</code> e não o <code>[[Construct]]</code>). No entanto, um array pode facilmente ser usado com <code>new</code> graças ao operador de espalhamento:</p>
+<pre><code>var dateFields = [1970, 0, 1]; // 1 Jan 1970
+var d = new Date(...dateFields);</code></pre>
+<p>Para usar o <code>new</code> com array de parâmetros sem a sintaxa de espalhamento, você teria que fazer isso <strong>indiretamente</strong> por meio da aplicação parcial:</p>
+<pre><code>function applyAndNew(constructor, args) {
+  function partial() {
+    return constructor.apply(this, args);
+  }
+  if (typeof constructor.prototype === "object") {
+    partial.prototype = Object.create(constructor.prototype);
+  }
+  return partial;
+}
+
+function myConstructor() {
+  console.log("arguments.length: " + arguments.length);
+  console.log(arguments);
+  this.prop1 = "val1";
+  this.prop2 = "val2";
+}
+
+var myArguments = ["hi", "how", "are", "you", "mr", null];
+var myConstructorWithArguments = applyAndNew(myConstructor, myArguments);
+
+console.log(new myConstructorWithArguments());
+// (internal log of myConstructor):           arguments.length: 6
+// (internal log of myConstructor):           ["hi", "how", "are", "you", "mr", null]
+// (log of "new myConstructorWithArguments"): {prop1: "val1", prop2: "val2"}</code></pre>
+<h4>Espalhamento em arrays literais</h4>
+<h5>Um array literal mais poderoso</h5>
+<p>Criar um novo array usando um array existente como parte dele, não é possível utilizando apenas a sintaxe de array literal. O código imperativo deve ser usado ao invés da combinação de <code>push</code>, <code>splice</code>, <code>concat</code>, etc. Com a sintaxe de espalhamento isso se torna muito mais sucinto:</p>
+<pre><code>var parts = ["shoulders", "knees"];
+var lyrics = ["head", ...parts, "and", "toes"];
+// ["head", "shoulders", "knees", "and", "toes"]</code></pre>
+<p>Assim como espalhar a lista de argumentos, <code>...</code> pode ser usado em qualquer lugar em um array literal e pode ser usado multiplas vezes.</p>
+<h5>Copiando um array</h5>
+<pre><code>var arr = [1, 2, 3];
+var arr2 = [...arr]; // like arr.slice()
+arr2.push(4);
+
+// arr2 becomes [1, 2, 3, 4]
+// arr remains unaffected</code></pre>
+<p><strong>Nota:</strong> A sintaxe de espalhamento efetivamente vai um nível mais profundo quando se copia um array. Assim sendo, pode ser inadequado para copiar arrays multidimensionais como o exemplo a seguir mostra (é o mesmo com <code>Object.assign()</code> e a sintaxe de espalhamento).</p>
+<pre><code>var a = [[1], [2], [3]];
+var b = [...a];
+b.shift().shift(); // 1
+// Now array a is affected as well: [[], [2], [3]]</code></pre>
+<h5>Uma maneira melhor de concatenar arrays</h5>
+<p><code>Array.concat</code> é frequentemente usado para concatenar um array no final de um array existente. Sem a sintaxe de espalhamento é feito assim:</p>
+<pre><code>var arr1 = [0, 1, 2];
+var arr2 = [3, 4, 5];
+// Append all items from arr2 onto arr1
+arr1 = arr1.concat(arr2);</code></pre>
+<p>Com a sintaxe de espalhamento se torna isso:</p>
+<pre><code>var arr1 = [0, 1, 2];
+var arr2 = [3, 4, 5];
+arr1 = [...arr1, ...arr2];</code></pre>
+<p><code>Array.unshift</code> é frequentemente usado para inserir um array de valores no inicio de um array existente. Sem a sintaxe de espalhamento é feito assim:</p>
+<pre><code>var arr1 = [0, 1, 2];
+var arr2 = [3, 4, 5];
+// Prepend all items from arr2 onto arr1
+Array.prototype.unshift.apply(arr1, arr2); // arr1 is now [3, 4, 5, 0, 1, 2]</code></pre>
+<p>Com a _sintaxe de espalhamento_ isso se torna _\[Note, no entanto, que isso cria um novo <code>arr1</code> array. Ao contrário de <code>Array.unshift</code>, isso não modifica o array original <code>arr1</code> array]_:</p>
+<pre><code>var arr1 = [0, 1, 2];
+var arr2 = [3, 4, 5];
+arr1 = [...arr2, ...arr1]; // arr1 is now [3, 4, 5, 0, 1, 2]</code></pre>
+<h4>Espalhamento em objetos literais</h4>
+<p>A proposta <a href="https://github.com/tc39/proposal-object-rest-spread" target="_blank" rel="noopener">Rest/Spread Properties for ECMAScript</a> (stage 3) adiciona espalhamento de propriedades para <a href="../javascript/reference-operators-object_initializer.html">objetos literais</a>. Este copia as propriedades enumeráveis de um objeto informado em um novo objeto.</p>
+<p><strong>Cópia-rasa (Shallow-cloning)</strong> (excluindo o protótipo) ou fusão (<strong>merge</strong>) de objetos agora é possivel usando uma sintaxe mais curta que <code>Object.assign()</code>.</p>
+<pre><code>var obj1 = { foo: "bar", x: 42 };
+var obj2 = { foo: "baz", y: 13 };
+
+var clonedObj = { ...obj1 };
+// Object { foo: "bar", x: 42 }
+
+var mergedObj = { ...obj1, ...obj2 };
+// Object { foo: "baz", x: 42, y: 13 }</code></pre>
+<p>Note que <code>Object.assign()</code> chamada os <a href="../javascript/reference-functions-set.html">setters</a> e a _sintaxe de espalhamento_ não.</p>
+<h4>Apenas para iteráveis</h4>
+<p>A sintaxe de espalhamento (diferente de propriedades espalhadas) só pode ser utilizada com objetos iteráveis.</p>
+<pre><code>var obj = { key1: "value1" };
+var array = [...obj]; // TypeError: obj is not iterable</code></pre>
+<h4>Espalhamento com muitos valores</h4>
+<p>Quando usar a sintaxe de espalhamento para chamada de funções, esteja ciente da possibilidade de exceder tamanho máximo de argumentos do motor do Javascript. Veja <a href="../javascript/reference-global_objects-function-apply.html"><code>apply()</code></a> para mais detalhes.</p>
+<h3>Sintaxe Rest (parâmetros)</h3>
+<p>A _sintaxe rest_ se parece exatamente como a _sintaxe de espalhamento_, mas esta é usada para desestruturar arrays e objetos. De certa forma, a _sintaxe rest_ é o oposto da _sintaxe de espalhamento_: A _sintaxe de espalhamento (spread)_ &#x27;expande&#x27; um array em vários elementos, enquanto a _sintaxe rest_ coleta multiplos elementos e &#x27;condensa&#x27; eles em um único elemento. Veja <a href="../javascript/reference-functions-rest_parameters.html">parâmetros rest.</a></p>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="../javascript/reference-functions-rest_parameters.html">Parâmetros Rest</a> (also &#x27;<code>...</code>&#x27;)</li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

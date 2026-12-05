@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.match()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.match()</h1><div class="lic"><h3>Resumo</h3>
+<p>O método <code>match()</code> retorna uma correspondência entre uma string com uma <a href="../javascript/guide-regular_expressions.html">expressão regular</a>.</p>
+<h3>Sintaxe</h3>
+<pre><code>str.match(regexp);</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>regexp</code> — Um objeto de <a href="../javascript/guide-regular_expressions.html">expressão regular</a>. Se _<code>regexp</code>_ não for uma <strong><code>RegExp</code></strong>, o mesmo será convertido para uma nova RegExp usando <code>new RegExp(regexp)</code>.</li>
+</ul>
+<p>Se você não fornecer nenhum parâmetro ao usar o método <code>match()</code>, você obterá um <code>Array</code> com uma string vazia: <code>[&quot;&quot;]</code>.</p>
+<h4>Valor retornado</h4>
+<ul>
+<li>Se o sinalizador <code>g</code> for usado, todos os resultados correspondentes à expressão regular serão retornados, mas a captura de grupos não.</li>
+<li>se o sinalizador <code>g</code> não for usado, apenas a primeira correspondência completa e seus grupos de captura relacionados serão retornados. Nesse caso, o item devolvido terá propriedades adicionais conforme descrito a seguir.</li>
+</ul>
+<p>&lt;!----&gt;</p>
+<ul>
+<li><code>array</code> — Um <code>Array</code> cujo conteúdo depende da presença ou ausência do sinalizador global (<code>g</code>), ou <code>null</code> se nenhuma correspondência for encontrada.</li>
+</ul>
+<h5>Propriedades adicionais</h5>
+<p>Conforme explicado acima, alguns resultados contêm propriedades adicionais conforme descrito abaixo.</p>
+<ul>
+<li><code>groups</code> — Um objeto de grupos de captura nomeados cujas chaves são os nomes, e valores são os grupos de captura ou <code>undefined</code> se nenhum grupo de captura nomeado foi definido. Consulte <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences" target="_blank" rel="noopener">Grupos e Intervalos</a> para obter mais informações.</li>
+<li><code>index</code> — O índice da pesquisa em que o resultado foi encontrado.</li>
+<li><code>input</code> — Uma cópia da string pesquisada.</li>
+</ul>
+<h3>Descrição</h3>
+<p>Se a expressão regular não incluir o sinalizador <code>g</code>, <code>str.match()</code> retornará o mesmo resultado que <code>RegExp.exec()</code>.</p>
+<h4>Veja também: métodos RegExp</h4>
+<ul>
+<li>Se você precisar saber se uma string corresponde a uma expressão regular, use <code>RegExp.test()</code>.</li>
+<li>Se você quiser encontrar apenas uma correspondência, você pode querer usar <code>RegExp.exec()</code>.</li>
+<li>Se você deseja obter grupos de captura e o sinalizador global (<code>g</code>) está definido, você precisa usar <code>RegExp.exec()</code> ou <code>String.prototype.matchAll()</code> em vez disso.</li>
+</ul>
+<h3>Exemplos</h3>
+<h4>Usando <code>match()</code></h4>
+<p>No exemplo a seguir, <code>match()</code> é usado para encontrar &quot;Capítulo&quot;, seguido de um ou mais caracteres numéricos, seguido por um ponto decimal e caracteres numéricos 0 ou mais vezes. A expressão inclui a flag <code>i</code> para que diferenças de maiúscula/minúscula sejam ignoradas.</p>
+<pre><code>const str = "Para maiores informações, veja o Capítulo 3.4.5.1";
+const re = /(capítulo \d+(\.\d)*)/i;
+const found = str.match(re);
+
+console.log(found);
+
+// retorna ["Capítulo 3.4.5.1",
+            "Capítulo 3.4.5.1",
+            ".1",
+            index: 33,
+            input: "Para maiores informações, veja o Capítulo 3.4.5.1"]
+
+// "Capítulo 3.4.5.1" é a primeira correspondência e o primeiro valor
+//  capturado a partir de (capítulo \d+(\.\d)*).
+// ".1" é o útlimo valor de (\.\d).
+// A propriedade "index" (33) é o índice de base zero da correspôndencia inteira.
+// A propriedade "input" é a string original que foi analisada.</code></pre>
+<h4>Usando as bandeiras (flags) global e ignore com&lt;br&gt;<code>match()</code></h4>
+<p>O exemplo a seguir demonstra o uso das bandeiras (flags) global e ignore com <code>match()</code>. Todas as letras de <code>A</code> a <code>E</code> e <code>a</code> a <code>e</code> são retornadas, com cada letra sendo um elemento no array.</p>
+<pre><code>const str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const regexp = /[A-E]/gi;
+const matches_array = str.match(regexp);
+
+console.log(matches_array);
+// ['A', 'B', 'C', 'D', 'E', 'a', 'b', 'c', 'd', 'e']</code></pre>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Veja também <code>String.prototype.matchAll()</code> e <a href="../javascript/guide-regular_expressions.html">Pesquisa avançada com sinalizadores</a>.</blockquote>
+<h4>Usando grupos de captura nomeados</h4>
+<p>Em navegadores que suportam grupos de captura nomeados, o código a seguir captura &quot;<code>fox</code>&quot; ou &quot;<code>cat</code>&quot; em um grupo denominado &quot;<code>animal</code>&quot;:</p>
+<pre><code>const paragraph = "The quick brown fox jumps over the lazy dog. It barked.";
+
+const capturingRegex = /(?&lt;animal&gt;fox|cat) jumps over/;
+const found = paragraph.match(capturingRegex);
+console.log(found.groups); // {animal: "fox"}</code></pre>
+<h4>Usando <code>match()</code> sem parâmetros</h4>
+<pre><code>const str = "nada se perde, tudo se transforma";
+
+str.match(); // retorna [""]</code></pre>
+<h4>Um objeto não-RegExp como parâmetro</h4>
+<p>Quando o parâmetro _<code>regexp</code>_ é uma string ou um número, ele é convertido implicitamente em um <code>RegExp</code> usando o <code>new RegExp(regexp)</code>.</p>
+<p>Se for um número positivo com um sinal positivo, <code>RegExp()</code> irá ignorar o sinal positivo.</p>
+<pre><code>const str1 =
+  "NaN significa 'não é um número'. Infinity contem -Infinity e +Infinity em JavaScript.";
+const str2 = "Meu avô tem 65 anos e minha avô tem 63.";
+const str3 = "O contrato foi declarado null (nulo) e void (sem efeito)";
+str1.match("número"); // "número" é um string. retorna ["número"]
+str1.match(NaN); // o tipo de NaN é um número. retorna ["NaN"]
+str1.match(Infinity); // o tipo de Infinity é um número. retorna ["Infinity"]
+str1.match(+Infinity); // retorna ["Infinity"]
+str1.match(-Infinity); // retorna ["-Infinity"]
+str2.match(65); // retorna ["65"]
+str2.match(+65); // Um número com sinal positivo. retorna ["65"]
+str3.match(null); // retorna ["null"]</code></pre>
+<h3>Especificações</h3>
+<h3>Navegadores compatíveis</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>RegExp.prototype.exec()</code></li>
+<li><code>RegExp.prototype.test()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

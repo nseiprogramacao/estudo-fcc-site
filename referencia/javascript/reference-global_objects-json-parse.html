@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON.parse()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>JSON.parse()</h1><div class="lic"><p>O método <strong><code>JSON.parse()</code></strong> analisa uma string JSON, construindo o valor ou um objeto JavaScript descrito pela string. Uma função <strong>reviver</strong> opcional pode ser fornecida para executar uma transformação no objeto que será retornado.</p>
+<pre><code>const json = '{"result":true, "count":42}';
+const obj = JSON.parse(json);
+
+console.log(obj.count);
+// Expected output: 42
+
+console.log(obj.result);
+// Expected output: true</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>JSON.parse(text[, reviver])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>text</code> — A string para analisar como JSON. Veja o objeto <code>JSON</code> para uma descrição da sintaxe JSON.</li>
+<li><code>reviver</code>  — Se for uma função, prescreve como o valor originalmente produzido pela análise será transformado antes de ser retornado.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>O <code>Object</code> correspondente ao <code>text</code> JSON fornecido.</p>
+<h4>Exceções</h4>
+<p>Lança uma exceção <code>SyntaxError</code> se a string a ser analisada não for um JSON válido.</p>
+<h3>Exemplos</h3>
+<h4>Usando <code>JSON.parse()</code></h4>
+<pre><code>JSON.parse("{}"); // {}
+JSON.parse("true"); // true
+JSON.parse('"foo"'); // "foo"
+JSON.parse('[1, 5, "false"]'); // [1, 5, "false"]
+JSON.parse("null"); // null</code></pre>
+<h4>Usando o parâmetro <code>reviver</code></h4>
+<p>Se um <code>reviver</code> for especificado, o valor calculado pela análise será _transformado_ antes de ser retornado. Especificamente, o valor computado e todas as suas propriedades (começando com as propriedades mais aninhadas e prosseguindo para o próprio valor original) são executadas individualmente através do <code>reviver</code>. Em seguida, ele é chamado, com o objeto contendo a propriedade sendo processada como <code>this</code>, e com o nome da propriedade como uma string, e o valor da propriedade como argumentos. Se a função <code>reviver</code> retornar <code>undefined</code> (ou não retornar nenhum valor, por exemplo, se a execução cair no final da função), a propriedade será excluída do objeto. Caso contrário, a propriedade é redefinida para ser o valor de retorno.</p>
+<p>Se o <code>reviver</code> apenas transformar alguns valores e não outros, certifique-se de retornar todos os valores não transformados como estão, caso contrário, eles serão excluídos do objeto resultante.</p>
+<pre><code>JSON.parse(
+  '{"p": 5}',
+  (key, value) =&gt;
+    typeof value === "number"
+      ? value * 2 // retorna o valor * 2 para números
+      : value, // retorna tudo sem alteração
+);
+
+// { p: 10 }
+
+JSON.parse('{"1": 1, "2": 2, "3": {"4": 4, "5": {"6": 6}}}', (key, value) =&gt; {
+  console.log(key); // mostra o nome da propriedade atual, o último é "".
+  return value; // retorna o valor da propriedade inalterada.
+});
+
+// 1
+// 2
+// 4
+// 6
+// 5
+// 3
+// ""</code></pre>
+<h4><code>JSON.parse()</code> não permite vírgulas à direta</h4>
+<pre><code>// ambos retornarão um SyntaxError
+JSON.parse("[1, 2, 3, 4, ]");
+JSON.parse('{"foo" : 1, }');</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja Também</h3>
+<ul>
+<li><code>JSON.stringify()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

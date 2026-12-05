@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o isNaN Funciona?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">JavaScript</a> &rsaquo; Aula: working with numbers and common number methods <span class="mut">(147 de 1406)</span></div><h1>Como o isNaN Funciona?</h1><div class="lic"><p>Editor interativoTransforme exemplos de código estáticos em editores interativos. Isso permite editar e executar o código diretamente na página.</p>
+<h2>Como o isNaN Funciona?</h2>
+<p>Em JavaScript, <code>NaN</code> significa &quot;Not a Number&quot;. É um valor especial que representa um resultado numérico não representável ou indefinido. <code>NaN</code> é uma propriedade do objeto global e também é considerado um tipo de número em JavaScript, o que pode parecer contraintuitivo no início.</p>
+<p><code>NaN</code> é tipicamente o resultado de operações que deveriam retornar um número mas não conseguem produzir um valor numérico significativo. Por exemplo:</p>
+<pre><code>let result = 0 / 0;
+console.log(result); // NaN</code></pre>
+<p>Neste caso, dividir zero por zero é matematicamente indefinido, então o JavaScript retorna <code>NaN</code>. Uma propriedade peculiar de <code>NaN</code> é que ele não é igual a nada, inclusive a ele mesmo:</p>
+<pre><code>console.log(NaN === NaN); // false</code></pre>
+<p>Esse comportamento único torna desafiador verificar se um valor é <code>NaN</code> usando operadores de comparação padrão. Para resolver isso, o JavaScript fornece a função <code>isNaN()</code>. A propriedade da função <code>isNaN()</code> é usada para determinar se um valor é <code>NaN</code> ou não. No entanto, é importante entender como <code>isNaN()</code> funciona, pois ele pode às vezes produzir resultados inesperados. Veja como <code>isNaN()</code> se comporta:</p>
+<pre><code>console.log(isNaN(NaN));       // true
+console.log(isNaN(undefined)); // true
+console.log(isNaN({}));        // true
+
+console.log(isNaN(true));      // false
+console.log(isNaN(null));      // false
+console.log(isNaN(37));        // false
+
+console.log(isNaN("37"));      // false: "37" is converted to 37
+console.log(isNaN("37.37"));   // false: "37.37" is converted to 37.37
+console.log(isNaN(""));        // false: empty string is converted to 0
+console.log(isNaN(" "));       // false: string with a space is converted to 0
+
+console.log(isNaN("blabla"));  // true: "blabla" is not a number</code></pre>
+<p>Como você pode ver, <code>isNaN()</code> primeiro tenta converter o parâmetro para um número. Se não puder ser convertido, retorna <code>true</code>. Esse comportamento pode levar a alguns resultados surpreendentes, especialmente ao lidar com strings que podem ser convertidas em números.</p>
+<p>Devido a essas potenciais inconsistências, o ES6 (a sexta edição do JavaScript, lançada em 2015) introduziu o <code>Number.isNaN()</code>. Esse método não tenta converter o parâmetro para um número antes de testar. Ele retorna <code>true</code> apenas se o valor for exatamente <code>NaN</code>:</p>
+<pre><code>console.log(Number.isNaN(NaN));        // true
+console.log(Number.isNaN(Number.NaN)); // true
+console.log(Number.isNaN(0 / 0));      // true
+
+console.log(Number.isNaN("NaN"));      // false
+console.log(Number.isNaN(undefined));  // false
+console.log(Number.isNaN({}));         // false
+console.log(Number.isNaN("blabla"));   // false</code></pre>
+<p><code>Number.isNaN()</code> fornece uma maneira mais confiável de verificar valores <code>NaN</code>, especialmente em casos onde coerção de tipo pode levar a resultados inesperados com a função global <code>isNaN()</code>. Na prática, ao lidar com operações numéricas ou entradas do usuário que devem ser números, muitas vezes é necessário verificar <code>NaN</code> para tratar erros ou entradas inesperadas de forma adequada. Por exemplo:</p>
+<pre><code>let a = 0;
+let b = 0;
+let result = a / b;
+
+if (Number.isNaN(result)) {
+  result = "Error: Division resulted in NaN";
+}
+
+console.log(result); // "Error: Division resulted in NaN"</code></pre>
+<p>Neste exemplo, estamos usando <code>Number.isNaN()</code> para capturar casos onde a operação de divisão resulta em <code>NaN</code>, permitindo que lidemos com esse cenário de forma apropriada. Entender <code>NaN</code> e como verificar corretamente sua ocorrência é crucial para escrever código JavaScript robusto, especialmente ao lidar com operações matemáticas ou analisar entradas do usuário.</p>
+<h3>Perguntas</h3>
+<p>Como será a saída do seguinte código?</p>
+<pre><code>console.log(isNaN("123"));</code></pre>
+<p><code>true</code></p>
+<p><code>false</code></p>
+<p><code>undefined</code></p>
+<p><code>NaN</code></p>
+<p>Qual das seguintes opções verifica corretamente se um valor é exatamente <code>NaN</code>?</p>
+<p><code>value === NaN</code></p>
+<p><code>isNaN(value)</code></p>
+<p><code>Number.isNaN(value)</code></p>
+<p><code>value.isNaN()</code></p>
+<p>Qual é o resultado de <code>NaN === NaN</code>?</p>
+<p><code>true</code></p>
+<p><code>false</code></p>
+<p><code>undefined</code></p>
+<p><code>Error</code></p>
+<p>Verificar sua respostaPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/javascript-v9/lecture-working-with-numbers-and-common-number-methods/how-does-isnan-work" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../30-lab-fortune-teller/001-build-a-fortune-teller.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="javascript-v9/31-lecture-working-with-numbers-and-common-number-methods/001-how-does-isnan-work.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="javascript-v9/31-lecture-working-with-numbers-and-common-number-methods/001-how-does-isnan-work.md" data-next="../31-lecture-working-with-numbers-and-common-number-methods/002-how-do-the-parsefloat-and-parseint-methods-work.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

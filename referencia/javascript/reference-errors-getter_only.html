@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeError: setting getter-only property &quot;x</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>TypeError: setting getter-only property &quot;x</h1><div class="lic"><p>A exceção apenas do modo <a href="../javascript/reference-strict_mode.html">strict</a> do Javascript &quot;setting getter-only property&quot; ocorre quando é feita a tentativa de definir um novo valor para uma propriedade para qual apenas um <a href="../javascript/reference-functions-get.html">getter</a> está especificado.</p>
+<h3>Mensagem</h3>
+<pre><code>TypeError: Assignment to read-only properties is not allowed in strict mode (Edge)
+TypeError: setting getter-only property "x" (Firefox)
+TypeError: Cannot set property "prop" of #&lt;Object&gt; which has only a getter (Chrome)</code></pre>
+<h3>Tipo de Erro</h3>
+<p><code>TypeError</code> no <a href="../javascript/reference-strict_mode.html">modo strict</a> apenas.</p>
+<h3>O que deu errado?</h3>
+<p>Tem uma tentativa de definir um novo valor para uma propriedade para qual apenas um <a href="../javascript/reference-functions-get.html">getter</a> está especificado. Isto será silenciosamente ignorado no modo non-strict, enquanto vai lançar um <code>TypeError</code> no <a href="../javascript/reference-strict_mode.html">modo strict</a>.</p>
+<h3>Exemplos</h3>
+<h4>Propriedades sem setter</h4>
+<p>O exemplo abaixo mostra como definir um getter para uma propriedade. Isso não especifica um <a href="../javascript/reference-functions-set.html">setter</a>, então um <code>TypeError</code> vai ser lançado quando for feita a tentativa de definir a propriedade <code>temperatura</code> para <code>30</code>. Para mais detalhes veja também a página <code>Object.defineProperty()</code>.</p>
+<pre><code>"use strict";
+
+function Arquivo() {
+  var temperatura = null;
+  Object.defineProperty(this, "temperatura", {
+    get: function () {
+      console.log("get!");
+      return temperatura;
+    },
+  });
+}
+
+var arq = new Arquivo();
+arq.temperatura; // 'get!'
+
+arq.temperatura = 30;
+// TypeError: setting getter-only property "temperatura"</code></pre>
+<p>Para corrigir este erro, você vai ter que remover a linha 16, onde é feita a tentativa de definir a propriedade temperatura, ou você vai precisar implementar um <a href="../javascript/reference-functions-set.html">setter</a> para a propriedade, desta forma, por exemplo:</p>
+<pre><code>"use strict";
+
+function Arquivo() {
+  var temperatura = null;
+  var arquivo = [];
+
+  Object.defineProperty(this, "temperatura", {
+    get: function () {
+      console.log("get!");
+      return temperatura;
+    },
+    set: function (value) {
+      temperatura = value;
+      arquivo.push({ val: temperatura });
+    },
+  });
+
+  this.getArquivo = function () {
+    return arquivo;
+  };
+}
+
+var arq = new Arquivo();
+arq.temperatura; // 'get!'
+arq.temperatura = 11;
+arq.temperatura = 13;
+arq.getArquivo(); // [{ val: 11 }, { val: 13 }]</code></pre>
+<h3>Veja também</h3>
+<ul>
+<li><code>Object.defineProperty()</code></li>
+<li><code>Object.defineProperties()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

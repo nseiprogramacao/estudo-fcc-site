@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__main__ — Ambiente de código principal</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-__main__">
+<span id="main-top-level-code-environment"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">__main__</span></code> — Ambiente de código principal</h1>
+<hr class="docutils"/>
+<p class="translated">Em Python, o nome especial <code class="docutils literal notranslate"><span class="pre">__main__</span></code> é usado em duas construções importantes:</p>
+<ol class="arabic simple">
+<li><p class="translated">O nome do ambiente principal do programa, que pode ser verificado usando a expressão <code class="docutils literal notranslate"><span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code>; e</p></li>
+<li><p class="translated">o arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> em pacotes Python.</p></li>
+</ol>
+<p class="translated">Ambas as formas estão relacionadas aos módulos Python; como os usuários interagem com eles e como eles interagem entre si. Eles serão explicados em detalhes abaixo. Se você ainda não conhece módulos Python, veja a seção <a class="reference internal" href="tutorial-modules.html#tut-modules"><span class="std std-ref">Módulos</span></a> para uma introdução.</p>
+<section id="name-main">
+<span id="name-equals-main"></span><h2 class="translated"><code class="docutils literal notranslate"><span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code></h2>
+<p class="translated">Quando um pacote ou módulo Python é importado, <code class="docutils literal notranslate"><span class="pre">__name__</span></code> é definido como o nome do módulo. Normalmente, este é o nome do próprio arquivo Python sem a extensão <code class="docutils literal notranslate"><span class="pre">.py</span></code>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">configparser</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">configparser</span><span class="o">.</span><span class="vm">__name__</span>
+<span class="go">'configparser'</span>
+</pre></div>
+</div>
+<p class="translated">Caso o arquivo seja parte de um pacote, <code class="docutils literal notranslate"><span class="pre">__name__</span></code> também incluirá o nome da pasta raiz do pacote.</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">process</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">process</span><span class="o">.</span><span class="vm">__name__</span>
+<span class="go">'concurrent.futures.process'</span>
+</pre></div>
+</div>
+<p class="translated">Porém, se o módulo for executado como o código principal, <code class="docutils literal notranslate"><span class="pre">__name__</span></code> passa a ser definido como a string <code class="docutils literal notranslate"><span class="pre">'__main__'</span></code></p>
+<section id="what-is-the-top-level-code-environment">
+<h3 class="translated">O que é o “ambiente de código principal”?</h3>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">__main__</span></code> é o nome do ambiente principal no qual o código é executado. “Ambiente de código principal” é o primeiro módulo Python definido pelo usuário que começa a ser executado. É considerado principal porque ele importa todos os outros módulos que o programa precisa. As vezes, “ambiente principal” também pode ser chamado de “ponto de entrada” da aplicação.</p>
+<p class="translated">O ambiente de código principal pode ser:</p>
+<ul>
+<li><p class="translated">o escopo de um prompt de comando interativo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="vm">__name__</span>
+<span class="go">'__main__'</span>
+</pre></div>
+</div>
+</li>
+<li><p class="translated">o módulo Python passado ao interpretador do Python como um argumento correspondente ao nome do arquivo:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>helloworld.py
+<span class="go">Hello, world!</span>
+</pre></div>
+</div>
+</li>
+<li><p class="translated">o módulo ou pacote Python passado ao interpretador do Python com o argumento <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-m"><code class="xref std std-option docutils literal notranslate"><span class="pre">-m</span></code></a>:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>tarfile
+<span class="go">usage: tarfile.py [-h] [-v] (...)</span>
+</pre></div>
+</div>
+</li>
+<li><p class="translated">código Python lido pelo interpretador através da entrada padrão de linha de comando:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"import this"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python
+<span class="go">The Zen of Python, by Tim Peters</span>
+
+<span class="go">Beautiful is better than ugly.</span>
+<span class="go">Explicit is better than implicit.</span>
+<span class="go">...</span>
+</pre></div>
+</div>
+</li>
+<li><p class="translated">código Python passado ao interpretador do Python com o argumento <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-c"><code class="xref std std-option docutils literal notranslate"><span class="pre">-c</span></code></a>:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import this"</span>
+<span class="go">The Zen of Python, by Tim Peters</span>
+
+<span class="go">Beautiful is better than ugly.</span>
+<span class="go">Explicit is better than implicit.</span>
+<span class="go">...</span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p class="translated">Em cada uma destas situações, a variável especial <code class="docutils literal notranslate"><span class="pre">__name__</span></code> passa a ser definida como <code class="docutils literal notranslate"><span class="pre">'__main__'</span></code>.</p>
+<p class="translated">Como resultado, um módulo pode saber se está ou não sendo executado no ambiente principal verificando seu próprio <code class="docutils literal notranslate"><span class="pre">__name__</span></code>, que habilita um termo comum para executar código condicionalmente quando o módulo não é inicializado a partir de uma instrução de importação:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="c1"># Executa quando o módulo não é inicializado por uma instrução de importação.</span>
+    <span class="o">...</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated">Para uma visão mais detalhada sobre como <code class="docutils literal notranslate"><span class="pre">__name__</span></code> é definido em todas as situações, veja a sessão <a class="reference internal" href="tutorial-modules.html#tut-modules"><span class="std std-ref">Módulos</span></a>.</p>
+</div>
+</section>
+<section id="idiomatic-usage">
+<h3 class="translated">Uso idiomático</h3>
+<p class="translated">Alguns módulos contém códigos que são específicos para serem usados como scripts, como análise de argumentos através de linha de comando ou leitura de dados da entrada padrão. Se um módulo como o citado for importado em um outro módulo diferente, por exemplo em testes unitários, o código do script também seria executado de forma indesejada.</p>
+<p class="translated">É aqui onde o uso do trecho de código <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code> revela-se útil. Os códigos dentro desta condicional não rodarão ao não ser que o módulo seja executado através do ambiente principal.</p>
+<p class="translated">Colocar o mínimo de instruções possível no bloco abaixo de <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code> pode melhorar a clareza e a precisão do código. Na maioria das vezes, uma função chamada de <code class="docutils literal notranslate"><span class="pre">main</span></code> encapsula o comportamento principal do programa:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># echo.py</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">echo</span><span class="p">(</span><span class="n">phrase</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">   </span><span class="sd">"""Um invólucro fictício sobre print."""</span>
+   <span class="c1"># com propósito de demonstração, imagine que existe</span>
+   <span class="c1"># uma lógica reutilizável valiosa nesta função</span>
+   <span class="nb">print</span><span class="p">(</span><span class="n">phrase</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ecoa os argumentos de entrada para a saída padrão."""</span>
+    <span class="n">phrase</span> <span class="o">=</span> <span class="n">shlex</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span>
+    <span class="n">echo</span><span class="p">(</span><span class="n">phrase</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>  <span class="c1"># a próxima seção explica o uso de sys.exit</span>
+</pre></div>
+</div>
+<p class="translated">Repare quem se o módulo, ao invés de ter encapsulado o código dentro da função <code class="docutils literal notranslate"><span class="pre">main</span></code>, fosse colocado direto dentro do bloco <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code>, a variável <code class="docutils literal notranslate"><span class="pre">phrase</span></code> seria global para todo o módulo. Isto é suscetível à erros pois outras funções dentro do módulo poderiam inadvertidamente usar a variável global ao invés da local. A função <code class="docutils literal notranslate"><span class="pre">main</span></code> resolve este problema.</p>
+<p class="translated">O uso da função <code class="docutils literal notranslate"><span class="pre">main</span></code> tem o benefício adicional de a própria função <code class="docutils literal notranslate"><span class="pre">echo</span></code> ser isolada e importável em outro lugar. Quando <code class="docutils literal notranslate"><span class="pre">echo.py</span></code> é importado, as funções <code class="docutils literal notranslate"><span class="pre">echo</span></code> e <code class="docutils literal notranslate"><span class="pre">main</span></code> serão definidas, mas nenhuma delas será chamada por conta do bloco <code class="docutils literal notranslate"><span class="pre">__name__</span> <span class="pre">!=</span> <span class="pre">'__main__'</span></code>.</p>
+</section>
+<section id="packaging-considerations">
+<h3 class="translated">Considerações sobre pacotes</h3>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">main</span></code> são funções frequentemente usadas para criar ferramentas de linha de comando especificando-as como pontos de entrada para scripts de console. Quando isto é feito, <a class="reference external" href="https://pip.pypa.io/" rel="noopener" target="_blank">pip</a> insere a chamada da função em um modelo de script, onde o valor de retorno de <code class="docutils literal notranslate"><span class="pre">main</span></code> é passado para <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a>. Por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</pre></div>
+</div>
+<p class="translated">Uma vez que a chamada à <code class="docutils literal notranslate"><span class="pre">main</span></code> está embutida dentro de <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a>, a expectativa é que a sua função retorne somente valores aceitável para <code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code>; normalmente um inteiro ou <code class="docutils literal notranslate"><span class="pre">None</span></code> (retornado de forma implícita, caso a sua função não tenha uma instrução de retorno).</p>
+<p class="translated">Seguindo proativamente essa convenção, nosso módulo terá o mesmo comportamento quando executado diretamente (ou seja, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">echo.py</span></code>) como terá também se posteriormente criarmos um pacote como um ponto de entrada de script de console em um pacote instalável via pip.</p>
+<p class="translated">Em particular, tenha cuidado ao retornar strings de sua função <code class="docutils literal notranslate"><span class="pre">main</span></code>. <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.exit" title="sys.exit"><code class="xref py py-func docutils literal notranslate"><span class="pre">sys.exit()</span></code></a> interpretará um argumento de string como uma mensagem de falha, então seu programa terá um código de saída <code class="docutils literal notranslate"><span class="pre">1</span></code>, indicando falha, e a string será escrita em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.stderr" title="sys.stderr"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.stderr</span></code></a>. O exemplo anterior de <code class="docutils literal notranslate"><span class="pre">echo.py</span></code> exemplifica o uso da convenção <code class="docutils literal notranslate"><span class="pre">sys.exit(main())</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated">O <a class="reference external" href="https://packaging.python.org/" rel="noopener" target="_blank">Guia de Usuário para Empacotamento de Python</a> contém uma coleção de tutoriais e referências sobre como distribuir e instalar pacotes Python com ferramentas modernas.</p>
+</div>
+</section>
+</section>
+<section id="main-py-in-python-packages">
+<h2 class="translated"><code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> em pacotes Python</h2>
+<p class="translated">Se você não estiver familiarizado com pacotes Python, veja a seção <a class="reference internal" href="tutorial-modules.html#tut-packages"><span class="std std-ref">Pacotes</span></a> do tutorial. Mais comumente, o arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> é usado para fornecer uma interface de linha de comando para um pacote. Considere o seguinte pacote hipotético, “bandclass”:</p>
+<div class="translated highlight-text notranslate"><div class="highlight"><pre><span></span>bandclass
+  ├── __init__.py
+  ├── __main__.py
+  └── student.py
+</pre></div>
+</div>
+<p class="translated"><code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> será executado quando o próprio pacote for invocado diretamente da linha de comando usando o sinalizador <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-m"><code class="xref std std-option docutils literal notranslate"><span class="pre">-m</span></code></a>. Por exemplo:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>bandclass
+</pre></div>
+</div>
+<p class="translated">Este comando fará com que <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> seja executado. Como você utiliza esse mecanismo dependerá da natureza do pacote que você está escrevendo, mas neste caso hipotético, pode fazer sentido permitir que o professor procure alunos:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># bandclass/__main__.py</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.student</span><span class="w"> </span><span class="kn">import</span> <span class="n">search_students</span>
+
+<span class="n">student_name</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">else</span> <span class="s1">''</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Estudante encontrado(a): </span><span class="si">{</span><span class="n">search_students</span><span class="p">(</span><span class="n">student_name</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Observe que <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">.student</span> <span class="pre">import</span> <span class="pre">search_students</span></code> é um exemplo de importação relativa. Esse estilo de importação pode ser usado ao fazer referência a módulos em um pacote. Para mais detalhes, veja <a class="reference internal" href="tutorial-modules.html#intra-package-references"><span class="std std-ref">Referências em um mesmo pacote</span></a> na seção <a class="reference internal" href="tutorial-modules.html#tut-modules"><span class="std std-ref">Módulos</span></a> do tutorial.</p>
+<section id="id1">
+<h3 class="translated">Uso idiomático</h3>
+<p class="translated">O conteúdo do <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> normalmente não é protegido por um bloco <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code> .  Em vez disso, esses arquivos são mantidos curtos e importa funções para serem executados a partir de outros módulos.  Esses outros módulos podem então ter suas unidades facilmente testadas e são adequadamente reutilizáveis.</p>
+<p class="translated">Se usado, o bloco condicional <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code> ainda funcionará como esperado para o arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> dentro de um pacote, pois seu atributo <code class="docutils literal notranslate"><span class="pre">__name__</span></code> incluirá o caminho do pacote se importado:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio.__main__</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">asyncio</span><span class="o">.</span><span class="n">__main__</span><span class="o">.</span><span class="vm">__name__</span>
+<span class="go">'asyncio.__main__'</span>
+</pre></div>
+</div>
+<p class="translated">Porém, isso não funcionará para arquivos <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> no diretório raiz de um arquivo <code class="docutils literal notranslate"><span class="pre">.zip</span></code>. Portanto, para consistência, é preferível um <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> mínimo sem uma verificação de <code class="docutils literal notranslate"><span class="pre">__name__</span></code>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<p class="translated">Veja <a class="reference internal" href="library-venv.html#module-venv" title="venv: Creation of virtual environments."><code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code></a>, da biblioteca padrão, para um exemplo de pacote com um <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> minimalista. Ele não contém um bloco <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">'__main__'</span></code>. Você pode invocá-lo com <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">[directory]</span></code>.</p>
+<p class="translated">Veja <a class="reference internal" href="https://docs.python.org/pt-br/3/library/runpy.html#module-runpy" title="runpy: Locate and run Python modules without importing them first."><code class="xref py py-mod docutils literal notranslate"><span class="pre">runpy</span></code></a> para mais detalhes sobre o sinalizador <a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-m"><code class="xref std std-option docutils literal notranslate"><span class="pre">-m</span></code></a> para o executável do interpretador.</p>
+<p class="translated">Veja <a class="reference internal" href="library-zipapp.html#module-zipapp" title="zipapp: Manage executable Python zip archives"><code class="xref py py-mod docutils literal notranslate"><span class="pre">zipapp</span></code></a> para saber como executar aplicativos compactados como arquivos <em>.zip</em>. Nesse caso, o Python procura um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code> no diretório raiz do arquivo.</p>
+</div>
+</section>
+</section>
+<section id="import-main">
+<h2 class="translated"><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">__main__</span></code></h2>
+<p class="translated">Independentemente do módulo com o qual um programa Python foi iniciado, outros módulos executados no mesmo programa podem importar o escopo do ambiente principal (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-namespace"><span class="xref std std-term">espaço de nomes</span></a>) importando o módulo <code class="docutils literal notranslate"><span class="pre">__main__</span></code>. Isso não faz a importação de um arquivo <code class="docutils literal notranslate"><span class="pre">__main__.py</span></code>, mas sim qualquer módulo que recebeu o nome especial <code class="docutils literal notranslate"><span class="pre">'__main__'</span></code>.</p>
+<p class="translated">Aqui está um módulo de exemplo que consome o espaço de nomes <code class="docutils literal notranslate"><span class="pre">__main__</span></code>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># namely.py</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">__main__</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">did_user_define_their_name</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s1">'my_name'</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="n">__main__</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">print_user_name</span><span class="p">():</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">did_user_define_their_name</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Defina a variável `my_name`!'</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">__main__</span><span class="o">.</span><span class="n">my_name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Exemplo de uso deste módulo pode ser como abaixo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># start.py</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">namely</span><span class="w"> </span><span class="kn">import</span> <span class="n">print_user_name</span>
+
+<span class="c1"># my_name = "Dinsdale"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">print_user_name</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">ve</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">ve</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</pre></div>
+</div>
+<p class="translated">Agora, se iniciarmos nosso programa, o resultado seria assim:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>start.py
+<span class="go">Defina a variável `my_name`!</span>
+</pre></div>
+</div>
+<p class="translated">O código de saída do programa seria 1, indicando um erro. Descomentar a linha com <code class="docutils literal notranslate"><span class="pre">my_name</span> <span class="pre">=</span> <span class="pre">"Dinsdale"</span></code> corrige o programa e agora ele sai com o código de status 0, indicando sucesso:</p>
+<div class="translated highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>start.py
+<span class="go">Dinsdale</span>
+</pre></div>
+</div>
+<p class="translated">Observe que a importação de <code class="docutils literal notranslate"><span class="pre">__main__</span></code> não causa nenhum problema com a execução involuntária de código principal destinado ao uso de script que é colocado no bloco <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">"__main__"</span></code> do módulo <code class="docutils literal notranslate"><span class="pre">start</span></code>. Por que isso funciona?</p>
+<p class="translated">O Python insere um módulo <code class="docutils literal notranslate"><span class="pre">__main__</span></code> vazio em <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.modules" title="sys.modules"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.modules</span></code></a> na inicialização do interpretador e o preenche executando o código principal. Em nosso exemplo, este é o módulo <code class="docutils literal notranslate"><span class="pre">start</span></code> que executa linha por linha e importa <code class="docutils literal notranslate"><span class="pre">namely</span></code>. Por sua vez, <code class="docutils literal notranslate"><span class="pre">namely</span></code> importa <code class="docutils literal notranslate"><span class="pre">__main__</span></code> (que é realmente <code class="docutils literal notranslate"><span class="pre">start</span></code>). Isso é um ciclo de importação! Felizmente, como o módulo <code class="docutils literal notranslate"><span class="pre">__main__</span></code> parcialmente preenchido está presente em <code class="xref py py-data docutils literal notranslate"><span class="pre">sys.modules</span></code>, o Python o passa para <code class="docutils literal notranslate"><span class="pre">namely</span></code>. Veja <a class="reference internal" href="reference-import.html#import-dunder-main"><span class="std std-ref">Considerações especiais sobre __main__</span></a> na referência do sistema de importação para detalhes sobre como isso funciona.</p>
+<p class="translated">O REPL do Python é outro exemplo de um “ambiente principal”, então qualquer coisa definida no REPL se torna parte do escopo do <code class="docutils literal notranslate"><span class="pre">__main__</span></code>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">namely</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">namely</span><span class="o">.</span><span class="n">did_user_define_their_name</span><span class="p">()</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">namely</span><span class="o">.</span><span class="n">print_user_name</span><span class="p">()</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">Defina a variável `my_name`!</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">my_name</span> <span class="o">=</span> <span class="s1">'Jabberwocky'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">namely</span><span class="o">.</span><span class="n">did_user_define_their_name</span><span class="p">()</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">namely</span><span class="o">.</span><span class="n">print_user_name</span><span class="p">()</span>
+<span class="go">Jabberwocky</span>
+</pre></div>
+</div>
+<p class="translated">O escopo <code class="docutils literal notranslate"><span class="pre">__main__</span></code> é usado na implementação de <a class="reference internal" href="library-pdb.html#module-pdb" title="pdb: The Python debugger for interactive interpreters."><code class="xref py py-mod docutils literal notranslate"><span class="pre">pdb</span></code></a> e <a class="reference internal" href="library-rlcompleter.html#module-rlcompleter" title="rlcompleter: Python identifier completion, suitable for the GNU readline library."><code class="xref py py-mod docutils literal notranslate"><span class="pre">rlcompleter</span></code></a>.</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

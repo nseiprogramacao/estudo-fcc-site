@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.prototype.charCodeAt()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>String.prototype.charCodeAt()</h1><div class="lic"><p>O método <strong><code>charCodeAt()</code></strong> retorna um número inteiro entre <code>0</code> e <code>65535</code> que representa a unidade de código UTF-16 no índice fornecido. A unidade de código UTF-16 corresponde ao ponto de código Unicode para pontos de códigos representáveis em uma única unidade de código UTF-16, mas também pode ser a primeira unidade de código de um par substituto não representável em uma única unidade de código UTF-16. Po exemplo: pontos de código Unicode &gt; (0x10000). Se você quer o valor do ponto de código inteiro, use <strong><code>codePointAt</code></strong>().</p>
+<h3>Sintaxe</h3>
+<pre><code>str.charCodeAt(index)</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>index</code> — Um inteiro maior ou igual a <code>0</code> e menor que o comprimento da string. Se não for um número, o padrão será <code>0</code>.</li>
+</ul>
+<h4>Valor retornado</h4>
+<p>Um número representando o valor de unidade de código UTF-16 do caractere no índice fornecido. O valor <code>NaN</code> é retornado se o índice estiver fora do intervalo aceitável.</p>
+<h3>Descrição</h3>
+<p>Os pontos de código Unicode variam de <code>0</code> a <code>1114111</code> (<code>0x10FFFF</code>). Os primeiros 128 pontos de código Unicode são uma correspondência direta da codificação de caracteres ASCII. (Para informações sobre Unicode, veja o <a href="../javascript/guide-grammar_and_types.html">JavaScript Guide</a>.)</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>O <code>charCodeAt()</code> sempre retornará um valor menor do que <code>65536</code>. Isso ocorre pois os pontos de código mais altos são representados por um par de pseudo-caracteres &quot;substitutos&quot; (de menor valor) que são usados para compreender o caracter real.</blockquote>
+<blockquote></blockquote>
+<blockquote>Por isso, para examinar (ou reproduzir) o caractere completo para valores de caracteres individuais de valor <code>65536</code> e acima, é necessário recuperar não apenas o <code>charCodeAt(i)</code>, mas também o <code>charCodeAt(i+1)</code> (como se examinando/reproduzindo a string com duas letras), ou usar o <code>codePointAt(i)</code>. Veja o exemplo 2 e 3 (abaixo).</blockquote>
+<p>Compatibilidade com versões anteriores: Em versões históricas (como JavaScript 1.2) o método <code>charCodeAt()</code> retorna um número indicando o valor de conjunto de códigos ISO-Latin-1 do caractere no dado índice. O conjunto de códigos ISO-Latin-1 varia de <code>0</code> a <code>255</code>. Os primeiros <code>128</code> (do <code>0</code> ao <code>127</code>) são uma correspondência direta ao conjunto de caracteres ASCII.</p>
+<h3>Exemplos</h3>
+<h4>Usando <code>charCodeAt()</code></h4>
+<p>O exemplo a seguir retorna <code>65</code>, o valor Unicode para A.</p>
+<pre><code>"ABC".charCodeAt(0); // retorna 65</code></pre>
+<h4>Corrigindo o <code>charCodeAt()</code> para manipular caracteres de Plano Multilingual não Básico se sua presença na string é desconhecida</h4>
+<p>Essa versão pode ser usada em loops <strong>for</strong> e afins quando não sabemos se caracteres de Plano Multilingual não Básico existem antes da posição do índice especificado.</p>
+<pre><code>function fixedCharCodeAt(str, idx) {
+  // ex. fixedCharCodeAt('\uD800\uDC00', 0); // 65536
+  // ex. fixedCharCodeAt('\uD800\uDC00', 1); // false
+  idx = idx || 0;
+  var code = str.charCodeAt(idx);
+  var hi, low;
+
+  // Substituto elevado (poderia mudar o último hex para 0xDB7F para tratar
+  // substitutos privados elevados como caracteres únicos)
+  if (0xd800 &lt;= code &amp;&amp; code &lt;= 0xdbff) {
+    hi = code;
+    low = str.charCodeAt(idx + 1);
+    if (isNaN(low)) {
+      throw "High surrogate not followed by low surrogate in fixedCharCodeAt()";
+    }
+    return (hi - 0xd800) * 0x400 + (low - 0xdc00) + 0x10000;
+  }
+  if (0xdc00 &lt;= code &amp;&amp; code &lt;= 0xdfff) {
+    // Low surrogate
+    // Retornamos false para permitir os loops pularem essa iteração já que já deveria
+    //ter tratado os substitutos elevados acima, na iteração anterior
+    return false;
+    /*hi = str.charCodeAt(idx - 1);
+    low = code;
+    return ((hi - 0xD800) * 0x400) + (low - 0xDC00) + 0x10000;*/
+  }
+  return code;
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Navegadores compatíveis</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>String.fromCharCode()</code></li>
+<li><code>String.prototype.charAt()</code></li>
+<li><code>String.fromCodePoint()</code></li>
+<li><code>String.prototype.codePointAt()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

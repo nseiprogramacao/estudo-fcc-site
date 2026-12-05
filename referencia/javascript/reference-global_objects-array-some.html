@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array.prototype.some()</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Array.prototype.some()</h1><div class="lic"><p>O método <strong><code>some()</code></strong> testa se ao menos um dos elementos no array passa no teste implementado pela função atribuída e retorna um valor <strong><code>true</code></strong> ou <strong><code>false</code></strong>.</p>
+<pre><code>const array = [1, 2, 3, 4, 5];
+
+// Checks whether an element is even
+const even = (element) =&gt; element % 2 === 0;
+
+console.log(array.some(even));
+// Expected output: true</code></pre>
+<h3>Sintaxe</h3>
+<pre><code>arr.some(callback[, thisArg])</code></pre>
+<h4>Parâmetros</h4>
+<ul>
+<li><code>callback</code> — Função para testar cada elemento, recebendo três argumentos:</li>
+<li><code>currentValue</code> — O valor atual do elemento sendo processado no array.</li>
+<li><code>index</code> — O índice do elemento atual sendo processado no array.</li>
+<li><code>array</code> — O array onde o método <code>some()</code> foi chamado.</li>
+</ul>
+<ul>
+<li><code>thisArg</code> — Opcional. Valor para usar como _<code>this</code>_ durante a execução do <code>callback</code>.</li>
+</ul>
+<h4>Valor de retorno</h4>
+<p>Esta função retorna <strong><code>true</code></strong> se a função callback retornar <strong><code>true</code></strong> para qualquer elemento do array; caso contrário, <strong><code>false</code></strong>.</p>
+<h3>Descrição</h3>
+<p><code>some()</code> executa a função callback uma vez para cada elemento presente no array até achar um onde o <code>callback</code> retorne um valor _true_. Se em qualquer dos elementos o valor for encontrado, <code>some()</code> imediatamente retorna <code>true</code>. Caso contrario, <code>some()</code> retorna <code>false</code>. <code>callback</code> é invocado somente para índices do array que contenham valor definido; não é invocado para índices que foram deletados ou os quais nunca tiveram valor definido.</p>
+<p><code>callback</code> é invocado com três argumentos: o valor do elemento, o índice do elemento, e o array onde a função foi chamada.</p>
+<p>Se o parâmetro <code>thisArg</code> foi passado ao <code>some()</code>, ele sera passado ao <code>callback</code> quando o mesmo for invocado, para ser usado como o valor de <code>this</code> internamente na função callback. Caso contrario, o valor <code>undefined</code> será passado para uso como <code>this</code>. O valor <code>this</code> observado pela <code>callback</code> é determinado de acordo com as regras usuais para determinar o que é visto por uma função.</p>
+<p><code>some()</code> não altera o array dentro do qual ele é chamado.</p>
+<p>O intervalo de elementos processado por <code>some()</code> é definido antes da primeira invocação da <code>callback</code>. Elementos contidos no array antes da chamada <code>some()</code> ser iniciada não serão testados pela _callback_. Se algum elemento pertencente ao array for alterado pela <code>callback</code>, o valor passado para a <code>callback</code> será o valor do momento em que a função <code>some()</code> encontra o índice daquele elemento. Elementos deletados não são testados.</p>
+<h3>Exemplos</h3>
+<h4>Testando valores de elementos de um array</h4>
+<p>O exemplo a seguir testa se algum elemento de um array é maior que 10.</p>
+<pre><code>function isBiggerThan10(element, index, array) {
+  return element &gt; 10;
+}
+[2, 5, 8, 1, 4].some(isBiggerThan10); // false
+[12, 5, 8, 1, 4].some(isBiggerThan10); // true</code></pre>
+<h4>Testando valores de elementos de um array usando arrow functions</h4>
+<p><a href="../javascript/reference-functions-arrow_functions.html">Arrow functions</a> fornece uma sintaxe mais curta para o mesmo teste.</p>
+<pre><code>[2, 5, 8, 1, 4].some((elem) =&gt; elem &gt; 10); // false
+[12, 5, 8, 1, 4].some((elem) =&gt; elem &gt; 10); // true</code></pre>
+<h3>Polyfill</h3>
+<p><code>some()</code> was added to the ECMA-262 standard in the 5th edition; as such it may not be present in all implementations of the standard. You can work around this by inserting the following code at the beginning of your scripts, allowing use of <code>some()</code> in implementations which do not natively support it. This algorithm is exactly the one specified in ECMA-262, 5th edition, assuming <code>Object</code> and <code>TypeError</code> have their original values and that <code>fun.call</code> evaluates to the original value of <code>Function.prototype.call()</code>.</p>
+<pre><code>// Production steps of ECMA-262, Edition 5, 15.4.4.17
+// Reference: http://es5.github.io/#x15.4.4.17
+if (!Array.prototype.some) {
+  Array.prototype.some = function (fun /*, thisArg*/) {
+    "use strict";
+
+    if (this == null) {
+      throw new TypeError("Array.prototype.some called on null or undefined");
+    }
+
+    if (typeof fun !== "function") {
+      throw new TypeError();
+    }
+
+    var t = Object(this);
+    var len = t.length &gt;&gt;&gt; 0;
+
+    var thisArg = arguments.length &gt;= 2 ? arguments[1] : void 0;
+    for (var i = 0; i &lt; len; i++) {
+      if (i in t &amp;&amp; fun.call(thisArg, t[i], i, t)) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+}</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>Array.prototype.forEach()</code></li>
+<li><code>Array.prototype.every()</code></li>
+<li><code>TypedArray.prototype.some()</code></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

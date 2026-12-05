@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão sobre websockets</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: websockets <span class="mut">(87 de 112)</span></div><h1>Revisão sobre websockets</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão sobre websockets</h2>
+<h3>WebSockets vs HTTP</h3>
+<ul>
+<li><strong>HTTP</strong> segue um modelo de requisição-resposta: o cliente envia uma requisição, o servidor envia uma resposta, e então a conexão é encerrada.</li>
+<li><strong>WebSockets</strong> criam uma conexão permanente e bidirecional entre cliente e servidor que permanece aberta até que um dos lados envie um sinal de encerramento.</li>
+<li>HTTP é ideal para carregar páginas ou buscar dados, mas fica lento e ineficiente para aplicações em tempo real.</li>
+<li>Toda conexão WebSocket começa com um <strong>handshake HTTP</strong>: o cliente solicita uma atualização, e o servidor responde com <code>101 Switching Protocols</code>.</li>
+</ul>
+<h4>Fluxo da conexão WebSocket</h4>
+<ol>
+<li>O cliente conecta ao servidor via HTTP e solicita uma atualização.</li>
+<li>O servidor aceita e responde com <code>101 Switching Protocols</code>.</li>
+<li>A conexão permanece aberta.</li>
+<li>Ambos os lados trocam dados a qualquer momento até que a conexão seja encerrada.</li>
+</ol>
+<h4>Comunicação HTTP vs WebSocket</h4>
+<ul>
+<li><strong>HTTP</strong>: <code>Client → Request → Server → Response</code> (um ciclo, depois fecha)</li>
+<li><strong>WebSocket</strong>: <code>Client ↔ Server</code> (persistente, bidirecional)</li>
+</ul>
+<h4>Uma analogia útil</h4>
+<ul>
+<li><strong>HTTP</strong> é como trocar cartas: você escreve uma, espera a resposta, e a conversa termina.</li>
+<li><strong>WebSockets</strong> são como uma ligação telefônica: ambos falam em tempo real pelo tempo que for necessário.</li>
+</ul>
+<h4>Usos reais dos WebSockets</h4>
+<ul>
+<li>Aplicativos de chat</li>
+<li>Jogos multiplayer online</li>
+<li>Atualizações ao vivo de placares esportivos</li>
+<li>Painéis de mercado financeiro</li>
+<li>Ferramentas colaborativas (ex.: Google Docs)</li>
+</ul>
+<h3>Arquitetura Pub/Sub</h3>
+<ul>
+<li><strong>Pub/Sub</strong> (Publicar/Assinar) é uma arquitetura de mensagens que permite que partes de um sistema se comuniquem sem se conhecerem diretamente.</li>
+<li>Existem três partes principais: <strong>publicadores</strong>, <strong>tópicos</strong> e <strong>assinantes</strong>.</li>
+<li>Um <strong>publicador</strong> envia mensagens para um tópico.</li>
+<li>Um <strong>tópico</strong> (também chamado de canal ou grupo) atua como intermediário.</li>
+<li>Um <strong>assinante</strong> recebe mensagens dos tópicos aos quais está inscrito.</li>
+</ul>
+<h4>Fluxo de mensagens Pub/Sub</h4>
+<ol>
+<li>Um assinante se inscreve em um tópico.</li>
+<li>Um publicador envia uma mensagem para esse tópico.</li>
+<li>O sistema de mensagens entrega a mensagem para todos os assinantes desse tópico.</li>
+</ol>
+<h4>Comunicação direta vs Pub/Sub</h4>
+<ul>
+<li><strong>Sem Pub/Sub</strong>: <code>Application A → Application B</code> — fortemente acoplado; uma mudança em B pode quebrar A.</li>
+<li><strong>Com Pub/Sub</strong>: <code>Application A → Topic → Subscribers</code> — A apenas publica; não precisa saber quem recebe.</li>
+</ul>
+<h4>Usos reais do Pub/Sub</h4>
+<ul>
+<li>Aplicativos de chat com várias salas</li>
+<li>Jogos multiplayer online</li>
+<li>Sistemas de notificações</li>
+<li>Painéis ao vivo</li>
+<li>Aplicações orientadas a eventos</li>
+</ul>
+<h4>WebSockets vs Pub/Sub</h4>
+<ul>
+<li><strong>WebSockets</strong> fornecem o canal de comunicação (a estrada).</li>
+<li><strong>Pub/Sub</strong> fornece o padrão de mensagens que determina quem recebe mensagens específicas (o sistema de trânsito).</li>
+<li>Muitas aplicações em tempo real usam ambos juntos: WebSockets mantêm a conexão aberta, enquanto Pub/Sub direciona as mensagens aos assinantes corretos.</li>
+</ul>
+<h3>Trabalhando com WebSockets no Node.js</h3>
+<ul>
+<li>Node.js não tem servidor WebSocket embutido. A biblioteca <code>ws</code> é o pacote externo padrão usado para isso.</li>
+<li>Instale com: <code>npm install ws</code></li>
+</ul>
+<h4>Criando um servidor WebSocket</h4>
+<pre><code>const WebSocket = require("ws");
+
+const server = new WebSocket.Server({ port: 3000 });</code></pre>
+<h4>Eventos WebSocket</h4>
+<table><thead><tr><th>Evento</th><th>Acionador</th></tr></thead><tbody><tr><td><code>connection</code></td><td>Um novo cliente conecta ao servidor</td></tr><tr><td><code>message</code></td><td>Um cliente conectado envia dados</td></tr><tr><td><code>close</code></td><td>Uma conexão é encerrada</td></tr><tr><td><code>error</code></td><td>Algo dá errado na conexão</td></tr></tbody></table>
+<h4>Enviando uma mensagem para um cliente</h4>
+<pre><code>socket.send("Hello from the server");</code></pre>
+<h4>Transmitindo para todos os clientes conectados</h4>
+<ul>
+<li><code>server.clients</code> mantém todos os clientes conectados.</li>
+<li>Verifique <code>readyState === WebSocket.OPEN</code> antes de enviar para evitar erros com clientes desconectados.</li>
+</ul>
+<pre><code>server.on("connection", (socket) =&gt; {
+  socket.on("message", (message) =&gt; {
+    server.clients.forEach((client) =&gt; {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message.toString());
+      }
+    });
+  });
+});</code></pre>
+<ul>
+<li><strong>Transmissão (broadcasting)</strong> é o padrão de enviar uma mensagem para vários clientes conectados ao mesmo tempo — usado em apps de chat, notificações ao vivo, atualizações esportivas e eventos de jogos multiplayer.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os tópicos e conceitos sobre WebSockets.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-websockets/review-websockets" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../42-workshop-build-a-resource-monitor/001-build-a-resource-monitor.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/43-review-websockets/001-review-websockets.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/43-review-websockets/001-review-websockets.md" data-next="../44-quiz-websockets/001-quiz-websockets.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

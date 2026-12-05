@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão de segurança e privacidade</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Revisão: security and privacy <span class="mut">(100 de 112)</span></div><h1>Revisão de segurança e privacidade</h1><div class="lic"><p>Contorno</p>
+<h2>Revisão de segurança e privacidade</h2>
+<h3>Segurança vs privacidade</h3>
+<p><strong>Segurança</strong> protege dados contra acesso não autorizado, roubo e danos maliciosos. Ela constrói defesas técnicas como firewalls, criptografia e antivírus para manter agentes mal-intencionados fora dos seus sistemas.</p>
+<p><strong>Privacidade</strong> controla como organizações coletam, armazenam, usam e compartilham dados pessoais. Dá aos usuários o poder de decidir quem vê suas informações.</p>
+<p>Os dois conceitos são intimamente relacionados mas distintos:</p>
+<ul>
+<li>Você pode ter segurança sem privacidade. Uma empresa pode armazenar seus dados em um banco de dados altamente seguro e ainda vendê-los para anunciantes sem seu consentimento. Nesse caso, a segurança está intacta, mas a privacidade é violada.</li>
+<li>Você não pode ter verdadeira privacidade sem segurança. Se um servidor que guarda dados privados for invadido, qualquer promessa de privacidade é imediatamente quebrada.</li>
+</ul>
+<p>A segurança fornece o mecanismo técnico de defesa, enquanto a privacidade governa os direitos legais e políticas sobre o uso dos dados.</p>
+<h3>HTTPS</h3>
+<p><strong>HTTP</strong> transfere dados em texto simples, tornando-os legíveis para qualquer um que os intercepte. <strong>HTTPS</strong> (Hypertext Transfer Protocol Secure) usa <strong>TLS (Transport Layer Security)</strong> para criptografar o canal de comunicação entre um navegador e um servidor. TLS substituiu o protocolo mais antigo <strong>SSL (Secure Sockets Layer)</strong>, embora muitas plataformas de hospedagem web ainda façam referência ao SSL em suas configurações hoje.</p>
+<p>Principais benefícios do HTTPS:</p>
+<ul>
+<li><strong>Criptografia:</strong> Embaralha os dados em código ilegível. Apenas o navegador e o servidor possuem as chaves para descriptografá-los.</li>
+<li><strong>Autenticação:</strong> Exige que o dono do site obtenha um certificado digital de uma organização confiável, provando que o site é legítimo.</li>
+<li><strong>Integridade dos dados:</strong> Impede que alguém altere os dados em trânsito, você recebe exatamente o que o servidor enviou.</li>
+<li><strong>Proteção em Wi-Fi público:</strong> Cria um túnel privado através de redes abertas, escondendo seu tráfego de atacantes próximos.</li>
+</ul>
+<p>Navegadores modernos avisam os usuários quando um site usa HTTP simples e exigem HTTPS para recursos avançados como geolocalização e notificações push.</p>
+<h3>Política de mesma origem e CORS</h3>
+<p>A <strong>Política de mesma origem (SOP)</strong> é uma regra de segurança do navegador que impede que uma página web leia dados de uma origem diferente. Uma <strong>origem</strong> consiste em três partes que devem coincidir exatamente:</p>
+<ul>
+<li><strong>Protocolo</strong> (ex.: <code>https</code>)</li>
+<li><strong>Nome de domínio</strong> (ex.: <code>example.com</code>)</li>
+<li><strong>Número da porta</strong> (ex.: <code>443</code>, o padrão do HTTPS e <code>80</code>, o padrão do HTTP)</li>
+</ul>
+<p>Essa política impede que sites maliciosos abertos em uma aba do navegador roubem dados de um site bancário aberto em outra aba.</p>
+<p><strong>CORS (Cross-Origin Resource Sharing)</strong> permite que servidores optem por compartilhamento controlado de dados entre origens usando cabeçalhos HTTP:</p>
+<ul>
+<li>O navegador envia um cabeçalho <code>Origin</code> com toda requisição entre origens.</li>
+<li>Se o servidor confiar naquela origem, responde com um cabeçalho <code>Access-Control-Allow-Origin</code>.</li>
+<li>O navegador então permite que os dados da resposta sejam lidos; caso contrário, bloqueia.</li>
+</ul>
+<p>No Express, o pacote <code>cors</code> cuida disso:</p>
+<pre><code>// development: allow all origins
+app.use(cors());
+
+// production: restrict to trusted domains
+app.use(cors({ origin: ['https://yourapp.com', 'https://admin.yourapp.com'], credentials: true }));</code></pre>
+<h3>Cookies: armazenamento, segurança e privacidade</h3>
+<p><strong>Cookies</strong> são pequenos arquivos de texto que sites salvam no seu dispositivo para lembrar informações entre visitas. O servidor envia um cabeçalho <code>Set-Cookie</code>; o navegador armazena o arquivo e o envia automaticamente em toda requisição subsequente.</p>
+<p>Flags de segurança para proteger cookies:</p>
+<ul>
+<li><strong><code>HttpOnly</code>:</strong> Bloqueia o JavaScript de ler o cookie, prevenindo roubo de token de sessão via XSS.</li>
+<li><strong><code>Secure</code>:</strong> Garante que o cookie seja transmitido apenas via HTTPS, protegendo-o de interceptação em Wi-Fi público.</li>
+<li><strong><code>SameSite=Strict</code>:</strong> Impede que o navegador envie o cookie em qualquer requisição entre sites, bloqueando ataques CSRF.</li>
+<li><strong><code>SameSite=Lax</code>:</strong> Permite cookies em navegação segura de nível superior mas bloqueia em envios de formulários e requisições API entre sites.</li>
+</ul>
+<p><strong>Implicações para a privacidade:</strong></p>
+<ul>
+<li><strong>Cookies de primeira parte</strong> rastreiam suas ações apenas no site que você está visitando.</li>
+<li><strong>Cookies de terceiros</strong> são colocados por redes de publicidade e rastreiam você em sites totalmente diferentes, criando perfis detalhados dos seus interesses.</li>
+</ul>
+<p>Leis de privacidade como GDPR exigem que sites exibam banners de consentimento de cookies e deem aos usuários o direito de rejeitar cookies de rastreamento. Navegadores modernos agora bloqueiam cookies de terceiros por padrão.</p>
+<h3>Situações onde ocorrem problemas de segurança</h3>
+<p>Vulnerabilidades de segurança raramente acontecem por acaso. Situações comuns que as desencadeiam incluem:</p>
+<ul>
+<li><strong>Pressa para lançar:</strong> Equipes de desenvolvimento pulam revisões completas de código e testes de segurança para cumprir prazos rígidos, deixando bugs sem correção e controles de acesso faltando.</li>
+<li><strong>Integração complexa de sistemas:</strong> Cada biblioteca externa, API de terceiros ou microsserviço adiciona risco à cadeia de suprimentos. Uma vulnerabilidade em uma dependência se espalha para a aplicação principal.</li>
+<li><strong>Má gestão de configuração:</strong> Implantar servidores ou bancos de dados na nuvem usando configurações padrão de fábrica frequentemente deixa senhas de administrador em branco, portas abertas e acesso público a dados habilitado. Scanners automáticos caçam esses sistemas mal configurados.</li>
+<li><strong>Erro humano:</strong> Funcionários alvo de e-mails de phishing, SMS fraudulentos ou ligações enganosas podem expor credenciais ou transferir dados para atacantes inadvertidamente.</li>
+<li><strong>Fusões organizacionais:</strong> Conectar duas redes corporativas diferentes rapidamente cria pontos cegos como perda de visibilidade sobre servidores antigos, firewalls mal configurados e permissões de acesso excessivas.</li>
+</ul>
+<h3>Ameaças comuns à segurança e mitigação</h3>
+<table><thead><tr><th>Ameaça</th><th>Como funciona</th><th>Mitigação</th></tr></thead><tbody><tr><td><strong>Phishing</strong></td><td>E-mails fraudulentos imitam marcas confiáveis para roubar credenciais</td><td>Treinamento de conscientização em segurança; protocolos de autenticação de e-mail (SPF, DKIM, DMARC)</td></tr><tr><td><strong>Malware (ransomware, spyware)</strong></td><td>Criptografa ou rouba arquivos da vítima; exige pagamento</td><td>Aplicação automática de patches; software antimalware</td></tr><tr><td><strong>Credential stuffing</strong></td><td>Ferramentas automatizadas testam milhões de pares usuário/senha roubados em sites</td><td>Aplicar autenticação multifator (MFA)</td></tr><tr><td><strong>DDoS</strong></td><td>Enche um servidor com tráfego falso para derrubá-lo</td><td>Serviços de filtragem de tráfego baseados em nuvem (ex.: Cloudflare)</td></tr><tr><td><strong>Ameaças internas</strong></td><td>Funcionários insatisfeitos ou descuidados vazam ou roubam dados</td><td>Princípio do menor privilégio; monitorar logs do sistema para acessos incomuns</td></tr></tbody></table>
+<h3>Content Security Policy (CSP) e Permissions-Policy</h3>
+<p><strong>Content Security Policy (CSP)</strong> é um cabeçalho de resposta HTTP que restringe quais recursos externos um navegador pode carregar numa página. Defende principalmente contra ataques de <strong>Cross-Site Scripting (XSS)</strong> ao permitir apenas domínios confiáveis para scripts, estilos e imagens.</p>
+<p>Se um script malicioso de um domínio não aprovado tentar rodar, o navegador o bloqueia e registra um erro de segurança.</p>
+<p><strong>Permissions-Policy</strong> (antigo Feature-Policy) controla o acesso a recursos do navegador e hardware do dispositivo como webcam, microfone e geolocalização. Você pode restringir um recurso ao seu próprio domínio ou desativá-lo completamente:</p>
+<pre><code>Permissions-Policy: camera=(self), geolocation=()</code></pre>
+<p><code>camera=(self)</code>: apenas seu próprio domínio pode acessar a câmera. <code>geolocation=()</code>: geolocalização está desativada para todos na página.</p>
+<p>Juntos, CSP bloqueia a entrega de dados e previne injeção de código; Permissions-Policy protege hardware do dispositivo e reforça conformidade com privacidade.</p>
+<h3>Conceitos fundamentais em privacidade do usuário</h3>
+<table><thead><tr><th>Conceito</th><th>Definição</th></tr></thead><tbody><tr><td><strong>PII (Informação Pessoal Identificável)</strong></td><td>Qualquer dado que pode identificar direta ou indiretamente uma pessoa. Identificadores diretos: nome, endereço, número de ID. Identificadores indiretos: endereço IP, número de série do dispositivo, histórico de localização.</td></tr><tr><td><strong>Confidencialidade</strong></td><td>Garantir que dados privados permaneçam inacessíveis a partes não autorizadas por meio de criptografia e controles de acesso.</td></tr><tr><td><strong>Minimização de dados</strong></td><td>Coletar apenas a quantidade mínima de PII necessária para completar uma tarefa específica.</td></tr><tr><td><strong>Limitação de propósito</strong></td><td>Dados coletados para um motivo não podem ser usados legalmente para outro (ex.: vender informações de contato para anunciantes).</td></tr><tr><td><strong>Rastreamento</strong></td><td>Monitoramento contínuo da atividade online usando scripts, fingerprinting de dispositivo e logs de histórico do navegador para construir perfis de usuário.</td></tr><tr><td><strong>Consentimento informado</strong></td><td>Usuários devem optar ativamente pela coleta de dados. Caixas pré-marcadas não constituem consentimento válido.</td></tr><tr><td><strong>Direito ao esquecimento</strong></td><td>Usuários podem solicitar legalmente que uma organização exclua permanentemente todos seus dados pessoais e histórico de rastreamento.</td></tr></tbody></table>
+<h3>Leis regionais de privacidade</h3>
+<table><thead><tr><th>Lei</th><th>Jurisdição</th><th>Requisitos principais</th></tr></thead><tbody><tr><td><strong>GDPR</strong></td><td>União Europeia</td><td>Consentimento estrito opt-in exigido; usuários têm direito de acessar e excluir seus dados; multas pesadas por violações.</td></tr><tr><td><strong>CCPA / CPRA</strong></td><td>Califórnia, EUA</td><td>Modelo opt-out; empresas devem exibir link &quot;Não vender minhas informações pessoais&quot;.</td></tr><tr><td><strong>COPPA</strong></td><td>EUA (federal)</td><td>Consentimento parental verificável exigido antes de coletar dados de crianças menores de 13 anos.</td></tr><tr><td><strong>DPA / UK GDPR</strong></td><td>Reino Unido</td><td>Processamento legal, justo e transparente de dados; indivíduos têm direitos de acesso e exclusão.</td></tr><tr><td><strong>NDPA</strong></td><td>Nigéria</td><td>Regula coleta, armazenamento e uso de dados pessoais de residentes nigerianos.</td></tr><tr><td><strong>DPDP</strong></td><td>Índia</td><td>Regula como dados pessoais de residentes indianos são usados.</td></tr></tbody></table>
+<p><strong>Passos práticos para conformidade:</strong></p>
+<ol>
+<li><strong>Banners de consentimento sensíveis à localização:</strong> Detectar a localização geográfica do usuário e exibir banners de cookies conforme regulamentos locais.</li>
+<li><strong>Sistema automatizado DSAR:</strong> Gerenciar pedidos de acesso do titular dos dados para exportar ou excluir com segurança todo o histórico de dados do usuário.</li>
+<li><strong>Minimização de dados e controle de idade:</strong> Coletar apenas o necessário e usar verificação de idade para proteger menores.</li>
+<li><strong>Data Protection Officer (DPO):</strong> Designar um especialista para supervisionar a arquitetura de privacidade e gerenciar conformidade regulatória.</li>
+</ol>
+<h3>O arquivo <code>.env</code> e a biblioteca <code>dotenv</code></h3>
+<p>Um <strong>arquivo <code>.env</code></strong> é um arquivo de texto simples colocado na raiz de um projeto que armazena dados sensíveis de configuração como pares chave-valor. Incluem chaves de API, senhas de banco de dados e números de porta. Mantém esses dados fora do código fonte e longe de repositórios públicos.</p>
+<pre><code>PORT=3000
+DB_HOST=localhost
+API_KEY=xyz123secretkey</code></pre>
+<p>Sempre adicione <code>.env</code> ao <code>.gitignore</code> para que nunca seja enviado ao controle de versão.</p>
+<p>O <strong>pacote <code>dotenv</code></strong> lê o arquivo <code>.env</code> na inicialização e injeta as chaves em <code>process.env</code>:</p>
+<pre><code>require('dotenv').config();
+
+const port = process.env.PORT || 5000;
+const apiKey = process.env.API_KEY;</code></pre>
+<p>Dois benefícios principais:</p>
+<ul>
+<li><strong>Segurança:</strong> Credenciais sensíveis nunca aparecem no código fonte ou no histórico de versões.</li>
+<li><strong>Flexibilidade:</strong> A mesma base de código roda em desenvolvimento, teste e produção simplesmente trocando o arquivo <code>.env</code> em cada servidor.</li>
+</ul>
+<h3>Atribuição</h3>
+<p>Revise os conceitos de segurança e privacidade abordados nas palestras antes de fazer o quiz.</p>
+<p>Por favor, complete a atribuição</p>
+<p>EnviarPedir ajuda</p></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/review-security-and-privacy/review-security-and-privacy" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../46-lecture-understanding-security-and-privacy-in-web-applications/010-what-are-the-dotenv-and-env-files-used-for.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/47-review-security-and-privacy/001-review-security-and-privacy.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/47-review-security-and-privacy/001-review-security-and-privacy.md" data-next="../48-quiz-security-and-privacy/001-quiz-security-and-privacy.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>export</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>export</h1><div class="lic"><p>O export é utilizado quando criamos módulos JavaScript para exportar ligações em tempo real para suas funções, objetos ou valores primitivos de um módulo sejam utilizados por outros programas através de declarações <code>import</code>. Ligações que são exportadas ainda podem ser modificadas localmente; quando importadas, embora elas possam ser lidas somente pelo módulo que as importou, seu valor é atualizado sempre que ela modificada pelo módulo que a exportou.</p>
+<p>Módulos exportados ficam em <code>strict mode</code>, independentemente se é declarado dessa forma, ou não. Export não pode ser utilizado em scripts embutidos.</p>
+<h3>Sintaxe</h3>
+<p>Há dois tipos de exportação:</p>
+<ol>
+<li>Exportações Explícitas (Named Exports) (Zero ou mais exports por módulo)</li>
+<li>Exportações Padrão (Default Exports) (Uma por módulo)</li>
+</ol>
+<pre><code>// Exportando recursos individuais
+export let name1, name2, …, nameN; // também var, const
+export let name1 = …, name2 = …, …, nameN; // também var, const
+export function functionName(){...}
+export class ClassName {...}
+
+// Lista de exportações
+export { name1, name2, …, nameN };
+
+// Renomeando exports
+export { variable1 as name1, variable2 as name2, …, nameN };
+
+// Exportando atribuições desestruturadas renomeando
+export const { name1, name2: bar } = o;
+
+// Exportações Padrão (Default exports)
+export default expression;
+export default function (…) { … } // também class, function*
+export default function name1(…) { … } // também class, function*
+export { name1 as default, … };
+
+// Agregando módulos
+export * from …; // não define a exportação padrão
+export * as name1 from …; // Draft ECMAScript® 2O21
+export { name1, name2, …, nameN } from …;
+export { import1 as name1, import2 as name2, …, nameN } from …;
+export { default } from …;</code></pre>
+<ul>
+<li><code>nameN</code> — Identificador para ser exportado (assim ele pode ser importado via <a href="../javascript/reference-statements-import.html"><code>import</code></a> em outro script).</li>
+</ul>
+<h3>Descrição</h3>
+<p>Há dois diferentes tipos de export, explícito(named) e padrão(default). Pode-se ter várias exportações explícitas por módulo, mas apenas uma padrão. Cada tipo corresponde à uma da síntaxe acima:</p>
+<p>Exportações explícitas:</p>
+<pre><code>// exporta recursos declarados anteriomente
+export { myFunction, myVariable };
+
+// exporta recursos individuais (pode exportar var, let,
+// const, function, class)
+export let myVariable = Math.sqrt(2);
+export function myFunction() { ... };</code></pre>
+<p>Exportação padrão (pode ser feita apenas uma por script):</p>
+<pre><code>// exporta um recurso declarado anteriormente como padrão
+export { myFunction as default };
+
+// exporta recursos individuais como padrão
+export default function () { ... }
+export default class { .. }</code></pre>
+<p>Exportações explícitas são úteis para exportar vários valores. Durante a importação, é obrigatório usar o mesmo nome do objeto correspondente.</p>
+<p>Mas a exportação padrão pode ser importada com qualquer nome, por exemplo:</p>
+<pre><code>// arquivo test.js
+let k;
+export default (k = 12);</code></pre>
+<pre><code>// algum outro arquivo
+import m from "./test"; // note que temos a liberdade de usar import m ao invés de import k, porque k era uma exportaçào padrão
+console.log(m); // vai retornar log 12</code></pre>
+<p>Você também pode renomear exportações explícitas para evitar conflitos e nome:</p>
+<pre><code>export { myFunction as function1, myVariable as variable };</code></pre>
+<h4>Re-exportando / Agregando</h4>
+<p>É possível também &quot;importar/exportar&quot; de módulos diferentes em um módulo pai, de modo que eles estejam disponíveis para serem importados daquele módulo. Em outras palavras, pode-se criar um módulo único concentrando várias exportações de vários módulos.</p>
+<p>Isto pode ser feito com a sintaxe &quot;export from&quot;:</p>
+<pre><code>export { default as function1, function2 } from "bar.js";</code></pre>
+<p>O que é comparável com um combinação de import e export:</p>
+<pre><code>import { default as function1, function2 } from "bar.js";
+export { function1, function2 };</code></pre>
+<p>Mas onde <code>function1</code> e <code>function2</code> não ficam disponíveis dentro do módulo atual.</p>
+<blockquote>[!NOTE]</blockquote>
+<blockquote>Os exemplos a seguir são sintaticamente inválidos apesar de sua equivalência com o import:</blockquote>
+<pre><code>import DefaultExport from "bar.js"; // Válido</code></pre>
+<pre><code>export DefaultExport from "bar.js"; // Inválido</code></pre>
+<p>O modo correto de fazer isso e renomeando o export:</p>
+<pre><code>export { default as DefaultExport } from "bar.js";</code></pre>
+<h3>Exemplos</h3>
+<h4>Usando exportações explícitas</h4>
+<p>Em um módulo <code>my-module.js</code> poderiamos usar o seguinte código:</p>
+<pre><code>// módulo "my-module.js"
+function cube(x) {
+  return x * x * x;
+}
+
+const foo = Math.PI + Math.SQRT2;
+
+var graph = {
+  options: {
+    color: "white",
+    thickness: "2px",
+  },
+  draw: function () {
+    console.log("Da função draw de graph");
+  },
+};
+
+export { cube, foo, graph };</code></pre>
+<p>Então, no módulo principal incluído sem sua página HTML, poderíamos ter:</p>
+<pre><code>import { cube, foo, graph } from "./my-module.js";
+
+graph.options = {
+  color: "blue",
+  thickness: "3px",
+};
+
+graph.draw();
+console.log(cube(3)); // 27
+console.log(foo); // 4.555806215962888</code></pre>
+<p>É importante notar o seguinte:</p>
+<ul>
+<li>Você pode incluir esse script no seu código HTML através do elemento <code>&lt;script&gt;</code> do tipo=&quot;module&quot;, de modo que ele seja reconhecido e tratado apropriadamente.</li>
+<li>Você não pode executar módulos JS através de <code>file://</code> URL — você receberá errors <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/CORS" target="_blank" rel="noopener">CORS</a>. Você deve rodá-los através de um servidor HTTP.</li>
+</ul>
+<h4>Usando a exportação padrão</h4>
+<p>Se queremos exportar um valor sozinho ou obter um valor de reserva para o nosso módulo, nós poderiamos usar <code>export default</code>:</p>
+<pre><code>// módulo "my-module.js"
+export default function cube(x) {
+  return x * x * x;
+}</code></pre>
+<p>Daí em outro script podemos usar:</p>
+<pre><code>import cube from "my-module";
+console.log(cube(3)); // 27</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade</h3>
+<h3>Veja também</h3>
+<ul>
+<li><code>import</code></li>
+<li><a href="https://hacks.mozilla.org/2015/08/es6-in-depth-modules/" target="_blank" rel="noopener">ES6 in Depth: Modules</a>, Hacks blog post by Jason Orendorff</li>
+<li><a href="https://exploringjs.com/es6/ch_modules.html" target="_blank" rel="noopener">Axel Rauschmayer&#x27;s book: &quot;Exploring JS: Modules&quot;</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

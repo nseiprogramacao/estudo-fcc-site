@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLE — Editor e console Python</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="idle">
+<span id="idle-python-editor-and-shell"></span><h1 class="translated">IDLE — Editor e console Python</h1>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/idlelib/" rel="noopener" target="_blank">Lib/idlelib/</a></p>
+<span class="target" id="index-0"></span><hr class="docutils"/>
+<p class="translated">IDLE é o Ambiente de Desenvolvimento e Aprendizagem Integrado (em inglês, Integrated Development and Learning Environment) do Python.</p>
+<p class="translated">O IDLE tem os seguintes recursos:</p>
+<ul class="simple">
+<li><p class="translated">multiplataforma: funciona basicamente da mesma forma no Windows, Unix e macOS</p></li>
+<li><p class="translated">janela de console do Python (interpretador interativo) com colorização de entrada de código, saída e mensagens de erro</p></li>
+<li><p class="translated">editor de texto multijanela com múltiplos desfazer, colorização Python, indentação inteligente, dicas de chamada, preenchimento automático e outros recursos</p></li>
+<li><p class="translated">pesquisa em qualquer janela, substituição nas janelas do editor e pesquisa em vários arquivos (grep)</p></li>
+<li><p class="translated">depurador com pontos de interrupção persistentes, etapas e visualização de espaço de nomes global e local</p></li>
+<li><p class="translated">configuração, navegadores e outros diálogos</p></li>
+</ul>
+<p class="translated">A aplicação IDLE está implementada no pacote <a class="reference internal" href="#module-idlelib" title="idlelib: Implementation package for the IDLE shell/editor."><code class="xref py py-mod docutils literal notranslate"><span class="pre">idlelib</span></code></a>.</p>
+<p class="translated">Este é um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-optional-module"><span class="xref std std-term">módulo opcional</span></a>. Se ele estiver faltando na sua cópia do CPython, procure a documentação do seu distribuidor (ou seja, quem lhe forneceu o Python). Se você for o distribuidor, consulte <a class="reference internal" href="https://docs.python.org/pt-br/3/using/configure.html#optional-module-requirements"><span class="std std-ref">Requisitos para módulos opcionais</span></a>.</p>
+<section id="menus">
+<h2 class="translated">Menus</h2>
+<p class="translated">O IDLE possui dois tipos principais de janelas: a janela do console e a janela do editor. É possível ter várias janelas do editor abertas simultaneamente. No Windows e no Linux, cada uma tem seu próprio menu superior. Cada menu documentado abaixo indica a qual tipo de janela está associado.</p>
+<p class="translated">Janelas de saída, como as usadas para Edit =&gt; Find in Files, são um subtipo de janela de editor. Atualmente, têm o mesmo menu superior, mas um título predefinido e menu de contexto diferentes.</p>
+<p class="translated">No macOS, há um menu de aplicações. Ele muda dinamicamente conforme a janela selecionada no momento. Ele possui um menu de IDLE e algumas entradas descritas abaixo foram movidas para atender às diretrizes da Apple.</p>
+<section id="file-menu-shell-and-editor">
+<h3 class="translated">Menu File (Shell e Editor)</h3>
+<dl class="simple">
+<dt class="translated">New File</dt><dd><p class="translated">Cria uma nova janela de edição de arquivo.</p>
+</dd>
+<dt class="translated">Open…</dt><dd><p class="translated">Abre um arquivo existente com uma caixa de diálogo Open.</p>
+</dd>
+<dt class="translated">Open Module…</dt><dd><p class="translated">Abre um módulo existente (procura em sys.path).</p>
+</dd>
+<dt class="translated">Recent Files</dt><dd><p class="translated">Abre uma lista de arquivos recentes. Clique em um para abri-lo.</p>
+</dd>
+</dl>
+<dl class="simple" id="index-1">
+<dt class="translated">Module Browser</dt><dd><p class="translated">Mostra as funções, classes e métodos do arquivo atual do editor em uma estrutura de árvore. No console, abre primeiro um módulo.</p>
+</dd>
+<dt class="translated">Path Browser</dt><dd><p class="translated">Mostra os diretórios do sys.path, módulos, funções, classes e métodos em uma estrutura de árvore.</p>
+</dd>
+<dt class="translated">Save</dt><dd><p class="translated">Salva o conteúdo da janela atual no arquivo associado, se houver um. Janelas que foram alteradas desde que foram abertas ou salvas pela última vez têm um * antes e depois do título da janela. Se não houver um arquivo associado, executa Save As.</p>
+</dd>
+<dt class="translated">Save As…</dt><dd><p class="translated">Salva a janela atual com uma caixa de diálogo Save As. O arquivo salvo torna-se o novo arquivo associado à janela. (Se o seu explorador de arquivos estiver configurado para ocultar extensões, a extensão atual será omitida na caixa de nome do arquivo. Se o novo nome do arquivo não tiver ‘.’, ‘.py’ e ‘.txt’ serão adicionados a arquivos Python e de texto, exceto no macOS Aqua, onde ‘.py’ é adicionado a todos os arquivos.)</p>
+</dd>
+<dt class="translated">Save Copy As…</dt><dd><p class="translated">Salva a janela atual em um arquivo diferente sem alterar o arquivo associado.  (veja Save As acima sobre a extensão do nome do arquivo.)</p>
+</dd>
+<dt class="translated">Print Window</dt><dd><p class="translated">Imprime a janela atual para a impressora padrão.</p>
+</dd>
+<dt class="translated">Close Window</dt><dd><p class="translated">Fecha a janela atual (se for um editor não salvo, pergunta se quer salvar; se for um console não salvo, pergunta se quer sair da execução). Chamar <code class="docutils literal notranslate"><span class="pre">exit()</span></code> ou <code class="docutils literal notranslate"><span class="pre">close()</span></code> na janela do console também fecha o console. Se esta for a única janela, também sai do IDLE.</p>
+</dd>
+<dt class="translated">Exit IDLE</dt><dd><p class="translated">Fecha todas as janelas e sai do IDLE (pergunta se quer salvar as janelas de edição não salvas).</p>
+</dd>
+</dl>
+</section>
+<section id="edit-menu-shell-and-editor">
+<h3 class="translated">Menu Edit (Shell e Editor)</h3>
+<dl class="simple">
+<dt class="translated">Undo</dt><dd><p class="translated">Desfaz a última alteração na janela atual. Um máximo de 1000 alterações pode ser desfeito.</p>
+</dd>
+<dt class="translated">Redo</dt><dd><p class="translated">Refaz a última alteração desfeita na janela atual.</p>
+</dd>
+<dt class="translated">Select All</dt><dd><p class="translated">Seleciona todo o conteúdo da janela atual.</p>
+</dd>
+<dt class="translated">Cut</dt><dd><p class="translated">Copia a seleção para a área de transferência do sistema; depois apaga a seleção.</p>
+</dd>
+<dt class="translated">Copy</dt><dd><p class="translated">Copia a seleção para a área de transferência do sistema.</p>
+</dd>
+<dt class="translated">Paste</dt><dd><p class="translated">Insere o conteúdo da área de transferência do sistema na janela atual.</p>
+</dd>
+</dl>
+<p class="translated">As funções da área de transferência também estão disponíveis nos menus de contexto.</p>
+<dl class="simple">
+<dt class="translated">Find…</dt><dd><p class="translated">Abre uma caixa de diálogo de pesquisa com muitas opções</p>
+</dd>
+<dt class="translated">Find Again</dt><dd><p class="translated">Repete a última pesquisa, se houver uma.</p>
+</dd>
+<dt class="translated">Find Selection</dt><dd><p class="translated">Procura a string atualmente selecionada, se houver uma.</p>
+</dd>
+<dt class="translated">Find in Files…</dt><dd><p class="translated">Abre uma caixa de diálogo de pesquisa de arquivos. Coloca os resultados em uma nova janela de saída.</p>
+</dd>
+<dt class="translated">Replace…</dt><dd><p class="translated">Abre uma caixa de diálogo de pesquisa e substituição.</p>
+</dd>
+<dt class="translated">Go to Line</dt><dd><p class="translated">Move o cursor para o início da linha solicitada e torna essa linha visível. Um pedido após o final do arquivo vai para o final. Limpa qualquer seleção e atualiza o estado da linha e da coluna.</p>
+</dd>
+<dt class="translated">Show Completions</dt><dd><p class="translated">Abre uma lista suspensa que permite selecionar nomes existentes. Veja <a class="reference internal" href="#completions"><span class="std std-ref">Autocomplementos</span></a> na seção de Edição e navegação abaixo.</p>
+</dd>
+<dt class="translated">Expand Word</dt><dd><p class="translated">Expande um prefixo que você digitou para corresponder a uma palavra completa na mesma janela; repita o processo para obter uma expansão diferente.</p>
+</dd>
+<dt class="translated">Show Call Tip</dt><dd><p class="translated">Depois de um parêntese não fechado em uma função, abre uma pequena janela com dicas de parâmetros da função. Veja <a class="reference internal" href="#calltips"><span class="std std-ref">Dicas de chamada</span></a> na seção de Edição e navegação abaixo.</p>
+</dd>
+<dt class="translated">Show Surrounding Parens</dt><dd><p class="translated">Realça os parênteses envolventes.</p>
+</dd>
+</dl>
+</section>
+<section id="format-menu-editor-window-only">
+<span id="format-menu"></span><h3 class="translated">Menu Format (somente na janela do Editor)</h3>
+<dl class="simple">
+<dt class="translated">Format Paragraph</dt><dd><p class="translated">Reajusta o bloco de texto que contém o cursor de inserção. Evite linhas de código. Veja <a class="reference internal" href="#format-block"><span class="std std-ref">Formatação de bloco</span></a> na seção de Edição e navegação abaixo.</p>
+</dd>
+<dt class="translated">Indent Region</dt><dd><p class="translated">Desloca as linhas selecionadas à direita pela largura de indentação (4 espaços por padrão).</p>
+</dd>
+<dt class="translated">Dedent Region</dt><dd><p class="translated">Desloca as linhas selecionadas à esquerda pela largura de indentação (4 espaços por padrão).</p>
+</dd>
+<dt class="translated">Comment Out Region</dt><dd><p class="translated">Insere ## à frente das linhas selecionadas.</p>
+</dd>
+<dt class="translated">Uncomment Region</dt><dd><p class="translated">Remove # ou ## iniciais das linhas selecionadas.</p>
+</dd>
+<dt class="translated">Tabify Region</dt><dd><p class="translated">Converte sequências iniciais de espaços em tabs. (Nota: recomendamos usar blocos de 4 espaços para indentar código Python.)</p>
+</dd>
+<dt class="translated">Untabify Region</dt><dd><p class="translated">Converte <em>todos</em> os tabs para o número correto de espaços.</p>
+</dd>
+<dt class="translated">Toggle Tabs</dt><dd><p class="translated">Abre uma caixa de diálogo para alternar entre espaços e tabs para indentar.</p>
+</dd>
+<dt class="translated">New Indent Width</dt><dd><p class="translated">Abre uma caixa de diálogo para alterar a largura de indentação. A largura predefinida aceita pela comunidade Python é de 4 espaços.</p>
+</dd>
+<dt class="translated">Strip Trailing Whitespace</dt><dd><p class="translated">Remove espaços e outros caracteres de espaço em branco após o último caractere não branco de uma linha aplicando <a class="reference internal" href="builtins-stdtypes.html#str.rstrip" title="str.rstrip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">str.rstrip()</span></code></a> a cada linha, incluindo linhas dentro de strings multilinhas. Exceto para as janelas Shell, remove as novas linhas extras no final do arquivo.</p>
+</dd>
+</dl>
+</section>
+<section id="run-menu-editor-window-only">
+<span id="index-2"></span><h3 class="translated">Menu Run (somente na janela do Editor)</h3>
+<dl class="simple" id="run-module">
+<dt class="translated">Run Module</dt><dd><p class="translated">Executa <a class="reference internal" href="#check-module"><span class="std std-ref">Check Module</span></a>. Se não houver erros, reinicia o console para limpar o ambiente, depois executa o módulo. A saída é exibida na janela Shell. Note que a saída requer o uso de <code class="docutils literal notranslate"><span class="pre">print</span></code> ou <code class="docutils literal notranslate"><span class="pre">write</span></code>. Quando a execução estiver completa, a Shell mantém o foco e exibe um prompt. Neste ponto, pode-se explorar interativamente o resultado da execução. Isto é semelhante a executar um arquivo com <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-i</span> <span class="pre">file</span></code> na linha de comandos.</p>
+</dd>
+</dl>
+<dl class="simple" id="run-custom">
+<dt class="translated">Run… Customized</dt><dd><p class="translated">O mesmo que a <a class="reference internal" href="#run-module"><span class="std std-ref">Run Module</span></a>, mas executa o módulo com configurações personalizadas. <em>Argumentos de Linha de Comandos</em> estendem <a class="reference internal" href="https://docs.python.org/pt-br/3/library/sys.html#sys.argv" title="sys.argv"><code class="xref py py-data docutils literal notranslate"><span class="pre">sys.argv</span></code></a> como se passados na linha de comandos. O módulo pode ser executado na Shell sem reiniciar.</p>
+</dd>
+</dl>
+<dl class="simple" id="check-module">
+<dt class="translated">Check Module</dt><dd><p class="translated">Verifica a sintaxe do módulo atualmente aberto na janela do Editor. Se o módulo não tiver sido salvo, o IDLE perguntará se quer salvar ou salvará automaticamente, conforme configurado na aba General da caixa de diálogo Settings. Se houver um erro de sintaxe, a localização aproximada é indicada na janela do Editor.</p>
+</dd>
+</dl>
+<dl class="simple" id="python-shell">
+<dt class="translated">Python Shell</dt><dd><p class="translated">Abre ou ativa a janela do Shell Python.</p>
+</dd>
+</dl>
+</section>
+<section id="shell-menu-shell-window-only">
+<h3 class="translated">Menu Shell (somente na janela do Shell)</h3>
+<dl class="simple">
+<dt class="translated">View Last Restart</dt><dd><p class="translated">Desloca a janela para o último reinício do Shell.</p>
+</dd>
+<dt class="translated">Restart Shell</dt><dd><p class="translated">Reinicia o shell para limpar o ambiente e redefinir a apresentação e o tratamento de exceções.</p>
+</dd>
+<dt class="translated">Previous History</dt><dd><p class="translated">Percorre os comandos anteriores no histórico que correspondam à entrada atual.</p>
+</dd>
+<dt class="translated">Next History</dt><dd><p class="translated">Percorre os comandos posteriores no histórico que correspondam à entrada atual.</p>
+</dd>
+<dt class="translated">Interrupt Execution</dt><dd><p class="translated">Interrompe um programa em execução.</p>
+</dd>
+</dl>
+</section>
+<section id="debug-menu-shell-window-only">
+<h3 class="translated">Menu Debug (somente na janela do Shell)</h3>
+<dl class="simple">
+<dt class="translated">Go to File/Line</dt><dd><p class="translated">Procura na linha atual com o cursor e na linha acima por um nome de arquivo e um número de linha. Se encontrado, abre o arquivo se não estiver já aberto e mostra a linha. Use isto para ver as linhas de origem referenciadas em um traceback de exceção e as linhas encontradas por Find in Files. Também está disponível no menu de contexto da janela Shell e das janelas de Saída.</p>
+</dd>
+</dl>
+<dl class="simple" id="index-3">
+<dt class="translated">Debugger (alternar)</dt><dd><p class="translated">Quando ativado, o código introduzido na Shell ou executado a partir de um Editor será executado sob o depurador. No Editor, é possível definir pontos de interrupção pelo menu de contexto. Esta funcionalidade ainda está incompleta e é experimental.</p>
+</dd>
+<dt class="translated">Stack Viewer</dt><dd><p class="translated">Mostra o traceback da pilha da última exceção em formato de árvore, incluindo acesso a locais e globais.</p>
+</dd>
+<dt class="translated">Auto-open Stack Viewer</dt><dd><p class="translated">Alterna a abertura automática do visualizador de pilha para uma exceção não tratada.</p>
+</dd>
+</dl>
+</section>
+<section id="options-menu-shell-and-editor">
+<h3 class="translated">Menu Options (Shell e Editor)</h3>
+<dl class="simple">
+<dt class="translated">Configure IDLE</dt><dd><p class="translated">Abre uma caixa de diálogo de configuração e alteração de preferências, tais como: tipos de letra, indentação, atalhos de teclado, temas de cor de texto, janelas de inicialização e tamanho, fontes de ajuda adicionais e extensões. No macOS, abre a caixa de diálogo de configuração selecionando Preferences no menu da aplicação. Para mais detalhes, veja <a class="reference internal" href="#preferences"><span class="std std-ref">Configurando preferências</span></a> em Ajuda e preferências.</p>
+</dd>
+</dl>
+<p class="translated">A maioria das opções de configuração aplica-se a todas as janelas ou a todas as janelas futuras. Os itens de opção abaixo aplicam-se apenas à janela ativa.</p>
+<dl class="simple">
+<dt class="translated">Show/Hide Code Context (somente janela do Editor)</dt><dd><p class="translated">Abre um painel no topo da janela de edição que mostra o contexto de bloco de código exibido no topo da janela. Veja <a class="reference internal" href="#code-context"><span class="std std-ref">Contexto de código</span></a> na seção de Edição e navegação abaixo.</p>
+</dd>
+<dt class="translated">Show/Hide Line Numbers (somente janela do Editor)</dt><dd><p class="translated">Abre uma coluna à esquerda da janela de edição que mostra o número de cada linha de texto. Por padrão, está desligado, o que pode ser alterado nas preferências (veja <a class="reference internal" href="#preferences"><span class="std std-ref">Configurando preferências</span></a>).</p>
+</dd>
+<dt class="translated">Zoom/Restore Height</dt><dd><p class="translated">Alterna a janela entre o tamanho normal e a altura máxima. O tamanho inicial é predefinido para 40 linhas por 80 caracteres, a menos que seja alterado na General da caixa de diálogo Configure IDLE. A altura máxima de uma tela é determinada ao maximizar momentaneamente uma janela pela primeira vez que ela é ampliada na tela. Alterar as configurações da tela pode invalidar a altura salva. Este alternar não tem efeito quando uma janela está maximizada.</p>
+</dd>
+</dl>
+</section>
+<section id="window-menu-shell-and-editor">
+<h3 class="translated">Menu Window (Shell e Editor)</h3>
+<p class="translated">Lista os nomes de todas as janelas abertas; selecione uma para trazê-la ao primeiro plano (restaurando-a, se necessário).</p>
+</section>
+<section id="help-menu-shell-and-editor">
+<h3 class="translated">Menu Help (Shell e Editor)</h3>
+<dl class="simple">
+<dt class="translated">About IDLE</dt><dd><p class="translated">Exibe versão, direitos de autor, licença, créditos e mais.</p>
+</dd>
+<dt class="translated">IDLE Help</dt><dd><p class="translated">Exibe este documento do IDLE, detalhando as opções de menu, edição básica e navegação, e outras dicas.</p>
+</dd>
+<dt class="translated">Python Docs</dt><dd><p class="translated">Acessa a documentação local do Python, se instalada, ou inicia um navegador web e abre docs.python.org mostrando a documentação mais recente do Python.</p>
+</dd>
+<dt class="translated">Turtle Demo</dt><dd><p class="translated">Executa o módulo turtledemo com exemplos de código Python e gráficos de tartaruga.</p>
+</dd>
+</dl>
+<p class="translated">Fontes de ajuda adicionais podem ser adicionadas aqui com a caixa de diálogo Configure IDLE na aba General. Veja a subsecção <a class="reference internal" href="#help-sources"><span class="std std-ref">Fontes de ajuda</span></a> abaixo para mais informações sobre as escolhas do menu Help.</p>
+</section>
+<section id="context-menus">
+<span id="index-4"></span><h3 class="translated">Menus de contexto</h3>
+<p class="translated">Abra um menu de contexto clicando com o botão direito em uma janela (Control+clique no macOS). Os menus de contexto também têm as funções padrão da área de transferências no menu Edit.</p>
+<dl class="simple">
+<dt class="translated">Cut</dt><dd><p class="translated">Copia a seleção para a área de transferência do sistema; depois apaga a seleção.</p>
+</dd>
+<dt class="translated">Copy</dt><dd><p class="translated">Copia a seleção para a área de transferência do sistema.</p>
+</dd>
+<dt class="translated">Paste</dt><dd><p class="translated">Insere o conteúdo da área de transferência do sistema na janela atual.</p>
+</dd>
+</dl>
+<p class="translated">As janelas do Editor também têm funções de ponto de interrupção. As linhas com um ponto de interrupção definido são especialmente destacadas. Os pontos de interrupção só têm efeito quando executados no depurador. Os pontos de interrupção de um arquivo são guardados no diretório <code class="docutils literal notranslate"><span class="pre">.idlerc</span></code> do usuário.</p>
+<dl class="simple">
+<dt class="translated">Set Breakpoint</dt><dd><p class="translated">Define um ponto de interrupção na linha atual.</p>
+</dd>
+<dt class="translated">Clear Breakpoint</dt><dd><p class="translated">Limpa o ponto de interrupção da linha.</p>
+</dd>
+</dl>
+<p class="translated">As janelas Shell e de saída também têm os seguintes menus de contexto.</p>
+<dl class="simple">
+<dt class="translated">Go to file/line</dt><dd><p class="translated">Igual ao menu Debug.</p>
+</dd>
+</dl>
+<p class="translated">A janela Shell também tem uma funcionalidade de compressão de saída explicada na subsecção <em>Janela Shell Python</em> abaixo.</p>
+<dl class="simple">
+<dt class="translated">Squeeze</dt><dd><p class="translated">Se o cursor estiver sobre uma linha de saída, comprime toda a saída entre o código acima e o prompt abaixo em um rótulo ‘Squeezed text’.</p>
+</dd>
+</dl>
+</section>
+</section>
+<section id="editing-and-navigation">
+<span id="id1"></span><h2 class="translated">Edição e navegação</h2>
+<section id="editor-windows">
+<h3 class="translated">Janelas do Editor</h3>
+<p class="translated">O IDLE pode abrir janelas de editor ao iniciar, dependendo das configurações e de como é iniciado. Depois, use o menu File. Só pode haver uma janela de editor aberta para um determinado arquivo.</p>
+<p class="translated">A barra de título contém o nome do arquivo, o caminho completo e as versões do Python e do IDLE que estão sendo executadas na janela. A barra de estado contém o número da linha (‘Ln’) e o da coluna (‘Col’). Os números de linha começam em 1; os de coluna, em 0.</p>
+<p class="translated">O IDLE presume que os arquivos com uma extensão  .py* conhecida contêm código Python e que os demais não contêm. Execute o código Python pelo menu Run.</p>
+</section>
+<section id="key-bindings">
+<h3 class="translated">Teclas de atalho</h3>
+<p class="translated">O cursor de inserção do IDLE é uma barra vertical fina entre posições de caracteres. Quando os caracteres são introduzidos, o cursor de inserção e tudo o que estiver à sua direita movem-se uma posição para a direita, e o novo carácter é inserido no espaço criado.</p>
+<p class="translated">Várias teclas não-caractere movem o cursor e podem apagar caracteres. A eliminação não coloca texto na área de transferência, mas o IDLE tem uma lista de cancelamento. Sempre que este documento discute teclas, ‘C’ refere-se à tecla <kbd class="kbd docutils literal notranslate">Control</kbd> no Windows e Unix e à tecla <kbd class="kbd docutils literal notranslate">Command</kbd> no macOS. (E todas essas discussões assumem que as teclas não foram reatribuídas a outra coisa.)</p>
+<ul class="simple">
+<li><p class="translated">As teclas de seta movem o cursor um caractere ou uma linha.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">Seta</kbd>-<kbd class="kbd docutils literal notranslate">para</kbd>-<kbd class="kbd docutils literal notranslate">esquerda</kbd> e <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">Seta</kbd>-<kbd class="kbd docutils literal notranslate">para</kbd>-<kbd class="kbd docutils literal notranslate">direita</kbd> movem uma palavra para a esquerda ou para a direita.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">Home</kbd> e <kbd class="kbd docutils literal notranslate">End</kbd> vão para o início ou fim da linha.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">Page Up</kbd> e <kbd class="kbd docutils literal notranslate">Page Down</kbd> sobem ou descem uma tela.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">Home</kbd> e <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">End</kbd> vão para o início ou fim do arquivo.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">Backspace</kbd> e <kbd class="kbd docutils literal notranslate">Del</kbd> (ou <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">d</kbd>) apagam o caractere anterior ou seguinte.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">Backspace</kbd> e <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">Del</kbd> apagam uma palavra para a esquerda ou para a direita.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">k</kbd> apaga (‘mata’) tudo à direita.</p></li>
+</ul>
+<p class="translated">As associações de teclas padrão (como <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">c</kbd> para copiar e <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">v</kbd> para colar) podem funcionar. As associações de teclas são selecionadas na caixa de diálogo Configure IDLE.</p>
+</section>
+<section id="automatic-indentation">
+<h3 class="translated">Indentação automática</h3>
+<p class="translated">Depois de uma instrução de abertura de bloco, a linha seguinte é indentada por 4 espaços (na janela do console do Python por uma tabulação). Depois de certas palavras-chave (como break, return etc.), a linha seguinte é desindentada. Na indentação inicial, <kbd class="kbd docutils literal notranslate">Backspace</kbd> apaga até 4 espaços se houver. <kbd class="kbd docutils literal notranslate">Tab</kbd> insere espaços (na janela do console do Python, uma tabulação), o número depende da largura de indentação. Atualmente, as tabulações estão limitadas a quatro espaços devido a limitações do Tcl/Tk.</p>
+<p class="translated">Veja também os comandos de indentar/desindentar região no <a class="reference internal" href="#format-menu"><span class="std std-ref">menu Format</span></a>.</p>
+</section>
+<section id="search-and-replace">
+<h3 class="translated">Busca e substituição</h3>
+<p class="translated">Qualquer seleção torna-se um alvo de pesquisa. No entanto, apenas seleções dentro de uma linha funcionam, pois as pesquisas são realizadas apenas dentro de linhas, com a quebra ao final removida. Se <code class="docutils literal notranslate"><span class="pre">[x]</span> <span class="pre">Regular</span> <span class="pre">expression</span></code> estiver marcada, o alvo é interpretado de acordo com o módulo re do Python.</p>
+</section>
+<section id="completions">
+<span id="id2"></span><h3 class="translated">Autocomplementos</h3>
+<p class="translated">Os autocomplementos são fornecidos, quando solicitados e disponíveis, para nomes de módulos, atributos de classes ou funções, ou nomes de arquivos. Cada método de solicitação exibe uma caixa de complementos com os nomes disponíveis. (Veja os complementos de tabulação abaixo para uma exceção.) Para qualquer caixa, altere o nome que está a ser completado e o item realçado na caixa digitando e apagando caracteres; pressionando as teclas <kbd class="kbd docutils literal notranslate">Up</kbd>, <kbd class="kbd docutils literal notranslate">Down</kbd>, <kbd class="kbd docutils literal notranslate">PageUp</kbd>, <kbd class="kbd docutils literal notranslate">PageDown</kbd>, <kbd class="kbd docutils literal notranslate">Home</kbd> e <kbd class="kbd docutils literal notranslate">End</kbd>; e com um clique simples dentro da caixa. Feche a caixa com as teclas <kbd class="kbd docutils literal notranslate">Escape</kbd>, <kbd class="kbd docutils literal notranslate">Enter</kbd> e duplo <kbd class="kbd docutils literal notranslate">Tab</kbd> ou cliques fora da caixa. Um duplo clique dentro da caixa seleciona e fecha.</p>
+<p class="translated">Uma forma de abrir uma caixa é pressionar uma tecla de caractere e aguardar um intervalo predefinido. Isto é predefinido para 2 segundos; personalize-o na caixa de diálogo de configurações. (Para evitar pop-ups automáticos, defina o atraso para um valor muito alto, como 100000000.) Para nomes de módulos importados, atributos de classes ou de funções, digite ‘.’. Para nomes de arquivos no diretório raiz, digite <a class="reference internal" href="library-os.html#os.sep" title="os.sep"><code class="xref py py-data docutils literal notranslate"><span class="pre">os.sep</span></code></a> ou <a class="reference internal" href="library-os.html#os.altsep" title="os.altsep"><code class="xref py py-data docutils literal notranslate"><span class="pre">os.altsep</span></code></a> imediatamente após uma aspa de abertura. (No Windows, pode-se especificar uma unidade antes.) Mova-se para subdiretórios digitando um nome de diretório seguido de um separador.</p>
+<p class="translated">Em vez de esperar, ou depois de uma caixa ser fechada, abra uma caixa de autocomplemento imediatamente com Show Completions no menu Edit. A tecla de atalho predefinida é <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">space</kbd>. Se digitar um prefixo para o nome desejado antes de abrir a caixa, a primeira correspondência ou quase correspondência torna-se visível. O resultado é o mesmo que inserir um prefixo depois que a caixa é exibida. Show Completions depois de uma aspa completa nomes de arquivos no diretório atual em vez do diretório raiz.</p>
+<p class="translated">Pressionar <kbd class="kbd docutils literal notranslate">Tab</kbd> após um prefixo geralmente tem o mesmo efeito que Show Completions. (Sem prefixo, faz indentação.) No entanto, se houver apenas uma correspondência para o prefixo, ela é imediatamente adicionada ao texto do editor, sem abrir uma caixa.</p>
+<p class="translated">Invocar ‘Show Completions’, ou pressionar <kbd class="kbd docutils literal notranslate">Tab</kbd> após um prefixo, fora de uma string e sem um ‘.’ anterior, abre uma caixa com palavras reservadas, nomes embutidos e nomes disponíveis ao nível do módulo.</p>
+<p class="translated">Ao editar código em um editor (em oposição à Shell), expanda os nomes disponíveis ao nível do módulo executando o seu código e não reiniciando a Shell depois disso. Isto é especialmente útil depois de adicionar importações no topo de um arquivo. Isto também amplia os possíveis complementos de atributos.</p>
+<p class="translated">As caixas de autocomplemento excluem inicialmente nomes que começam com ‘_’ ou, para módulos, não incluídos em ‘__all__’. Os nomes ocultos podem ser acessados digitando ‘_’ depois de ‘.’, antes ou depois da caixa ser aberta.</p>
+</section>
+<section id="calltips">
+<span id="id3"></span><h3 class="translated">Dicas de chamada</h3>
+<p class="translated">Uma dica de chamada é exibida automaticamente quando se digita <kbd class="kbd docutils literal notranslate">(</kbd> após o nome de uma função <em>acessível</em>. Uma expressão de nome de função pode incluir pontos e índices. Uma dica de chamada permanece até ser clicada, o cursor ser movido para fora da área de argumentos, ou <kbd class="kbd docutils literal notranslate">)</kbd> ser digitado. Sempre que o cursor estiver na parte de argumentos de uma definição, selecione Edit e “Show Call Tip” no menu ou insira o seu atalho para exibir uma dica de chamada.</p>
+<p class="translated">A dica de chamada consiste na assinatura da função e na string de documentação até a primeira linha em branco desta ou a quinta linha não em branco. (Algumas funções embutidas não têm uma assinatura acessível.) Uma ‘/’ ou ‘*’ na assinatura indica que os argumentos precedentes ou seguintes são passados apenas por posição ou nome (palavra-chave). Os detalhes estão sujeitos a alterações.</p>
+<p class="translated">Na Shell, as funções acessíveis dependem de quais módulos foram importados para o processo do usuário, incluindo aqueles importados pelo próprio IDLE, e quais definições foram executadas, tudo desde o último reinício.</p>
+<p class="translated">Por exemplo, reinicie a Shell e introduza <code class="docutils literal notranslate"><span class="pre">itertools.count(</span></code>. Uma dica de chamada aparece porque o IDLE importa itertools para o processo do utilizador para o seu próprio uso. (Isto pode mudar.) Introduza <code class="docutils literal notranslate"><span class="pre">turtle.write(</span></code> e nada aparece. O IDLE não importa turtle por si só. A entrada de menu e o atalho também não fazem nada. Introduza <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">turtle</span></code>. Depois disso, <code class="docutils literal notranslate"><span class="pre">turtle.write(</span></code> exibirá uma dica de chamada.</p>
+<p class="translated">Em um editor, as instruções de importação não têm efeito até que o arquivo seja executado. Pode-se querer executar um arquivo depois de escrever instruções de importação, depois de adicionar definições de funções, ou depois de abrir um arquivo existente.</p>
+</section>
+<section id="format-block">
+<span id="id4"></span><h3 class="translated">Formatação de bloco</h3>
+<p class="translated">A opção “Reformat Paragraph” reembrulha um bloco (‘parágrafo’) de comentários não em branco igualmente indentados e contíguos, um bloco semelhante de texto dentro de um string com várias linhas, ou um subconjunto selecionado de qualquer um deles. Se necessário, adicione uma linha em branco para separar string do código. Linhas parciais em uma seleção são expandidas para formar linhas completas. As linhas resultantes têm a mesma indentação de antes, mas apresentam um comprimento total máximo de N colunas (caracteres). Altere o padrão N de 72 na guia Windows da janela IDLE Settings.</p>
+</section>
+<section id="code-context">
+<span id="id5"></span><h3 class="translated">Contexto de código</h3>
+<p class="translated">Dentro de uma janela de editor contendo código Python, o contexto de código pode ser alternado para mostrar ou ocultar um painel no topo da janela. Quando mostrado, este painel congela as linhas de abertura para código de bloco, como aquelas que começam com as palavras-chave <code class="docutils literal notranslate"><span class="pre">class</span></code>, <code class="docutils literal notranslate"><span class="pre">def</span></code> ou <code class="docutils literal notranslate"><span class="pre">if</span></code>, que de outra forma poderia passar despercebido em uma rolagem de página. O tamanho do painel será expandido e contraído conforme necessário para mostrar todos os níveis atuais de contexto, até ao número máximo de linhas definido na caixa de diálogo Configure IDLE (que é 15 por padrão). Se não houver linhas de contexto atuais e a funcionalidade for ativada, uma única linha em branco será exibida. Clicar em uma linha no painel de contexto moverá essa linha para o topo do editor.</p>
+<p class="translated">As cores de texto e fundo para o painel de contexto podem ser configuradas no separador Highlights na caixa de diálogo Configure IDLE.</p>
+</section>
+<section id="shell-window">
+<h3 class="translated">Janela Shell</h3>
+<p class="translated">Na Shell do IDLE, introduza, edite e recupere instruções completas. (A maioria dos terminais e consolas só funciona com uma única linha física de cada vez).</p>
+<p class="translated">Envie uma instrução de linha única para execução pressionando <kbd class="kbd docutils literal notranslate">Return</kbd> com o cursor em qualquer lugar na linha. Se uma linha for estendida com barra invertida (<kbd class="kbd docutils literal notranslate">\</kbd>), o cursor deve estar na última linha física. Envie uma instrução composta de várias linhas inserindo uma linha em branco após a instrução.</p>
+<p class="translated">Quando se cola código na Shell, ele não é compilado e possivelmente executado até que se pressione <kbd class="kbd docutils literal notranslate">Return</kbd>, como especificado acima. Pode-se editar o código colado primeiro. Se colar mais do que uma instrução na Shell, o resultado será um <a class="reference internal" href="builtins-exceptions.html#SyntaxError" title="SyntaxError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">SyntaxError</span></code></a> quando várias instruções são compiladas como se fossem uma.</p>
+<p class="translated">Linhas contendo <code class="docutils literal notranslate"><span class="pre">RESTART</span></code> significam que o processo de execução do usuário foi reiniciado. Isto ocorre quando o processo de execução do usuário falhou, quando se solicita um reinício no menu Shell, ou quando se executa código em uma janela do editor.</p>
+<p class="translated">As funcionalidades de edição descritas nas subsecções anteriores funcionam ao introduzir código interativamente. A janela Shell do IDLE também responde ao seguinte:</p>
+<ul class="simple">
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">c</kbd> tenta interromper a execução da instrução (mas pode falhar).</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">d</kbd> fecha a Shell se digitado em um prompt <code class="docutils literal notranslate"><span class="pre">&gt;&gt;&gt;</span></code>.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">Alt</kbd>-<kbd class="kbd docutils literal notranslate">p</kbd> e <kbd class="kbd docutils literal notranslate">Alt</kbd>-<kbd class="kbd docutils literal notranslate">n</kbd> (<kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">p</kbd> e <kbd class="kbd docutils literal notranslate">C</kbd>-<kbd class="kbd docutils literal notranslate">n</kbd> no macOS) recuperam para o prompt atual a instrução anterior ou seguinte anteriormente introduzida que corresponda a algo já digitado.</p></li>
+<li><p class="translated"><kbd class="kbd docutils literal notranslate">Return</kbd> enquanto o cursor está em qualquer instrução anterior anexa esta ao que já foi digitado no prompt.</p></li>
+</ul>
+</section>
+<section id="text-colors">
+<h3 class="translated">Cores de texto</h3>
+<p class="translated">Por padrão, o Idle usa preto em texto branco, mas colore texto com significados especiais. Para a shell, isso significa saída e erros da shell, saída e erros do usuário. Para código Python, no prompt da shell ou em um editor, isso significa palavras-chave, nomes de classes e funções embutidas, nomes seguidos de <code class="docutils literal notranslate"><span class="pre">class</span></code> e <code class="docutils literal notranslate"><span class="pre">def</span></code>, strings e comentários. Para qualquer janela de texto, são o cursor (quando presente), texto encontrado (quando possível) e texto selecionado.</p>
+<p class="translated">O IDLE também destaca as <a class="reference internal" href="reference-lexical_analysis.html#soft-keywords"><span class="std std-ref">palavras reservadas contextuais</span></a> <a class="reference internal" href="reference-compound_stmts.html#match"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">match</span></code></a>, <code class="xref std std-keyword docutils literal notranslate"><span class="pre">case</span></code>, e <a class="reference internal" href="reference-compound_stmts.html#wildcard-patterns"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">_</span></code></a> em instruções de correspondência de padrões. No entanto, este destaque não é perfeito e estará incorreto em alguns casos raros, incluindo alguns <code class="docutils literal notranslate"><span class="pre">_</span></code>-s em padrões de <code class="docutils literal notranslate"><span class="pre">case</span></code>.</p>
+<p class="translated">A coloração do texto é feita em segundo plano, por isso, ocasionalmente, é possível ver partes do texto sem cor.  Para alterar o esquema de cores, use a aba  Highlighting na caixa de diálogo Configure IDLE. A marcação de linhas de ponto de interrupção do depurador no editor e texto em pop-ups e caixas de diálogo não é configurável pelo usuário.</p>
+</section>
+</section>
+<section id="startup-and-code-execution">
+<h2 class="translated">Inicialização e execução de código</h2>
+<p class="translated">Ao iniciar com a opção <code class="docutils literal notranslate"><span class="pre">-s</span></code>, o IDLE executará o arquivo referenciado pelas variáveis de ambiente <span class="target" id="index-15"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">IDLESTARTUP</span></code> ou <span class="target" id="index-16"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONSTARTUP"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONSTARTUP</span></code></a>. O IDLE verifica primeiro <code class="docutils literal notranslate"><span class="pre">IDLESTARTUP</span></code>; se <code class="docutils literal notranslate"><span class="pre">IDLESTARTUP</span></code> estiver presente, o arquivo referenciado é executado. Se <code class="docutils literal notranslate"><span class="pre">IDLESTARTUP</span></code> não estiver presente, o IDLE verifica <code class="docutils literal notranslate"><span class="pre">PYTHONSTARTUP</span></code>. Os arquivos referenciados por estas variáveis de ambiente são locais convenientes para armazenar funções que são usadas frequentemente a partir da shell do IDLE, ou para executar instruções de importação para importar módulos comuns.</p>
+<p class="translated">Além disso, <code class="docutils literal notranslate"><span class="pre">Tk</span></code> também carrega um arquivo de inicialização se estiver presente. Note que o arquivo Tk é carregado incondicionalmente. Este arquivo adicional é <code class="docutils literal notranslate"><span class="pre">.Idle.py</span></code> e é procurado no diretório pessoal do usuário. As instruções neste arquivo serão executadas no espaço de nomes do Tk, por isso este arquivo não é útil para importar funções a serem usadas a partir da console Python do IDLE.</p>
+<section id="command-line-usage">
+<span id="idlelib-cli"></span><h3 class="translated">Uso na linha de comando</h3>
+<p class="translated">O IDLE pode ser invocado a partir da linha de comandos com várias opções. A sintaxe geral é:</p>
+<div class="translated highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>idlelib<span class="w"> </span><span class="o">[</span>opções<span class="o">]</span><span class="w"> </span><span class="o">[</span>arquivo<span class="w"> </span>...<span class="o">]</span>
+</pre></div>
+</div>
+<p class="translated">As seguintes opções estão disponíveis:</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-c">
+<span class="sig-name descname"><span class="pre">-c</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;command&gt;</span></span></dt>
+<dd><p class="translated">Executa o comando Python especificado na janela shell. Por exemplo, passe <code class="docutils literal notranslate"><span class="pre">-c</span> <span class="pre">"print('Hello,</span> <span class="pre">World!')"</span></code>. No Windows, as aspas externas devem ser aspas duplas como mostrado.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-d">
+<span class="sig-name descname"><span class="pre">-d</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Ativa o depurador e abre a janela shell.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-e">
+<span class="sig-name descname"><span class="pre">-e</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Abre uma janela de editor.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-h">
+<span class="sig-name descname"><span class="pre">-h</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Exibe uma mensagem de ajuda com combinações legais de opções e sai.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-i">
+<span class="sig-name descname"><span class="pre">-i</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Abre uma janela shell.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-r">
+<span class="sig-name descname"><span class="pre">-r</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;file&gt;</span></span></dt>
+<dd><p class="translated">Executa o arquivo especificado na janela shell.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-s">
+<span class="sig-name descname"><span class="pre">-s</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Executa o arquivo de inicialização (como definido pelas variáveis de ambiente <span class="target" id="index-17"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">IDLESTARTUP</span></code> ou <span class="target" id="index-18"></span><a class="reference internal" href="https://docs.python.org/pt-br/3/using/cmdline.html#envvar-PYTHONSTARTUP"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">PYTHONSTARTUP</span></code></a>) antes de abrir a janela shell.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-t">
+<span class="sig-name descname"><span class="pre">-t</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;title&gt;</span></span></dt>
+<dd><p class="translated">Define o título da janela shell.</p>
+</dd></dl>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-idle-0">
+<span class="sig-name descname"><span class="pre">-</span></span><span class="sig-prename descclassname"></span></dt>
+<dd><p class="translated">Lê e executa a entrada padrão na janela shell. Esta opção deve ser a última antes de quaisquer argumentos.</p>
+</dd></dl>
+<p class="translated">Se forem fornecidos argumentos:</p>
+<ul class="simple">
+<li><p class="translated">Se <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">-c</span></code> ou <code class="docutils literal notranslate"><span class="pre">-r</span></code> for usado, todos os argumentos são colocados em <code class="docutils literal notranslate"><span class="pre">sys.argv[1:]</span></code>, e <code class="docutils literal notranslate"><span class="pre">sys.argv[0]</span></code> é definido para <code class="docutils literal notranslate"><span class="pre">''</span></code>, <code class="docutils literal notranslate"><span class="pre">'-c'</span></code> ou <code class="docutils literal notranslate"><span class="pre">'-r'</span></code> respectivamente. Nenhuma janela de editor é aberta, mesmo que essa seja a padrão no diálogo <em>Options</em>.</p></li>
+<li><p class="translated">Caso contrário, os argumentos são tratados como arquivos a serem abertos para edição, e <code class="docutils literal notranslate"><span class="pre">sys.argv</span></code> reflete os argumentos passados ao próprio IDLE.</p></li>
+</ul>
+</section>
+<section id="startup-failure">
+<h3 class="translated">Falha na inicialização</h3>
+<p class="translated">IDLE usa um soquete para comunicação entre o processo GUI do IDLE e o processo de execução de código do usuário. Uma conexão deve ser estabelecida sempre que a Shell inicia ou reinicia. (Este último é indicado por uma linha divisória que diz ‘RESTART’). Se o processo do usuário falhar ao conectar-se ao processo GUI, geralmente exibe uma caixa de erro <code class="docutils literal notranslate"><span class="pre">Tk</span></code> com uma mensagem ‘não é possível conectar’ que direciona o usuário. Em seguida, sai.</p>
+<p class="translated">Uma falha específica de conexão em sistemas Unix resulta de regras de mascaramento mal configuradas em algum lugar na configuração de rede do sistema. Quando o IDLE é iniciado a partir de um terminal, você verá uma mensagem começando com <code class="docutils literal notranslate"><span class="pre">**</span> <span class="pre">Invalid</span> <span class="pre">host:</span></code>. O valor válido é <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span> <span class="pre">(idlelib.rpc.LOCALHOST)</span></code>. Você pode conferir com <code class="docutils literal notranslate"><span class="pre">tcpconnect</span> <span class="pre">-irv</span> <span class="pre">127.0.0.1</span> <span class="pre">6543</span></code> em uma janela de terminal e <code class="docutils literal notranslate"><span class="pre">tcplisten</span> <span class="pre">&lt;same</span> <span class="pre">args&gt;</span></code> noutra.</p>
+<p class="translated">Uma causa comum de falha é um arquivo escrito pelo usuário com o mesmo nome que um módulo da biblioteca padrão, como <em>random.py</em> e <em>tkinter.py</em>. Quando tal arquivo está localizado no mesmo diretório que um arquivo que está prestes a ser executado, o IDLE não consegue importar o arquivo da biblioteca padrão. A solução atual é renomear o arquivo do usuário.</p>
+<p class="translated">Embora menos comum do que no passado, um programa antivírus ou firewall pode interromper a conexão. Se o programa não puder ser configurado para permitir a conexão, então deve ser desativado para que o IDLE funcione. É seguro permitir esta conexão interna porque nenhum dado é visível em portas externas. Um problema semelhante é uma configuração errada de rede que bloqueia conexões.</p>
+<p class="translated">Problemas na instalação do Python podem, por vezes, impedir o funcionamento do IDLE: versões diferentes podem entrar em conflito, ou uma instalação específica pode exigir privilégios de administrador. Se não for possível resolver o conflito, ou caso o usuário não possa ou não queira executar o programa como administrador, a solução mais simples pode ser remover o Python completamente e realizar uma nova instalação.</p>
+<p class="translated">Um processo zombie pythonw.exe pode ser um problema. No Windows, use o Gerenciador de Tarefas para verificar se existe um e pará-lo, se houver. Às vezes, um reinício iniciado por uma falha do programa ou Interrupção de Teclado (control-C) pode falhar ao conectar. Descartar a caixa de erro ou usar Reiniciar Shell no menu Shell pode resolver um problema temporário.</p>
+<p class="translated">Quando o IDLE inicia pela primeira vez, ele tenta ler os arquivos de configuração do usuário em <code class="docutils literal notranslate"><span class="pre">~/.idlerc/</span></code> (~ é o diretório pessoal). Se houver um problema, uma mensagem de erro deve ser exibida. Deixando de lado falhas aleatórias no disco, isto pode ser evitado nunca editando os arquivos manualmente. Em vez disso, use a caixa de diálogo de configuração, em Options. Uma vez que haja um erro em um arquivo de configuração do usuário, a melhor solução pode ser apagá-lo e começar de novo com a caixa de diálogo de configurações.</p>
+<p class="translated">Se o IDLE sair sem mensagem e não foi iniciado a partir de um console, tente iniciá-lo a partir de um console ou terminal (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">idlelib</span></code>) e veja se isto resulta em uma mensagem de erro.</p>
+<p class="translated">Em sistemas baseados em Unix com tcl/tk mais antigo que <code class="docutils literal notranslate"><span class="pre">8.6.11</span></code> (veja <code class="docutils literal notranslate"><span class="pre">About</span> <span class="pre">IDLE</span></code>), certos caracteres de certas fontes podem causar uma falha tk com uma mensagem para o terminal. Isto pode acontecer se iniciar o IDLE para editar um arquivo com tal caractere ou mais tarde ao introduzir tal caractere. Se não puder atualizar tcl/tk, então reconfigure o IDLE para usar uma fonte que funcione melhor.</p>
+</section>
+<section id="running-user-code">
+<h3 class="translated">Execução de código do usuário</h3>
+<p class="translated">Com raras exceções, o resultado da execução de código Python com o IDLE destina-se a ser o mesmo que executar o mesmo código pelo método padrão, diretamente com o Python em uma console de sistema em modo de texto ou janela de terminal. No entanto, a interface e operação diferentes afetam ocasionalmente os resultados visíveis. Por exemplo, <code class="docutils literal notranslate"><span class="pre">sys.modules</span></code> começa com mais entradas, e <code class="docutils literal notranslate"><span class="pre">threading.active_count()</span></code> retorna 2 em vez de 1.</p>
+<p class="translated">Por padrão, o IDLE executa o código do usuário em um processo de SO separado em vez de no processo de interface do usuário que executa a shell e o editor. No processo de execução, substitui <code class="docutils literal notranslate"><span class="pre">sys.stdin</span></code>, <code class="docutils literal notranslate"><span class="pre">sys.stdout</span></code> e <code class="docutils literal notranslate"><span class="pre">sys.stderr</span></code> por objetos que obtêm entrada e enviam saída para a janela Shell. Os valores originais armazenados em <code class="docutils literal notranslate"><span class="pre">sys.__stdin__</span></code>, <code class="docutils literal notranslate"><span class="pre">sys.__stdout__</span></code> e <code class="docutils literal notranslate"><span class="pre">sys.__stderr__</span></code> não são alterados, mas podem ser <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p class="translated">Enviar saída de impressão  de um processo para um componente de texto em outro processo é mais lento do que imprimir para um terminal de sistema no mesmo processo. Isto tem mais efeito ao imprimir vários argumentos, pois a string para cada argumento, cada separador e a nova linha são enviados separadamente. Para desenvolvimento, isto geralmente não é um problema, mas se quiser imprimir mais rápido no IDLE, formate e junte tudo o que quer exibir e depois imprima uma única string. Tanto strings de formato como <a class="reference internal" href="builtins-stdtypes.html#str.join" title="str.join"><code class="xref py py-meth docutils literal notranslate"><span class="pre">str.join()</span></code></a> podem ajudar a combinar campos e linhas.</p>
+<p class="translated">As substituições de fluxo padrão do IDLE não são herdadas por subprocessos criados no processo de execução, quer diretamente pelo código do usuário ou por módulos como multiprocessing. Se tais subprocessos usarem <code class="docutils literal notranslate"><span class="pre">input</span></code> de sys.stdin ou <code class="docutils literal notranslate"><span class="pre">print</span></code> ou <code class="docutils literal notranslate"><span class="pre">write</span></code> para sys.stdout ou sys.stderr, o IDLE deve ser iniciado em uma janela de linha de comandos. (No Windows, use <code class="docutils literal notranslate"><span class="pre">python</span></code> ou <code class="docutils literal notranslate"><span class="pre">py</span></code> em vez de <code class="docutils literal notranslate"><span class="pre">pythonw</span></code> ou <code class="docutils literal notranslate"><span class="pre">pyw</span></code>.) O subprocesso secundário será então anexado a essa janela para entrada e saída.</p>
+<p class="translated">Se <code class="docutils literal notranslate"><span class="pre">sys</span></code> for redefinido pelo código do usuário, como com <code class="docutils literal notranslate"><span class="pre">importlib.reload(sys)</span></code>, as alterações do IDLE são perdidas e a entrada do teclado e a saída para a tela não funcionarão corretamente.</p>
+<p class="translated">Quando a Shell tem o foco, controla o teclado e a tela. Isto é normalmente transparente, mas funções que acessam diretamente ao teclado e à tela não funcionarão. Isto inclui funções específicas do sistema que determinam se uma tecla foi pressionada e, em caso afirmativo, qual.</p>
+<p class="translated">O código IDLE em execução no processo de execução adiciona quadros à pilha de chamadas que não estariam lá de outra forma. O IDLE envolve <code class="docutils literal notranslate"><span class="pre">sys.getrecursionlimit</span></code> e <code class="docutils literal notranslate"><span class="pre">sys.setrecursionlimit</span></code> para reduzir o efeito dos quadros de pilha adicionais.</p>
+<p class="translated">Quando o código do usuário levanta SystemExit diretamente ou chamando sys.exit, o IDLE retorna a um prompt Shell em vez de sair.</p>
+</section>
+<section id="user-output-in-shell">
+<h3 class="translated">Saída do usuário na Shell</h3>
+<p class="translated">Quando um programa produz texto, o resultado é determinado pelo dispositivo de saída correspondente. Quando o IDLE executa código do usuário, <code class="docutils literal notranslate"><span class="pre">sys.stdout</span></code> e <code class="docutils literal notranslate"><span class="pre">sys.stderr</span></code> estão ligados à área de exibição da Shell do IDLE. Algumas das suas funcionalidades são herdadas do widget de texto Tk subjacente. Outras são adições programadas. Onde importa, a Shell é concebida para desenvolvimento em vez de execuções de produção.</p>
+<p class="translated">Por exemplo, a Shell nunca descarta saída. Um programa que envia saída ilimitada para a Shell acabará por encher a memória, resultando em um erro de memória. Em contraste, algumas janelas de texto do sistema mantêm apenas as últimas n linhas de saída. Um console Windows, por exemplo, mantém um número configurável pelo utilizador de 1 a 9999 linhas, com 300 como padrão.</p>
+<p class="translated">Um componente de texto Tk, e portanto a Shell do IDLE, exibe caracteres (pontos de código) no subconjunto BMP (do inglês, Basic Multilingual Plane ou Plano Multilíngue Básico) do Unicode. Quais caracteres são exibidos com um glifo adequado e quais com uma caixa de substituição depende do sistema operacional e das fontes instaladas. Os caracteres de tabulação fazem com que o texto seguinte comece após a próxima paragem de tabulação. (Ocorrem a cada 8 ‘caracteres’). Os caracteres de nova linha fazem com que o texto seguinte apareça em uma nova linha. Outros caracteres de controle são ignorados ou exibidos como um espaço, uma caixa ou outra coisa, dependendo do sistema operacional e da fonte. (Mover o cursor de texto através de tal saída com as teclas de seta pode exibir algum comportamento de espaçamento surpreendente.)</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="s1">'a</span><span class="se">\t</span><span class="s1">b</span><span class="se">\a</span><span class="s1">&lt;</span><span class="se">\x02</span><span class="s1">&gt;&lt;</span><span class="se">\r</span><span class="s1">&gt;</span><span class="se">\b</span><span class="s1">c</span><span class="se">\n</span><span class="s1">d'</span>  <span class="c1"># Contém 22 caracteres.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="go">14</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s</span>  <span class="c1"># Exibe repr(s)</span>
+<span class="go">'a\tb\x07&lt;\x02&gt;&lt;\r&gt;\x08c\nd'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span>  <span class="c1"># Exibe s como está.</span>
+<span class="go"># Resultado varia conforme SO e fonte.  Experimente.</span>
+</pre></div>
+</div>
+<p class="translated">A função <code class="docutils literal notranslate"><span class="pre">repr</span></code> é usada para eco interativo de valores de expressão. Retorna uma versão alterada da string de entrada na qual códigos de controle, alguns pontos de código BMP e todos os pontos de código não-BMP são substituídos por códigos de escape. Como demonstrado acima, permite identificar os caracteres em uma string, independentemente de como são exibidos.</p>
+<p class="translated">A saída normal e de erro são geralmente mantidas separadas (em linhas separadas) da entrada de código e uma da outra. Cada uma recebe cores de destaque diferentes.</p>
+<p class="translated">Para tracebacks (situação da pilha de execução) de SyntaxError, a marcação normal ‘^’ onde o erro foi detectado é substituída pela coloração do texto com um realce de erro. Quando o código executado a partir de um arquivo causa outras exceções, você pode clicar com o botão direito em uma linha de traceback para saltar para a linha correspondente em um editor IDLE. O arquivo será aberto se necessário.</p>
+<p class="translated">A Shell tem uma funcionalidade especial para comprimir linhas de saída sob uma etiqueta ‘Squeezed text’. Isto é feito automaticamente para saída superior a N linhas (N = 50 por padrão). N pode ser alterado na seção Shell Preferences da página Shell/Ed da caixa de diálogo de Settings. A saída com menos linhas pode ser comprimida clicando com o botão direito na saída. Isto pode ser útil para linhas suficientemente longas para reduzir a rolagem.</p>
+<p class="translated">A saída comprimida é expandida no local ao clicar duas vezes na etiqueta. Também pode ser enviada para a área de transferência ou uma janela de visualização separada clicando com o botão direito na etiqueta.</p>
+</section>
+<section id="developing-tkinter-applications">
+<h3 class="translated">Desenvolvimento de aplicações tkinter</h3>
+<p class="translated">O IDLE é intencionalmente diferente do Python padrão para facilitar o desenvolvimento de programas tkinter. Execute <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">tkinter</span> <span class="pre">as</span> <span class="pre">tk;</span> <span class="pre">root</span> <span class="pre">=</span> <span class="pre">tk.Tk()</span></code> no Python padrão e nada aparece. Faça o mesmo no IDLE e uma janela tk aparece. No Python padrão, também é necessário executar <code class="docutils literal notranslate"><span class="pre">root.update()</span></code> para ver a janela. O IDLE faz o equivalente em segundo plano, cerca de 20 vezes por segundo, o que é cerca de cada 50 milissegundos. Em seguida, execute <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">tk.Button(root,</span> <span class="pre">text='button');</span> <span class="pre">b.pack()</span></code>. Novamente, nada muda visivelmente no Python padrão até que <code class="docutils literal notranslate"><span class="pre">root.update()</span></code> seja executado.</p>
+<p class="translated">A maioria dos programas tkinter executam <code class="docutils literal notranslate"><span class="pre">root.mainloop()</span></code>, que geralmente não retorna até que a aplicação tk seja destruída. Se o programa for executado com <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-i</span></code> ou a partir de um editor IDLE, um prompt shell <code class="docutils literal notranslate"><span class="pre">&gt;&gt;&gt;</span></code> não aparece até que <code class="docutils literal notranslate"><span class="pre">mainloop()</span></code> retorne, momento em que não há nada com que interagir.</p>
+<p class="translated">Ao executar um programa tkinter a partir de um editor IDLE, pode-se comentar a chamada mainloop. Obtém-se então um prompt shell imediatamente e pode-se interagir com a aplicação ativa. Basta lembrar-se de reativar a chamada mainloop ao executar no Python padrão.</p>
+</section>
+<section id="running-without-a-subprocess">
+<span id="idle-no-subprocess"></span><h3 class="translated">Execução sem um subprocesso</h3>
+<p class="translated">Por padrão, o IDLE executa o código do usuário em um subprocesso separado através de um soquete, que usa a interface de loopback interna. Esta ligação não é visível externamente e nenhum dado é enviado ou recebido da internet. Se o software de firewall se queixar de alguma forma, pode ignorá-lo.</p>
+<p class="translated">Se a tentativa de estabelecer a conexão com o soquete falhar, o Idle irá notificá-lo. Tais falhas são por vezes transitórias, mas se persistirem, o problema pode ser um firewall bloqueando a conexão ou uma configuração incorreta de um sistema específico. Até que o problema seja resolvido, pode executar o Idle com opção de linha de comandos -n.</p>
+<p class="translated">Se o IDLE for iniciado com o opção de linha de comandos -n, será executado em um único processo e não criará o subprocesso que executa o servidor de execução RPC Python. Isto pode ser útil se o Python não conseguir criar o subprocesso ou a interface de soquete RPC na sua plataforma. No entanto, neste modo, o código do usuário não está isolado do próprio IDLE. Além disso, o ambiente não é reiniciado quando Run/Run Module  (F5) é selecionado. Se o seu código tiver sido modificado, deve executar reload() com os módulos afetados e reimportar quaisquer itens específicos (por exemplo, from foo import baz) se as alterações devem ter efeito. Por estas razões, é preferível executar o IDLE com o subprocesso padrão, se possível.</p>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Descontinuado desde a versão 3.4.</span></p>
+</div>
+</section>
+</section>
+<section id="help-and-preferences">
+<h2 class="translated">Ajuda e preferências</h2>
+<section id="help-sources">
+<span id="id6"></span><h3 class="translated">Fontes de ajuda</h3>
+<p class="translated">A entrada do menu Help “IDLE Help” exibe uma versão html formatada do capítulo IDLE da Referência da Biblioteca. O resultado, em uma janela de texto tkinter de apenas leitura, é semelhante ao que se vê em um navegador web. Navegue pelo texto com rolagem do mouse, a barra de deslocamento ou as teclas de seta para cima e para baixo mantidas pressionadas. Ou clique no botão TOC (Tabela de Conteúdos) e selecione um cabeçalho de seção na caixa aberta.</p>
+<p class="translated">A entrada do menu Help “Python Docs” abre as extensas fontes de ajuda, incluindo tutoriais, disponíveis em <code class="docutils literal notranslate"><span class="pre">docs.python.org/x.y</span></code>, onde ‘x.y’ é a versão do Python atualmente em execução. Se o seu sistema tiver uma cópia offline da documentação (isto pode ser uma opção de instalação), essa será aberta em vez disso.</p>
+<p class="translated">URLs selecionadas podem ser adicionadas ou removidas do menu de ajuda a qualquer momento usando o separador General da caixa de diálogo Configure IDLE.</p>
+</section>
+<section id="setting-preferences">
+<span id="preferences"></span><h3 class="translated">Configurando preferências</h3>
+<p class="translated">As preferências de tipo de letra, realce, teclas e preferências gerais podem ser alteradas através de Configure IDLE no menu Options. As configurações do usuário não predefinidas são guardadas em um diretório <code class="docutils literal notranslate"><span class="pre">.idlerc</span></code> no diretório pessoal do usuário. Problemas causados por arquivos de configuração do usuário incorretos são resolvidos editando ou apagando um ou mais dos arquivos em <code class="docutils literal notranslate"><span class="pre">.idlerc</span></code>.</p>
+<p class="translated">No aba Fonts, veja a amostra de texto para o efeito do tipo e tamanho da letra em vários caracteres em várias línguas. Edite a amostra para adicionar outros caracteres de interesse pessoal. Use a amostra para selecionar fontes monoespaçadas. Se caracteres específicos tiverem problemas na Shell ou em um editor, adicione-os ao topo da amostra e tente alterar primeiro o tamanho e depois a fonte.</p>
+<p class="translated">Nas abas  Highlights e Keys, selecione um tema de cor ou conjunto de teclas integrado ou personalizado. Para usar um tema de cor ou conjunto de teclas integrado mais recente com IDLEs mais antigos, salve-o como um novo tema ou conjunto de teclas personalizado e estará acessível a IDLEs mais antigos.</p>
+</section>
+<section id="idle-on-macos">
+<h3 class="translated">IDLE no macOS</h3>
+<p class="translated">Em Preferências do Sistema: Dock, pode definir “Preferir separadores ao abrir documentos” para “Sempre”. Esta configuração não é compatível com a estrutura de interface gráfica tk/tkinter usada pelo IDLE e quebra algumas funcionalidades do IDLE.</p>
+</section>
+<section id="extensions">
+<h3 class="translated">Extensões</h3>
+<p class="translated">O IDLE contém uma funcionalidade de extensão. As preferências para extensões podem ser alteradas com o aba Extensions da caixa de diálogo de preferências. Veja o início de config-extensions.def no diretório idlelib para mais informações. A única extensão predefinida atual é zzdummy, um exemplo também usado para testes.</p>
+</section>
+</section>
+<section id="module-idlelib">
+<span id="idlelib-implementation-of-idle-application"></span><h2 class="translated">idlelib — implementação da aplicação IDLE</h2>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/idlelib" rel="noopener" target="_blank">Lib/idlelib</a></p>
+<hr class="docutils"/>
+<p class="translated">O pacote Lib/idlelib implementa a aplicação IDLE. Veja o resto desta página para saber como usar o IDLE.</p>
+<p class="translated">Os arquivos em idlelib são descritos em idlelib/README.txt. Acesse-o em idlelib ou clique em Help =&gt; About  IDLE no menu do IDLE. Este arquivo também mapeia itens de menu do IDLE para o código que implementa o item. Exceto para arquivos listados em ‘Startup’, o código idlelib é ‘privado’ no sentido de que as alterações de funcionalidades podem ser adaptadas para versões anteriores (veja <span class="target" id="index-19"></span><a class="pep reference external" href="https://peps.python.org/pep-0434/" rel="noopener" target="_blank"><strong>PEP 434</strong></a>).</p>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

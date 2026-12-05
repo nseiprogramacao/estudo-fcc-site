@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parâmetros Predefinidos</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; JavaScript</div><h1>Parâmetros Predefinidos</h1><div class="lic"><p><strong>Os parâmetros predefinidos de uma função</strong> permitem que parâmetros regulares sejam inicializados com com valores iniciais caso <code>undefined</code> ou nenhum valor seja passado.</p>
+<h3>Sintaxe</h3>
+<pre><code>function [nome]([param1[ = valorPredefinido1 ][, ..., paramN[ = valorPredefinidoN ]]]) {
+   instruções
+}</code></pre>
+<h3>Descrição</h3>
+<p>Em JavaScript, os parâmetros de funções tem `<code>undefined</code>` como valor predefinido. Contudo, em alguns casos pode ser útil utilizar algum outro valor. É nesta situação em que os parâmetros predefinidos podem ser úteis.</p>
+<p>No passado, a estratégia de definir valores padrão para parâmetros era testar os valores do parâmetros no corpo da função e atribuir um valor se este for <strong><code>undefined</code>.</strong> No exemplo a seguir, se nenhum valor for fornecido para <strong>b</strong> na chamada, este valor será <strong><code>undefined</code></strong>, quando <code>a*b</code> for calculado resultaria em <code>NaN</code>. No entanto, isto é capturado na segunda linha definindo um valor padrão para b:</p>
+<pre><code>function multiply(a, b) {
+  b = typeof b !== "undefined" ? b : 1;
+
+  return a * b;
+}
+
+multiply(5, 2); // 10
+multiply(5, 1); // 5
+multiply(5); // 5</code></pre>
+<p>Com o parâmetros predefinidos a checagem no corpo da função nao é mais necessária. Agora você pode simplesmente colocar 1 como valor padrão para <code>b</code> na declaração da função:</p>
+<pre><code>function multiply(a, b = 1) {
+  return a * b;
+}
+
+multiply(5, 2); // 10
+multiply(5, 1); // 5
+multiply(5); // 5</code></pre>
+<h3>Exemplos</h3>
+<h4>Passando <code>undefined</code> vs. outros valores &quot;falsy&quot;</h4>
+<p>Na segunda chamada aqui, mesmo se o segundo argumento é definido explicitamente como <code>undefined</code> (com exceção de <code>null</code>) quando chamado, o valor para o argumento <code>num</code> será o padrão.</p>
+<pre><code>function test(num = 1) {
+  console.log(typeof num);
+}
+
+test();          // 'number' (num é definido para 1)
+test(undefined); // 'number' (num é definido para 1 também)
+
+// teste com outros values "falsy":
+test('');        // 'string' (num é definido para '')
+test(null);      // 'object' (num é definido para null)</code></pre>
+<h4>Avaliado em tempo de chamada</h4>
+<p>Os parâmetros predefinidos são avaliados no momento da chamada da função, então diferente de ex.: Python, um novo objeto é criado cada vez que a funçao é chamada.</p>
+<pre><code>function append(value, array = []) {
+  array.push(value);
+  return array;
+}
+
+append(1); //[1]
+append(2); //[2], not [1, 2]</code></pre>
+<p>Este mesmo comportamento é aplicado para funções e variáveis:</p>
+<pre><code>function callSomething(thing = something()) {
+  return thing;
+}
+
+function something() {
+  return "sth";
+}
+
+callSomething(); //sth</code></pre>
+<h4>Parâmetros predefinidos estão disponíveis para os parâmetros seguintes à sua definição</h4>
+<p>Parâmetros que já foram avaliados ficam disponíveis para uso para os parâmetros seguintes:</p>
+<pre><code>function singularAutoPlural(singular, plural = singular+"s",
+                            rallyingCry = plural + " ATTACK!!!") {
+  return [singular, plural, rallyingCry ];
+}
+
+//["Gecko","Geckos", "Geckos ATTACK!!!"]
+singularAutoPlural("Gecko");
+
+//["Fox","Foxes", "Foxes ATTACK!!!"]
+singularAutoPlural("Fox","Foxes");
+
+//["Deer", "Deer", "Deer ... change."]
+singularAutoPlural("Deer", "Deer", "Deer peaceably and respectfully
+   petition the government for positive change.")</code></pre>
+<p>Esta funcionalidade torna-se uma maneira direta e demonstra quantos casos extremos são manipulados.</p>
+<pre><code>function go() {
+  return ":P";
+}
+
+function withDefaults(
+  a,
+  b = 5,
+  c = b,
+  d = go(),
+  e = this,
+  f = arguments,
+  g = this.value,
+) {
+  return [a, b, c, d, e, f, g];
+}
+function withoutDefaults(a, b, c, d, e, f, g) {
+  switch (arguments.length) {
+    case 0:
+      a;
+    case 1:
+      b = 5;
+    case 2:
+      c = b;
+    case 3:
+      d = go();
+    case 4:
+      e = this;
+    case 5:
+      f = arguments;
+    case 6:
+      g = this.value;
+    default:
+  }
+  return [a, b, c, d, e, f, g];
+}
+
+withDefaults.call({ value: "=^_^=" });
+// [undefined, 5, 5, ":P", window, arguments, "=^_^="]
+
+withoutDefaults.call({ value: "=^_^=" });
+// [undefined, 5, 5, ":P", window, arguments, "=^_^="]</code></pre>
+<h4>Funções definidadas dentro do corpo da função</h4>
+<p>Introduzido no Gecko 33. Funções declaradas no corpo da função não podem ser referenciada dentro de parâmetos padrão e lançará um <code>ReferenceError</code> (atualmente um <code>TypeError</code> no SpiderMonkey, veja <a href="https://bugzil.la/1022967" target="_blank" rel="noopener">Erro do Firefox 1022967</a>). Parâmetros padrão são sempre executados primeiro, declarações de funções dentro do corpo de outra função são avaliadas depois.</p>
+<pre><code>// Não funciona! Throws ReferenceError.
+function f(a = go()) {
+  function go() {
+    return ":P";
+  }
+}</code></pre>
+<h4>Parâmetros sem valor padrão depois de parâmetros com valores padrão</h4>
+<p>Antes do Gecko 26, o seguinte código resultaria em um <code>SyntaxError</code>. Isto foi corrigido no <a href="https://bugzil.la/777060" target="_blank" rel="noopener">Erro do Firefox 777060</a> e funciona como esperado em versões posteriores:</p>
+<pre><code>function f(x = 1, y) {
+  return [x, y];
+}
+
+f(); // [1, undefined]</code></pre>
+<h4>Parâmetro desestruturado com valores padrões</h4>
+<p>É possível definir valores padrões com a notação <a href="../javascript/reference-operators-destructuring.html">destructuring assignment</a>:</p>
+<pre><code>function f([x, y] = [1, 2], { z: z } = { z: 3 }) {
+  return x + y + z;
+}
+
+f(); // 6</code></pre>
+<h3>Especificações</h3>
+<h3>Compatibilidade com navegadores</h3>
+<h3>Veja também</h3>
+<ul>
+<li><a href="http://wiki.ecmascript.org/doku.php?id=harmony:parameter_default_values" target="_blank" rel="noopener">Original proposal at ecmascript.org</a></li>
+</ul></div><p><small>Fonte: MDN Web Docs (conteúdo sob licença CC BY-SA 2.5).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>

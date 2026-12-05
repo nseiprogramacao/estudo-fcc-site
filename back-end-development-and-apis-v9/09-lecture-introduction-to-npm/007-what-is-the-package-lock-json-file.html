@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é o arquivo package-lock.json?</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Cursos</a> &rsaquo; <a href="../index.html">Desenvolvimento back-end e APIs</a> &rsaquo; Aula: introduction to npm <span class="mut">(23 de 112)</span></div><h1>O que é o arquivo package-lock.json?</h1><div class="lic"><p>Quando você instala dependências com npm, especialmente em um projeto existente, o npm verifica seu arquivo <code>package.json</code> para ver quais pacotes seu projeto precisa.</p>
+<p>Cada dependência em <code>package.json</code> inclui um número de versão assim:</p>
+<pre><code>"lodash": "^4.17.21"</code></pre>
+<p>Como você aprendeu anteriormente, o <strong>caret (^)</strong> permite que o npm instale versões menores e de patch mais recentes como <code>4.18.0</code> ou <code>4.17.22</code>. Essa flexibilidade é útil, mas também pode causar problemas.</p>
+<p>Se dois desenvolvedores executarem <code>npm install</code> em momentos diferentes, o npm pode instalar versões ligeiramente diferentes do mesmo pacote. Mesmo pequenas diferenças podem causar bugs ou comportamentos inesperados.</p>
+<p>O arquivo <code>package-lock.json</code> resolve isso. Ele é criado automaticamente na primeira vez que você executa <code>npm install</code> e bloqueia as versões exatas de todas as dependências que foram instaladas—including todas as dependências filhas, que são dependências de dependências.</p>
+<p>Isso garante que todos que trabalham no projeto obtenham as mesmas versões dos pacotes todas as vezes.</p>
+<p>Aqui está um arquivo simples <code>package.json</code> com <code>lodash</code> como uma dependência:</p>
+<pre><code>{
+  "name": "package-lock-json",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" &amp;&amp; exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "lodash": "^4.17.21"
+  }
+}</code></pre>
+<p>E aqui está a seção correspondente do <code>package-lock.json</code>:</p>
+<pre><code>"node_modules/lodash": {
+  "version": "4.17.21",
+  "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
+  "integrity": "sha512-v2kDEe57..."
+}</code></pre>
+<p>Observe a diferença:</p>
+<ul>
+<li>Em <code>package.json</code>, <code>lodash</code> está listado como <code>^4.17.21</code> — uma regra flexível.</li>
+<li>No <code>package-lock.json</code>, <code>lodash</code> está fixado na versão <code>4.17.21</code>.</li>
+</ul>
+<p>Não importa quando alguém executar <code>npm install</code>, eles obterão exatamente essa versão.</p>
+<p>Dessa forma, não importa quando alguém executar <code>npm install</code>, eles obterão a mesma versão exata do Lodash todas as vezes.</p>
+<p>Observe que isso também se aplica a dependências filhas, que são dependências de quaisquer dependências que você use para o seu projeto.</p>
+<p>Por exemplo, aqui está parte do arquivo <code>package-lock.json</code> para um projeto que usa Express:</p>
+<pre><code>{
+  "name": "package-lock-json-file",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "package-lock-json-file",
+      "version": "1.0.0",
+      "license": "ISC",
+      "dependencies": {
+        "express": "^5.2.1"
+      }
+    },
+    ...
+    "node_modules/etag": {
+      "version": "1.8.1",
+      "resolved": "https://registry.npmjs.org/etag/-/etag-1.8.1.tgz",
+      "integrity": "sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg==",
+      "license": "MIT",
+      "engines": {
+        "node": "&gt;= 0.6"
+      }
+    },
+    "node_modules/express": {
+      "version": "5.2.1",
+      "resolved": "https://registry.npmjs.org/express/-/express-5.2.1.tgz",
+      "integrity": "sha512-hIS4idWWai69NezIdRt2xFVofaF4j+6INOpJlVOLDO8zXGpUVEVzIYk12UUi2JzjEzWL3IOAxcTubgz9Po0yXw==",
+      "license": "MIT",
+      "dependencies": {
+        "accepts": "^2.0.0",
+        "body-parser": "^2.2.1",
+        "content-disposition": "^1.0.0",
+        "content-type": "^1.0.5",
+        "cookie": "^0.7.1",
+        "cookie-signature": "^1.2.1",
+        "debug": "^4.4.0",
+        "depd": "^2.0.0",
+        "encodeurl": "^2.0.0",
+        "escape-html": "^1.0.3",
+        "etag": "^1.8.1",
+        "finalhandler": "^2.1.0",
+        "fresh": "^2.0.0",
+        "http-errors": "^2.0.0",
+        "merge-descriptors": "^2.0.0",
+        "mime-types": "^3.0.0",
+        "on-finished": "^2.4.1",
+        "once": "^1.4.0",
+        "parseurl": "^1.3.3",
+        "proxy-addr": "^2.0.7",
+        "qs": "^6.14.0",
+        "range-parser": "^1.2.1",
+        "router": "^2.2.0",
+        "send": "^1.1.0",
+        "serve-static": "^2.2.0",
+        "statuses": "^2.0.1",
+        "type-is": "^2.0.1",
+        "vary": "^1.1.2"
+      },
+      "engines": {
+        "node": "&gt;= 18"
+      },
+      "funding": {
+        "type": "opencollective",
+        "url": "https://opencollective.com/express"
+      }
+    },
+    ...others
+  }
+}</code></pre>
+<p>Você pode ver que além do próprio Express, existem outros pacotes como <code>accepts</code>, <code>mime-types</code> e <code>negotiator</code>. Estes são dependências filhas, que são pacotes dos quais o Express depende internamente para funcionar.</p>
+<p>Observe também que, embora as <code>dependencies</code> em <code>node_modules/express</code> usem caracteres caret para intervalos, se você encontrar a entrada para cada dependência filha como <code>node_modules/etags</code>, elas estão fixadas em uma versão específica.</p>
+<p>Resumindo, o arquivo <code>package-lock.json</code> mantém todos alinhados e garante consistência entre as máquinas dos desenvolvedores, servidores de CI, implantações e outros ambientes.</p>
+<p>É importante sempre commitar seu arquivo <code>package-lock.json</code> com Git para que sua equipe compartilhe a mesma configuração. Além disso, não edite o arquivo <code>package-lock.json</code> manualmente—o npm irá atualizá-lo automaticamente sempre que as dependências mudarem.</p>
+<h2>Perguntas</h2>
+<div class="quiz" id="quiz" data-id="back-end-development-and-apis-v9/09-lecture-introduction-to-npm/007-what-is-the-package-lock-json-file.md">
+<fieldset class="q"><legend>1.</legend><p>Como o arquivo <code>package-lock.json</code> resolve problemas de inconsistência de versão entre diferentes ambientes?</p>
+<label class="op"><input type="radio" name="q0" value="0"><div><p>Atualizando automaticamente todas as dependências para suas versões mais recentes.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="1"><div><p>Ao excluir dependências antigas antes de instalar as novas.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="2"><div><p>Congelando as versões exatas das dependências que foram instaladas.</p></div></label>
+<label class="op"><input type="radio" name="q0" value="3"><div><p>Armazenando apenas os números das versões principais de cada dependência.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>2.</legend><p>Por que você deve sempre commitar seu arquivo <code>package-lock.json</code> no Git?</p>
+<label class="op"><input type="radio" name="q1" value="0"><div><p>Para fazer o npm rodar mais rápido na sua máquina.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="1"><div><p>Para permitir que sua equipe compartilhe as mesmas versões de dependências e configuração.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="2"><div><p>Para atualizar automaticamente dependências desatualizadas.</p></div></label>
+<label class="op"><input type="radio" name="q1" value="3"><div><p>Para reduzir o tamanho do seu repositório Git.</p></div></label>
+</fieldset>
+<fieldset class="q"><legend>3.</legend><p>O que são dependências filhas?</p>
+<label class="op"><input type="radio" name="q2" value="0"><div><p>Pacotes que estão instalados mas nunca usados no projeto.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="1"><div><p>Pacotes que dependem dos arquivos principais do seu projeto para funcionar.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="2"><div><p>Pacotes que são usados apenas durante o desenvolvimento.</p></div></label>
+<label class="op"><input type="radio" name="q2" value="3"><div><p>Pacotes dos quais suas dependências dependem internamente para funcionar.</p></div></label>
+</fieldset>
+</div><div id="qres"></div><div class="nav"><button class="btn" id="qFim" type="button">Verificar sua resposta</button><button class="btn sec" id="qRef" type="button">Refazer</button></div></div><p><small><a href="https://www.freecodecamp.org/portuguese/learn/back-end-development-and-apis-v9/lecture-introduction-to-npm/what-is-the-package-lock-json-file" target="_blank" rel="noopener">Ver no site original</a></small></p><div class="nav"><a class="btn sec" href="../09-lecture-introduction-to-npm/006-how-can-you-install-specific-versions-and-manage-dependencie.html">&larr; Anterior</a><button class="btn sec" id="bFeito" data-id="back-end-development-and-apis-v9/09-lecture-introduction-to-npm/007-what-is-the-package-lock-json-file.md">Marcar como concluído</button><button class="btn" id="bProx" data-id="back-end-development-and-apis-v9/09-lecture-introduction-to-npm/007-what-is-the-package-lock-json-file.md" data-next="../10-lecture-working-with-npm-scripts/001-what-are-npm-scripts.html">Concluir e avançar &rarr;</button></div>
+</main>
+<script>window.QUIZ={"min": 3, "g": [2, 1, 3], "lic": true};</script>
+<script src="../../quiz.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

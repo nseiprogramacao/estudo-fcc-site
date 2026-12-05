@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>collections.abc — Classes Base Abstratas para Contêineres</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="">
+<header><a href="../../index.html">&#9654; Meus cursos</a><a href="../../referencia/index.html">Referência</a><form action="../../busca.html"><input type="search" name="q" placeholder="Pesquisar nos cursos..."></form></header>
+<main>
+<div class="crumbs"><a href="../../index.html">Início</a> &rsaquo; <a href="../index.html">Referência</a> &rsaquo; Python</div><div class="pydoc">
+<section id="module-collections.abc">
+<span id="collections-abc-abstract-base-classes-for-containers"></span><h1 class="translated"><code class="xref py py-mod docutils literal notranslate"><span class="pre">collections.abc</span></code> — Classes Base Abstratas para Contêineres</h1>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.3: </span>Anteriormente, esse módulo fazia parte do módulo <a class="reference internal" href="library-collections.html#module-collections" title="collections: Container datatypes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">collections</span></code></a>.</p>
+</div>
+<p class="translated"><strong>Código-fonte:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.15/Lib/_collections_abc.py" rel="noopener" target="_blank">Lib/_collections_abc.py</a></p>
+<hr class="docutils"/>
+<p class="translated">Esse módulo fornece <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-abstract-base-class"><span class="xref std std-term">classes base abstratas</span></a> que podem ser usadas para testar se uma classe fornece uma interface específica; por exemplo, se é <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-hashable"><span class="xref std std-term">hasheável</span></a> ou se é um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mapeamento</span></a>.</p>
+<p class="translated">Um teste <a class="reference internal" href="builtins-functions.html#issubclass" title="issubclass"><code class="xref py py-func docutils literal notranslate"><span class="pre">issubclass()</span></code></a> ou <a class="reference internal" href="builtins-functions.html#isinstance" title="isinstance"><code class="xref py py-func docutils literal notranslate"><span class="pre">isinstance()</span></code></a> para uma interface funciona em uma das três formas.</p>
+<ol class="arabic">
+<li><p class="translated">Uma classe recém-escrita pode herdar diretamente de uma das classes base abstratas. A classe deve fornecer os métodos abstratos necessários. Os métodos mixin restantes vêm da herança e podem ser substituídos se desejado. Outros métodos podem ser adicionados conforme necessário:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">C</span><span class="p">(</span><span class="n">Sequence</span><span class="p">):</span>                      <span class="c1"># Herança direta</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>             <span class="c1"># Método extra não exigido pela ABC</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>  <span class="o">...</span>  <span class="c1"># Método abstrato exigido</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>  <span class="o">...</span>             <span class="c1"># Método abstrato exigido</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span> <span class="o">...</span>         <span class="c1"># Opcionalmente substitui um método mixin</span>
+</pre></div>
+</div>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">C</span><span class="p">(),</span> <span class="n">Sequence</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</li>
+<li><p class="translated">Classes existentes e classes embutidas podem ser registradas como “subclasses virtuais” dos ABCs. Essas classes devem definir a API completa, incluindo todos os métodos abstratos e todos os métodos mixin. Isso permite que os usuários confiem nos testes <a class="reference internal" href="builtins-functions.html#issubclass" title="issubclass"><code class="xref py py-func docutils literal notranslate"><span class="pre">issubclass()</span></code></a> ou <a class="reference internal" href="builtins-functions.html#isinstance" title="isinstance"><code class="xref py py-func docutils literal notranslate"><span class="pre">isinstance()</span></code></a> para determinar se a interface completa é suportada. A exceção a essa regra é para métodos que são automaticamente inferidos do restante da API:</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">D</span><span class="p">:</span>                                 <span class="c1"># Sem herança</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>              <span class="c1"># Método extra exigido pela ABC</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>  <span class="o">...</span>   <span class="c1"># Método abstrato</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>  <span class="o">...</span>              <span class="c1"># Método abstrato</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span> <span class="o">...</span>          <span class="c1"># Método mixin</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span> <span class="o">...</span>          <span class="c1"># Método mixin</span>
+
+<span class="n">Sequence</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">D</span><span class="p">)</span>                     <span class="c1"># Registra ao invés de herdar</span>
+</pre></div>
+</div>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">D</span><span class="p">(),</span> <span class="n">Sequence</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p class="translated">Neste exemplo, a classe <code class="xref py py-class docutils literal notranslate"><span class="pre">D</span></code> não precisa definir <code class="docutils literal notranslate"><span class="pre">__contains__</span></code>, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code> e <code class="docutils literal notranslate"><span class="pre">__reversed__</span></code> porque o <a class="reference internal" href="reference-expressions.html#comparisons"><span class="std std-ref">operador in</span></a>, a lógica <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterable"><span class="xref std std-term">iteration</span></a> e a função <a class="reference internal" href="builtins-functions.html#reversed" title="reversed"><code class="xref py py-func docutils literal notranslate"><span class="pre">reversed()</span></code></a> retornam automaticamente para o uso de <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code> e <code class="docutils literal notranslate"><span class="pre">__len__</span></code>.</p>
+</li>
+<li><p class="translated">Algumas interfaces simples são diretamente reconhecíveis pela presença dos métodos necessários (a menos que esses métodos tenham sido definidos como <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a>):</p>
+<div class="translated highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">E</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__next__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+</pre></div>
+</div>
+<div class="translated highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">E</span><span class="p">(),</span> <span class="n">Iterable</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p class="translated">Interfaces complexas não oferecem suporte a esta última técnica porque uma interface é mais do que apenas a presença de nomes de métodos. Interfaces especificam semântica e relacionamentos entre métodos que não podem ser inferidos somente da presença de nomes de métodos específicos. Por exemplo, saber que uma classe fornece <code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>, <code class="docutils literal notranslate"><span class="pre">__len__</span></code> e <code class="docutils literal notranslate"><span class="pre">__iter__</span></code> é insuficiente para distinguir uma <a class="reference internal" href="#collections.abc.Sequence" title="collections.abc.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a> de uma <a class="reference internal" href="#collections.abc.Mapping" title="collections.abc.Mapping"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>.</p>
+</li>
+</ol>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.9: </span>Essas classes abstratas agora oferecem suporte a <code class="docutils literal notranslate"><span class="pre">[]</span></code>. Veja <a class="reference internal" href="builtins-stdtypes.html#types-genericalias"><span class="std std-ref">Tipo Generic Alias</span></a> e <span class="target" id="index-14"></span><a class="pep reference external" href="https://peps.python.org/pep-0585/" rel="noopener" target="_blank"><strong>PEP 585</strong></a>.</p>
+</div>
+<section id="collections-abstract-base-classes">
+<span id="id1"></span><h2 class="translated">Classes Base Abstratas de Coleções</h2>
+<p class="untranslated">The collections module offers the following <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-abstract-base-class"><span class="xref std std-term">ABCs</span></a>,
+where the “Abstract Methods” column lists all required abstract methods,
+including those inherited from parent classes:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p class="translated">ABC</p></th>
+<th class="head"><p class="translated">Herda de</p></th>
+<th class="head"><p class="translated">Métodos abstratos</p></th>
+<th class="head"><p class="translated">Métodos mixin</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Container" title="collections.abc.Container"><code class="xref py py-class docutils literal notranslate"><span class="pre">Container</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Hashable" title="collections.abc.Hashable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hashable</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__hash__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Iterable" title="collections.abc.Iterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id19" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__iter__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Iterator" title="collections.abc.Iterator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Iterable" title="collections.abc.Iterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__next__</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__iter__</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Reversible" title="collections.abc.Reversible"><code class="xref py py-class docutils literal notranslate"><span class="pre">Reversible</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Iterable" title="collections.abc.Iterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a></p></td>
+<td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">__iter__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__reversed__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Generator" title="collections.abc.Generator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Iterator" title="collections.abc.Iterator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">send</span></code>, <code class="docutils literal notranslate"><span class="pre">throw</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">close</span></code>, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code>, <code class="docutils literal notranslate"><span class="pre">__next__</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Sized" title="collections.abc.Sized"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sized</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Callable" title="collections.abc.Callable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__call__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Collection" title="collections.abc.Collection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Collection</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Sized" title="collections.abc.Sized"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sized</span></code></a>,
+<a class="reference internal" href="#collections.abc.Iterable" title="collections.abc.Iterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>,
+<a class="reference internal" href="#collections.abc.Container" title="collections.abc.Container"><code class="xref py py-class docutils literal notranslate"><span class="pre">Container</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Sequence" title="collections.abc.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Reversible" title="collections.abc.Reversible"><code class="xref py py-class docutils literal notranslate"><span class="pre">Reversible</span></code></a>,
+<a class="reference internal" href="#collections.abc.Collection" title="collections.abc.Collection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Collection</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code>, <code class="docutils literal notranslate"><span class="pre">__reversed__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">index</span></code>, and <code class="docutils literal notranslate"><span class="pre">count</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.MutableSequence" title="collections.abc.MutableSequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableSequence</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Sequence" title="collections.abc.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__setitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__delitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">insert</span></code></p></td>
+<td><p class="translated">Herdados métodos de <a class="reference internal" href="#collections.abc.Sequence" title="collections.abc.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a> e <code class="docutils literal notranslate"><span class="pre">append</span></code>, <code class="docutils literal notranslate"><span class="pre">clear</span></code>, <code class="docutils literal notranslate"><span class="pre">reverse</span></code>, <code class="docutils literal notranslate"><span class="pre">extend</span></code>, <code class="docutils literal notranslate"><span class="pre">pop</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code> e <code class="docutils literal notranslate"><span class="pre">__iadd__</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.ByteString" title="collections.abc.ByteString"><code class="xref py py-class docutils literal notranslate"><span class="pre">ByteString</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Sequence" title="collections.abc.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td><p class="translated">Métodos herdados de <a class="reference internal" href="#collections.abc.Sequence" title="collections.abc.Sequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Collection" title="collections.abc.Collection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Collection</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__le__</span></code>, <code class="docutils literal notranslate"><span class="pre">__lt__</span></code>, <code class="docutils literal notranslate"><span class="pre">__eq__</span></code>, <code class="docutils literal notranslate"><span class="pre">__ne__</span></code>, <code class="docutils literal notranslate"><span class="pre">__gt__</span></code>, <code class="docutils literal notranslate"><span class="pre">__ge__</span></code>, <code class="docutils literal notranslate"><span class="pre">__and__</span></code>, <code class="docutils literal notranslate"><span class="pre">__or__</span></code>, <code class="docutils literal notranslate"><span class="pre">__sub__</span></code>, <code class="docutils literal notranslate"><span class="pre">__rsub__</span></code>, <code class="docutils literal notranslate"><span class="pre">__xor__</span></code>, <code class="docutils literal notranslate"><span class="pre">__rxor__</span></code> e <code class="docutils literal notranslate"><span class="pre">isdisjoint</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.MutableSet" title="collections.abc.MutableSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableSet</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">add</span></code>,
+<code class="docutils literal notranslate"><span class="pre">discard</span></code></p></td>
+<td><p class="translated">Herdado <a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a> métodos e <code class="docutils literal notranslate"><span class="pre">clear</span></code>, <code class="docutils literal notranslate"><span class="pre">pop</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>, <code class="docutils literal notranslate"><span class="pre">__ior__</span></code>, <code class="docutils literal notranslate"><span class="pre">__iand__</span></code>, <code class="docutils literal notranslate"><span class="pre">__ixor__</span></code>, e <code class="docutils literal notranslate"><span class="pre">__isub__</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Mapping" title="collections.abc.Mapping"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Collection" title="collections.abc.Collection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Collection</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>, <code class="docutils literal notranslate"><span class="pre">keys</span></code>, <code class="docutils literal notranslate"><span class="pre">items</span></code>, <code class="docutils literal notranslate"><span class="pre">values</span></code>, <code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">__eq__</span></code>, e <code class="docutils literal notranslate"><span class="pre">__ne__</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.MutableMapping" title="collections.abc.MutableMapping"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableMapping</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Mapping" title="collections.abc.Mapping"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__getitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__setitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__delitem__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__len__</span></code></p></td>
+<td><p class="translated">Herdado <a class="reference internal" href="#collections.abc.Mapping" title="collections.abc.Mapping"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a> métodos e <code class="docutils literal notranslate"><span class="pre">pop</span></code>, <code class="docutils literal notranslate"><span class="pre">popitem</span></code>, <code class="docutils literal notranslate"><span class="pre">clear</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span></code>, e <code class="docutils literal notranslate"><span class="pre">setdefault</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.MappingView" title="collections.abc.MappingView"><code class="xref py py-class docutils literal notranslate"><span class="pre">MappingView</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Sized" title="collections.abc.Sized"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sized</span></code></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__init__</span></code>, <code class="docutils literal notranslate"><span class="pre">__len__</span></code> e <code class="docutils literal notranslate"><span class="pre">__repr__</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.ItemsView" title="collections.abc.ItemsView"><code class="xref py py-class docutils literal notranslate"><span class="pre">ItemsView</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.MappingView" title="collections.abc.MappingView"><code class="xref py py-class docutils literal notranslate"><span class="pre">MappingView</span></code></a>,
+<a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.KeysView" title="collections.abc.KeysView"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeysView</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.MappingView" title="collections.abc.MappingView"><code class="xref py py-class docutils literal notranslate"><span class="pre">MappingView</span></code></a>,
+<a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">__iter__</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.ValuesView" title="collections.abc.ValuesView"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValuesView</span></code></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.MappingView" title="collections.abc.MappingView"><code class="xref py py-class docutils literal notranslate"><span class="pre">MappingView</span></code></a>,
+<a class="reference internal" href="#collections.abc.Collection" title="collections.abc.Collection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Collection</span></code></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__contains__</span></code>, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.Awaitable" title="collections.abc.Awaitable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Awaitable</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__await__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Coroutine" title="collections.abc.Coroutine"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coroutine</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.Awaitable" title="collections.abc.Awaitable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Awaitable</span></code></a></p></td>
+<td><p class="untranslated"><code class="docutils literal notranslate"><span class="pre">__await__</span></code>,
+<code class="docutils literal notranslate"><span class="pre">send</span></code>, <code class="docutils literal notranslate"><span class="pre">throw</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">close</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.AsyncIterable" title="collections.abc.AsyncIterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncIterable</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__aiter__</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.AsyncIterator" title="collections.abc.AsyncIterator"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncIterator</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.AsyncIterable" title="collections.abc.AsyncIterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncIterable</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__anext__</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__aiter__</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p class="translated"><a class="reference internal" href="#collections.abc.AsyncGenerator" title="collections.abc.AsyncGenerator"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncGenerator</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td><p class="translated"><a class="reference internal" href="#collections.abc.AsyncIterator" title="collections.abc.AsyncIterator"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncIterator</span></code></a></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">asend</span></code>, <code class="docutils literal notranslate"><span class="pre">athrow</span></code></p></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">aclose</span></code>, <code class="docutils literal notranslate"><span class="pre">__aiter__</span></code>, <code class="docutils literal notranslate"><span class="pre">__anext__</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p class="translated"><a class="reference internal" href="#collections.abc.Buffer" title="collections.abc.Buffer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Buffer</span></code></a> <a class="footnote-reference brackets" href="#id18" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a></p></td>
+<td></td>
+<td><p class="translated"><code class="docutils literal notranslate"><span class="pre">__buffer__</span></code></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p class="translated rubric">Notas de rodapé</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id18" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a href="#id2" role="doc-backlink">1</a>,<a href="#id3" role="doc-backlink">2</a>,<a href="#id4" role="doc-backlink">3</a>,<a href="#id6" role="doc-backlink">4</a>,<a href="#id7" role="doc-backlink">5</a>,<a href="#id8" role="doc-backlink">6</a>,<a href="#id9" role="doc-backlink">7</a>,<a href="#id10" role="doc-backlink">8</a>,<a href="#id11" role="doc-backlink">9</a>,<a href="#id12" role="doc-backlink">10</a>,<a href="#id13" role="doc-backlink">11</a>,<a href="#id14" role="doc-backlink">12</a>,<a href="#id15" role="doc-backlink">13</a>,<a href="#id16" role="doc-backlink">14</a>,<a href="#id17" role="doc-backlink">15</a>)</span>
+<p class="translated">Essas ABCs substituem <a class="reference internal" href="https://docs.python.org/pt-br/3/library/abc.html#abc.ABCMeta.__subclasshook__" title="abc.ABCMeta.__subclasshook__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__subclasshook__()</span></code></a> para dar suporte ao teste de uma interface verificando se os métodos necessários estão presentes e não foram definidos como <a class="reference internal" href="builtins-constants.html#None" title="None"><code class="xref py py-const docutils literal notranslate"><span class="pre">None</span></code></a>. Isso só funciona para interfaces simples. Interfaces mais complexas exigem registro ou subclassificação direta.</p>
+</aside>
+<aside class="footnote brackets" id="id19" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#id5" role="doc-backlink">2</a><span class="fn-bracket">]</span></span>
+<p class="translated">A verificação <code class="docutils literal notranslate"><span class="pre">isinstance(obj,</span> <span class="pre">Iterable)</span></code> detecta classes que são registradas como <a class="reference internal" href="#collections.abc.Iterable" title="collections.abc.Iterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a> ou que possuem um método <a class="reference internal" href="builtins-stdtypes.html#container.__iter__" title="container.__iter__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__iter__()</span></code></a>, mas que não detecta classes que iteram com o método <a class="reference internal" href="reference-datamodel.html#object.__getitem__" title="object.__getitem__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__getitem__()</span></code></a>. A única maneira confiável de determinar se um objeto é <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterable"><span class="xref std std-term">iterável</span></a> é chamar <code class="docutils literal notranslate"><span class="pre">iter(obj)</span></code>.</p>
+</aside>
+</aside>
+</section>
+<section id="collections-abstract-base-classes-detailed-descriptions">
+<h2 class="translated">Classes Base Abstrata de Coleções – Descrições Detalhadas</h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Container">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Container</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem o método <a class="reference internal" href="reference-datamodel.html#object.__contains__" title="object.__contains__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__contains__()</span></code></a>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Hashable">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Hashable</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem o método <a class="reference internal" href="reference-datamodel.html#object.__hash__" title="object.__hash__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__hash__()</span></code></a>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Sized">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Sized</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem o método <a class="reference internal" href="reference-datamodel.html#object.__len__" title="object.__len__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__len__()</span></code></a>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Callable">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Callable</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem o método <a class="reference internal" href="reference-datamodel.html#object.__call__" title="object.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p>
+<p class="translated">Veja <a class="reference internal" href="library-typing.html#annotating-callables"><span class="std std-ref">Anotações de objetos chamáveis</span></a> para detalhes sobre como usar <code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code> em anotações de tipos.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Iterable">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Iterable</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem o método <a class="reference internal" href="builtins-stdtypes.html#container.__iter__" title="container.__iter__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__iter__()</span></code></a>.</p>
+<p class="translated">A verificação <code class="docutils literal notranslate"><span class="pre">isinstance(obj,</span> <span class="pre">Iterable)</span></code> detecta classes que são registradas como <a class="reference internal" href="#collections.abc.Iterable" title="collections.abc.Iterable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a> ou que possuem um método <a class="reference internal" href="builtins-stdtypes.html#container.__iter__" title="container.__iter__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__iter__()</span></code></a>, mas que não detecta classes que iteram com o método <a class="reference internal" href="reference-datamodel.html#object.__getitem__" title="object.__getitem__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__getitem__()</span></code></a>. A única maneira confiável de determinar se um objeto é <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterable"><span class="xref std std-term">iterável</span></a> é chamar <code class="docutils literal notranslate"><span class="pre">iter(obj)</span></code>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Collection">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Collection</span></span></dt>
+<dd><p class="translated">ABC para classes de contêiner iterável de tamanho.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.6.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Iterator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Iterator</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem os métodos <a class="reference internal" href="builtins-stdtypes.html#iterator.__iter__" title="iterator.__iter__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__iter__()</span></code></a> e métodos <a class="reference internal" href="builtins-stdtypes.html#iterator.__next__" title="iterator.__next__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__next__()</span></code></a>. Veja também a definição de <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterator"><span class="xref std std-term">iterator</span></a>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Reversible">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Reversible</span></span></dt>
+<dd><p class="translated">ABC para classes iteráveis que também fornecem o método <a class="reference internal" href="reference-datamodel.html#object.__reversed__" title="object.__reversed__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__reversed__()</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.6.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Generator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Generator</span></span></dt>
+<dd><p class="translated">ABC para classes <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-generator"><span class="xref std std-term">geradores</span></a> que implementam o protocolo definido em <span class="target" id="index-15"></span><a class="pep reference external" href="https://peps.python.org/pep-0342/" rel="noopener" target="_blank"><strong>PEP 342</strong></a> que estende os <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterator"><span class="xref std std-term">iteradores</span></a> com os métodos <a class="reference internal" href="builtins-stdtypes.html#generator.send" title="generator.send"><code class="xref py py-meth docutils literal notranslate"><span class="pre">send()</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#generator.throw" title="generator.throw"><code class="xref py py-meth docutils literal notranslate"><span class="pre">throw()</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#generator.close" title="generator.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>.</p>
+<p class="translated">Consulte <a class="reference internal" href="library-typing.html#annotating-generators-and-coroutines"><span class="std std-ref">Anotando geradores e corrotinas</span></a> para obter detalhes sobre como usar <code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code> em anotações de tipos.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Sequence">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Sequence</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.MutableSequence">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">MutableSequence</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.ByteString">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">ByteString</span></span></dt>
+<dd><p class="translated">ABCs para <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-sequence"><span class="xref std std-term">sequências</span></a> somente de leitura e mutáveis.</p>
+<p class="translated">Nota de implementação: Alguns métodos mixin, como <a class="reference internal" href="builtins-stdtypes.html#container.__iter__" title="container.__iter__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__iter__()</span></code></a>, <a class="reference internal" href="reference-datamodel.html#object.__reversed__" title="object.__reversed__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__reversed__()</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#sequence.index" title="sequence.index"><code class="xref py py-meth docutils literal notranslate"><span class="pre">index()</span></code></a>, fazem chamadas repetidas ao método subjacente <a class="reference internal" href="reference-datamodel.html#object.__getitem__" title="object.__getitem__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__getitem__()</span></code></a>. Consequentemente, se <code class="xref py py-meth docutils literal notranslate"><span class="pre">__getitem__()</span></code> for implementado com velocidade de acesso constante, os métodos mixin terão desempenho linear; no entanto, se o método subjacente for linear (como seria com uma lista encadeada), os mixins terão desempenho quadrático e provavelmente precisarão ser substituídos.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="collections.abc.ByteString.index">
+<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p class="translated">Retorna o primeiro índice de <em>valor</em>.</p>
+<p class="translated">Levanta <a class="reference internal" href="builtins-exceptions.html#ValueError" title="ValueError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> se o valor não estiver presente.</p>
+<p class="translated">Suporte aos argumentos <em>start</em> e <em>stop</em> é opcional, mas recomendado.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Alterado na versão 3.5: </span>O método <a class="reference internal" href="builtins-stdtypes.html#sequence.index" title="sequence.index"><code class="xref py py-meth docutils literal notranslate"><span class="pre">index()</span></code></a> ganhou suporte para os argumentos <em>stop</em> e <em>start</em>.</p>
+</div>
+</dd></dl>
+<div class="deprecated-removed">
+<p><span class="versionmodified deprecated">Descontinuado desde a versão 3.12, será removido na versão 3.17: </span>A ABC <a class="reference internal" href="#collections.abc.ByteString" title="collections.abc.ByteString"><code class="xref py py-class docutils literal notranslate"><span class="pre">ByteString</span></code></a> foi descontinuada.</p>
+<p class="translated">Use <code class="docutils literal notranslate"><span class="pre">isinstance(obj,</span> <span class="pre">collections.abc.Buffer)</span></code> para testar se <code class="docutils literal notranslate"><span class="pre">obj</span></code> implementa o <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/buffer.html#bufferobjects"><span class="std std-ref">protocolo de buffer</span></a> em tempo de execução. Para uso em anotações de tipo, use <a class="reference internal" href="#collections.abc.Buffer" title="collections.abc.Buffer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Buffer</span></code></a> ou uma união que especifique explicitamente os tipos suportados pelo seu código (por exemplo, <code class="docutils literal notranslate"><span class="pre">bytes</span> <span class="pre">|</span> <span class="pre">bytearray</span> <span class="pre">|</span> <span class="pre">memoryview</span></code>).</p>
+<p class="translated"><code class="xref py py-class docutils literal notranslate"><span class="pre">ByteString</span></code> foi originalmente concebido para ser uma classe abstrata que serviria como um supertipo de <a class="reference internal" href="builtins-stdtypes.html#bytes" title="bytes"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> e <a class="reference internal" href="builtins-stdtypes.html#bytearray" title="bytearray"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytearray</span></code></a>. No entanto, como o ABC nunca teve métodos, saber que um objeto era uma instância de <code class="xref py py-class docutils literal notranslate"><span class="pre">ByteString</span></code> nunca lhe dizia nada de útil sobre o objeto. Outros tipos comuns de buffer, como <a class="reference internal" href="builtins-stdtypes.html#memoryview" title="memoryview"><code class="xref py py-class docutils literal notranslate"><span class="pre">memoryview</span></code></a>, também nunca foram entendidos como subtipos de <code class="xref py py-class docutils literal notranslate"><span class="pre">ByteString</span></code> (seja em tempo de execução ou por verificadores de tipo estáticos).</p>
+<p class="translated">Consulte <span class="target" id="index-16"></span><a class="pep reference external" href="https://peps.python.org/pep-0688/#current-options" rel="noopener" target="_blank"><strong>PEP</strong></a> para mais detalhes.</p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Set">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Set</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.MutableSet">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">MutableSet</span></span></dt>
+<dd><p class="translated">ABCs para <a class="reference internal" href="builtins-stdtypes.html#types-set"><span class="std std-ref">conjuntos</span></a> somente leitura e mutáveis.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Mapping">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Mapping</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.MutableMapping">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">MutableMapping</span></span></dt>
+<dd><p class="translated">ABCs para somente leitura e mutável <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-mapping"><span class="xref std std-term">mappings</span></a>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.MappingView">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">MappingView</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.ItemsView">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">ItemsView</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.KeysView">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">KeysView</span></span></dt>
+<dt class="sig sig-object py" id="collections.abc.ValuesView">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">ValuesView</span></span></dt>
+<dd><p class="translated">ABCs para mapeamento, itens, chaves e valores <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-dictionary-view"><span class="xref std std-term">views</span></a>.</p>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Awaitable">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Awaitable</span></span></dt>
+<dd><p class="translated">ABC para objetos <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-awaitable"><span class="xref std std-term">aguardáveis</span></a>, que podem ser usados em expressões de <a class="reference internal" href="reference-expressions.html#await"><code class="xref std std-keyword docutils literal notranslate"><span class="pre">await</span></code></a>. Implementações personalizadas devem fornecer o método <a class="reference internal" href="reference-datamodel.html#object.__await__" title="object.__await__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__await__()</span></code></a>.</p>
+<p class="translated">Objetos e instâncias de <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-coroutine"><span class="xref std std-term">corrotina</span></a> da ABC <a class="reference internal" href="#collections.abc.Coroutine" title="collections.abc.Coroutine"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coroutine</span></code></a> são todas instâncias dessa ABC.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">No CPython, as corrotinas baseados em gerador (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-generator"><span class="xref std std-term">geradores</span></a> decorados com <a class="reference internal" href="https://docs.python.org/pt-br/3/library/types.html#types.coroutine" title="types.coroutine"><code class="xref py py-deco docutils literal notranslate"><span class="pre">@types.coroutine</span></code></a>) são <em>aguardáveis</em>, embora não possuam o método <a class="reference internal" href="reference-datamodel.html#object.__await__" title="object.__await__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__await__()</span></code></a>. Usar <code class="docutils literal notranslate"><span class="pre">isinstance(gencoro,</span> <span class="pre">Awaitable)</span></code> para eles retornará <code class="docutils literal notranslate"><span class="pre">False</span></code>. Use <a class="reference internal" href="library-inspect.html#inspect.isawaitable" title="inspect.isawaitable"><code class="xref py py-func docutils literal notranslate"><span class="pre">inspect.isawaitable()</span></code></a> para detectá-los.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Coroutine">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Coroutine</span></span></dt>
+<dd><p class="translated">ABC para classes compatíveis com <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-coroutine"><span class="xref std std-term">corrotina</span></a>. Eles implementam os seguintes métodos, definidos em <a class="reference internal" href="reference-datamodel.html#coroutine-objects"><span class="std std-ref">Objetos corrotina</span></a>: <a class="reference internal" href="reference-datamodel.html#coroutine.send" title="coroutine.send"><code class="xref py py-meth docutils literal notranslate"><span class="pre">send()</span></code></a>, <a class="reference internal" href="reference-datamodel.html#coroutine.throw" title="coroutine.throw"><code class="xref py py-meth docutils literal notranslate"><span class="pre">throw()</span></code></a>, e <a class="reference internal" href="reference-datamodel.html#coroutine.close" title="coroutine.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">close()</span></code></a>. Implementações personalizadas também devem implementar <a class="reference internal" href="reference-datamodel.html#object.__await__" title="object.__await__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__await__()</span></code></a>. Todas as instâncias <a class="reference internal" href="#collections.abc.Coroutine" title="collections.abc.Coroutine"><code class="xref py py-class docutils literal notranslate"><span class="pre">Coroutine</span></code></a> também são instâncias de <a class="reference internal" href="#collections.abc.Awaitable" title="collections.abc.Awaitable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Awaitable</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p class="translated">No CPython, as corrotinas baseados em gerador (<a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-generator"><span class="xref std std-term">geradores</span></a> decorados com <a class="reference internal" href="https://docs.python.org/pt-br/3/library/types.html#types.coroutine" title="types.coroutine"><code class="xref py py-deco docutils literal notranslate"><span class="pre">@types.coroutine</span></code></a>) são <em>aguardáveis</em>, embora não possuam o método <a class="reference internal" href="reference-datamodel.html#object.__await__" title="object.__await__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__await__()</span></code></a>. Usar <code class="docutils literal notranslate"><span class="pre">isinstance(gencoro,</span> <span class="pre">Coroutine)</span></code> para eles retornará <code class="docutils literal notranslate"><span class="pre">False</span></code>. Use <a class="reference internal" href="library-inspect.html#inspect.isawaitable" title="inspect.isawaitable"><code class="xref py py-func docutils literal notranslate"><span class="pre">inspect.isawaitable()</span></code></a> para detectá-los.</p>
+</div>
+<p class="translated">Consulte <a class="reference internal" href="library-typing.html#annotating-generators-and-coroutines"><span class="std std-ref">Anotando geradores e corrotinas</span></a> para obter detalhes sobre como usar <code class="xref py py-class docutils literal notranslate"><span class="pre">Coroutine</span></code> em anotações de tipos. A variância e a ordem dos parâmetros de tipo correspondem às de <a class="reference internal" href="#collections.abc.Generator" title="collections.abc.Generator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.AsyncIterable">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">AsyncIterable</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem um método <code class="docutils literal notranslate"><span class="pre">__aiter__</span></code>. Veja também a definição de <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-asynchronous-iterable"><span class="xref std std-term">iterável assíncrono</span></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.AsyncIterator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">AsyncIterator</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem os métodos <code class="docutils literal notranslate"><span class="pre">__aiter__</span></code> e <code class="docutils literal notranslate"><span class="pre">__anext__</span></code>. Veja também a definição de <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-asynchronous-iterator"><span class="xref std std-term">iterador assíncrono</span></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.5.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.AsyncGenerator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">AsyncGenerator</span></span></dt>
+<dd><p class="translated">ABC para classes de <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-asynchronous-generator"><span class="xref std std-term">gerador assíncrono</span></a> que implementam o protocolo definido em <span class="target" id="index-17"></span><a class="pep reference external" href="https://peps.python.org/pep-0525/" rel="noopener" target="_blank"><strong>PEP 525</strong></a> e <span class="target" id="index-18"></span><a class="pep reference external" href="https://peps.python.org/pep-0492/" rel="noopener" target="_blank"><strong>PEP 492</strong></a>.</p>
+<p class="translated">Consulte <a class="reference internal" href="library-typing.html#annotating-generators-and-coroutines"><span class="std std-ref">Anotando geradores e corrotinas</span></a> para obter detalhes sobre como usar <code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncGenerator</span></code> em anotações de tipos.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.6.</span></p>
+</div>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="collections.abc.Buffer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">collections.abc.</span></span><span class="sig-name descname"><span class="pre">Buffer</span></span></dt>
+<dd><p class="translated">ABC para classes que fornecem o método <a class="reference internal" href="reference-datamodel.html#object.__buffer__" title="object.__buffer__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__buffer__()</span></code></a>, implementando o <a class="reference internal" href="https://docs.python.org/pt-br/3/c-api/buffer.html#bufferobjects"><span class="std std-ref">protocolo buffer</span></a>. Veja <span class="target" id="index-19"></span><a class="pep reference external" href="https://peps.python.org/pep-0688/" rel="noopener" target="_blank"><strong>PEP 688</strong></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Adicionado na versão 3.12.</span></p>
+</div>
+</dd></dl>
+</section>
+<section id="examples-and-recipes">
+<h2 class="translated">Exemplos e receitas</h2>
+<p class="translated">ABCs nos permitem perguntar a classes ou instâncias se elas fornecem funcionalidades específicas, por exemplo:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">size</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">myvar</span><span class="p">,</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">Sized</span><span class="p">):</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">myvar</span><span class="p">)</span>
+</pre></div>
+</div>
+<p class="translated">Vários ABCs também são também úteis como mixins que facilitam o desenvolvimento de classes que suportam APIs de contêiner. Por exemplo, para escrever uma classe que suporte toda a API <a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a> , é necessário fornecer apenas os três métodos abstratos subjacentes: <a class="reference internal" href="reference-datamodel.html#object.__contains__" title="object.__contains__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__contains__()</span></code></a>, <a class="reference internal" href="builtins-stdtypes.html#container.__iter__" title="container.__iter__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__iter__()</span></code></a>, e <a class="reference internal" href="reference-datamodel.html#object.__len__" title="object.__len__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__len__()</span></code></a>. O ABC fornece os métodos restantes, como <code class="xref py py-meth docutils literal notranslate"><span class="pre">__and__()</span></code> e <a class="reference internal" href="builtins-stdtypes.html#frozenset.isdisjoint" title="frozenset.isdisjoint"><code class="xref py py-meth docutils literal notranslate"><span class="pre">isdisjoint()</span></code></a>:</p>
+<div class="translated highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ListBasedSet</span><span class="p">(</span><span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">Set</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">''' Alternate set implementation favoring space over speed</span>
+<span class="sd">        and not requiring the set elements to be hashable. '''</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">iterable</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elements</span> <span class="o">=</span> <span class="n">lst</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">iterable</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">:</span>
+                <span class="n">lst</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">elements</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="p">)</span>
+
+<span class="n">s1</span> <span class="o">=</span> <span class="n">ListBasedSet</span><span class="p">(</span><span class="s1">'abcdef'</span><span class="p">)</span>
+<span class="n">s2</span> <span class="o">=</span> <span class="n">ListBasedSet</span><span class="p">(</span><span class="s1">'defghi'</span><span class="p">)</span>
+<span class="n">overlap</span> <span class="o">=</span> <span class="n">s1</span> <span class="o">&amp;</span> <span class="n">s2</span>            <span class="c1"># O método __and__() é automaticamente suportado</span>
+</pre></div>
+</div>
+<p class="translated">Notas sobre o uso de <a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a> e <a class="reference internal" href="#collections.abc.MutableSet" title="collections.abc.MutableSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableSet</span></code></a> como um mixin:</p>
+<ol class="arabic simple">
+<li><p class="translated">Como algumas operações de conjunto criam novos conjuntos, os métodos de mixin padrão precisam de uma maneira de criar novas instâncias a partir de um <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-iterable"><span class="xref std std-term">iterável</span></a>. Supõe-se que a classe construtor tenha uma assinatura no formato <code class="docutils literal notranslate"><span class="pre">ClassName(iterable)</span></code>. Essa suposição é fatorada em um <a class="reference internal" href="builtins-functions.html#classmethod" title="classmethod"><code class="xref py py-class docutils literal notranslate"><span class="pre">classmethod</span></code></a> interno chamado <code class="xref py py-meth docutils literal notranslate"><span class="pre">_from_iterable()</span></code> que chama <code class="docutils literal notranslate"><span class="pre">cls(iterable)</span></code> para produzir um novo conjunto. Se o mixin <a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a> estiver sendo usado em uma classe com uma assinatura de construtor diferente, você precisará substituir <code class="xref py py-meth docutils literal notranslate"><span class="pre">_from_iterable()</span></code> por um método de classe ou um método regular que possa construir novas instâncias a partir de um argumento iterável.</p></li>
+<li><p class="translated">Para substituir as comparações (presumivelmente para velocidade, já que a semântica é fixa), redefina <a class="reference internal" href="reference-datamodel.html#object.__le__" title="object.__le__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__le__()</span></code></a> e <a class="reference internal" href="reference-datamodel.html#object.__ge__" title="object.__ge__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__ge__()</span></code></a>, então as outras operações seguirão o exemplo automaticamente.</p></li>
+<li><p class="translated">O mixin <a class="reference internal" href="#collections.abc.Set" title="collections.abc.Set"><code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code></a> fornece um método <code class="xref py py-meth docutils literal notranslate"><span class="pre">_hash()</span></code> para calcular um valor de hash para o conjunto; no entanto, <a class="reference internal" href="reference-datamodel.html#object.__hash__" title="object.__hash__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__hash__()</span></code></a> não é definido porque nem todos os conjuntos são <a class="reference internal" href="https://docs.python.org/pt-br/3/glossary.html#term-hashable"><span class="xref std std-term">hasheáveis</span></a> ou imutáveis. Para adicionar hasheabilidade em conjuntos usando mixin, herde de ambos <code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code> e <a class="reference internal" href="#collections.abc.Hashable" title="collections.abc.Hashable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hashable</span></code></a>, e então defina <code class="docutils literal notranslate"><span class="pre">__hash__</span> <span class="pre">=</span> <span class="pre">Set._hash</span></code>.</p></li>
+</ol>
+<div class="admonition seealso">
+<p class="admonition-title">Ver também</p>
+<ul class="simple">
+<li><p class="translated"><a class="reference external" href="https://code.activestate.com/recipes/576694/" rel="noopener" target="_blank">OrderedSet receita</a> para um exemplo baseado em <a class="reference internal" href="#collections.abc.MutableSet" title="collections.abc.MutableSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableSet</span></code></a>.</p></li>
+<li><p class="translated">Para mais informações sobre ABCs, consulte o módulo <a class="reference internal" href="https://docs.python.org/pt-br/3/library/abc.html#module-abc" title="abc: Abstract base classes according to :pep:`3119`."><code class="xref py py-mod docutils literal notranslate"><span class="pre">abc</span></code></a> e <span class="target" id="index-20"></span><a class="pep reference external" href="https://peps.python.org/pep-3119/" rel="noopener" target="_blank"><strong>PEP 3119</strong></a>.</p></li>
+</ul>
+</div>
+</section>
+</section>
+<div class="clearer"></div>
+</div><p><small>Fonte: documentação oficial do Python (Python Software Foundation).</small></p>
+</main>
+<script src="../../app.js"></script>
+</body>
+</html>
