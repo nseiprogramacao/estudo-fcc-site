@@ -1,0 +1,1 @@
+(window.EDITOR_DADOS=window.EDITOR_DADOS||{})["lab-paint-bucket-tool"]=[{"n":"build-a-paint-bucket-tool","t":"Build a Paint Bucket Tool","f":[["py",""]],"T":[["Hint text","",1]]}];

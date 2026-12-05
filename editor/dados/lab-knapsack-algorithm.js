@@ -1,0 +1,1 @@
+(window.EDITOR_DADOS=window.EDITOR_DADOS||{})["lab-knapsack-algorithm"]=[{"n":"implement-the-knapsack-algorithm","t":"Implement the Knapsack Algorithm","f":[["py",""]],"T":[["Hint text","",1]]}];
