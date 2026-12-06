@@ -51,6 +51,11 @@ pre#out{margin:0;white-space:pre-wrap;color:#d0d0e0}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chai/4.3.10/chai.min.js"></script>
 <script src="indice.js"></script>
+<script src="fcc/avaliador.js"></script>
+<script src="fcc/analisador.js"></script>
+<script src="fcc/explorer.js"></script>
+<script src="fcc/fake-timers.js"></script>
+<script>window.chai={assert:window.assert}</script>
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
 <script>
 if(/[?&]embed=1/.test(location.search))document.body.classList.add("embed");
@@ -96,27 +101,53 @@ async function abrir(b,n){
 }
 function aba(i){editor.setModel(modelos[i]);$("#tabs").querySelectorAll("button").forEach((b,j)=>b.classList.toggle("at",i===j))}
 const eh=()=>des.f.some(f=>f[0]==="py"||f[0]==="python");
-function principal(){return codigo("html")||codigo("js")||codigo("css")}
+// o que o teste recebe em `code`: o JavaScript quando a licao tem script.js, salvo se o teste olhar o HTML ou o CSS
+function principal(src){
+  const h=codigo("html"),c=codigo("css"),j=codigo("js"),js=j.trim()?j:"";
+  if(/removeJSComments|Explorer/.test(src))return j||h;
+  if(/removeCssComments/.test(src))return c||h;
+  if(/removeHtmlComments|<!DOCTYPE|<\\?\/?(?:html|head|body|meta|link)\b/i.test(src))return h||j;
+  return js||h||c;
+}
 function codigo(l){const i=des.f.findIndex(f=>f[0]===l);return i<0?"":modelos[i].getValue()}
 
 function docWeb(comTeste){
   let html=codigo("html");const css=codigo("css"),js=codigo("js");
-  html=html.replace(/<link[^>]+href=["'](?!https?:)[^"']*["'][^>]*>/gi,"").replace(/<script[^>]+src=["'](?!https?:)[^"']*["'][^>]*>\s*<\/script>/gi,"");
-  const cap=`<script>window.__logs=[];window.logSpy={calls:[]};['log','info','warn','error'].forEach(k=>{const o=console[k];console[k]=(...a)=>{__logs.push(a.map(String).join(' '));if(k==='log')logSpy.calls.push(a);o.apply(console,a)}});window.getLogs=()=>window.__logs;window.addEventListener('error',e=>window.__logs.push('Erro: '+e.message));<\/script>`;
-  const run=`<script>window.__rodar=async(src,code)=>{const A=Object.getPrototypeOf(async function(){}).constructor;await new A('assert','code','getLogs','logSpy',src)(parent.chai.assert,code,window.getLogs,window.logSpy)};<\/script>`;
-  const extra=`<style>${css}</style>`;
-  const sc=js?`<script>${js.replace(/<\/script/gi,"<\\/script")}<\/script>`:"";
-  return `<!DOCTYPE html>`+(/<head/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+cap+extra):cap+extra+html)+sc+(comTeste?run:"");
+  const cap=`<script>window.__logs=[];(()=>{const L=window.logSpy={calls:[]};['log','info','warn','error'].forEach(k=>{const o=console[k];console[k]=(...a)=>{__logs.push(a.map(String).join(' '));if(k==='log')L.calls.push(a);o.apply(console,a)}})})();window.getLogs=()=>window.__logs;window.addEventListener('error',e=>window.__logs.push('Erro: '+e.message));<\/script>`;
+  // assert, __helpers, logSpy e getLogs sao globais, para o preparo poder declarar os seus
+  const run=`<script>window.__rodar=async(src,code,antes,depois)=>{const A=Object.getPrototypeOf(async function(){}).constructor;window.code=code;try{await new A('code','{\\n'+(antes?antes+';\\n':'')+src+'\\n}')(code)}finally{if(depois)(0,eval)(depois)}};<\/script>`;
+  // como no freeCodeCamp: o arquivo local entra no lugar da tag, e o nome fica em data-href / data-src
+  const estilo=css?`<style class="fcc-injected-styles">${css}</style>`:"";
+  const script=js.replace(/<\/script/gi,"<\\/script");
+  let temCss=false,temJs=false;
+  html=html.replace(/<link\b[^>]*?\shref=(["'])(?!https?:|\/\/)(?:\.\/)?([^"']*\.css)\1[^>]*>/gi,(tag,q,nome)=>{
+    const nova=tag.replace(/\shref=(["'])[^"']*\1/i,` data-href="${nome}"`);
+    if(temCss)return nova;temCss=true;return nova+estilo});
+  html=html.replace(/<script\b[^>]*?\ssrc=(["'])(?!https?:|\/\/)(?:\.\/)?([^"']*)\1[^>]*>\s*<\/script>/gi,(tag,q,nome)=>{
+    if(temJs||!/\.js$/i.test(nome))return"";temJs=true;return`<script data-src="${nome}">${script}</script`+">"});
+  const extra=temCss?"":estilo;
+  // preparacao do desafio: before-all vem antes da pagina; em desafio so de JavaScript, o before-each tambem
+  const H=des.h||{},tag=s=>s?`<script>${s.replace(/<\/script/gi,"<\\/script")}<\/script>`:"";
+  const prep=`<script>window.__helpers=parent.__helpers;window.assert=parent.chai.assert;<\/script>`+(/__FakeTimers/.test(JSON.stringify(H))?tag(window.__FT_SRC||""):"")+tag(H["before-all"])+(soJs()?tag(H["before-each"]):"");
+  const sc=js&&!temJs?`<script>${script}<\/script>`:"";
+  return `<!DOCTYPE html>`+(/<head[\s>]/i.test(html)?html.replace(/<head(\s[^>]*)?>/i,m=>m+cap+prep+extra):cap+prep+extra+html)+sc+(comTeste?run:"");
 }
+const soJs=()=>des.f.every(f=>f[0]==="js");
 function frame(doc,visivel){return new Promise(ok=>{const f=$("#prev");vista(visivel?"p":"c");f.onload=()=>setTimeout(()=>ok(f.contentWindow),60);f.srcdoc=doc})}
 
 async function iniciarPy(){
   if(pyodide)return;
   if(!window.loadPyodide)await new Promise((ok,er)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=()=>er(new Error("Pyodide nao carregou (sem internet?)"));document.head.appendChild(s)});
   $("#res").textContent="Carregando Python (só na primeira vez)...";
-  pyodide=await loadPyodide();pyodide.setStdout({batched:s=>pyBuf.push(s)});pyodide.setStderr({batched:s=>pyBuf.push(s)});
+  pyodide=await loadPyodide();
+  if(window.__helpers)pyodide.FS.writeFile("/home/pyodide/ast_helpers.py",__helpers.python.astHelpers,{encoding:"utf8"});
+  pyodide.setStdout({batched:s=>pyBuf.push(s)});pyodide.setStderr({batched:s=>pyBuf.push(s)});
 }
-function novoEscopo(cod){const g=pyodide.globals.get("dict")();g.set("_code",cod);return g}
+function novoEscopo(cod){const g=pyodide.globals.get("dict")();g.set("_code",cod);g.set("__name__","__main__");return g}
+// mesmo preparo do avaliador do freeCodeCamp: _Node disponivel e input() sem janela
+function prepararTeste(g){
+  pyodide.runPython((window.__helpers?"from ast_helpers import Node as _Node\n":"")+"def input(arg=None):\n    return ''\n",{globals:g});
+}
 async function rodar(){
   if(!des)return;
   if(eh()){
@@ -132,22 +163,45 @@ async function testar(){
   let ok=0,fa=0,un=0,win=null;
   vista("c");
   try{
-    if(eh()){await iniciarPy()}else{win=await frame(docWeb(true),false)}
+    const H=des.h||{};
+    if(eh()){await iniciarPy()}else if(!soJs()){win=await frame(docWeb(true),false)}
     for(let i=0;i<des.T.length;i++){
       const [,src,sup]=des.T[i];
       if(!sup){un++;marcarLi(i,"u");continue}
       try{
-        if(win){await win.__rodar(src,principal())}
+        if(!eh()){
+          // so JavaScript: pagina nova a cada teste, como no freeCodeCamp
+          if(soJs())win=await frame(docWeb(true),false);
+          await win.__rodar(src,principal(src),soJs()?"":H["before-each"],H["after-each"])
+        }
         else{
           pyBuf=[];const cod=codigo("py")||codigo("python"),g=novoEscopo(cod);
-          try{pyodide.runPython(cod,{globals:g})}catch(e){throw new Error("Seu código deu erro: "+e.message)}
+          prepararTeste(g);
           const runPython=s=>pyodide.runPython(s,{globals:g});
-          let r;try{r=new Function("runPython","assert","code","return ("+src+"\n)")(runPython,chai.assert,cod)}catch(e){if(!(e instanceof SyntaxError))throw e;r=new Function("runPython","assert","code",src)(runPython,chai.assert,cod)}
-          if(r&&typeof r.test==="function")await r.test();
+          const nomes=["runPython","assert","code","__helpers","__userGlobals"],valores=[runPython,chai.assert,cod,window.__helpers,g];
+          const AF=Object.getPrototypeOf(async function(){}).constructor;
+          const antes=["before-all","before-each"].map(k=>H[k]?H[k]+";\n":"").join("");
+          let f,r;
+          if(antes){
+            // o valor do teste e a ultima expressao depois do preparo
+            try{r=await new AF(...nomes,"__t","return eval(__t)")(...valores,antes+src)}
+            catch(e){if(!(e instanceof SyntaxError))throw e;await new AF(...nomes,antes+src)(...valores)}
+          }else{
+            try{f=new AF(...nomes,"return ("+src.trim().replace(/;$/,"")+"\n)")}
+            catch(e){if(!(e instanceof SyntaxError))throw e;f=new AF(...nomes,src)}
+            r=await f(...valores);
+          }
+          // como no freeCodeCamp: o seu codigo so e executado nos testes que precisam dele
+          if(r&&typeof r.test==="function"){
+            try{pyodide.runPython(cod,{globals:g})}catch(e){throw new Error("Seu código deu erro: "+e.message)}
+            await r.test();
+          }
+          if(H["after-each"])new Function(...nomes,H["after-each"])(...valores);
         }
         ok++;marcarLi(i,"p")
       }catch(e){fa++;marcarLi(i,"f",String(e.message||e).split("\n").slice(-3).join("\n"))}
     }
+    if(win&&H["after-all"])try{win.eval(H["after-all"])}catch(e){console.error(e)}
   }catch(e){$("#res").textContent="Erro: "+e.message;return}
   const tudo=!fa&&!un;
   $("#res").textContent=`${ok} passaram, ${fa} falharam`+(un?`, ${un} não verificáveis`:"")+(tudo?" — tudo certo!":"");
